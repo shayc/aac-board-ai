@@ -7,8 +7,8 @@ import {
 } from "../board-control-button";
 
 interface HomeButtonProps {
-  disabled: boolean;
-  shape?: BoardControlShape;
+  disabled?: boolean;
+  shape: BoardControlShape;
   onClick: () => void;
 }
 

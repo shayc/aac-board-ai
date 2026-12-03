@@ -1,5 +1,3 @@
-import { boardPath } from "@features/library";
-import { useNavigate } from "react-router";
 import { useBoardRoute } from "./use-board-route";
 
 export interface UseBoardNavigationReturn {
@@ -11,19 +9,14 @@ export interface UseBoardNavigationReturn {
 export function useBoardNavigation(
   rootBoardId: string | undefined,
 ): UseBoardNavigationReturn {
-  const navigate = useNavigate();
-  const { boardSetId, boardId, goToBoard } = useBoardRoute();
+  const { boardId, goToBoard } = useBoardRoute();
 
   const canGoHome = Boolean(rootBoardId) && boardId !== rootBoardId;
 
   function goHome() {
-    if (!boardSetId || !rootBoardId) {
-      return;
+    if (rootBoardId) {
+      goToBoard(rootBoardId, { replace: true });
     }
-
-    void navigate(boardPath({ boardSetId, boardId: rootBoardId }), {
-      replace: true,
-    });
   }
 
   return { canGoHome, goToBoard, goHome };

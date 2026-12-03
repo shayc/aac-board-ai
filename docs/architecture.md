@@ -209,7 +209,7 @@ The library owns the runtime `Board` types, in
 [`board-types.ts`](../src/features/library/board-types.ts), because it builds
 them from imported files; the board reads them through the public entry point.
 The library also owns the URL scheme, in
-[`board-paths.ts`](../src/features/library/board-paths.ts), which says why.
+[`board-paths.ts`](../src/features/library/board-paths.ts).
 
 Inside a feature, folders group related code and collaborate through relative
 imports; they are not separate boundaries. The library's folders still depend

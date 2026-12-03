@@ -82,6 +82,21 @@ describe("speak", () => {
     expect(utterance.volume).toBe(0.25);
   });
 
+  test.each([
+    { text: "I", language: "en-US", spoken: "i" },
+    { text: "I A OK", language: "en", spoken: "i a OK" },
+    { text: "Я", language: "ru", spoken: "Я" },
+  ])(
+    "speaks lone English letters in lowercase: $text in $language",
+    async ({ text, language, spoken }) => {
+      const speech = stubSpeech();
+
+      await speak({ text, language }, parameters);
+
+      expect(lastUtterance(speech.speak).text).toBe(spoken);
+    },
+  );
+
   describe("lifecycle", () => {
     test("does not speak when the signal is already aborted", async () => {
       const speech = stubSpeech();

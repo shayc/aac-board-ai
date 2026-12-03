@@ -18,25 +18,8 @@ describe("planPlayback", () => {
 
     const step = getOnlySpeechStep(steps);
 
-    expect(step.text).toBe("i want");
+    expect(step.text).toBe("I want");
     expect(step.cueAt?.(2)).toBe("2");
-  });
-
-  test("lowercases single-letter English parts and leaves other casing alone", () => {
-    const steps = planPlayback(
-      [
-        { kind: "tile", id: "1", label: "I", language: "en-US" },
-        { kind: "tile", id: "2", label: "A", language: undefined },
-        { kind: "tile", id: "3", label: "OK", language: "en-US" },
-        { kind: "tile", id: "4", label: "Я", language: "ru" },
-      ],
-      "en-US",
-    );
-
-    expect(steps).toMatchObject([
-      { kind: "speech", text: "i a OK", language: "en-US" },
-      { kind: "speech", text: "Я", language: "ru", cue: "4" },
-    ]);
   });
 
   test("starts a new speech step where the language changes", () => {
@@ -51,7 +34,7 @@ describe("planPlayback", () => {
     );
 
     expect(steps).toMatchObject([
-      { kind: "speech", text: "i want", language: "en" },
+      { kind: "speech", text: "I want", language: "en" },
       { kind: "speech", text: "מים", language: "he", cue: "3" },
       { kind: "speech", text: "please", language: "en", cue: "4" },
     ]);
@@ -84,7 +67,7 @@ describe("planPlayback", () => {
 
     const step = getOnlySpeechStep(steps);
 
-    expect(step.text).toBe("i want a cookie");
+    expect(step.text).toBe("I want a cookie");
     expect(step.cueAt?.(0)).toBe("1");
     expect(step.cueAt?.(1)).toBe("2");
     expect(step.cueAt?.(2)).toBe("2");

@@ -20,7 +20,7 @@ import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels
 interface PlayButtonProps {
   disabled?: boolean;
   isPlaying: boolean;
-  shape?: BoardControlShape;
+  shape: BoardControlShape;
   shortcutLabels: Pick<BoardShortcutLabels, "play" | "stop">;
   onPlay: () => void;
   onStop: () => void;
@@ -29,7 +29,7 @@ interface PlayButtonProps {
 export function PlayButton({
   disabled = false,
   isPlaying,
-  shape = "round",
+  shape,
   shortcutLabels,
   onPlay,
   onStop,
@@ -37,37 +37,31 @@ export function PlayButton({
   const t = useTranslate();
   const label = isPlaying ? t(m.messageStop) : t(m.messagePlay);
   const shortcut = isPlaying ? "stop" : "play";
-  const shortcutKeys = shortcutLabels[shortcut];
-  const ariaKeyShortcuts = BOARD_SHORTCUT_ARIA_KEYS[shortcut];
   const handleClick = isPlaying ? onStop : onPlay;
   const Icon = isPlaying ? StopFilledIcon : PlayArrowFilledIcon;
 
-  if (shape === "pill") {
-    return (
-      <ShortcutTooltip action={label} keys={shortcutKeys}>
-        <BoardControlButton
-          aria-label={label}
-          aria-keyshortcuts={ariaKeyShortcuts}
-          disabled={disabled}
-          color="primary"
-          onClick={handleClick}
-          sx={(theme) => ({
-            [`&.${buttonClasses.disabled}`]: disabledSx(theme),
-          })}
-        >
-          <Icon />
-        </BoardControlButton>
-      </ShortcutTooltip>
-    );
-  }
+  const controlProps = {
+    "aria-label": label,
+    "aria-keyshortcuts": BOARD_SHORTCUT_ARIA_KEYS[shortcut],
+    color: "primary",
+  } as const;
 
-  return (
-    <ShortcutTooltip action={label} keys={shortcutKeys}>
+  const button =
+    shape === "pill" ? (
+      <BoardControlButton
+        {...controlProps}
+        disabled={disabled}
+        onClick={handleClick}
+        sx={(theme) => ({
+          [`&.${buttonClasses.disabled}`]: disabledSx(theme),
+        })}
+      >
+        <Icon />
+      </BoardControlButton>
+    ) : (
       <Fab
+        {...controlProps}
         {...focusableDisabledProps(disabled)}
-        aria-label={label}
-        aria-keyshortcuts={ariaKeyShortcuts}
-        color="primary"
         onClick={disabled ? undefined : handleClick}
         sx={(theme) => ({
           flexShrink: 0,
@@ -82,6 +76,11 @@ export function PlayButton({
       >
         <Icon sx={{ fontSize: CONTROL_ICON_SIZE }} />
       </Fab>
+    );
+
+  return (
+    <ShortcutTooltip action={label} keys={shortcutLabels[shortcut]}>
+      {button}
     </ShortcutTooltip>
   );
 }

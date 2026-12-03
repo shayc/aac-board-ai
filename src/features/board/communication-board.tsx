@@ -60,19 +60,6 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
-  // Pass individual members so message edits do not re-render every tile.
-  const activateTile = createTileActivator({
-    message: {
-      apply: message.apply,
-      play: message.play,
-      echo: message.echo,
-    },
-    playback: { playTile: playback.playTile, stop: playback.stop },
-    navigation: { goToBoard: navigation.goToBoard, goHome: navigation.goHome },
-    boardLanguage,
-    shouldPlayTiles,
-  });
-
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
@@ -109,6 +96,19 @@ export function CommunicationBoard({
       onStop={playback.stop}
     />
   );
+
+  // Pass individual members so message edits do not re-render every tile.
+  const activateTile = createTileActivator({
+    message: {
+      apply: message.apply,
+      play: message.play,
+      echo: message.echo,
+    },
+    playback: { playTile: playback.playTile, stop: playback.stop },
+    navigation: { goToBoard: navigation.goToBoard, goHome: navigation.goHome },
+    boardLanguage,
+    shouldPlayTiles,
+  });
 
   const renderTile = (button: BoardButton, gridItemProps: GridItemProps) => (
     <Tile

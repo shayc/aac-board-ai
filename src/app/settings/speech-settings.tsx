@@ -82,8 +82,8 @@ function VoiceSelect() {
   const t = useTranslate();
   const playback = usePlayback();
   const voicesByLanguage = useVoicesByLanguage();
-  const speechVoice = useSpeechVoice();
   const { language } = useCommunicationLanguage();
+  const speechVoice = useSpeechVoice(language);
   const uiLocale = useUILocale();
 
   const voices = voicesByLanguage[language] ?? [];
