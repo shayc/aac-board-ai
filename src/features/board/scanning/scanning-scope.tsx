@@ -3,6 +3,7 @@ import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import type { Theme } from "@mui/material/styles";
 import { type ReactNode, useRef } from "react";
 import {
+  SCAN_EXIT_STEP_SELECTOR,
   SCAN_HIGHLIGHTED_ITEM_SELECTOR,
   SCAN_HIGHLIGHTED_ROW_SELECTOR,
   SCAN_OUTLINE_OFFSET_PX,
@@ -45,6 +46,11 @@ function scopeSx(theme: Theme) {
     [`&& ${OUTLINED_SELECTOR}`]: {
       outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
+      // Selecting the exit step leaves the group, so it must not look like
+      // the group step, which enters it.
+      [`&:is(${SCAN_EXIT_STEP_SELECTOR}, ${SCAN_EXIT_STEP_SELECTOR} *)`]: {
+        outlineStyle: "dashed",
+      },
     },
     [`& ${SCAN_HIGHLIGHTED_ROW_SELECTOR}`]: {
       borderRadius: theme.vars.shape.borderRadiusSm,
