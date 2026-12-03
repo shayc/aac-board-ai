@@ -1,8 +1,11 @@
+import Dialog from "@mui/material/Dialog";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import {
+  communicationBoardTree,
   renderCommunicationBoard,
   TWO_BUTTON_BOARD,
 } from "../testing/render-communication-board";
@@ -21,22 +24,6 @@ describe("board keyboard shortcuts", () => {
     await screen.getByRole("button", { name: "world" }).click();
 
     screen.getByRole("button", { name: "world" }).element().focus();
-    await userEvent.keyboard("{Backspace}");
-
-    speech.speak.mockClear();
-    await screen.getByRole("button", { name: "Speak message" }).click();
-
-    await vi.waitFor(() => {
-      expect(speech.spokenTexts()).toEqual(["hello"]);
-    });
-  });
-
-  test("Backspace from a control outside the grid removes the last tile from the message", async () => {
-    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-    await screen.getByRole("button", { name: "hello" }).click();
-    await screen.getByRole("button", { name: "world" }).click();
-
-    screen.getByRole("button", { name: "Speak message" }).element().focus();
     await userEvent.keyboard("{Backspace}");
 
     speech.speak.mockClear();
@@ -182,5 +169,102 @@ describe("board keyboard shortcuts", () => {
       .toBeVisible();
     expect(speech.speak).toHaveBeenCalledOnce();
     expect(speech.cancel).not.toHaveBeenCalled();
+  });
+
+  test("Backspace with focus on body removes the last tile from the message", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    await screen.getByRole("button", { name: "world" }).click();
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    expect(document.activeElement).toBe(document.body);
+
+    await userEvent.keyboard("{Backspace}");
+
+    speech.speak.mockClear();
+    await screen.getByRole("button", { name: "Speak message" }).click();
+
+    await vi.waitFor(() => {
+      expect(speech.spokenTexts()).toEqual(["hello"]);
+    });
+  });
+
+  test("holding Enter on a control outside the board keeps repeating it", async () => {
+    const handleClick = vi.fn();
+    const screen = await render(
+      <>
+        {communicationBoardTree(TWO_BUTTON_BOARD)}
+        <button onClick={handleClick}>Next page</button>
+      </>,
+    );
+
+    screen.getByRole("button", { name: "Next page" }).element().focus();
+    await userEvent.keyboard("{Enter>4/}");
+
+    expect(handleClick.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  test("Backspace typed in a text field leaves the message alone", async () => {
+    const screen = await render(
+      <>
+        {communicationBoardTree(TWO_BUTTON_BOARD)}
+        <input aria-label="Note" />
+      </>,
+    );
+    await screen.getByRole("button", { name: "hello" }).click();
+    await screen.getByRole("button", { name: "world" }).click();
+
+    const textField = screen.getByRole("textbox", { name: "Note" });
+    textField.element().focus();
+    await userEvent.keyboard("ab{Backspace}");
+
+    await expect.element(textField).toHaveValue("a");
+    speech.speak.mockClear();
+    await screen.getByRole("button", { name: "Speak message" }).click();
+
+    await vi.waitFor(() => {
+      expect(speech.spokenTexts()).toEqual(["hello world"]);
+    });
+  });
+
+  test("Backspace while a modal covers the board leaves the message alone", async () => {
+    const renderWithDialog = (isOpen: boolean) => (
+      <>
+        {communicationBoardTree(TWO_BUTTON_BOARD)}
+        <Dialog open={isOpen}>
+          <button>Close</button>
+        </Dialog>
+      </>
+    );
+
+    const screen = await render(renderWithDialog(false));
+    await screen.getByRole("button", { name: "hello" }).click();
+    await screen.getByRole("button", { name: "world" }).click();
+
+    await screen.rerender(renderWithDialog(true));
+
+    screen.getByRole("button", { name: "Close" }).element().focus();
+    // WebKit navigates back on an unhandled Backspace. Listening on window runs
+    // after document, so the board shortcut still sees an unprevented event.
+    const preventNavigation = (event: KeyboardEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", preventNavigation);
+    try {
+      await userEvent.keyboard("{Backspace}");
+    } finally {
+      window.removeEventListener("keydown", preventNavigation);
+    }
+
+    await screen.rerender(renderWithDialog(false));
+
+    speech.speak.mockClear();
+    await screen.getByRole("button", { name: "Speak message" }).click();
+
+    await vi.waitFor(() => {
+      expect(speech.spokenTexts()).toEqual(["hello world"]);
+    });
   });
 });

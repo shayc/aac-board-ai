@@ -47,10 +47,6 @@ function listScanItems(container: HTMLElement): HTMLElement[] {
   ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
 }
 
-export function isScanningScopeCovered(scope: HTMLElement): boolean {
-  return scope.closest("[aria-hidden='true'], [inert]") !== null;
-}
-
 export function highlightScanTarget(
   target: HTMLElement,
   level: ScanPosition<HTMLElement>["level"],

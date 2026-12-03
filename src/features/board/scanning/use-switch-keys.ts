@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { isScanningScopeCovered } from "./scan-targets";
+import { isCovered, isFormFieldTarget } from "../key-guards";
 
 export function useSwitchKeys<Action>(
   scopeRef: RefObject<HTMLElement | null>,
@@ -11,12 +11,12 @@ export function useSwitchKeys<Action>(
   useEffect(() => {
     function findAction(event: KeyboardEvent): Action | undefined {
       const scope = scopeRef.current;
-      if (!scope || isScanningScopeCovered(scope)) {
+      if (!scope || isCovered(scope)) {
         return undefined;
       }
 
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
-      if (hasModifier || isTextEntry(event)) {
+      if (hasModifier || isFormFieldTarget(event)) {
         return undefined;
       }
 
@@ -53,15 +53,6 @@ export function useSwitchKeys<Action>(
       document.removeEventListener("keyup", handleKeyUp, options);
     };
   }, [scopeRef, keyActions]);
-}
-
-function isTextEntry(event: KeyboardEvent): boolean {
-  const { target } = event;
-
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.matches("input, textarea, select"))
-  );
 }
 
 /** Keeps a switch key from also activating the control that has focus. */
