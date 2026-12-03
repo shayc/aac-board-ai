@@ -325,10 +325,12 @@ is built:
   colors and `contrast-color()`. A browser without relative colors shows tiles
   without their colors, and one without `contrast-color()` does not pick a
   label color that contrasts with the tile.
-- **Remote media has limited offline support.** Cached third-party images may be
-  evicted under storage pressure. Third-party audio remains network-dependent
-  because the current cache strategy cannot reliably serve range requests using
-  opaque cross-origin responses.
+- **Remote media has limited offline support.** Third-party images are cached
+  only from hosts that send CORS headers, because a response the service worker
+  can't read may be an error; images from other hosts need the network. Cached
+  images may be evicted under storage pressure. Third-party audio remains
+  network-dependent because the current cache strategy cannot reliably serve
+  range requests using opaque cross-origin responses.
 
 ## Glossary
 

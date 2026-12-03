@@ -38,13 +38,19 @@ export default defineConfig({
         navigateFallback: "index.html",
         runtimeCaching: [
           {
+            // Only CORS requests: their status is readable, so an error is
+            // never cached as a picture. An opaque response can't be told from
+            // an error and Chrome counts each as about 7 MB of quota.
             urlPattern: ({ request, sameOrigin }) =>
-              !sameOrigin && request.destination === "image",
+              !sameOrigin &&
+              request.destination === "image" &&
+              request.mode === "cors",
             handler: "CacheFirst",
             options: {
               cacheName: "aac-remote-images",
-              // Cross-origin <img> responses are opaque but remain renderable.
-              cacheableResponse: { statuses: [0, 200] },
+              // Skip the HTTP cache: Chrome would reuse a copy stored by a
+              // plain request, which lacks the CORS header and fails the load.
+              fetchOptions: { cache: "reload" },
               expiration: { maxEntries: 1000, purgeOnQuotaError: true },
             },
           },

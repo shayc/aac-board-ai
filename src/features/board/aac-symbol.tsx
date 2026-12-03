@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import visuallyHidden from "@mui/utils/visuallyHidden";
+import { useState } from "react";
 
 export const SYMBOL_LABEL_FONT_SIZE_PROPERTY = "--symbol-label-font-size";
 export const SYMBOL_IMAGE_SIZE_PROPERTY = "--symbol-image-size";
@@ -22,9 +23,18 @@ export function AACSymbol({
   isLabelVisible = true,
   isImageVisible = true,
 }: AACSymbolProps) {
+  const [plainImageSrc, setPlainImageSrc] = useState<string>();
+
   const hasLabel = label.trim() !== "";
   const isImageDisplayed = Boolean(imageSrc) && (isImageVisible || !hasLabel);
   const isLabelDisplayed = isLabelVisible || !isImageDisplayed;
+  // A remote picture is requested with CORS so the service worker can tell a
+  // picture from an error before caching it. A host without CORS headers
+  // fails that request, and the picture is then requested the plain way.
+  const isRequestedWithCORS =
+    imageSrc !== undefined &&
+    imageSrc !== plainImageSrc &&
+    isRemoteURL(imageSrc);
 
   return (
     <Box
@@ -53,9 +63,19 @@ export function AACSymbol({
           }}
         >
           <Box
+            // Remounts so the browser requests the picture again.
+            key={isRequestedWithCORS ? "cors" : "plain"}
             component="img"
             alt=""
             src={imageSrc}
+            crossOrigin={isRequestedWithCORS ? "anonymous" : undefined}
+            onError={
+              isRequestedWithCORS
+                ? () => {
+                    setPlainImageSrc(imageSrc);
+                  }
+                : undefined
+            }
             sx={{
               position: "absolute",
               top: 0,
@@ -87,5 +107,15 @@ export function AACSymbol({
         </Typography>
       )}
     </Box>
+  );
+}
+
+function isRemoteURL(src: string): boolean {
+  const url = URL.parse(src, document.baseURI);
+
+  return (
+    url !== null &&
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    url.origin !== window.location.origin
   );
 }

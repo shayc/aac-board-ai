@@ -1,7 +1,7 @@
 import { assertDefined } from "@shared/testing/assert-defined";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import type { ComponentProps } from "react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { AACSymbol } from "./aac-symbol";
 
@@ -21,6 +21,27 @@ async function renderSymbol(
     label: screen.locator.getByText("Action").element().getBoundingClientRect(),
     image: image.getBoundingClientRect(),
   };
+}
+
+// Records each picture as it enters the page, before its request can settle,
+// so a picture that is replaced is still seen.
+function collectAddedImages(container: HTMLElement): HTMLImageElement[] {
+  const images: HTMLImageElement[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const node of records.flatMap((record) => [...record.addedNodes])) {
+      if (node instanceof HTMLImageElement) {
+        images.push(node);
+      } else if (node instanceof HTMLElement) {
+        images.push(...node.querySelectorAll("img"));
+      }
+    }
+  });
+  observer.observe(container, { childList: true, subtree: true });
+  onTestFinished(() => {
+    observer.disconnect();
+  });
+
+  return images;
 }
 
 describe("AACSymbol", () => {
@@ -46,6 +67,39 @@ describe("AACSymbol", () => {
     const image = screen.container.querySelector("img");
     expect(image?.getAttribute("src")).toBe(TEST_IMAGE_SRC);
     expect(image?.getAttribute("alt")).toBe("");
+  });
+
+  test("requests a picture stored on the device without CORS", async () => {
+    const screen = await render(
+      <AACSymbol label="Hello" imageSrc={TEST_IMAGE_SRC} />,
+    );
+
+    expect(screen.container.querySelector("img")?.crossOrigin).toBeNull();
+  });
+
+  test("requests a remote picture with CORS, then the plain way once that fails", async () => {
+    // Nothing listens on this port. The error is dispatched so the test does
+    // not wait on the network to report the failure.
+    const remoteSrc = "http://127.0.0.1:9/symbol.png";
+    const container = document.body.appendChild(document.createElement("div"));
+    const requestedImages = collectAddedImages(container);
+    onTestFinished(() => {
+      container.remove();
+    });
+
+    const screen = await render(
+      <AACSymbol label="Hello" imageSrc={remoteSrc} />,
+      { container },
+    );
+    screen.container.querySelector("img")?.dispatchEvent(new Event("error"));
+
+    await expect
+      .poll(() => requestedImages.map((image) => image.crossOrigin))
+      .toEqual(["anonymous", null]);
+    expect(requestedImages.map((image) => image.getAttribute("src"))).toEqual([
+      remoteSrc,
+      remoteSrc,
+    ]);
   });
 
   test.each(["bottom", "top"] as const)(
