@@ -9,6 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
+import { useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
   PAGE_MARGIN,
@@ -51,11 +52,12 @@ export function CommunicationBoard({
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const isShortLandscape = useMediaQuery(shortLandscape);
 
+  const boardRef = useRef<HTMLDivElement>(null);
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
   const navigation = useBoardNavigation(rootBoardId);
-  const shortcuts = useBoardShortcuts({ message, playback });
+  useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
   // Pass individual members so message edits do not re-render every tile.
@@ -121,7 +123,7 @@ export function CommunicationBoard({
     <DirectionalThemeProvider direction={direction}>
       <ScanningScope>
         <Stack
-          {...shortcuts.rootProps}
+          ref={boardRef}
           // The document's dir follows the UI locale, not the board's language.
           dir={direction}
           direction="column"

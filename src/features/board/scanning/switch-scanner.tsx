@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 import { flushSync } from "react-dom";
+import { isCovered } from "../key-guards";
 import {
   advanceScan,
   type ScanPosition,
@@ -8,7 +9,6 @@ import {
 } from "./scan-sequence";
 import {
   highlightScanTarget,
-  isScanningScopeCovered,
   listScanGroups,
   scrollScanTargetIntoView,
 } from "./scan-targets";
@@ -57,7 +57,7 @@ export function SwitchScanner({
       return;
     }
 
-    if (isScanningScopeCovered(scope)) {
+    if (isCovered(scope)) {
       setPosition(null);
 
       return;
