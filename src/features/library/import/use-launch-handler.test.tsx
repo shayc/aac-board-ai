@@ -1,3 +1,4 @@
+import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { MemoryRouter, useLocation, useNavigationType } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -119,6 +120,7 @@ describe("useLaunchHandler", () => {
   });
 
   test("imports the readable files when another launched file can't be opened", async () => {
+    const reportedErrors = collectReportedErrors();
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 
@@ -135,6 +137,7 @@ describe("useLaunchHandler", () => {
       )
       .toBeVisible();
     expect(await listBoardSetRecords()).toHaveLength(1);
+    expect(reportedErrors).toMatchObject([{ message: "Access denied" }]);
   });
 
   test("reports an unreadable launched file that isn't a board file", async () => {
@@ -149,6 +152,7 @@ describe("useLaunchHandler", () => {
   });
 
   test("reports a file that can no longer be opened", async () => {
+    const reportedErrors = collectReportedErrors();
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 
@@ -161,9 +165,11 @@ describe("useLaunchHandler", () => {
           .getByText("Couldn't import board file", { exact: true }),
       )
       .toBeVisible();
+    expect(reportedErrors).toMatchObject([{ message: "Access denied" }]);
   });
 
   test("reports several files that can no longer be opened", async () => {
+    const reportedErrors = collectReportedErrors();
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 
@@ -175,6 +181,10 @@ describe("useLaunchHandler", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Couldn't import board files");
+    expect(reportedErrors).toMatchObject([
+      { message: "Access denied" },
+      { message: "Access denied" },
+    ]);
   });
 
   test("opens a launched link in the window that is already open", async () => {
