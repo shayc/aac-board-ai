@@ -40,6 +40,6 @@ export function summarizeImport({
   };
 }
 
-function isArchiveTooLarge(error: unknown): boolean {
+export function isArchiveTooLarge(error: unknown): boolean {
   return error instanceof OBFError && error.info.code === "archive-too-large";
 }

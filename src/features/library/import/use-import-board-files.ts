@@ -8,7 +8,7 @@ import {
   type ImportedBoardSet,
   type ImportFailure,
 } from "./board-file-import";
-import { summarizeImport } from "./summarize-import";
+import { isArchiveTooLarge, summarizeImport } from "./summarize-import";
 
 interface UseImportBoardFilesReturn {
   importAndOpen: (
@@ -51,10 +51,19 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
     }
 
     const outcome = await importEachBoardFile(boardFiles);
+    const failures = [...boardReadFailures, ...outcome.failures];
+
+    for (const { error } of failures) {
+      // "Too large" is the one cause the message names.
+      if (!isArchiveTooLarge(error)) {
+        reportError(error);
+      }
+    }
+
     showSnackbar(
       summarizeImport({
         importedBoardSets: outcome.importedBoardSets,
-        failures: [...boardReadFailures, ...outcome.failures],
+        failures,
       }),
     );
 
