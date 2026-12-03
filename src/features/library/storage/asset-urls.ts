@@ -32,6 +32,28 @@ export async function getAssetURL(
   return ensureAssetURL(boardSetId, normalizedPath, blob);
 }
 
+function ensureAssetURL(
+  boardSetId: string,
+  normalizedPath: string,
+  blob: Blob,
+): string {
+  const urlsByPath =
+    urlsByBoardSetId.get(boardSetId) ?? new Map<string, string>();
+  urlsByBoardSetId.set(boardSetId, urlsByPath);
+
+  // A concurrent load of the same asset may have finished during the read.
+  const existingURL = urlsByPath.get(normalizedPath);
+  if (existingURL) {
+    return existingURL;
+  }
+
+  const url = URL.createObjectURL(blob);
+  urlsByPath.set(normalizedPath, url);
+  assetKeysByURL.set(url, { boardSetId, path: normalizedPath });
+
+  return url;
+}
+
 /**
  * Never rejects: a board or message stays usable without a picture or sound
  * that can't be read, so those keys map to undefined. The failures are
@@ -70,28 +92,6 @@ export async function readAssetURLs<Key extends AssetKey>(
       return [key, result?.status === "fulfilled" ? result.value : undefined];
     }),
   );
-}
-
-function ensureAssetURL(
-  boardSetId: string,
-  normalizedPath: string,
-  blob: Blob,
-): string {
-  const urlsByPath =
-    urlsByBoardSetId.get(boardSetId) ?? new Map<string, string>();
-  urlsByBoardSetId.set(boardSetId, urlsByPath);
-
-  // A concurrent load of the same asset may have finished during the read.
-  const existingURL = urlsByPath.get(normalizedPath);
-  if (existingURL) {
-    return existingURL;
-  }
-
-  const url = URL.createObjectURL(blob);
-  urlsByPath.set(normalizedPath, url);
-  assetKeysByURL.set(url, { boardSetId, path: normalizedPath });
-
-  return url;
 }
 
 export function revokeAssetURLsExcept(boardSetIds: ReadonlySet<string>): void {

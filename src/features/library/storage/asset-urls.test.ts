@@ -98,7 +98,7 @@ describe("asset URLs", () => {
     expect(findAssetKey("https://example.com/hello.txt")).toBeUndefined();
   });
 
-  test("reads the URL of each asset by its key, leaving missing ones out", async () => {
+  test("reads the URL of each asset by its key, mapping missing ones to undefined", async () => {
     await seedAsset("hello");
     const stored = { boardSetId: SET_ID, path: ASSET_PATH };
     const missing = { boardSetId: SET_ID, path: "missing.txt" };
