@@ -21,7 +21,7 @@ function keyEvent(
 
 describe("resolveBoardShortcut", () => {
   test("Backspace resolves to the backspace action", () => {
-    expect(resolveBoardShortcut(keyEvent({ key: "Backspace" }), false)).toBe(
+    expect(resolveBoardShortcut(keyEvent({ key: "Backspace" }), "idle")).toBe(
       "backspace",
     );
   });
@@ -30,23 +30,23 @@ describe("resolveBoardShortcut", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "Backspace", metaKey: true }),
-        false,
+        "idle",
       ),
     ).toBe("clear");
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "Backspace", ctrlKey: true }),
-        false,
+        "idle",
       ),
     ).toBe("clear");
   });
 
   test("⌘/Ctrl+Z undoes, in either letter case", () => {
     expect(
-      resolveBoardShortcut(keyEvent({ key: "z", metaKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "z", metaKey: true }), "idle"),
     ).toBe("undo");
     expect(
-      resolveBoardShortcut(keyEvent({ key: "Z", ctrlKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "Z", ctrlKey: true }), "idle"),
     ).toBe("undo");
   });
 
@@ -54,7 +54,7 @@ describe("resolveBoardShortcut", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "ז", code: "KeyZ", ctrlKey: true }),
-        false,
+        "idle",
       ),
     ).toBe("undo");
   });
@@ -63,13 +63,13 @@ describe("resolveBoardShortcut", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "y", code: "KeyZ", ctrlKey: true }),
-        false,
+        "idle",
       ),
     ).toBeNull();
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "z", code: "KeyY", ctrlKey: true }),
-        false,
+        "idle",
       ),
     ).toBe("undo");
   });
@@ -78,7 +78,7 @@ describe("resolveBoardShortcut", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "Z", metaKey: true, shiftKey: true }),
-        false,
+        "idle",
       ),
     ).toBeNull();
   });
@@ -87,64 +87,75 @@ describe("resolveBoardShortcut", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "ż", code: "KeyZ", ctrlKey: true, altKey: true }),
-        false,
+        "idle",
       ),
     ).toBeNull();
   });
 
-  test("⌘/Ctrl+Enter plays only while idle", () => {
+  test("⌘/Ctrl+Enter plays unless the message is already playing", () => {
     expect(
-      resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), "idle"),
     ).toBe("play");
     expect(
-      resolveBoardShortcut(keyEvent({ key: "Enter", ctrlKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "Enter", ctrlKey: true }), "idle"),
     ).toBe("play");
     expect(
-      resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), true),
+      resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), "tile"),
+    ).toBe("play");
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Enter", metaKey: true }),
+        "message",
+      ),
     ).toBeNull();
   });
 
-  test("Escape stops only while playing", () => {
-    expect(resolveBoardShortcut(keyEvent({ key: "Escape" }), true)).toBe(
+  test("Escape stops a playing message or tile, and is left alone while idle", () => {
+    expect(resolveBoardShortcut(keyEvent({ key: "Escape" }), "message")).toBe(
       "stop",
     );
-    expect(resolveBoardShortcut(keyEvent({ key: "Escape" }), false)).toBeNull();
+    expect(resolveBoardShortcut(keyEvent({ key: "Escape" }), "tile")).toBe(
+      "stop",
+    );
+    expect(
+      resolveBoardShortcut(keyEvent({ key: "Escape" }), "idle"),
+    ).toBeNull();
   });
 
   test("Enter without a modifier is left for the focused control", () => {
-    expect(resolveBoardShortcut(keyEvent({ key: "Enter" }), false)).toBeNull();
+    expect(resolveBoardShortcut(keyEvent({ key: "Enter" }), "idle")).toBeNull();
   });
 
   test("printable keys are not claimed", () => {
     for (const typed of ["h", "5", "!", " "]) {
-      expect(resolveBoardShortcut(keyEvent({ key: typed }), false)).toBeNull();
+      expect(resolveBoardShortcut(keyEvent({ key: typed }), "idle")).toBeNull();
     }
   });
 
   test("⌘/Ctrl combos the board doesn't use pass through to the browser", () => {
     expect(
-      resolveBoardShortcut(keyEvent({ key: "c", metaKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "c", metaKey: true }), "idle"),
     ).toBeNull();
     expect(
-      resolveBoardShortcut(keyEvent({ key: "r", ctrlKey: true }), false),
+      resolveBoardShortcut(keyEvent({ key: "r", ctrlKey: true }), "idle"),
     ).toBeNull();
   });
 
   test("navigation and other named keys are ignored", () => {
     for (const named of ["ArrowUp", "ArrowDown", "Home", "End", "Tab", "F1"]) {
-      expect(resolveBoardShortcut(keyEvent({ key: named }), false)).toBeNull();
+      expect(resolveBoardShortcut(keyEvent({ key: named }), "idle")).toBeNull();
     }
   });
 
   test.each(Object.entries(BOARD_SHORTCUT_ARIA_KEYS))(
     "every combination aria-keyshortcuts names for %s runs that action",
     (expectedAction, ariaKeyShortcuts) => {
-      const isMessagePlaying = expectedAction === "stop";
+      const playbackStatus = expectedAction === "stop" ? "message" : "idle";
 
       const actions = ariaKeyShortcuts
         .split(" ")
         .map((combination) =>
-          resolveBoardShortcut(parseCombination(combination), isMessagePlaying),
+          resolveBoardShortcut(parseCombination(combination), playbackStatus),
         );
 
       for (const action of actions) {

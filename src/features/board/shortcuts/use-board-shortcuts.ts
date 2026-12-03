@@ -1,5 +1,5 @@
 import { assertNever } from "@shared/utils/assert-never";
-import type { DOMAttributes } from "react";
+import type { DOMAttributes, KeyboardEvent } from "react";
 import { useKeyboard } from "react-aria";
 import type { UseMessageReturn } from "../message/use-message";
 import type { UseBoardPlaybackReturn } from "../playback/use-board-playback";
@@ -7,7 +7,7 @@ import { resolveBoardShortcut } from "./resolve-board-shortcut";
 
 interface UseBoardShortcutsOptions {
   message: Pick<UseMessageReturn, "play" | "backspace" | "clear" | "undo">;
-  playback: Pick<UseBoardPlaybackReturn, "stop" | "isMessagePlaying">;
+  playback: Pick<UseBoardPlaybackReturn, "stop" | "getStatus">;
 }
 
 interface UseBoardShortcutsReturn {
@@ -20,7 +20,13 @@ export function useBoardShortcuts({
 }: UseBoardShortcutsOptions): UseBoardShortcutsReturn {
   const { keyboardProps } = useKeyboard({
     onKeyDown: (event) => {
-      const action = resolveBoardShortcut(event, playback.isMessagePlaying);
+      if (isHeldEnter(event)) {
+        event.preventDefault();
+
+        return;
+      }
+
+      const action = resolveBoardShortcut(event, playback.getStatus());
       if (!action) {
         event.continuePropagation();
 
@@ -52,4 +58,10 @@ export function useBoardShortcuts({
   });
 
   return { rootProps: keyboardProps };
+}
+
+// A held Enter clicks the focused control on every key repeat, while Space
+// clicks once.
+function isHeldEnter(event: Pick<KeyboardEvent, "key" | "repeat">): boolean {
+  return event.key === "Enter" && event.repeat;
 }

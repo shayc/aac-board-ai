@@ -17,10 +17,16 @@ import { planPlayback } from "./plan-playback";
 
 const MESSAGE_OWNER = "board-message";
 const TILE_OWNER = "board-tile";
-const BOARD_OWNERS: ReadonlySet<string> = new Set([MESSAGE_OWNER, TILE_OWNER]);
+
+export type BoardPlaybackStatus = "idle" | "tile" | "message";
 
 export interface UseBoardPlaybackReturn {
   isMessagePlaying: boolean;
+  /**
+   * Read when a key is pressed: nothing renders differently while a tile
+   * plays, so its playback is not subscribed to.
+   */
+  getStatus: () => BoardPlaybackStatus;
   /**
    * Only plays: `useMessage`'s `play` runs it and decides whether the message
    * counts as played.
@@ -40,7 +46,7 @@ export function useBoardPlayback(): UseBoardPlaybackReturn {
   // it finished later would be saved as played over the next board's draft.
   useEffect(
     () => () => {
-      if (isBoardPlayback(playback.getSnapshot())) {
+      if (getBoardPlaybackStatus(playback.getSnapshot()) !== "idle") {
         playback.stop();
       }
     },
@@ -77,6 +83,7 @@ export function useBoardPlayback(): UseBoardPlaybackReturn {
 
   return {
     isMessagePlaying,
+    getStatus: () => getBoardPlaybackStatus(playback.getSnapshot()),
     playMessage,
     playTile,
     stop: playback.stop,
@@ -87,6 +94,14 @@ export function usePlayingMessagePartId(): string | null {
   return useActiveCue(MESSAGE_OWNER);
 }
 
-function isBoardPlayback(state: PlaybackState): boolean {
-  return state.status === "playing" && BOARD_OWNERS.has(state.owner);
+function getBoardPlaybackStatus(state: PlaybackState): BoardPlaybackStatus {
+  if (state.status !== "playing") {
+    return "idle";
+  }
+
+  if (state.owner === MESSAGE_OWNER) {
+    return "message";
+  }
+
+  return state.owner === TILE_OWNER ? "tile" : "idle";
 }
