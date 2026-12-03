@@ -48,6 +48,33 @@ describe("AACSymbol", () => {
     expect(image?.getAttribute("alt")).toBe("");
   });
 
+  test("requests a picture stored on the device without CORS", async () => {
+    const screen = await render(
+      <AACSymbol label="Hello" imageSrc={TEST_IMAGE_SRC} />,
+    );
+
+    expect(screen.container.querySelector("img")?.crossOrigin).toBeNull();
+  });
+
+  test("requests a remote picture the plain way once its CORS request fails", async () => {
+    // Nothing listens on this port. The error is dispatched so the test does
+    // not wait on the network to report the failure.
+    const remoteSrc = "http://127.0.0.1:9/symbol.png";
+    const screen = await render(
+      <AACSymbol label="Hello" imageSrc={remoteSrc} />,
+    );
+    const image = screen.container.querySelector("img");
+    assertDefined(image);
+    image.dispatchEvent(new Event("error"));
+
+    await expect
+      .poll(() => screen.container.querySelector("img")?.crossOrigin)
+      .toBeNull();
+    expect(screen.container.querySelector("img")?.getAttribute("src")).toBe(
+      remoteSrc,
+    );
+  });
+
   test.each(["bottom", "top"] as const)(
     "gives an image without a label the full height with %s placement",
     async (labelPlacement) => {
