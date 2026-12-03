@@ -1,5 +1,5 @@
-import { getAssetURL } from "@features/library";
 import {
+  getAssetURL,
   loadTestImageAsset,
   makeBoardsDBUnreadable,
   resetBoardsDB,
