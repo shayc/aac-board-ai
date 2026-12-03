@@ -1,3 +1,4 @@
+import { getLanguageCode } from "@shared/language/locale";
 import type { PlaybackStep, SpeechStep } from "@shared/playback/playback-types";
 import type { SpeechText } from "@shared/speech/speech-synthesis";
 import type { MessagePart } from "../message/message";
@@ -25,7 +26,7 @@ export function planPlayback(
 
   for (const part of parts) {
     const language = part.language ?? defaultLanguage;
-    const text = getSpokenText(part);
+    const text = getSpokenText(part, language);
 
     if (part.kind === "tile" && part.soundSrc) {
       flushSpeech();
@@ -97,9 +98,13 @@ function buildSpeechStep(
   };
 }
 
-function getSpokenText(part: MessagePart): string {
+// Keep Safari from speaking "I" as "Capital I".
+function getSpokenText(part: MessagePart, language: string): string {
   const raw =
     part.kind === "tile" ? (part.vocalization ?? part.label) : part.label;
+  const text = raw.trim().replace(/\s+/g, " ");
 
-  return raw.trim().replace(/\s+/g, " ");
+  return text.length === 1 && getLanguageCode(language) === "en"
+    ? text.toLowerCase()
+    : text;
 }

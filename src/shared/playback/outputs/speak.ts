@@ -1,11 +1,8 @@
-import { getLanguageCode } from "@shared/language/locale";
 import {
   getSpeechSynthesis,
   type SpeechParameters,
   type SpeechText,
 } from "@shared/speech/speech-synthesis";
-
-const LONE_UPPERCASE_LETTER = /(^|\s)(\p{Lu})(?=\s|$)/gu;
 
 interface SpeakOptions {
   signal?: AbortSignal;
@@ -73,7 +70,7 @@ function buildUtterance(
   { text, language }: SpeechText,
   { voice, rate, pitch, volume }: SpeechParameters,
 ): SpeechSynthesisUtterance {
-  const utterance = new SpeechSynthesisUtterance(toSpokenText(text, language));
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = language;
   utterance.voice = voice;
   utterance.rate = rate;
@@ -81,17 +78,4 @@ function buildUtterance(
   utterance.volume = volume;
 
   return utterance;
-}
-
-// Keep Safari from speaking "I" as "Capital I".
-function toSpokenText(text: string, language: string): string {
-  if (getLanguageCode(language) !== "en") {
-    return text;
-  }
-
-  return text.replace(
-    LONE_UPPERCASE_LETTER,
-    (_match, before: string, letter: string) =>
-      `${before}${letter.toLowerCase()}`,
-  );
 }
