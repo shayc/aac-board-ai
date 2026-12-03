@@ -40,7 +40,7 @@ export function tileColorStyle({
 export function tileSx(theme: Theme) {
   const background = tileBackground(theme);
   const borderColor = dim("var(--tile-border-color, transparent)");
-  const labelFontSize = `clamp(${theme.typography.body1.fontSize}, 12cqmin, ${theme.typography.h6.fontSize})`;
+  const labelFontSize = `clamp(${theme.typography.body2.fontSize}, 12cqmin, ${theme.typography.h6.fontSize})`;
 
   return {
     [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize,
@@ -51,7 +51,8 @@ export function tileSx(theme: Theme) {
     justifyContent: "stretch",
     width: "100%",
     height: "100%",
-    p: 1,
+    py: 1,
+    px: 0.5,
     overflow: "hidden",
     color: `contrast-color(${background})`,
     backgroundColor: background,
