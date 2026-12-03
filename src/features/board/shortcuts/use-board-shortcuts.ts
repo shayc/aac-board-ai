@@ -1,6 +1,6 @@
 import { assertNever } from "@shared/utils/assert-never";
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { isCovered, isTextEntry } from "../key-guards";
+import { isCovered, isFormFieldTarget } from "../key-guards";
 import type { UseMessageReturn } from "../message/use-message";
 import type { UseBoardPlaybackReturn } from "../playback/use-board-playback";
 import { resolveBoardShortcut } from "./resolve-board-shortcut";
@@ -22,7 +22,7 @@ export function useBoardShortcuts({
       !scope ||
       event.defaultPrevented ||
       isCovered(scope) ||
-      isTextEntry(event)
+      isFormFieldTarget(event)
     ) {
       return;
     }

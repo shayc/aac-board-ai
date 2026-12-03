@@ -192,10 +192,7 @@ describe("board keyboard shortcuts", () => {
     await screen.getByRole("button", { name: "hello" }).click();
     await screen.getByRole("button", { name: "world" }).click();
 
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-    expect(document.activeElement).toBe(document.body);
+    blurActiveElement();
 
     await userEvent.keyboard("{Backspace}");
 
@@ -205,6 +202,53 @@ describe("board keyboard shortcuts", () => {
     await vi.waitFor(() => {
       expect(speech.spokenTexts()).toEqual(["hello"]);
     });
+  });
+
+  test("⌘+Enter with focus on body plays the message", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    await screen.getByRole("button", { name: "world" }).click();
+
+    speech.speak.mockClear();
+    blurActiveElement();
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+
+    await vi.waitFor(() => {
+      expect(speech.spokenTexts()).toEqual(["hello world"]);
+    });
+  });
+
+  test("Escape with focus on body stops playback in progress", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    preventSpeechEnd(speech.speak);
+
+    await screen.getByRole("button", { name: "Speak message" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "Stop speaking" }))
+      .toBeVisible();
+
+    blurActiveElement();
+    await userEvent.keyboard("{Escape}");
+
+    await expect
+      .element(screen.getByRole("button", { name: "Speak message" }))
+      .toBeVisible();
+  });
+
+  test("holding Enter on a control outside the board keeps repeating it", async () => {
+    const handleClick = vi.fn();
+    const screen = await render(
+      <>
+        {communicationBoardTree(TWO_BUTTON_BOARD)}
+        <button onClick={handleClick}>Next page</button>
+      </>,
+    );
+
+    screen.getByRole("button", { name: "Next page" }).element().focus();
+    await userEvent.keyboard("{Enter>4/}");
+
+    expect(handleClick.mock.calls.length).toBeGreaterThan(1);
   });
 
   test("Backspace typed in a text field leaves the message alone", async () => {
@@ -269,3 +313,11 @@ describe("board keyboard shortcuts", () => {
     });
   });
 });
+
+function blurActiveElement(): void {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+
+  expect(document.activeElement).toBe(document.body);
+}

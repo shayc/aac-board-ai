@@ -2,7 +2,7 @@ export function isCovered(element: HTMLElement): boolean {
   return element.closest("[aria-hidden='true'], [inert]") !== null;
 }
 
-export function isTextEntry(event: KeyboardEvent): boolean {
+export function isFormFieldTarget(event: KeyboardEvent): boolean {
   const { target } = event;
 
   return (

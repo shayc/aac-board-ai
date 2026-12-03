@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { isCovered, isTextEntry } from "../key-guards";
+import { isCovered, isFormFieldTarget } from "../key-guards";
 
 export function useSwitchKeys<Action>(
   scopeRef: RefObject<HTMLElement | null>,
@@ -16,7 +16,7 @@ export function useSwitchKeys<Action>(
       }
 
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
-      if (hasModifier || isTextEntry(event)) {
+      if (hasModifier || isFormFieldTarget(event)) {
         return undefined;
       }
 
