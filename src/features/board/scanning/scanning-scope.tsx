@@ -46,8 +46,6 @@ function scopeSx(theme: Theme) {
     [`&& ${OUTLINED_SELECTOR}`]: {
       outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
-      // Selecting the exit step leaves the group, so it must not look like
-      // the group step, which enters it.
       [`&:is(${SCAN_EXIT_STEP_SELECTOR}, ${SCAN_EXIT_STEP_SELECTOR} *)`]: {
         outlineStyle: "dashed",
       },
