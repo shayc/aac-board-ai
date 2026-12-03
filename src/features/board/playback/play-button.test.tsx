@@ -42,6 +42,7 @@ async function measureDisabledGlyphContrasts(mode: ColorMode) {
           <PlayButton
             disabled
             isPlaying={false}
+            shape="round"
             shortcutLabels={SHORTCUT_LABELS}
             {...createHandlers()}
           />
@@ -78,6 +79,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
+        shape="round"
         {...handlers}
       />,
     );
@@ -92,7 +94,12 @@ describe("PlayButton", () => {
     const handlers = createHandlers();
 
     const screen = await renderWithProviders(
-      <PlayButton shortcutLabels={SHORTCUT_LABELS} isPlaying {...handlers} />,
+      <PlayButton
+        shortcutLabels={SHORTCUT_LABELS}
+        isPlaying
+        shape="round"
+        {...handlers}
+      />,
     );
 
     await screen.getByRole("button", { name: "Stop speaking" }).click();
@@ -107,6 +114,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
+        shape="round"
         {...handlers}
       />,
     );
@@ -119,6 +127,7 @@ describe("PlayButton", () => {
         shortcutLabels={SHORTCUT_LABELS}
         disabled
         isPlaying={false}
+        shape="round"
         {...handlers}
       />,
     );
@@ -136,6 +145,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
+        shape="round"
         {...createHandlers()}
       />,
     );

@@ -20,7 +20,7 @@ import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels
 interface PlayButtonProps {
   disabled?: boolean;
   isPlaying: boolean;
-  shape?: BoardControlShape;
+  shape: BoardControlShape;
   shortcutLabels: Pick<BoardShortcutLabels, "play" | "stop">;
   onPlay: () => void;
   onStop: () => void;
@@ -29,7 +29,7 @@ interface PlayButtonProps {
 export function PlayButton({
   disabled = false,
   isPlaying,
-  shape = "round",
+  shape,
   shortcutLabels,
   onPlay,
   onStop,

@@ -43,7 +43,7 @@ export function SuggestionBar({
     <Stack
       direction="row"
       sx={{
-        flex: "1",
+        flex: 1,
         alignItems: "center",
         minWidth: 0,
         minHeight: 48,

@@ -1,4 +1,3 @@
-import { useCommunicationLanguage } from "@shared/language/language-store";
 import { getLanguageCode } from "@shared/language/locale";
 import {
   createExternalStore,
@@ -126,9 +125,8 @@ export function getSpeechParameters(language: string): SpeechParameters {
   };
 }
 
-export function useSpeechVoice(): SpeechSynthesisVoice | null {
+export function useSpeechVoice(language: string): SpeechSynthesisVoice | null {
   const voicesByLanguage = useVoicesByLanguage();
-  const { language } = useCommunicationLanguage();
   const { voiceURIs } = useSpeechPreferences();
 
   return resolveVoice(voicesByLanguage, language, voiceURIs[language]);

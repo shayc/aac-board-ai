@@ -1,10 +1,12 @@
 import { BOARD_ROUTE_PATTERN, boardPath } from "@features/library";
-import { useMatch, useNavigate } from "react-router";
+import { type NavigateOptions, useMatch, useNavigate } from "react-router";
 
 interface UseBoardRouteReturn {
-  boardSetId: string | undefined;
   boardId: string | undefined;
-  goToBoard: (targetBoardId: string) => void;
+  goToBoard: (
+    targetBoardId: string,
+    options?: Pick<NavigateOptions, "replace">,
+  ) => void;
 }
 
 export function useBoardRoute(): UseBoardRouteReturn {
@@ -12,13 +14,16 @@ export function useBoardRoute(): UseBoardRouteReturn {
   const match = useMatch(BOARD_ROUTE_PATTERN);
   const { boardSetId, boardId } = match?.params ?? {};
 
-  function goToBoard(targetBoardId: string) {
+  function goToBoard(
+    targetBoardId: string,
+    options?: Pick<NavigateOptions, "replace">,
+  ) {
     if (!boardSetId || !targetBoardId || targetBoardId === boardId) {
       return;
     }
 
-    void navigate(boardPath({ boardSetId, boardId: targetBoardId }));
+    void navigate(boardPath({ boardSetId, boardId: targetBoardId }), options);
   }
 
-  return { boardSetId, boardId, goToBoard };
+  return { boardId, goToBoard };
 }
