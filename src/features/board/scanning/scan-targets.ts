@@ -16,7 +16,7 @@ export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is([${HIGHLIGHT_
 
 export const SCAN_HIGHLIGHTED_ROW_SELECTOR = `[${GROUP_ATTRIBUTE}='row'][${HIGHLIGHT_ATTRIBUTE}]`;
 
-export const SCAN_EXIT_STEP_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
+export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
 
 // The highlight is an outline, so it reaches past the edge of what it marks.
 // Whatever clips a scanned control, such as a scroll container, has to leave
