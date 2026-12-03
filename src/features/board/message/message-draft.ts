@@ -1,9 +1,7 @@
-import { type AssetKey, findAssetKey, getAssetURL } from "@features/library";
+import { type AssetKey, findAssetKey, readAssetURLs } from "@features/library";
 import { isRecord } from "@shared/utils/is-record";
 import { parseBoolean } from "@shared/utils/parse-boolean";
 import { parseOptionalString } from "@shared/utils/parse-optional-string";
-import { reportErrorsTogether } from "@shared/utils/report-errors-together";
-import { settleAll } from "@shared/utils/settle-all";
 import {
   EMPTY_MESSAGE,
   type Message,
@@ -55,7 +53,11 @@ export async function restoreMessageDraft(): Promise<Message> {
     return EMPTY_MESSAGE;
   }
 
-  const assetURLByKey = await readAssetURLs(savedParts);
+  // Keyed by each part's own key object, which restorePart looks up again.
+  const assetURLByKey = await readAssetURLs(
+    savedParts.flatMap(assetKeysOf),
+    "Failed to read stored assets of the message draft",
+  );
   const parts = savedParts.map((part) => restorePart(part, assetURLByKey));
 
   return {
@@ -151,27 +153,6 @@ function parseAssetKey(value: unknown): AssetKey | undefined {
   }
 
   return { boardSetId: value.boardSetId, path: value.path };
-}
-
-// A part keeps its words without a picture or sound that can't be read. The
-// map is keyed by each part's own key object, which restorePart looks up again.
-async function readAssetURLs(
-  parts: readonly SavedPart[],
-): Promise<Map<AssetKey, string | undefined>> {
-  const { values: assetURLEntries, errors } = await settleAll(
-    parts
-      .flatMap(assetKeysOf)
-      .map(
-        async (key) =>
-          [key, await getAssetURL(key.boardSetId, key.path)] as const,
-      ),
-  );
-  reportErrorsTogether(
-    errors,
-    "Failed to read stored assets of the message draft",
-  );
-
-  return new Map(assetURLEntries);
 }
 
 function assetKeysOf(part: SavedPart): AssetKey[] {

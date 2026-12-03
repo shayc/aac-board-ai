@@ -1,8 +1,14 @@
 import { assertDefined } from "@shared/testing/assert-defined";
-import { beforeEach, describe, expect, test } from "vitest";
+import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { addBoardSet, deleteBoardSet } from "../board-sets/board-sets-store";
-import { makeAssetInput, makeBoardSetInput, resetBoardsDB } from "../testing";
-import { findAssetKey, getAssetURL } from "./asset-urls";
+import {
+  makeAssetInput,
+  makeBoardsDBUnreadable,
+  makeBoardSetInput,
+  resetBoardsDB,
+} from "../testing";
+import { findAssetKey, getAssetURL, readAssetURLs } from "./asset-urls";
 
 const SET_ID = "asset-url-set";
 const ASSET_PATH = "notes/hello.txt";
@@ -90,6 +96,47 @@ describe("asset URLs", () => {
 
     expect(findAssetKey(url)).toEqual({ boardSetId: SET_ID, path: ASSET_PATH });
     expect(findAssetKey("https://example.com/hello.txt")).toBeUndefined();
+  });
+
+  test("reads the URL of each asset by its key, leaving missing ones out", async () => {
+    await seedAsset("hello");
+    const stored = { boardSetId: SET_ID, path: ASSET_PATH };
+    const missing = { boardSetId: SET_ID, path: "missing.txt" };
+
+    const urlByKey = await readAssetURLs([stored, missing], "Failed");
+
+    expect(urlByKey.get(stored)).toBe(await requireAssetURL(SET_ID));
+    expect(urlByKey.has(missing)).toBe(true);
+    expect(urlByKey.get(missing)).toBeUndefined();
+  });
+
+  test("reports every failed read as one error and still resolves", async () => {
+    const reportedErrors = collectReportedErrors();
+    onTestFinished(await makeBoardsDBUnreadable());
+    const keys = [
+      { boardSetId: SET_ID, path: "first.png" },
+      { boardSetId: SET_ID, path: "second.png" },
+    ];
+
+    const urlByKey = await readAssetURLs(keys, "Failed to read assets");
+
+    expect([...urlByKey.values()]).toEqual([undefined, undefined]);
+    expect(reportedErrors).toHaveLength(1);
+    const [reported] = reportedErrors;
+    if (!(reported instanceof AggregateError)) {
+      throw new TypeError("Expected the failures as one AggregateError");
+    }
+    expect(reported.message).toMatch(/^Failed to read assets: /);
+    expect(reported.errors).toHaveLength(2);
+  });
+
+  test("reports nothing when every read succeeds", async () => {
+    const reportedErrors = collectReportedErrors();
+    await seedAsset("hello");
+
+    await readAssetURLs([{ boardSetId: SET_ID, path: ASSET_PATH }], "Failed");
+
+    expect(reportedErrors).toEqual([]);
   });
 
   test("forgets the assets of a deleted board set", async () => {

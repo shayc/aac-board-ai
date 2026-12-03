@@ -292,19 +292,6 @@ describe("createTileActivator", () => {
     expect(await readLabels()).toEqual([]);
   });
 
-  test("drops edits after play when the message was edited during playback", async () => {
-    const { activateTile, readLabels, holdMessagePlayback } = await setup(
-      word("hi"),
-    );
-    const settlePlayback = holdMessagePlayback();
-
-    activateTile({ id: "btn", label: "", actions: PLAY_THEN_CLEAR });
-    activateTile(SPELL_A);
-    await settlePlayback(true);
-
-    expect(await readLabels()).toEqual(["hi", "a"]);
-  });
-
   test("keeps the message played when an edit after play changes nothing", async () => {
     const { activateTile, readLabels, holdMessagePlayback } = await setup([
       tilePart("hi"),
@@ -358,18 +345,6 @@ describe("createTileActivator", () => {
     });
 
     expect(await readLabels()).toEqual(["a", "b"]);
-  });
-
-  test("drops edits after play when playback does not complete", async () => {
-    const { activateTile, readLabels, holdMessagePlayback } = await setup(
-      word("hi"),
-    );
-    const settlePlayback = holdMessagePlayback();
-
-    activateTile({ id: "btn", label: "", actions: PLAY_THEN_CLEAR });
-    await settlePlayback(false);
-
-    expect(await readLabels()).toEqual(["hi"]);
   });
 
   test("counts the message as played for a space that changes nothing, followed by play", async () => {

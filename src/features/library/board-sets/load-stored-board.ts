@@ -1,10 +1,8 @@
-import { reportErrorsTogether } from "@shared/utils/report-errors-together";
-import { settleAll } from "@shared/utils/settle-all";
 import type { OBFBoard } from "@shayc/open-board-format";
 import type { Board, BoardKey } from "../board-types";
 import { collectMediaPaths } from "../obf/collect-media-paths";
 import { obfToBoard } from "../obf/obf-to-board";
-import { getAssetURL } from "../storage/asset-urls";
+import { readAssetURLs } from "../storage/asset-urls";
 import { getBoardRecord, listBoardIds } from "../storage/board-content-storage";
 
 export class BoardNotFoundError extends Error {
@@ -22,7 +20,7 @@ export async function loadStoredBoard(
   signal?.throwIfAborted();
 
   const [assetURLByPath, storedBoardIds] = await Promise.all([
-    readAssetURLs(key.boardSetId, obfBoard),
+    readAssetURLByPath(key.boardSetId, obfBoard),
     listBoardIds(key.boardSetId),
   ]);
   signal?.throwIfAborted();
@@ -42,25 +40,18 @@ async function readOBFBoard(key: BoardKey): Promise<OBFBoard> {
   return record.obf;
 }
 
-async function readAssetURLs(
+async function readAssetURLByPath(
   boardSetId: string,
   obfBoard: OBFBoard,
 ): Promise<Map<string, string>> {
-  // A board missing a picture or sound is still usable; don't fail the load.
-  const { values: assetURLEntries, errors } = await settleAll(
-    Array.from(
-      collectMediaPaths([obfBoard]),
-      async (path) => [path, await getAssetURL(boardSetId, path)] as const,
-    ),
-  );
-  reportErrorsTogether(
-    errors,
+  const urlByKey = await readAssetURLs(
+    Array.from(collectMediaPaths([obfBoard]), (path) => ({ boardSetId, path })),
     `Failed to read stored assets of board set ${boardSetId}`,
   );
 
   const assetURLByPath = new Map<string, string>();
 
-  for (const [path, url] of assetURLEntries) {
+  for (const [{ path }, url] of urlByKey) {
     if (url) {
       assetURLByPath.set(path, url);
     }

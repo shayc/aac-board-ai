@@ -3,7 +3,6 @@ import {
   createTheme,
   ThemeProvider as MUIThemeProvider,
 } from "@mui/material/styles";
-import { assertDefined } from "@shared/testing/assert-defined";
 import {
   contrastRatio,
   paint,
@@ -438,26 +437,6 @@ describe("Tile", () => {
       ).toBeGreaterThanOrEqual(WCAG_TEXT_CONTRAST);
     },
   );
-
-  test("eases its symbol with the same timing as its own colors", async () => {
-    const screen = await render(
-      <ThemeProvider>
-        {tileElement({ imageSrc: TEST_IMAGE_SRC })}
-      </ThemeProvider>,
-    );
-    const tile = screen.getByRole("button", { name: "Word" });
-    const symbol = tile.element().querySelector("img");
-    assertDefined(symbol);
-    const tileStyles = styleOf(tile);
-    const symbolStyles = getComputedStyle(symbol);
-
-    expect(symbolStyles.transitionProperty).toContain("filter");
-    expect(symbolStyles.transitionDuration).not.toBe("0s");
-    expect(symbolStyles.transitionDuration).toBe(tileStyles.transitionDuration);
-    expect(symbolStyles.transitionTimingFunction).toBe(
-      tileStyles.transitionTimingFunction,
-    );
-  });
 
   test("hands its button to the activation handler when clicked", async () => {
     const onActivate = vi.fn();

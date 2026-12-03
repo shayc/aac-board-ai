@@ -70,29 +70,18 @@ accessibility, offline reliability, or privacy for elegance.
 
 ### Layout & Control Flow
 
-- Order a file as imports → module constants → types and props → the main export → private helpers in the order they are called, each with its own types directly above it. Store modules (`*-preferences-store`, `speech-store`, `board-sets-store`, `board-set-downloads`) keep helpers above the exports that use them.
-- Group related statements into paragraphs separated by single blank lines.
-- Keep a guard (or a test's `assertDefined`) directly under the value it tests. Put a blank line before a `return` or `continue` that follows other statements, between an accumulator and the loop that fills it, and between a test's act and assert steps.
-- Separate sibling JSX elements that each span several lines with a blank line.
-- In a component or hook, call hooks first, then derive values; a value that feeds a later hook stays with that hook. A hook's return type and returned object list members in the order they are defined.
+- Order a file as imports → module constants → types → the main export → private helpers in the order they are called.
 - Use early returns and guard clauses; keep the happy path at the left margin.
-- Extract dense conditionals and nested ternaries into named locals or helper functions.
+- Extract dense conditionals, nested ternaries, complex conditional JSX and nested mapping loops into named locals, helpers or sub-components.
 - End a `switch` over a union with a `default` that calls `assertNever`, so a new member fails the build.
-- Extract complex conditional JSX and nested mapping loops into sub-components.
-- Order JSX props and `sx` properties the way the nearest component does; `sx` goes last.
 
 ### Naming
 
 - Folders under `src/` are kebab-case.
-- Avoid vague filler words (`data`, `info`, `manager`) when a precise domain name is available, and avoid cryptic abbreviations (`usr`, `amt`) — standard loop counters excepted.
-- Collections are plural nouns; booleans pose a true/false question (`isFeatureEnabled`), except props that mirror a native or MUI prop (`open`, `disabled`); functions start with verbs, except conversions and pure value builders that read better as nouns (`obfToBoard`, `rootBoardPath`, `tileSx`); React components use descriptive PascalCase nouns.
-- Use one word for one idea: helpers that do the same job share a verb (`readAssetURLs`), and sibling components name the same choice with the same prop and values (`shape="pill"`).
-- `create` makes something that holds state or a new identity (`createExternalStore`, `createTilePart`); `build` assembles a value from its inputs (`buildSpeechStep`). Neither names a write to storage (`addBoardSet`).
-- Follow React's naming: inside a component a handler is `handle` + the event it answers (`handleClose`), and the prop that receives one is `on` + the event (`onClose`). A component's props type is `XProps`; a hook's options and return types are `UseXOptions` and `UseXReturn`.
-- Module constants that never change are `UPPER_SNAKE_CASE`, tables included (`UNDO_LIMIT`, `ROUTE_ERROR_CODES`). Values made by a call, and objects passed whole to JSX or a library (props, `sx`, routes, theme options), stay camelCase (`languageStore`, `scanRowProps`, `appRoutes`).
-- Don't keep variables in one scope that differ by a single character (`item` vs `items`), and rename property stuttering (`suggestions.suggestions` → `suggestions.phrases`).
-- Drop redundant parent prefixes in narrow scopes (inside a `User` type: `name`, not `userName`).
-- Write acronyms in uppercase (`boardURL`, `getUILocale`, `flipForLTR`) except at the start of a camelCase name (`url`, `uiLocale`) or where a library or platform API spells them otherwise (`CssBaseline`). `Id` is an abbreviation, not an acronym (`boardSetId`).
+- Prefer precise domain names over filler words (`data`, `info`, `manager`) and cryptic abbreviations (`usr`, `amt`).
+- Collections are plural nouns; booleans pose a true/false question (`isFeatureEnabled`), except props that mirror a native or MUI prop (`open`, `disabled`).
+- Follow React's naming: a handler is `handle` + the event (`handleClose`), the prop that receives one is `on` + the event (`onClose`), and a component's props type is `XProps`.
+- Write acronyms in uppercase (`boardURL`) except at the start of a camelCase name (`url`).
 
 ### Abstraction & Data Flow
 
