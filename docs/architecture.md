@@ -329,9 +329,8 @@ is built:
   only from hosts that send CORS headers, because a response the service worker
   can't read may be an error; images from other hosts need the network. Cached
   images may be evicted under storage pressure. Third-party audio remains
-  network-dependent
-  because the current cache strategy cannot reliably serve range requests using
-  opaque cross-origin responses.
+  network-dependent because the current cache strategy cannot reliably serve
+  range requests using opaque cross-origin responses.
 
 ## Glossary
 
