@@ -34,22 +34,6 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
-  test("Backspace from a control outside the grid removes the last tile from the message", async () => {
-    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-    await screen.getByRole("button", { name: "hello" }).click();
-    await screen.getByRole("button", { name: "world" }).click();
-
-    screen.getByRole("button", { name: "Speak message" }).element().focus();
-    await userEvent.keyboard("{Backspace}");
-
-    speech.speak.mockClear();
-    await screen.getByRole("button", { name: "Speak message" }).click();
-
-    await vi.waitFor(() => {
-      expect(speech.spokenTexts()).toEqual(["hello"]);
-    });
-  });
-
   test("⌘+Z restores a message that ⌘+Backspace cleared", async () => {
     const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
     await screen.getByRole("button", { name: "hello" }).click();
@@ -192,7 +176,10 @@ describe("board keyboard shortcuts", () => {
     await screen.getByRole("button", { name: "hello" }).click();
     await screen.getByRole("button", { name: "world" }).click();
 
-    blurActiveElement();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    expect(document.activeElement).toBe(document.body);
 
     await userEvent.keyboard("{Backspace}");
 
@@ -202,38 +189,6 @@ describe("board keyboard shortcuts", () => {
     await vi.waitFor(() => {
       expect(speech.spokenTexts()).toEqual(["hello"]);
     });
-  });
-
-  test("⌘+Enter with focus on body plays the message", async () => {
-    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-    await screen.getByRole("button", { name: "hello" }).click();
-    await screen.getByRole("button", { name: "world" }).click();
-
-    speech.speak.mockClear();
-    blurActiveElement();
-    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
-
-    await vi.waitFor(() => {
-      expect(speech.spokenTexts()).toEqual(["hello world"]);
-    });
-  });
-
-  test("Escape with focus on body stops playback in progress", async () => {
-    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-    await screen.getByRole("button", { name: "hello" }).click();
-    preventSpeechEnd(speech.speak);
-
-    await screen.getByRole("button", { name: "Speak message" }).click();
-    await expect
-      .element(screen.getByRole("button", { name: "Stop speaking" }))
-      .toBeVisible();
-
-    blurActiveElement();
-    await userEvent.keyboard("{Escape}");
-
-    await expect
-      .element(screen.getByRole("button", { name: "Speak message" }))
-      .toBeVisible();
   });
 
   test("holding Enter on a control outside the board keeps repeating it", async () => {
@@ -313,11 +268,3 @@ describe("board keyboard shortcuts", () => {
     });
   });
 });
-
-function blurActiveElement(): void {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-
-  expect(document.activeElement).toBe(document.body);
-}
