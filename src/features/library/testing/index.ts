@@ -19,3 +19,4 @@ export {
   SAMPLE_OBZ_URL,
 } from "./fixtures";
 export { obfToBoard } from "../obf/obf-to-board";
+export { getAssetURL } from "../storage/asset-urls";

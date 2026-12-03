@@ -21,7 +21,7 @@ export {
 export { useBoardFileDrop } from "./import/use-board-file-drop";
 export { useLaunchHandler } from "./import/use-launch-handler";
 export { BoardSetLibrary } from "./panel/board-set-library";
-export { findAssetKey, getAssetURL } from "./storage/asset-urls";
+export { findAssetKey, readAssetURLs } from "./storage/asset-urls";
 export {
   getBoardSetRecord,
   listBoardSetRecords,

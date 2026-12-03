@@ -54,6 +54,46 @@ function ensureAssetURL(
   return url;
 }
 
+/**
+ * Never rejects: a board or message stays usable without a picture or sound
+ * that can't be read, so those keys map to undefined. The failures are
+ * reported as one error, because one fault that fails every read would
+ * otherwise be reported once per asset.
+ */
+export async function readAssetURLs<Key extends AssetKey>(
+  keys: readonly Key[],
+  failureMessage: string,
+): Promise<Map<Key, string | undefined>> {
+  const results = await Promise.allSettled(
+    keys.map((key) => getAssetURL(key.boardSetId, key.path)),
+  );
+
+  const errors: unknown[] = [];
+
+  for (const result of results) {
+    if (result.status === "rejected") {
+      errors.push(result.reason);
+    }
+  }
+
+  const [firstError] = errors;
+  if (errors.length > 0) {
+    reportError(
+      new AggregateError(errors, `${failureMessage}: ${String(firstError)}`, {
+        cause: firstError,
+      }),
+    );
+  }
+
+  return new Map(
+    keys.map((key, index) => {
+      const result = results[index];
+
+      return [key, result?.status === "fulfilled" ? result.value : undefined];
+    }),
+  );
+}
+
 export function revokeAssetURLsExcept(boardSetIds: ReadonlySet<string>): void {
   for (const [boardSetId, urlsByPath] of urlsByBoardSetId) {
     if (boardSetIds.has(boardSetId)) {

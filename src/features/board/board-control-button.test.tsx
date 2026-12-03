@@ -3,8 +3,9 @@ import {
   type ColorMode,
   renderInColorMode,
 } from "@shared/testing/render-in-color-mode";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import {
   BoardControlButton,
   type BoardControlShape,
@@ -75,6 +76,24 @@ describe("BoardControlButton", () => {
     await expect
       .element(button)
       .toHaveClass("custom-control", buttonClasses.disabled);
+  });
+
+  test("stays focusable but inert while disabled", async () => {
+    const onClick = vi.fn();
+    const screen = await render(
+      <BoardControlButton disabled onClick={onClick}>
+        Go home
+      </BoardControlButton>,
+    );
+    const button = screen.getByRole("button", { name: "Go home" });
+
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
+
+    await userEvent.tab();
+    await expect.element(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 
