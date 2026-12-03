@@ -1,3 +1,5 @@
+import type { BoardPlaybackStatus } from "../playback/use-board-playback";
+
 type BoardShortcutAction = "backspace" | "clear" | "undo" | "play" | "stop";
 
 /**
@@ -22,11 +24,11 @@ export interface BoardShortcutKeyEvent {
 
 export function resolveBoardShortcut(
   event: BoardShortcutKeyEvent,
-  isMessagePlaying: boolean,
+  playbackStatus: BoardPlaybackStatus,
 ): BoardShortcutAction | null {
   if (event.metaKey || event.ctrlKey) {
     if (event.key === "Enter") {
-      return isMessagePlaying ? null : "play";
+      return playbackStatus === "message" ? null : "play";
     }
 
     if (event.key === "Backspace") {
@@ -41,7 +43,7 @@ export function resolveBoardShortcut(
   }
 
   if (event.key === "Escape") {
-    return isMessagePlaying ? "stop" : null;
+    return playbackStatus === "idle" ? null : "stop";
   }
 
   if (event.key === "Backspace") {

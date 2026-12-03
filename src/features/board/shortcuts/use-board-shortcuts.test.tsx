@@ -114,4 +114,73 @@ describe("board keyboard shortcuts", () => {
       .element(screen.getByRole("button", { name: "Speak message" }))
       .toBeVisible();
   });
+
+  test("Escape stops a tile that is speaking", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    preventSpeechEnd(speech.speak);
+
+    screen.getByRole("button", { name: "hello" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(speech.spokenTexts()).toEqual(["hello"]);
+    speech.cancel.mockClear();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(speech.cancel).toHaveBeenCalledOnce();
+  });
+
+  test("Escape stops nothing while the board is silent", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "Speak message" }))
+      .toBeEnabled();
+    speech.cancel.mockClear();
+
+    screen.getByRole("button", { name: "world" }).element().focus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(speech.cancel).not.toHaveBeenCalled();
+  });
+
+  test("⌘+Enter plays the message over a tile that is speaking", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    preventSpeechEnd(speech.speak);
+
+    screen.getByRole("button", { name: "world" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+
+    await vi.waitFor(() => {
+      expect(speech.spokenTexts().at(-1)).toBe("hello world");
+    });
+  });
+
+  test("holding Enter on a tile adds it to the message once", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+
+    screen.getByRole("button", { name: "hello" }).element().focus();
+    await userEvent.keyboard("{Enter>4/}");
+
+    await expect.element(screen.getByRole("listitem")).toHaveLength(1);
+    expect(speech.spokenTexts()).toEqual(["hello"]);
+  });
+
+  test("holding Enter on play speaks the message without stopping it", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    preventSpeechEnd(speech.speak);
+    speech.speak.mockClear();
+    speech.cancel.mockClear();
+
+    screen.getByRole("button", { name: "Speak message" }).element().focus();
+    await userEvent.keyboard("{Enter>4/}");
+
+    await expect
+      .element(screen.getByRole("button", { name: "Stop speaking" }))
+      .toBeVisible();
+    expect(speech.speak).toHaveBeenCalledOnce();
+    expect(speech.cancel).not.toHaveBeenCalled();
+  });
 });
