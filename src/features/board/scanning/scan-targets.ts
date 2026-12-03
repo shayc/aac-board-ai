@@ -1,4 +1,4 @@
-import type { ScanGroup } from "./scan-sequence";
+import type { ScanGroup, ScanPosition } from "./scan-sequence";
 
 const GROUP_ATTRIBUTE = "data-scan-group";
 const HIGHLIGHT_ATTRIBUTE = "data-scan-highlighted";
@@ -15,6 +15,8 @@ export const scanRowProps = { [GROUP_ATTRIBUTE]: "row" } as const;
 export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is([${HIGHLIGHT_ATTRIBUTE}], [${HIGHLIGHT_ATTRIBUTE}] *)`;
 
 export const SCAN_HIGHLIGHTED_ROW_SELECTOR = `[${GROUP_ATTRIBUTE}='row'][${HIGHLIGHT_ATTRIBUTE}]`;
+
+export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
 
 // The highlight is an outline, so it reaches past the edge of what it marks.
 // Whatever clips a scanned control, such as a scroll container, has to leave
@@ -49,8 +51,11 @@ export function isScanningScopeCovered(scope: HTMLElement): boolean {
   return scope.closest("[aria-hidden='true'], [inert]") !== null;
 }
 
-export function highlightScanTarget(target: HTMLElement): () => void {
-  target.setAttribute(HIGHLIGHT_ATTRIBUTE, "");
+export function highlightScanTarget(
+  target: HTMLElement,
+  level: ScanPosition<HTMLElement>["level"],
+): () => void {
+  target.setAttribute(HIGHLIGHT_ATTRIBUTE, level);
 
   return () => target.removeAttribute(HIGHLIGHT_ATTRIBUTE);
 }

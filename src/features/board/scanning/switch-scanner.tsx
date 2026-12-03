@@ -104,7 +104,7 @@ export function SwitchScanner({
 
     const target =
       position.level === "items" ? position.item : position.container;
-    const removeHighlight = highlightScanTarget(target);
+    const removeHighlight = highlightScanTarget(target, position.level);
     scrollScanTargetIntoView(target);
 
     const observer = new MutationObserver(() => {

@@ -553,6 +553,39 @@ describe("switch scanning", () => {
       expect(speech.spokenTexts()).toEqual([]);
     });
 
+    test("outlines the exit step with dashes until it is selected", async () => {
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const row = screen.getByRole("row").first().element();
+      const rowOutlineStyle = () => getComputedStyle(row).outlineStyle;
+
+      await pressSwitch("Space");
+      await expect.poll(rowOutlineStyle).toBe("solid");
+
+      await pressSwitch("Enter");
+      await pressSwitch("Space");
+      await pressSwitch("Space");
+      await expect.poll(rowOutlineStyle).toBe("dashed");
+
+      await pressSwitch("Enter");
+      await expect.poll(rowOutlineStyle).toBe("solid");
+    });
+
+    test("outlines each button with dashes at the exit step of a group that is not a row", async () => {
+      const screen = await renderWithProviders(navigationGroupTree(true));
+      const back = screen.getByRole("button", { name: "back" }).element();
+      const home = screen.getByRole("button", { name: "home" }).element();
+
+      await pressSwitch("Space");
+      await pressSwitch("Enter");
+      await pressSwitch("Space");
+      await pressSwitch("Space");
+
+      await expect
+        .poll(() => getComputedStyle(back).outlineStyle)
+        .toBe("dashed");
+      expect(getComputedStyle(home).outlineStyle).toBe("dashed");
+    });
+
     test("keeps cycling through a row's tiles until the exit step is selected", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
