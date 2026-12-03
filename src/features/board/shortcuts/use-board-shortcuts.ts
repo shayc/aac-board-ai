@@ -75,8 +75,6 @@ export function useBoardShortcuts({
   }, []);
 }
 
-// A held Enter clicks the focused control on every key repeat, while Space
-// clicks once.
 function isHeldEnter(event: Pick<KeyboardEvent, "key" | "repeat">): boolean {
   return event.key === "Enter" && event.repeat;
 }
