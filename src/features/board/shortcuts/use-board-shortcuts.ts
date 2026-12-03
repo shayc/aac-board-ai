@@ -66,7 +66,6 @@ export function useBoardShortcuts({
   });
 
   useEffect(() => {
-    // On the document: focus leaves the board after reload, suggestions, or closing a drawer.
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
