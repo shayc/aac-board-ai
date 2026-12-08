@@ -4,7 +4,7 @@ import type {
   StringTranslations,
   TranslationsByLocale,
 } from "../board-types";
-import { nonBlankText } from "../non-blank-text";
+import { nonBlankText } from "../obf/obf-strings";
 import type { BoardSetRecord } from "../storage/board-set-storage";
 
 const DEFAULT_SOURCE_LANGUAGE = "en";

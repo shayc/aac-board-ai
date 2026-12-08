@@ -1,8 +1,7 @@
 import { normalizeLocale } from "@shared/language/locale";
 import type { OBFBoard, OBFButton, OBFMedia } from "@shayc/open-board-format";
 import type { Board, BoardAction, BoardButton } from "../board-types";
-import { nonBlankText } from "../non-blank-text";
-import { obfToTranslationsByLocale } from "./obf-strings";
+import { nonBlankText, obfToTranslationsByLocale } from "./obf-strings";
 
 export function obfToBoard(
   obfBoard: OBFBoard,

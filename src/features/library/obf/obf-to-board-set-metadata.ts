@@ -1,7 +1,7 @@
 import { normalizeLocale } from "@shared/language/locale";
 import { htmlToText } from "@shared/utils/html-to-text";
 import type { OBFBoard } from "@shayc/open-board-format";
-import { nonBlankText } from "../non-blank-text";
+import { nonBlankText } from "./obf-strings";
 
 export interface BoardSetMetadata {
   readonly name: string;
