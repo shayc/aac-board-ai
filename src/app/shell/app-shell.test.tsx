@@ -1,3 +1,4 @@
+import { dismissOnboarding } from "@app/onboarding/use-onboarding";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubVoices } from "@shared/testing/stub-speech";
@@ -18,15 +19,10 @@ function renderAppShell() {
   return renderWithProviders(<RouterProvider router={router} />);
 }
 
-async function renderAppShellPastOnboarding() {
-  const screen = await renderAppShell();
+function renderAppShellPastOnboarding() {
+  dismissOnboarding();
 
-  await screen.getByRole("button", { name: "Continue" }).click();
-  await expect
-    .element(screen.getByRole("dialog", { name: "Welcome to AAC Board AI" }))
-    .not.toBeInTheDocument();
-
-  return screen;
+  return renderAppShell();
 }
 
 describe("AppShell", () => {
@@ -47,7 +43,12 @@ describe("AppShell", () => {
   });
 
   test("has no accessibility violations past onboarding", async () => {
-    await renderAppShellPastOnboarding();
+    const screen = await renderAppShell();
+
+    await screen.getByRole("button", { name: "Continue" }).click();
+    await expect
+      .element(screen.getByRole("dialog", { name: "Welcome to AAC Board AI" }))
+      .not.toBeInTheDocument();
 
     await expectNoA11yViolations(document.body);
   });

@@ -17,6 +17,10 @@ export function useOnboarding(): UseOnboardingReturn {
 
   return {
     shouldShow: !hasSeen,
-    dismiss: () => onboardingStore.setState(true),
+    dismiss: dismissOnboarding,
   };
+}
+
+export function dismissOnboarding(): void {
+  onboardingStore.setState(true);
 }
