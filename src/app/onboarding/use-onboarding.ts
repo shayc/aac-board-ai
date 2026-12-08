@@ -12,10 +12,6 @@ interface UseOnboardingReturn {
   dismiss: () => void;
 }
 
-export function dismissOnboarding(): void {
-  onboardingStore.setState(true);
-}
-
 export function useOnboarding(): UseOnboardingReturn {
   const hasSeen = useExternalStore(onboardingStore);
 
@@ -23,4 +19,8 @@ export function useOnboarding(): UseOnboardingReturn {
     shouldShow: !hasSeen,
     dismiss: dismissOnboarding,
   };
+}
+
+export function dismissOnboarding(): void {
+  onboardingStore.setState(true);
 }
