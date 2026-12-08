@@ -125,4 +125,20 @@ describe("getSpeechParameters", () => {
 
     expect(getSpeechParameters("fr").voice).toBeNull();
   });
+
+  test("groups legacy iw-IL voices under Hebrew and skips blank or invalid voice tags", () => {
+    stubVoices([
+      { voiceURI: "android-he", name: "Hebrew", lang: "iw-IL" },
+      { voiceURI: "blank", name: "Blank", lang: "" },
+      { voiceURI: "invalid", name: "Invalid", lang: "not_valid!" },
+    ]);
+
+    expect(getSpeechParameters("he").voice?.voiceURI).toBe("android-he");
+    expect(getSpeechParameters("").voice).toBeNull();
+    expect(getSpeechParameters("not").voice).toBeNull();
+  });
+
+  test("falls back to the browser voice for inherited Object.prototype property names", () => {
+    expect(getSpeechParameters("constructor").voice).toBeNull();
+  });
 });

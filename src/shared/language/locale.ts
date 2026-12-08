@@ -3,10 +3,15 @@ export function normalizeLocale(locale: string): string {
   return parseLocale(locale)?.baseName ?? locale;
 }
 
-export function getLanguageCode(locale: string): string {
-  const [language = ""] = locale.split(/[_-]/, 1);
+export function parseLanguageCode(locale: string): string | undefined {
+  return parseLocale(locale)?.language;
+}
 
-  return language.toLowerCase();
+export function getLanguageCode(locale: string): string {
+  return (
+    parseLanguageCode(locale) ??
+    (locale.split(/[_-]/, 1)[0] ?? "").toLowerCase()
+  );
 }
 
 export function getRegionCode(locale: string): string | undefined {
@@ -17,22 +22,36 @@ export function getLikelyRegionCode(language: string): string | undefined {
   return parseLocale(language)?.maximize().region;
 }
 
-export function getNativeLanguageName(locale: string): string {
-  const language = getLanguageCode(locale);
+export function getLocaleName(locale: string, displayLocale: string): string {
+  const normalized = normalizeLocale(locale);
+  if (normalized === "") {
+    return locale;
+  }
 
   try {
     return (
-      new Intl.DisplayNames([language], { type: "language" }).of(language) ??
-      language
+      new Intl.DisplayNames([displayLocale], { type: "language" }).of(
+        normalized,
+      ) ?? normalized
     );
   } catch {
-    return language;
+    return normalized;
   }
+}
+
+export function getNativeLanguageName(locale: string): string {
+  const language = getLanguageCode(locale);
+
+  return getLocaleName(language, language);
 }
 
 function parseLocale(locale: string): Intl.Locale | undefined {
   try {
-    return new Intl.Locale(locale.replaceAll("_", "-"));
+    // WebKit leaves legacy language subtags (e.g. iw -> he) uncanonicalized on
+    // Intl.Locale.language unless canonicalized first.
+    const [canonical] = Intl.getCanonicalLocales(locale.replaceAll("_", "-"));
+
+    return canonical ? new Intl.Locale(canonical) : undefined;
   } catch {
     return undefined;
   }

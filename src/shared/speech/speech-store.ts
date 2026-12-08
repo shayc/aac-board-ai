@@ -1,4 +1,4 @@
-import { getLanguageCode } from "@shared/language/locale";
+import { parseLanguageCode } from "@shared/language/locale";
 import {
   createExternalStore,
   patchState,
@@ -66,7 +66,13 @@ export function parseSpeechPreferences(raw: unknown): SpeechPreferences {
 function groupVoicesByLanguage(
   voices: readonly SpeechSynthesisVoice[],
 ): VoicesByLanguage {
-  return Object.groupBy(voices, (voice) => getLanguageCode(voice.lang));
+  const groups = Object.groupBy(
+    voices,
+    (voice) => parseLanguageCode(voice.lang) ?? "",
+  );
+  delete groups[""];
+
+  return groups;
 }
 
 const synthesis = getSpeechSynthesis();
