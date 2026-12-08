@@ -23,6 +23,26 @@ const builtInAIRestriction: ImportPattern = {
     "Built-in AI is optional — only the board's suggestions and the library's translation may use it, so nothing else comes to depend on a model.",
 };
 
+const indexedDBGlobalRestriction = {
+  name: "indexedDB",
+  message:
+    "Storage owns all IndexedDB access — go through the library feature's storage module.",
+};
+
+const builtInAIGlobalRestrictions = [
+  "LanguageDetector",
+  "LanguageModel",
+  "Proofreader",
+  "Rewriter",
+  "Summarizer",
+  "Translator",
+  "Writer",
+].map((name) => ({
+  name,
+  message:
+    "Built-in AI is optional — go through @shayc/react-built-in-ai inside the board's suggestions or the library's translation.",
+}));
+
 const ownedPackageRestrictions = [indexedDBRestriction, builtInAIRestriction];
 
 const boardBoundary: ImportPattern = {
@@ -108,11 +128,8 @@ export default defineConfig({
     ],
     "no-restricted-globals": [
       "error",
-      {
-        name: "indexedDB",
-        message:
-          "Storage owns all IndexedDB access — go through the library feature's storage module.",
-      },
+      indexedDBGlobalRestriction,
+      ...builtInAIGlobalRestrictions,
     ],
     "no-restricted-imports": restrictImports(),
     // ARIA grids and MUI primitives intentionally express semantics without table-specific elements.
@@ -138,6 +155,12 @@ export default defineConfig({
       files: ["*.config.ts"],
       env: {
         browser: false,
+        node: true,
+      },
+    },
+    {
+      files: ["e2e/**/*.ts"],
+      env: {
         node: true,
       },
     },
@@ -227,7 +250,7 @@ export default defineConfig({
         "src/features/library/testing/db.ts",
       ],
       rules: {
-        "no-restricted-globals": "off",
+        "no-restricted-globals": ["error", ...builtInAIGlobalRestrictions],
         "no-restricted-imports": restrictImportsForOwnerOf(
           indexedDBRestriction,
           libraryBoundary,
