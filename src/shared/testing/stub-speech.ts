@@ -11,7 +11,12 @@ export function stubSpeech(): {
     .mockImplementation((utterance) => {
       queueMicrotask(() => endUtterance(utterance));
     });
-  const cancel = vi.spyOn(speechSynthesis, "cancel").mockReturnValue(undefined);
+  const cancel = vi.spyOn(speechSynthesis, "cancel").mockImplementation(() => {
+    const utterance = speak.mock.lastCall?.[0];
+    if (utterance) {
+      failUtterance(utterance, "canceled");
+    }
+  });
 
   function spokenTexts(): string[] {
     return speak.mock.calls.map(([utterance]) => utterance.text);
@@ -47,12 +52,12 @@ export function endUtterance(utterance: SpeechSynthesisUtterance): void {
   utterance.dispatchEvent(new SpeechSynthesisEvent("end", { utterance }));
 }
 
-export function failUtterance(utterance: SpeechSynthesisUtterance): void {
+export function failUtterance(
+  utterance: SpeechSynthesisUtterance,
+  error: SpeechSynthesisErrorCode = "synthesis-failed",
+): void {
   utterance.dispatchEvent(
-    new SpeechSynthesisErrorEvent("error", {
-      utterance,
-      error: "synthesis-failed",
-    }),
+    new SpeechSynthesisErrorEvent("error", { utterance, error }),
   );
 }
 
