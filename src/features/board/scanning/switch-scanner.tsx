@@ -1,6 +1,6 @@
+import { isCovered } from "@shared/ui/dom-guards";
 import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 import { flushSync } from "react-dom";
-import { isCovered } from "../key-guards";
 import {
   advanceScan,
   type ScanPosition,
