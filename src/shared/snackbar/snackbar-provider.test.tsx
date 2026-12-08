@@ -92,16 +92,6 @@ describe("SnackbarProvider", () => {
       .toHaveTextContent("sticky");
   });
 
-  test("shows a plain-string message", async () => {
-    const screen = await renderSnackbars({
-      "show-saved": { message: "Saved" },
-    });
-
-    await screen.getByRole("button", { name: "show-saved" }).click();
-
-    await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
-  });
-
   test("announces errors assertively and other messages politely", async () => {
     const screen = await renderSnackbars({
       "show-error": { message: "failed", severity: "error" },

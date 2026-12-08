@@ -32,7 +32,7 @@ export function resolveUILocale(language: string): Locale {
   return isLocale(language) ? language : baseLocale;
 }
 
-export function getCommunicationLanguage(): string {
+function getCommunicationLanguage(): string {
   return languageStore.getSnapshot();
 }
 

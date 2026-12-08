@@ -97,7 +97,6 @@ function DownloadButton({
         aria-disabled={isImporting}
         edge="end"
         onClick={isImporting ? undefined : handleClick}
-        sx={{ border: "none" }}
       >
         <DownloadButtonIcon phase={phase} />
       </IconButton>

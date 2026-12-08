@@ -1,4 +1,5 @@
 export function randomId(): string {
+  // crypto.randomUUID requires a secure context; fall back on plain LAN HTTP.
   if (typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }

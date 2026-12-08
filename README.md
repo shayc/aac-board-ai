@@ -80,7 +80,7 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 
-To run tests in Chromium and WebKit, install Playwright with `npx playwright install --with-deps`, then run `npm test`.
+To run tests in Chromium and WebKit, install Playwright with `npx playwright install --with-deps chromium webkit`, then run `npm test`.
 
 ## Release
 

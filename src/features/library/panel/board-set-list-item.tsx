@@ -51,7 +51,6 @@ export function BoardSetListItem({
             aria-expanded={isMenuOpen ? "true" : undefined}
             edge="end"
             onClick={(event) => onMenuOpen(event.currentTarget)}
-            sx={{ border: "none" }}
           >
             <MoreVertIcon />
           </IconButton>
