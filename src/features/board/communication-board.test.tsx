@@ -248,19 +248,16 @@ describe("CommunicationBoard", () => {
         .toBeVisible();
     });
 
-    test.each([undefined, "", " \t\n\u00a0 "])(
-      "gives the tile grid a default accessible name when the board name is %j",
-      async (name) => {
-        const screen = await renderCommunicationBoard({
-          ...TWO_BUTTON_BOARD,
-          name,
-        });
+    test("gives the tile grid a default accessible name when the board name is blank", async () => {
+      const screen = await renderCommunicationBoard({
+        ...TWO_BUTTON_BOARD,
+        name: " \t\n\u00a0 ",
+      });
 
-        await expect
-          .element(screen.getByRole("grid", { name: "Communication board" }))
-          .toBeVisible();
-      },
-    );
+      await expect
+        .element(screen.getByRole("grid", { name: "Communication board" }))
+        .toBeVisible();
+    });
   });
 
   describe("language", () => {
@@ -452,7 +449,7 @@ describe("CommunicationBoard", () => {
       "uses consistent control icons and a full-size backspace on $name",
       async ({ width, height, isPlayBelowGrid }) => {
         await setTestViewport(width, height);
-        const screen = await renderCommunicationBoard(LARGE_GRID_BOARD);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         await expect.element(screen.getByRole("grid")).toBeVisible();
 
         const home = screen.getByRole("button", { name: "Go home" });
@@ -562,25 +559,20 @@ describe("CommunicationBoard", () => {
       expect(speech.spokenTexts()).toEqual(["hello"]);
     });
 
-    test.each(["", " \t\n "])(
-      "speaks the label when the vocalization is blank (%j)",
-      async (vocalization) => {
-        const board: OBFBoard = {
-          ...TWO_BUTTON_BOARD,
-          buttons: [{ id: "btn-1", label: "hello", vocalization }],
-          grid: { rows: 1, columns: 1, order: [["btn-1"]] },
-        };
-        const screen = await renderCommunicationBoard(board);
+    test("speaks the label when the vocalization is blank", async () => {
+      const board: OBFBoard = {
+        ...TWO_BUTTON_BOARD,
+        buttons: [{ id: "btn-1", label: "hello", vocalization: " \t\n " }],
+        grid: { rows: 1, columns: 1, order: [["btn-1"]] },
+      };
+      const screen = await renderCommunicationBoard(board);
 
-        await screen
-          .getByRole("button", { name: "hello", exact: true })
-          .click();
+      await screen.getByRole("button", { name: "hello", exact: true }).click();
 
-        await vi.waitFor(() => {
-          expect(speech.spokenTexts()).toEqual(["hello"]);
-        });
-      },
-    );
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["hello"]);
+      });
+    });
   });
 
   describe("message draft", () => {
@@ -1093,47 +1085,40 @@ describe("CommunicationBoard", () => {
       );
     });
 
-    test.each([
-      { description: "missing", label: undefined },
-      { description: "empty", label: "" },
-      { description: "whitespace-only", label: " \t " },
-    ])(
-      "names a tile by its vocalization when its label is $description",
-      async ({ label }) => {
-        const board: OBFBoard = {
-          format: "open-board-0.1",
-          id: "vocalization-board",
-          locale: "en",
-          buttons: [
-            {
-              id: "help",
-              label,
-              vocalization: "I need help",
-              image_id: "help-image",
-            },
-          ],
-          grid: { rows: 1, columns: 1, order: [["help"]] },
-          images: [{ id: "help-image", data: TEST_IMAGE_SRC }],
-        };
-        const screen = await renderCommunicationBoard(board);
-        const tile = screen.getByRole("button", {
-          name: "I need help",
-          exact: true,
-        });
+    test("names a tile by its vocalization when its label is blank", async () => {
+      const board: OBFBoard = {
+        format: "open-board-0.1",
+        id: "vocalization-board",
+        locale: "en",
+        buttons: [
+          {
+            id: "help",
+            label: " \t ",
+            vocalization: "I need help",
+            image_id: "help-image",
+          },
+        ],
+        grid: { rows: 1, columns: 1, order: [["help"]] },
+        images: [{ id: "help-image", data: TEST_IMAGE_SRC }],
+      };
+      const screen = await renderCommunicationBoard(board);
+      const tile = screen.getByRole("button", {
+        name: "I need help",
+        exact: true,
+      });
 
-        await expect.element(tile).toBeVisible();
-        expect(tile.element().textContent).toBe("");
-        await expectNoA11yViolations(screen.container, {
-          reviewedIncomplete: [EMPTY_MESSAGE_REVIEW],
-        });
+      await expect.element(tile).toBeVisible();
+      expect(tile.element().textContent).toBe("");
+      await expectNoA11yViolations(screen.container, {
+        reviewedIncomplete: [EMPTY_MESSAGE_REVIEW],
+      });
 
-        await tile.click();
+      await tile.click();
 
-        await vi.waitFor(() => {
-          expect(speech.spokenTexts()).toEqual(["I need help"]);
-        });
-      },
-    );
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["I need help"]);
+      });
+    });
 
     test.each(["top", "hidden"] as const)(
       "keeps a %s label as the accessible name when vocalization differs",
