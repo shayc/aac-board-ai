@@ -126,7 +126,7 @@ describe("getSpeechParameters", () => {
     expect(getSpeechParameters("fr").voice).toBeNull();
   });
 
-  test("groups legacy iw-IL voices under Hebrew and skips untagged voices", () => {
+  test("groups legacy iw-IL voices under Hebrew and skips voices without a language", () => {
     stubVoices([
       { voiceURI: "android-he", name: "Hebrew", lang: "iw-IL" },
       { voiceURI: "untagged", name: "System", lang: "" },

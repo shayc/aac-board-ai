@@ -11,33 +11,35 @@ import { LoadingState } from "@shared/ui/loading-state";
 import { useId, useState } from "react";
 import {
   useLoaderData,
-  useLocation,
   useNavigate,
+  useSearchParams,
   useSubmit,
 } from "react-router";
 import type { rootIndexLoader } from "./root-index-route";
 
 export function BoardFileURLImportPage() {
   const { boardFileHost } = useLoaderData<typeof rootIndexLoader>();
-  const { search } = useLocation();
+  const [searchParams] = useSearchParams();
   const submit = useSubmit();
   const navigate = useNavigate();
   const t = useTranslate();
   const descriptionId = useId();
   // Hide the import buttons on the next render even if navigation is still idle.
-  const [answeredSearch, setAnsweredSearch] = useState<string | null>(null);
+  const [answeredURL, setAnsweredURL] = useState<string>();
 
-  if (answeredSearch === search) {
+  const boardFileURL = searchParams.get("board");
+  const hasAnswered = boardFileURL !== null && answeredURL === boardFileURL;
+  if (hasAnswered) {
     return <LoadingState />;
   }
 
   function handleCancel() {
-    setAnsweredSearch(search);
+    setAnsweredURL(boardFileURL ?? undefined);
     void navigate("/", { replace: true });
   }
 
   function handleConfirm() {
-    setAnsweredSearch(search);
+    setAnsweredURL(boardFileURL ?? undefined);
     // Replace the link's history entry so Back doesn't offer the import again.
     void submit(null, { method: "post", replace: true });
   }

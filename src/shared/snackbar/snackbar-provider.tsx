@@ -21,8 +21,8 @@ interface SnackbarEntry extends SnackbarOptions {
 }
 
 interface SnackbarState {
-  pending: SnackbarEntry | undefined;
   current: SnackbarEntry | undefined;
+  next: SnackbarEntry | undefined;
   open: boolean;
 }
 
@@ -32,8 +32,8 @@ type SnackbarAction =
   | { type: "exited" };
 
 const INITIAL_STATE: SnackbarState = {
-  pending: undefined,
   current: undefined,
+  next: undefined,
   open: false,
 };
 
@@ -118,7 +118,7 @@ function snackbarReducer(
       if (state.current) {
         return {
           ...state,
-          pending: action.snackbar,
+          next: action.snackbar,
           open: false,
         };
       }
@@ -130,10 +130,10 @@ function snackbarReducer(
       return { ...state, open: false };
 
     case "exited": {
-      if (state.pending) {
+      if (state.next) {
         return {
-          current: state.pending,
-          pending: undefined,
+          current: state.next,
+          next: undefined,
           open: true,
         };
       }

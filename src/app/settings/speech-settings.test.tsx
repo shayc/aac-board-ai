@@ -68,7 +68,7 @@ describe("SpeechSettings", () => {
       .toBeInTheDocument();
   });
 
-  test("merges underscore and hyphen voice locales without crashing", async () => {
+  test("merges underscore and hyphen voice locales under one subheader", async () => {
     stubVoices([
       { voiceURI: "us-1", name: "Samantha", lang: "en_US" },
       { voiceURI: "us-2", name: "Alex", lang: "en-US" },

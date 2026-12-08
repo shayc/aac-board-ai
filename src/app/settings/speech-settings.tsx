@@ -8,10 +8,7 @@ import {
   useCommunicationLanguage,
   useUILocale,
 } from "@shared/language/language-store";
-import {
-  getLanguageDisplayName,
-  normalizeLocale,
-} from "@shared/language/locale";
+import { getLocaleName, normalizeLocale } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
 import { usePlayback } from "@shared/playback/use-playback";
 import {
@@ -101,7 +98,7 @@ function VoiceSelect() {
   function renderLocaleOptions([voiceLocale, localeVoices]: VoiceGroup) {
     const header = hasMultipleLocales && (
       <ListSubheader key={`header-${voiceLocale}`}>
-        {getLanguageDisplayName(voiceLocale, uiLocale)}
+        {getLocaleName(voiceLocale, uiLocale)}
       </ListSubheader>
     );
     const items = localeVoices.map((voice) => (

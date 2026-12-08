@@ -8,14 +8,10 @@ export function parseLanguageCode(locale: string): string | undefined {
 }
 
 export function getLanguageCode(locale: string): string {
-  const canonical = parseLanguageCode(locale);
-  if (canonical) {
-    return canonical;
-  }
-
-  const [language = ""] = locale.split(/[_-]/, 1);
-
-  return language.toLowerCase();
+  return (
+    parseLanguageCode(locale) ??
+    (locale.split(/[_-]/, 1)[0] ?? "").toLowerCase()
+  );
 }
 
 export function getRegionCode(locale: string): string | undefined {
@@ -26,10 +22,7 @@ export function getLikelyRegionCode(language: string): string | undefined {
   return parseLocale(language)?.maximize().region;
 }
 
-export function getLanguageDisplayName(
-  locale: string,
-  displayLocale: string,
-): string {
+export function getLocaleName(locale: string, displayLocale: string): string {
   const normalized = normalizeLocale(locale);
   if (normalized === "") {
     return locale;
@@ -49,7 +42,7 @@ export function getLanguageDisplayName(
 export function getNativeLanguageName(locale: string): string {
   const language = getLanguageCode(locale);
 
-  return getLanguageDisplayName(language, language);
+  return getLocaleName(language, language);
 }
 
 function parseLocale(locale: string): Intl.Locale | undefined {

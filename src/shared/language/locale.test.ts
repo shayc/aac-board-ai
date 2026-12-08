@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   getLanguageCode,
-  getLanguageDisplayName,
+  getLocaleName,
   getNativeLanguageName,
   normalizeLocale,
   parseLanguageCode,
@@ -53,15 +53,15 @@ describe("getLanguageCode", () => {
   });
 });
 
-describe("getLanguageDisplayName", () => {
-  test("names a regional locale in the requested display locale", () => {
-    expect(getLanguageDisplayName("en_US", "en")).toBe("American English");
-    expect(getLanguageDisplayName("fa-IR", "en")).toBe("Persian (Iran)");
+describe("getLocaleName", () => {
+  test("names a locale in the requested display locale", () => {
+    expect(getLocaleName("en_US", "en")).toBe("American English");
+    expect(getLocaleName("fa-IR", "en")).toBe("Persian (Iran)");
   });
 
   test("falls back to the input when the locale cannot be formatted", () => {
-    expect(getLanguageDisplayName("", "en")).toBe("");
-    expect(getLanguageDisplayName("not_valid!", "en")).toBe("not_valid!");
+    expect(getLocaleName("", "en")).toBe("");
+    expect(getLocaleName("not_valid!", "en")).toBe("not_valid!");
   });
 });
 
