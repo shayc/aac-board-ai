@@ -55,6 +55,17 @@ describe("selectSuggestionPhrases", () => {
     ).toEqual(["I want to eat."]);
   });
 
+  test("ignores blank or full-stop-only candidates and trims kept phrases", () => {
+    expect(
+      selectSuggestionPhrases("want eat", [
+        "   ",
+        ".",
+        "。",
+        "  I want to eat.  ",
+      ]),
+    ).toEqual(["I want to eat."]);
+  });
+
   test("filters candidates with underscored tokens or double quotes", () => {
     expect(
       selectSuggestionPhrases("seed", [
