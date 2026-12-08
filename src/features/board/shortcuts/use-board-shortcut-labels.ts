@@ -44,5 +44,5 @@ type NavigatorWithUserAgentData = Navigator & {
 function currentPlatform(): string {
   const { userAgentData, platform } = navigator as NavigatorWithUserAgentData;
 
-  return userAgentData?.platform || platform;
+  return userAgentData?.platform ?? platform;
 }

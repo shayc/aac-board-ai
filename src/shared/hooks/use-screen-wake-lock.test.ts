@@ -1,4 +1,3 @@
-import { assertDefined } from "@shared/testing/assert-defined";
 import {
   deferNextWakeLock,
   refuseNextWakeLock,
@@ -70,19 +69,5 @@ describe("useScreenWakeLock", () => {
     setPageVisibility("visible");
 
     await vi.waitFor(() => expect(locks).toHaveLength(1));
-  });
-
-  test("ignores a release failure when unmounting", async () => {
-    const { locks } = stubWakeLock();
-    const { unmount } = await renderHook(() => useScreenWakeLock());
-    await vi.waitFor(() => expect(locks).toHaveLength(1));
-
-    const lock = locks[0];
-    assertDefined(lock);
-    vi.spyOn(lock, "release").mockRejectedValue(
-      new DOMException("Already released", "InvalidStateError"),
-    );
-
-    await expect(unmount()).resolves.toBeUndefined();
   });
 });

@@ -66,13 +66,7 @@ export function parseSpeechPreferences(raw: unknown): SpeechPreferences {
 function groupVoicesByLanguage(
   voices: readonly SpeechSynthesisVoice[],
 ): VoicesByLanguage {
-  const voicesWithLanguage = voices.filter(
-    (voice) => getLanguageCode(voice.lang) !== "",
-  );
-
-  return Object.groupBy(voicesWithLanguage, (voice) =>
-    getLanguageCode(voice.lang),
-  );
+  return Object.groupBy(voices, (voice) => getLanguageCode(voice.lang));
 }
 
 const synthesis = getSpeechSynthesis();

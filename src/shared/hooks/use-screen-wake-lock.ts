@@ -36,7 +36,7 @@ function keepScreenAwake(): (() => void) | undefined {
 
     // Release the extra lock if another request won while this one waited.
     if (isStopped || isHoldingLock()) {
-      void lock.release().catch(() => undefined);
+      void lock.release();
 
       return;
     }
@@ -57,6 +57,6 @@ function keepScreenAwake(): (() => void) | undefined {
   return () => {
     isStopped = true;
     document.removeEventListener("visibilitychange", handleVisibilityChange);
-    void heldLock?.release().catch(() => undefined);
+    void heldLock?.release();
   };
 }

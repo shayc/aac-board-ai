@@ -16,24 +16,24 @@ import {
 const DEFAULT_SEVERITY: SnackbarSeverity = "info";
 const DEFAULT_DURATION_MS = 4000;
 
-interface SnackbarEntry extends SnackbarOptions {
+interface QueuedSnackbar extends SnackbarOptions {
   key: number;
 }
 
 interface SnackbarState {
-  current: SnackbarEntry | undefined;
-  next: SnackbarEntry | undefined;
+  queue: readonly QueuedSnackbar[];
+  current: QueuedSnackbar | undefined;
   open: boolean;
 }
 
 type SnackbarAction =
-  | { type: "show"; snackbar: SnackbarEntry }
+  | { type: "show"; snackbar: QueuedSnackbar }
   | { type: "close" }
   | { type: "exited" };
 
 const INITIAL_STATE: SnackbarState = {
+  queue: [],
   current: undefined,
-  next: undefined,
   open: false,
 };
 
@@ -47,7 +47,7 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
   const nextKeyRef = useRef(0);
 
   function showSnackbar(options: SnackbarOptions) {
-    const snackbar: SnackbarEntry = {
+    const snackbar: QueuedSnackbar = {
       ...options,
       key: nextKeyRef.current++,
     };
@@ -118,7 +118,7 @@ function snackbarReducer(
       if (state.current) {
         return {
           ...state,
-          next: action.snackbar,
+          queue: [...state.queue, action.snackbar],
           open: false,
         };
       }
@@ -130,10 +130,10 @@ function snackbarReducer(
       return { ...state, open: false };
 
     case "exited": {
-      if (state.next) {
+      if (state.queue.length > 0) {
         return {
-          current: state.next,
-          next: undefined,
+          current: state.queue[0],
+          queue: state.queue.slice(1),
           open: true,
         };
       }

@@ -68,22 +68,6 @@ describe("SnackbarProvider", () => {
       .toHaveTextContent("second");
   });
 
-  test("shows only the latest message when multiple arrive during an exit transition", async () => {
-    const screen = await renderSnackbars({
-      "show-first": { message: "first", durationMs: LONG_DURATION_MS },
-      "show-second": { message: "second", durationMs: LONG_DURATION_MS },
-      "show-third": { message: "third", durationMs: LONG_DURATION_MS },
-    });
-
-    await screen.getByRole("button", { name: "show-first" }).click();
-    await expect.element(screen.getByRole("status")).toHaveTextContent("first");
-
-    await screen.getByRole("button", { name: "show-second" }).click();
-    await screen.getByRole("button", { name: "show-third" }).click();
-
-    await expect.element(screen.getByRole("status")).toHaveTextContent("third");
-  });
-
   test("ignores clickaway so the message stays visible", async () => {
     const screen = await renderSnackbars({
       "show-sticky": { message: "sticky", durationMs: LONG_DURATION_MS },

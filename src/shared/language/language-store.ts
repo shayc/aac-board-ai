@@ -8,7 +8,7 @@ import {
 } from "@paraglide/runtime";
 import { useExternalStore } from "@shared/stores/external-store";
 import { createPersistedStore } from "@shared/stores/persisted-store";
-import { getLanguageCode, parseLanguageCode } from "./locale";
+import { getLanguageCode } from "./locale";
 
 const LANGUAGE_STORAGE_KEY = "language";
 export const DEFAULT_LANGUAGE = baseLocale;
@@ -20,11 +20,7 @@ export function getPreferredLanguage(
 }
 
 export function parseStoredLanguage(raw: unknown): string {
-  if (typeof raw !== "string") {
-    return getPreferredLanguage();
-  }
-
-  return parseLanguageCode(raw) ?? getPreferredLanguage();
+  return typeof raw === "string" && raw !== "" ? raw : getPreferredLanguage();
 }
 
 const languageStore = createPersistedStore<string>(

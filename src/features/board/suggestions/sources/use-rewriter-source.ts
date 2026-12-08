@@ -30,7 +30,7 @@ export function useRewriterSource({
 
   const canRewrite = text !== "" && rewriter.status === "ready";
   const request = useLatestAsync({
-    deps: [text, sharedContext, language, tone],
+    deps: [text, sharedContext, language],
     run: canRewrite
       ? (signal) => rewriter.rewrite(text, { signal })
       : undefined,

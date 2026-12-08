@@ -1,15 +1,10 @@
 // Run before first paint to prevent a theme flash.
 // The external file allows CSP to forbid inline scripts.
 {
-  let mode;
-  try {
-    mode = localStorage.getItem("mui-mode");
-  } catch {
-    // Restricted storage falls back to the system color scheme.
-  }
-
+  const mode = localStorage.getItem("mui-mode") ?? "system";
   const isDark =
-    mode === "dark" ||
-    (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    mode === "system"
+      ? matchMedia("(prefers-color-scheme: dark)").matches
+      : mode === "dark";
   document.documentElement.classList.add(isDark ? "dark" : "light");
 }

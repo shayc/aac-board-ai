@@ -55,8 +55,8 @@ export function speak(
   signal?.addEventListener(
     "abort",
     () => {
-      finish();
       synthesis.cancel();
+      finish();
     },
     listenerOptions,
   );

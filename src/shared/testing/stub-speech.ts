@@ -11,17 +11,7 @@ export function stubSpeech(): {
     .mockImplementation((utterance) => {
       queueMicrotask(() => endUtterance(utterance));
     });
-  const cancel = vi.spyOn(speechSynthesis, "cancel").mockImplementation(() => {
-    const utterance = speak.mock.lastCall?.[0];
-    if (utterance) {
-      utterance.dispatchEvent(
-        new SpeechSynthesisErrorEvent("error", {
-          utterance,
-          error: "canceled",
-        }),
-      );
-    }
-  });
+  const cancel = vi.spyOn(speechSynthesis, "cancel").mockReturnValue(undefined);
 
   function spokenTexts(): string[] {
     return speak.mock.calls.map(([utterance]) => utterance.text);

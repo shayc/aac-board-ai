@@ -9,10 +9,8 @@ import {
 } from "./language-store";
 
 describe("parseStoredLanguage", () => {
-  test("keeps a valid stored language and canonicalizes regional or legacy tags", () => {
+  test("passes a non-empty string through unchanged", () => {
     expect(parseStoredLanguage("he")).toBe("he");
-    expect(parseStoredLanguage("en-US")).toBe("en");
-    expect(parseStoredLanguage("iw-IL")).toBe("he");
   });
 
   test("falls back to the preferred browser language for a non-string value", () => {
@@ -23,12 +21,10 @@ describe("parseStoredLanguage", () => {
     expect(parseStoredLanguage(42)).toBe("fr");
   });
 
-  test("falls back to the preferred browser language for an empty or invalid tag", () => {
+  test("falls back to the preferred browser language for an empty string", () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["fr-CA"]);
 
     expect(parseStoredLanguage("")).toBe("fr");
-    expect(parseStoredLanguage("not_valid!")).toBe("fr");
-    expect(parseStoredLanguage("123")).toBe("fr");
   });
 });
 
