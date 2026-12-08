@@ -110,7 +110,7 @@ export default defineConfig({
       "@emotion/react",
       "@mui/material/*",
       "@mui/stylis-plugin-rtl",
-      "@mui/utils/*",
+      "@mui/utils/visuallyHidden",
       "react-dom/client",
       "react-router/dom",
       "stylis",
@@ -148,7 +148,11 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright(),
+      provider: playwright({
+        contextOptions: {
+          locale: "en-US",
+        },
+      }),
       instances: [{ browser: "chromium" }, { browser: "webkit" }],
     },
     coverage: {
