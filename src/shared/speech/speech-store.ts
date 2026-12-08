@@ -66,18 +66,11 @@ export function parseSpeechPreferences(raw: unknown): SpeechPreferences {
 function groupVoicesByLanguage(
   voices: readonly SpeechSynthesisVoice[],
 ): VoicesByLanguage {
-  const groups: Partial<Record<string, SpeechSynthesisVoice[]>> = {};
-
-  for (const voice of voices) {
-    const language = parseLanguageCode(voice.lang);
-    if (!language) {
-      continue;
-    }
-
-    const languageVoices = groups[language] ?? [];
-    languageVoices.push(voice);
-    groups[language] = languageVoices;
-  }
+  const groups = Object.groupBy(
+    voices,
+    (voice) => parseLanguageCode(voice.lang) ?? "",
+  );
+  delete groups[""];
 
   return groups;
 }

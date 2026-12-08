@@ -137,4 +137,8 @@ describe("getSpeechParameters", () => {
     expect(getSpeechParameters("").voice).toBeNull();
     expect(getSpeechParameters("not").voice).toBeNull();
   });
+
+  test("falls back to the browser voice for inherited Object.prototype property names", () => {
+    expect(getSpeechParameters("constructor").voice).toBeNull();
+  });
 });
