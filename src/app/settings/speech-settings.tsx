@@ -8,6 +8,7 @@ import {
   useCommunicationLanguage,
   useUILocale,
 } from "@shared/language/language-store";
+import { getLocaleName, normalizeLocale } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
 import { usePlayback } from "@shared/playback/use-playback";
 import {
@@ -88,19 +89,16 @@ function VoiceSelect() {
 
   const voices = voicesByLanguage[language] ?? [];
   const selectedVoiceURI = speechVoice?.voiceURI ?? "";
-  const voiceGroups = [...Map.groupBy(voices, (voice) => voice.lang)].sort(
-    ([a], [b]) => a.localeCompare(b),
-  );
+  const voiceGroups = [
+    ...Map.groupBy(voices, (voice) => normalizeLocale(voice.lang)),
+  ].sort(([a], [b]) => a.localeCompare(b));
 
   const hasMultipleLocales = voiceGroups.length > 1;
-  const languageNames = new Intl.DisplayNames([uiLocale], {
-    type: "language",
-  });
 
   function renderLocaleOptions([voiceLocale, localeVoices]: VoiceGroup) {
     const header = hasMultipleLocales && (
       <ListSubheader key={`header-${voiceLocale}`}>
-        {languageNames.of(voiceLocale) ?? voiceLocale}
+        {getLocaleName(voiceLocale, uiLocale)}
       </ListSubheader>
     );
     const items = localeVoices.map((voice) => (
