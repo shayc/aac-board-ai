@@ -1,5 +1,5 @@
+import { isCovered, isFormFieldTarget } from "@shared/ui/dom-guards";
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { isCovered, isFormFieldTarget } from "../key-guards";
 
 export function useSwitchKeys<Action>(
   scopeRef: RefObject<HTMLElement | null>,
