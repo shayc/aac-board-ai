@@ -17,12 +17,12 @@ export function selectSuggestionPhrases(
     }
 
     const key = normalize(candidate);
-    if (seen.has(key)) {
+    if (!key || seen.has(key)) {
       continue;
     }
 
     seen.add(key);
-    phrases.push(candidate);
+    phrases.push(candidate.trim());
   }
 
   return phrases;
