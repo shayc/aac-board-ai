@@ -55,7 +55,6 @@ export function speak(
   signal?.addEventListener(
     "abort",
     () => {
-      // Detach listeners first: cancel() may synchronously dispatch a "canceled" error.
       finish();
       synthesis.cancel();
     },
