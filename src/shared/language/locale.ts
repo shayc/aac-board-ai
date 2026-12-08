@@ -8,7 +8,7 @@ export function parseLanguageCode(locale: string): string | undefined {
 }
 
 export function getLanguageCode(locale: string): string {
-  const canonical = parseLocale(locale)?.language;
+  const canonical = parseLanguageCode(locale);
   if (canonical) {
     return canonical;
   }

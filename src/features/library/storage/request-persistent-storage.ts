@@ -1,5 +1,9 @@
 export function requestPersistentStorage(): void {
-  if (!window.isSecureContext || !("storage" in navigator)) {
+  if (
+    !window.isSecureContext ||
+    !("storage" in navigator) ||
+    !("persist" in navigator.storage)
+  ) {
     return;
   }
 

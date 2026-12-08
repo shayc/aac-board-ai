@@ -112,9 +112,7 @@ function toBoardOptions(
   return boards
     .map(({ id, name, translatedNames }) => ({
       id,
-      name: Object.hasOwn(translatedNames, language)
-        ? (translatedNames[language] ?? name)
-        : name,
+      name: translatedNames[language] ?? name,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, language));
 }

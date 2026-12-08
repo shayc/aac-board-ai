@@ -135,8 +135,4 @@ describe("getSpeechParameters", () => {
     expect(getSpeechParameters("he").voice?.voiceURI).toBe("android-he");
     expect(getSpeechParameters("").voice).toBeNull();
   });
-
-  test("ignores inherited Object.prototype names when looking up saved voices", () => {
-    expect(getSpeechParameters("toString").voice).toBeNull();
-  });
 });

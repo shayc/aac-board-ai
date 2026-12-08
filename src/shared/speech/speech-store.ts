@@ -116,24 +116,13 @@ export function useSpeechPreferences(): SpeechPreferences {
   return useExternalStore(speechPreferencesStore);
 }
 
-function getSavedVoiceURI(
-  voiceURIs: VoiceURIsByLanguage,
-  language: string,
-): string | undefined {
-  return Object.hasOwn(voiceURIs, language) ? voiceURIs[language] : undefined;
-}
-
 export function getSpeechParameters(language: string): SpeechParameters {
   const voicesByLanguage = voicesByLanguageStore.getSnapshot();
   const { voiceURIs, rate, pitch, volume } =
     speechPreferencesStore.getSnapshot();
 
   return {
-    voice: resolveVoice(
-      voicesByLanguage,
-      language,
-      getSavedVoiceURI(voiceURIs, language),
-    ),
+    voice: resolveVoice(voicesByLanguage, language, voiceURIs[language]),
     rate,
     pitch,
     volume,
@@ -144,9 +133,5 @@ export function useSpeechVoice(language: string): SpeechSynthesisVoice | null {
   const voicesByLanguage = useVoicesByLanguage();
   const { voiceURIs } = useSpeechPreferences();
 
-  return resolveVoice(
-    voicesByLanguage,
-    language,
-    getSavedVoiceURI(voiceURIs, language),
-  );
+  return resolveVoice(voicesByLanguage, language, voiceURIs[language]);
 }

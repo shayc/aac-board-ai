@@ -378,12 +378,31 @@ describe("app flow", () => {
     ]);
   });
 
-  test("opening a second ?board= link shows its confirmation dialog", async () => {
+  test("opening a second ?board= link while an import is in flight shows its confirmation dialog", async () => {
+    const originalFetch = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      if (input instanceof URL && input.hostname === "first.example") {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("Aborted", "AbortError")),
+          );
+        });
+      }
+
+      return originalFetch(input, init);
+    });
+
     const { router, screen } = await renderApp(
       `/?board=${encodeURIComponent("https://first.example/core.obz")}`,
     );
 
-    await screen.getByRole("button", { name: "Cancel" }).click();
+    await screen.getByRole("button", { name: "Import" }).click();
+    await expect
+      .element(
+        screen.getByRole("dialog", { name: "Import board file from link?" }),
+      )
+      .not.toBeInTheDocument();
+
     await router.navigate(
       `/?board=${encodeURIComponent("https://second.example/other.obz")}`,
     );

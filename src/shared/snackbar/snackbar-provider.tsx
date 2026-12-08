@@ -16,18 +16,18 @@ import {
 const DEFAULT_SEVERITY: SnackbarSeverity = "info";
 const DEFAULT_DURATION_MS = 4000;
 
-interface QueuedSnackbar extends SnackbarOptions {
+interface SnackbarEntry extends SnackbarOptions {
   key: number;
 }
 
 interface SnackbarState {
-  pending: QueuedSnackbar | undefined;
-  current: QueuedSnackbar | undefined;
+  pending: SnackbarEntry | undefined;
+  current: SnackbarEntry | undefined;
   open: boolean;
 }
 
 type SnackbarAction =
-  | { type: "show"; snackbar: QueuedSnackbar }
+  | { type: "show"; snackbar: SnackbarEntry }
   | { type: "close" }
   | { type: "exited" };
 
@@ -47,7 +47,7 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
   const nextKeyRef = useRef(0);
 
   function showSnackbar(options: SnackbarOptions) {
-    const snackbar: QueuedSnackbar = {
+    const snackbar: SnackbarEntry = {
       ...options,
       key: nextKeyRef.current++,
     };
