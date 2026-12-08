@@ -125,4 +125,18 @@ describe("getSpeechParameters", () => {
 
     expect(getSpeechParameters("fr").voice).toBeNull();
   });
+
+  test("groups legacy iw-IL voices under Hebrew and skips untagged voices", () => {
+    stubVoices([
+      { voiceURI: "android-he", name: "Hebrew", lang: "iw-IL" },
+      { voiceURI: "untagged", name: "System", lang: "" },
+    ]);
+
+    expect(getSpeechParameters("he").voice?.voiceURI).toBe("android-he");
+    expect(getSpeechParameters("").voice).toBeNull();
+  });
+
+  test("ignores inherited Object.prototype names when looking up saved voices", () => {
+    expect(getSpeechParameters("toString").voice).toBeNull();
+  });
 });

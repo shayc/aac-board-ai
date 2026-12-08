@@ -92,6 +92,45 @@ describe("resolveBoardShortcut", () => {
     ).toBeNull();
   });
 
+  test("Alt, Shift, and VoiceOver (Ctrl+Alt) combinations are not claimed", () => {
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Backspace", ctrlKey: true, altKey: true }),
+        "idle",
+      ),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Enter", ctrlKey: true, altKey: true }),
+        "idle",
+      ),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Backspace", altKey: true }),
+        "idle",
+      ),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Backspace", shiftKey: true }),
+        "idle",
+      ),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Escape", shiftKey: true }),
+        "message",
+      ),
+    ).toBeNull();
+    expect(
+      resolveBoardShortcut(
+        keyEvent({ key: "Enter", ctrlKey: true, metaKey: true }),
+        "idle",
+      ),
+    ).toBeNull();
+  });
+
   test("⌘/Ctrl+Enter plays unless the message is already playing", () => {
     expect(
       resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), "idle"),

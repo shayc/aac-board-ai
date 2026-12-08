@@ -47,7 +47,11 @@ export function boardSetInLanguage(
   boardSet: BoardSetRecord,
   language: string,
 ): BoardSetRecord {
-  const name = boardSet.translatedNames?.[language];
+  const { translatedNames } = boardSet;
+  const name =
+    translatedNames && Object.hasOwn(translatedNames, language)
+      ? translatedNames[language]
+      : undefined;
 
   return name ? { ...boardSet, name } : boardSet;
 }

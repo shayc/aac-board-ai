@@ -378,6 +378,27 @@ describe("app flow", () => {
     ]);
   });
 
+  test("opening a second ?board= link shows its confirmation dialog", async () => {
+    const { router, screen } = await renderApp(
+      `/?board=${encodeURIComponent("https://first.example/core.obz")}`,
+    );
+
+    await screen.getByRole("button", { name: "Cancel" }).click();
+    await router.navigate(
+      `/?board=${encodeURIComponent("https://second.example/other.obz")}`,
+    );
+
+    const dialog = screen.getByRole("dialog", {
+      name: "Import board file from link?",
+    });
+    await expect.element(dialog).toBeVisible();
+    await expect
+      .element(dialog)
+      .toHaveAccessibleDescription(
+        "This link imports a board file from ⁨second.example⁩. Import it only if you trust whoever sent the link.",
+      );
+  });
+
   test("going back after importing a ?board= link skips the import dialog", async () => {
     await seedAnimalsSet();
     const { router, screen } = await renderApp("/sets/animals/boards/home");

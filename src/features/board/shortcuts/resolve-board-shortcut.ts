@@ -26,6 +26,12 @@ export function resolveBoardShortcut(
   event: BoardShortcutKeyEvent,
   playbackStatus: BoardPlaybackStatus,
 ): BoardShortcutAction | null {
+  // No board shortcut uses Alt, Shift, or both Ctrl and Meta together.
+  // Windows reports AltGr as Ctrl+Alt and macOS VoiceOver uses Ctrl+Option.
+  if (event.altKey || event.shiftKey || (event.ctrlKey && event.metaKey)) {
+    return null;
+  }
+
   if (event.metaKey || event.ctrlKey) {
     if (event.key === "Enter") {
       return playbackStatus === "message" ? null : "play";
@@ -54,11 +60,6 @@ export function resolveBoardShortcut(
 }
 
 function isUndoKey(event: BoardShortcutKeyEvent): boolean {
-  // Windows reports AltGr as Ctrl+Alt. Typing with it must not trigger undo.
-  if (event.shiftKey || event.altKey) {
-    return false;
-  }
-
   // A layout without Latin letters, such as Hebrew, produces its own letter
   // for the key, so the key's position stands in. A Latin layout that moves
   // Z, such as German, goes by its letter.

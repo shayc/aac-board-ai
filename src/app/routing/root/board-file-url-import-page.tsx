@@ -9,29 +9,35 @@ import { isolateBidi } from "@shared/language/bidi-isolate";
 import { useTranslate } from "@shared/language/use-translate";
 import { LoadingState } from "@shared/ui/loading-state";
 import { useId, useState } from "react";
-import { useLoaderData, useNavigate, useSubmit } from "react-router";
+import {
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useSubmit,
+} from "react-router";
 import type { rootIndexLoader } from "./root-index-route";
 
 export function BoardFileURLImportPage() {
   const { boardFileHost } = useLoaderData<typeof rootIndexLoader>();
+  const { search } = useLocation();
   const submit = useSubmit();
   const navigate = useNavigate();
   const t = useTranslate();
   const descriptionId = useId();
   // Hide the import buttons on the next render even if navigation is still idle.
-  const [hasAnswered, setHasAnswered] = useState(false);
+  const [answeredSearch, setAnsweredSearch] = useState<string | null>(null);
 
-  if (hasAnswered) {
+  if (answeredSearch === search) {
     return <LoadingState />;
   }
 
   function handleCancel() {
-    setHasAnswered(true);
+    setAnsweredSearch(search);
     void navigate("/", { replace: true });
   }
 
   function handleConfirm() {
-    setHasAnswered(true);
+    setAnsweredSearch(search);
     // Replace the link's history entry so Back doesn't offer the import again.
     void submit(null, { method: "post", replace: true });
   }

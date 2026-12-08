@@ -68,6 +68,23 @@ describe("SpeechSettings", () => {
       .toBeInTheDocument();
   });
 
+  test("merges underscore and hyphen voice locales without crashing", async () => {
+    stubVoices([
+      { voiceURI: "us-1", name: "Samantha", lang: "en_US" },
+      { voiceURI: "us-2", name: "Alex", lang: "en-US" },
+      { voiceURI: "gb-1", name: "Daniel", lang: "en_GB" },
+    ]);
+
+    const screen = await renderWithProviders(<SpeechSettings />);
+
+    await screen.getByRole("combobox", { name: "Voice" }).click();
+
+    expect(screen.getByText("American English").all()).toHaveLength(1);
+    await expect
+      .element(screen.getByText("British English"))
+      .toBeInTheDocument();
+  });
+
   test("omits locale subheaders when all voices share one locale", async () => {
     stubVoices([
       { voiceURI: "us-1", name: "Samantha", lang: "en-US" },

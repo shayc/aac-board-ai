@@ -66,7 +66,11 @@ export function parseSpeechPreferences(raw: unknown): SpeechPreferences {
 function groupVoicesByLanguage(
   voices: readonly SpeechSynthesisVoice[],
 ): VoicesByLanguage {
-  return Object.groupBy(voices, (voice) => getLanguageCode(voice.lang));
+  const taggedVoices = voices.filter(
+    (voice) => getLanguageCode(voice.lang) !== "",
+  );
+
+  return Object.groupBy(taggedVoices, (voice) => getLanguageCode(voice.lang));
 }
 
 const synthesis = getSpeechSynthesis();
@@ -112,13 +116,24 @@ export function useSpeechPreferences(): SpeechPreferences {
   return useExternalStore(speechPreferencesStore);
 }
 
+function getSavedVoiceURI(
+  voiceURIs: VoiceURIsByLanguage,
+  language: string,
+): string | undefined {
+  return Object.hasOwn(voiceURIs, language) ? voiceURIs[language] : undefined;
+}
+
 export function getSpeechParameters(language: string): SpeechParameters {
   const voicesByLanguage = voicesByLanguageStore.getSnapshot();
   const { voiceURIs, rate, pitch, volume } =
     speechPreferencesStore.getSnapshot();
 
   return {
-    voice: resolveVoice(voicesByLanguage, language, voiceURIs[language]),
+    voice: resolveVoice(
+      voicesByLanguage,
+      language,
+      getSavedVoiceURI(voiceURIs, language),
+    ),
     rate,
     pitch,
     volume,
@@ -129,5 +144,9 @@ export function useSpeechVoice(language: string): SpeechSynthesisVoice | null {
   const voicesByLanguage = useVoicesByLanguage();
   const { voiceURIs } = useSpeechPreferences();
 
-  return resolveVoice(voicesByLanguage, language, voiceURIs[language]);
+  return resolveVoice(
+    voicesByLanguage,
+    language,
+    getSavedVoiceURI(voiceURIs, language),
+  );
 }

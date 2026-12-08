@@ -139,7 +139,7 @@ function assertWithinSizeCap(
   response: Response,
 ): void {
   if (total !== undefined && total > MAX_BOARD_FILE_DOWNLOAD_BYTES) {
-    void response.body?.cancel();
+    void response.body?.cancel().catch(() => undefined);
     throw downloadTooLargeError();
   }
 }

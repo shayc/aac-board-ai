@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
   getLanguageCode,
+  getLanguageDisplayName,
   getNativeLanguageName,
   normalizeLocale,
+  parseLanguageCode,
 } from "./locale";
 
 describe("normalizeLocale", () => {
@@ -24,6 +26,18 @@ describe("normalizeLocale", () => {
   });
 });
 
+describe("parseLanguageCode", () => {
+  test.each([
+    ["en-US", "en"],
+    ["iw-IL", "he"],
+    ["in-ID", "id"],
+    ["", undefined],
+    ["not_valid!", undefined],
+  ])("parses %j as %j", (input, expected) => {
+    expect(parseLanguageCode(input)).toBe(expected);
+  });
+});
+
 describe("getLanguageCode", () => {
   test.each([
     ["en", "en"],
@@ -31,8 +45,23 @@ describe("getLanguageCode", () => {
     ["pt_BR", "pt"],
     ["EN-GB", "en"],
     ["zh-Hant-CN", "zh"],
+    ["iw-IL", "he"],
+    ["in-ID", "id"],
+    ["", ""],
   ])("extracts the primary language of %j as %j", (input, expected) => {
     expect(getLanguageCode(input)).toBe(expected);
+  });
+});
+
+describe("getLanguageDisplayName", () => {
+  test("names a regional locale in the requested display locale", () => {
+    expect(getLanguageDisplayName("en_US", "en")).toBe("American English");
+    expect(getLanguageDisplayName("fa-IR", "en")).toBe("Persian (Iran)");
+  });
+
+  test("falls back to the input when the locale cannot be formatted", () => {
+    expect(getLanguageDisplayName("", "en")).toBe("");
+    expect(getLanguageDisplayName("not_valid!", "en")).toBe("not_valid!");
   });
 });
 

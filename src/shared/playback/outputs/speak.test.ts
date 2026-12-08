@@ -110,6 +110,29 @@ describe("speak", () => {
       await expect(playback).resolves.toBeUndefined();
     });
 
+    test("resolves when cancel dispatches a synchronous canceled error", async () => {
+      const speech = stubSpeech();
+      preventSpeechEnd(speech.speak);
+      const controller = new AbortController();
+
+      const playback = speak(hello, parameters, {
+        signal: controller.signal,
+      });
+      const utterance = lastUtterance(speech.speak);
+      speech.cancel.mockImplementationOnce(() => {
+        utterance.dispatchEvent(
+          new SpeechSynthesisErrorEvent("error", {
+            utterance,
+            error: "canceled",
+          }),
+        );
+      });
+
+      controller.abort();
+
+      await expect(playback).resolves.toBeUndefined();
+    });
+
     test("rejects when speech synthesis fails", async () => {
       const speech = stubSpeech();
       preventSpeechEnd(speech.speak);

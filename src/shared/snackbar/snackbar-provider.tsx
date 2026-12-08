@@ -21,7 +21,7 @@ interface QueuedSnackbar extends SnackbarOptions {
 }
 
 interface SnackbarState {
-  queue: readonly QueuedSnackbar[];
+  pending: QueuedSnackbar | undefined;
   current: QueuedSnackbar | undefined;
   open: boolean;
 }
@@ -32,7 +32,7 @@ type SnackbarAction =
   | { type: "exited" };
 
 const INITIAL_STATE: SnackbarState = {
-  queue: [],
+  pending: undefined,
   current: undefined,
   open: false,
 };
@@ -118,7 +118,7 @@ function snackbarReducer(
       if (state.current) {
         return {
           ...state,
-          queue: [...state.queue, action.snackbar],
+          pending: action.snackbar,
           open: false,
         };
       }
@@ -130,10 +130,10 @@ function snackbarReducer(
       return { ...state, open: false };
 
     case "exited": {
-      if (state.queue.length > 0) {
+      if (state.pending) {
         return {
-          current: state.queue[0],
-          queue: state.queue.slice(1),
+          current: state.pending,
+          pending: undefined,
           open: true,
         };
       }
