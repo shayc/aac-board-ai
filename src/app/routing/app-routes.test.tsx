@@ -1,3 +1,4 @@
+import { dismissOnboarding } from "@app/onboarding/use-onboarding";
 import { importBoardFileFromURL, listBoardSetRecords } from "@features/library";
 import {
   makeAssetInput,
@@ -25,7 +26,14 @@ import { userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
 
-async function renderApp(initialEntry = "/") {
+async function renderApp(
+  initialEntry = "/",
+  { showOnboarding = false }: { showOnboarding?: boolean } = {},
+) {
+  if (!showOnboarding) {
+    dismissOnboarding();
+  }
+
   const router = createMemoryRouter(appRoutes, {
     initialEntries: [initialEntry],
   });
@@ -116,7 +124,7 @@ describe("app flow", () => {
   });
 
   test("starter board: a sentence continues into the food folder", async () => {
-    const { screen } = await renderApp();
+    const { screen } = await renderApp("/", { showOnboarding: true });
 
     await screen.getByRole("button", { name: "Continue" }).click();
     await screen.getByRole("button", { name: "I", exact: true }).click();
@@ -142,7 +150,6 @@ describe("app flow", () => {
     const translator = stubTranslator();
     const { screen } = await renderApp();
 
-    await screen.getByRole("button", { name: "המשך" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "מילים ראשונות" }))
       .toBeVisible();
@@ -169,7 +176,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp();
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "Lots of Stuff Board" }))
       .toBeVisible();
@@ -196,7 +202,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp();
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await screen.getByRole("button", { name: "hello" }).click();
     await screen.getByRole("button", { name: "more" }).click();
 
@@ -222,7 +227,6 @@ describe("app flow", () => {
   test("a message being composed comes back after a reload, recording included", async () => {
     await seedRecordedAudioSet();
     const first = await renderApp();
-    await first.screen.getByRole("button", { name: "Continue" }).click();
     await first.screen.getByRole("button", { name: "hello" }).click();
     await first.screen.unmount();
     // Storing the set again revokes its URLs, as closing the page would.
@@ -256,7 +260,6 @@ describe("app flow", () => {
     );
 
     await screen.getByRole("button", { name: "Import" }).click();
-    await screen.getByRole("button", { name: "Continue" }).click();
 
     await expect
       .element(screen.getByRole("grid", { name: "Lots of Stuff Board" }))
@@ -277,7 +280,6 @@ describe("app flow", () => {
     );
 
     await screen.getByRole("button", { name: "Importar" }).click();
-    await screen.getByRole("button", { name: "Continuar" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "[es] Lots of Stuff Board" }))
       .toBeVisible();
@@ -294,6 +296,7 @@ describe("app flow", () => {
   test("?board= link asks before importing and names the link's host", async () => {
     const { screen } = await renderApp(
       `/?board=${encodeURIComponent("https://boards.example/core.obz")}`,
+      { showOnboarding: true },
     );
 
     const dialog = screen.getByRole("dialog", {
@@ -316,7 +319,6 @@ describe("app flow", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     await screen.getByRole("button", { name: "Import" }).dblClick();
-    await screen.getByRole("button", { name: "Continue" }).click();
 
     await expect
       .element(screen.getByRole("grid", { name: "Lots of Stuff Board" }))
@@ -367,7 +369,6 @@ describe("app flow", () => {
     );
 
     await screen.getByRole("button", { name: "Cancel" }).click();
-    await screen.getByRole("button", { name: "Continue" }).click();
 
     await expect
       .element(screen.getByRole("grid", { name: "Animals Home" }))
@@ -381,7 +382,9 @@ describe("app flow", () => {
   test("going back after importing a ?board= link skips the import dialog", async () => {
     await seedAnimalsSet();
     const { router, screen } = await renderApp("/sets/animals/boards/home");
-    await screen.getByRole("button", { name: "Continue" }).click();
+    await expect
+      .element(screen.getByRole("grid", { name: "Animals Home" }))
+      .toBeVisible();
 
     await router.navigate(`/?board=${encodeURIComponent(SAMPLE_OBZ_URL)}`);
     await screen.getByRole("button", { name: "Import" }).click();
@@ -414,7 +417,6 @@ describe("app flow", () => {
 
     const { router, screen } = await renderApp("/sets/animals/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "Animals Home" }))
       .toBeVisible();
@@ -443,7 +445,9 @@ describe("app flow", () => {
 
     const { router, screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
+    await expect
+      .element(screen.getByRole("grid", { name: "Home" }))
+      .toBeVisible();
     const boardSetData: unknown = router.state.loaderData[BOARD_SET_ROUTE_ID];
     await screen.getByRole("button", { name: "fruit" }).click();
     await expect
@@ -458,7 +462,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await screen
       .getByRole("heading", { level: 1, name: "Home" })
       .getByRole("button")
@@ -479,7 +482,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "Home" }))
       .toBeVisible();
@@ -523,7 +525,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/my%20board/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "Home" }))
       .toBeVisible();
@@ -554,7 +555,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/animals/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     setCommunicationLanguage("es");
 
     await expect
@@ -575,7 +575,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     setCommunicationLanguage("es");
     await expect.poll(() => translator.create.mock.calls.length).toBe(1);
 
@@ -611,7 +610,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     setCommunicationLanguage("es");
     await expect.poll(() => translator.create.mock.calls.length).toBe(1);
 
@@ -651,7 +649,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
     const notice = screen.getByRole("status");
@@ -675,7 +672,6 @@ describe("app flow", () => {
 
     const { screen } = await renderApp("/sets/food/boards/home");
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
     const notice = screen.getByRole("status");
@@ -694,7 +690,6 @@ describe("app flow", () => {
     const { locks } = stubWakeLock();
     const { router, screen } = await renderApp();
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "First Words" }))
       .toBeVisible();
@@ -711,7 +706,6 @@ describe("app flow", () => {
   test("client navigation from a board sets the localized not-found title", async () => {
     const { router, screen } = await renderApp();
 
-    await screen.getByRole("button", { name: "Continue" }).click();
     await expect
       .element(screen.getByRole("grid", { name: "First Words" }))
       .toBeVisible();
