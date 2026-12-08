@@ -26,6 +26,8 @@ export function useTranslateBoardSets({
 
   const boardSetIdsKey = JSON.stringify(boardSets.map(({ id }) => id));
 
+  // Nested useEffectEvent lets async translation callbacks read the latest
+  // onBoardsTranslated prop after a pass starts.
   const notifyBoardsTranslated = useEffectEvent((boardSetId: string) => {
     onBoardsTranslated(boardSetId);
   });

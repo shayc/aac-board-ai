@@ -4,9 +4,10 @@ import { afterEach, beforeEach, vi } from "vitest";
 // Keep tests independent of the browser's installed AI models.
 const BUILT_IN_AI_NAMESPACES = ["Proofreader", "Rewriter", "Translator"];
 
-function clearStorage() {
+function resetEnvironment() {
   localStorage.clear();
   sessionStorage.clear();
+  document.documentElement.className = "";
 }
 
 beforeEach(() => {
@@ -14,9 +15,9 @@ beforeEach(() => {
     vi.stubGlobal(namespace, undefined);
   }
 
-  clearStorage();
+  resetEnvironment();
   // Module-scoped stores survive localStorage.clear().
   reloadPersistedStores();
 });
 
-afterEach(clearStorage);
+afterEach(resetEnvironment);

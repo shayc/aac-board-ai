@@ -143,21 +143,29 @@ describe("planPlayback", () => {
     ]);
   });
 
-  test("gives a sound part's fallback text the part's language", () => {
+  test("gives a sound part's fallback text the part's language, falling back to default", () => {
     const steps = planPlayback(
       [
         {
           kind: "tile",
           id: "1",
-          label: "Dog",
-          language: "en",
+          label: "Perro",
+          language: "es",
           soundSrc: "bark.mp3",
+        },
+        {
+          kind: "tile",
+          id: "2",
+          label: "Dog",
+          language: undefined,
+          soundSrc: "woof.mp3",
         },
       ],
       "en",
     );
 
     expect(steps).toMatchObject([
+      { kind: "audio", fallback: { text: "Perro", language: "es" } },
       { kind: "audio", fallback: { text: "Dog", language: "en" } },
     ]);
   });

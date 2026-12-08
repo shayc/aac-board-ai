@@ -1,4 +1,4 @@
-import { type MockInstance, vi } from "vitest";
+import { type MockInstance, onTestFinished, vi } from "vitest";
 import { assertDefined } from "./assert-defined";
 
 export function stubSpeech(): {
@@ -79,6 +79,13 @@ export function stubVoices(voices: StubVoice[]): void {
     ...voice,
   }));
 
-  vi.spyOn(speechSynthesis, "getVoices").mockReturnValue(synthesisVoices);
+  const spy = vi
+    .spyOn(speechSynthesis, "getVoices")
+    .mockReturnValue(synthesisVoices);
   speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+
+  onTestFinished(() => {
+    spy.mockRestore();
+    speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+  });
 }

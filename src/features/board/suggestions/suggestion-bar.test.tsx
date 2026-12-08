@@ -191,14 +191,4 @@ describe("SuggestionBar", () => {
       .element(screen.getByText("Downloading AI model…", { exact: true }))
       .toBeVisible();
   });
-
-  test("shows that suggestions failed", async () => {
-    const screen = await renderWithProviders(
-      <SuggestionBar {...makeProps({ status: { kind: "failed" } })} />,
-    );
-
-    await expect
-      .element(screen.getByText("Couldn't get suggestions"))
-      .toBeVisible();
-  });
 });

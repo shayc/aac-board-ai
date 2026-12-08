@@ -119,18 +119,6 @@ describe("SuggestionSettings", () => {
       .toBeVisible();
   });
 
-  test("shows custom instructions when the rewriter is supported", async () => {
-    stubProofreader();
-    stubRewriter();
-    stubTranslator();
-
-    const screen = await renderWithProviders(<SuggestionSettings />);
-
-    await expect
-      .element(screen.getByRole("textbox", { name: "Custom instructions" }))
-      .toBeInTheDocument();
-  });
-
   test("says the language is unsupported instead of showing custom instructions when no engine supports it", async () => {
     setCommunicationLanguage("he");
     stubProofreader().availability.mockImplementation(

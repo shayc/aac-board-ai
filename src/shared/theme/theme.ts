@@ -384,13 +384,6 @@ const themeOptions = {
       },
     },
     MuiAutocomplete: {
-      defaultProps: {
-        slotProps: {
-          popper: {
-            modifiers: [{ name: "offset", options: { offset: [0, 4] } }],
-          },
-        },
-      },
       styleOverrides: {
         // Styles options from the listbox, where MUI styles them, so that
         // these rules come after MUI's.

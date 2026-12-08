@@ -189,7 +189,6 @@ describe("SpeechSettings", () => {
 
   test("plays the voice preview through app playback", async () => {
     const speech = stubSpeech();
-    stubVoices([]);
     const screen = await renderWithProviders(<SpeechSettings />);
 
     await screen.getByRole("button", { name: "Preview voice" }).click();
