@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { resetBoardsDB } from "../testing";
+import { makeBoardsDBUnreadable, resetBoardsDB } from "../testing";
 import { closeBoardsDB, getBoardsDB } from "./boards-db";
 
 beforeEach(async () => {
@@ -30,5 +30,16 @@ describe("getBoardsDB", () => {
       boardCount: 0,
     });
     expect((await second.get("boardSets", "set-1"))?.name).toBe("Persisted");
+  });
+
+  test("clears a failed open attempt and connects once storage recovers", async () => {
+    const restoreDB = await makeBoardsDBUnreadable();
+
+    await expect(getBoardsDB()).rejects.toMatchObject({ name: "VersionError" });
+
+    await restoreDB();
+
+    const db = await getBoardsDB();
+    expect(await db.getAll("boardSets")).toEqual([]);
   });
 });

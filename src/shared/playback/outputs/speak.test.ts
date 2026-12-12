@@ -110,14 +110,23 @@ describe("speak", () => {
       await expect(playback).resolves.toBeUndefined();
     });
 
-    test("rejects when speech synthesis fails", async () => {
+    test("rejects with the error code without retaining the utterance when speech synthesis fails", async () => {
       const speech = stubSpeech();
       preventSpeechEnd(speech.speak);
-      const playback = speak(hello, parameters);
+      const playback = speak(
+        { text: "private message", language: "en" },
+        parameters,
+      );
 
       failUtterance(lastUtterance(speech.speak));
 
-      await expect(playback).rejects.toThrow("Speech failed: synthesis-failed");
+      const error = await playback.catch((reason: unknown) => reason);
+      expect(error).toMatchObject({
+        name: "SpeechPlaybackError",
+        code: "synthesis-failed",
+        message: "Speech failed: synthesis-failed",
+      });
+      expect((error as Error).cause).toBeUndefined();
     });
   });
 

@@ -7,6 +7,7 @@ export {
   rootBoardPath,
   useActiveBoardSetId,
 } from "./board-paths";
+export { retryBoardSetsLoad } from "./board-sets/board-sets-store";
 export { listBoardSummaries } from "./board-sets/list-board-summaries";
 export {
   BoardNotFoundError,

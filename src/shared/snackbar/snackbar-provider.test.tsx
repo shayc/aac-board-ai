@@ -1,3 +1,4 @@
+import Dialog from "@mui/material/Dialog";
 import { m } from "@paraglide/messages.js";
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
@@ -181,6 +182,22 @@ describe("SnackbarProvider", () => {
 
       await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();
     });
+  });
+
+  test("remains announced to assistive technology when shown while a modal is open", async () => {
+    const screen = await renderWithProviders(
+      <Dialog open>
+        <ShowButtons
+          snackbars={{
+            "show-error": { message: "failed", severity: "error" },
+          }}
+        />
+      </Dialog>,
+    );
+
+    await screen.getByRole("button", { name: "show-error" }).click();
+
+    await expect.element(screen.getByRole("alert")).toHaveTextContent("failed");
   });
 
   test("retranslates a visible localized message when the locale changes", async () => {

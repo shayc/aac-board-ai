@@ -110,6 +110,16 @@ function pickBoardFiles(): Promise<File[]> {
     );
     input.addEventListener("cancel", () => resolve([]), { once: true });
 
-    input.showPicker();
+    try {
+      input.showPicker();
+    } catch {
+      // Fall back to click() when showPicker() is blocked or unavailable.
+      try {
+        input.click();
+      } catch (error) {
+        reportError(error);
+        resolve([]);
+      }
+    }
   });
 }

@@ -4,5 +4,8 @@ export function requestPersistentStorage(): void {
   }
 
   // Not awaited: Firefox settles only once the user answers its prompt.
-  void navigator.storage.persist();
+  // Restricted contexts can throw synchronously or reject; persistence is optional.
+  try {
+    void navigator.storage.persist().catch(() => undefined);
+  } catch {}
 }

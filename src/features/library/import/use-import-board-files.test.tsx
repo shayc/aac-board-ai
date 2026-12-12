@@ -267,4 +267,36 @@ describe("useImportBoardFiles", () => {
       }),
     );
   });
+
+  test("falls back to clicking the file input when showPicker throws", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    vi.spyOn(HTMLInputElement.prototype, "showPicker").mockImplementation(
+      () => {
+        throw new DOMException("Blocked", "NotAllowedError");
+      },
+    );
+    vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(function (
+      this: HTMLInputElement,
+    ) {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      this.files = dataTransfer.files;
+      this.dispatchEvent(new Event("change"));
+    });
+
+    const screen = await renderWithProviders(
+      <MemoryRouter>
+        <PickTrigger />
+      </MemoryRouter>,
+    );
+
+    await screen.getByRole("button", { name: "pick" }).click();
+
+    await expect.element(screen.getByTestId("path")).toHaveTextContent(
+      rootBoardPath({
+        id: SAMPLE_BOARD_SET_ID,
+        rootBoardId: "lots_of_stuff",
+      }),
+    );
+  });
 });

@@ -1,8 +1,8 @@
 import type { SpeechParameters } from "@shared/speech/speech-synthesis";
 import { createExternalStore } from "@shared/stores/external-store";
 import { assertNever } from "@shared/utils/assert-never";
-import { playAudio } from "./outputs/play-audio";
-import { speak } from "./outputs/speak";
+import { AudioPlaybackError, playAudio } from "./outputs/play-audio";
+import { speak, SpeechPlaybackError } from "./outputs/speak";
 import type {
   AudioStep,
   PlaybackCoordinator,
@@ -96,7 +96,7 @@ export function createPlaybackCoordinator(
     setActiveCue(session, null);
 
     const { signal } = session.abortController;
-    let hasFailedStep = false;
+    let firstError: unknown;
 
     try {
       for (const step of request.steps) {
@@ -106,8 +106,8 @@ export function createPlaybackCoordinator(
 
         try {
           await playStep(session, step);
-        } catch {
-          hasFailedStep = true;
+        } catch (error) {
+          firstError ??= error;
         }
       }
 
@@ -115,7 +115,13 @@ export function createPlaybackCoordinator(
         return "interrupted";
       }
 
-      return hasFailedStep ? "failed" : "completed";
+      if (firstError !== undefined) {
+        warnPlaybackFailure(firstError);
+
+        return "failed";
+      }
+
+      return "completed";
     } finally {
       if (currentSession === session) {
         currentSession = null;
@@ -135,4 +141,22 @@ export function createPlaybackCoordinator(
     play,
     stop,
   };
+}
+
+function warnPlaybackFailure(error: unknown): void {
+  if (error instanceof SpeechPlaybackError) {
+    console.warn(`Speech playback failed: ${error.code}`);
+
+    return;
+  }
+
+  if (error instanceof AudioPlaybackError) {
+    console.warn(`Audio playback failed: ${error.code}`);
+
+    return;
+  }
+
+  console.warn(
+    `Playback failed: ${error instanceof Error ? error.name : "unknown"}`,
+  );
 }

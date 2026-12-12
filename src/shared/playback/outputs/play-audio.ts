@@ -1,3 +1,20 @@
+const MEDIA_ERROR_CODES: Record<number, string> = {
+  1: "media-aborted",
+  2: "media-network",
+  3: "media-decode",
+  4: "media-src-not-supported",
+};
+
+export class AudioPlaybackError extends Error {
+  readonly code: string;
+
+  constructor(code: string) {
+    super(`Audio failed to play: ${code}`);
+    this.name = "AudioPlaybackError";
+    this.code = code;
+  }
+}
+
 interface PlayAudioOptions {
   signal?: AbortSignal;
 }
@@ -27,7 +44,7 @@ export function playAudio(
 
   function fail(cause: unknown) {
     release();
-    reject(new Error("Audio failed to play", { cause }));
+    reject(new AudioPlaybackError(describeAudioFailure(cause)));
   }
 
   audio.addEventListener("ended", finish, listenerOptions);
@@ -36,4 +53,16 @@ export function playAudio(
   audio.play().catch(fail);
 
   return promise;
+}
+
+function describeAudioFailure(cause: unknown): string {
+  if (cause instanceof MediaError) {
+    return MEDIA_ERROR_CODES[cause.code] ?? `media-error-${cause.code}`;
+  }
+
+  if (cause instanceof Error && cause.name) {
+    return cause.name;
+  }
+
+  return "audio-error";
 }

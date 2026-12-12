@@ -17,6 +17,7 @@ interface AppDrawerProps {
   title: string;
   closeLabel: string;
   errorTitle: string;
+  errorBoundaryName?: string;
   open: boolean;
   onClose: () => void;
   anchor: "left" | "right";
@@ -28,6 +29,7 @@ export function AppDrawer({
   title,
   closeLabel,
   errorTitle,
+  errorBoundaryName,
   open,
   onClose,
   anchor,
@@ -57,6 +59,7 @@ export function AppDrawer({
         onClose={onClose}
       >
         <ErrorBoundary
+          name={errorBoundaryName}
           fallback={
             <Box sx={{ height: "100%", px: 2 }}>
               <ErrorState icon={null} title={errorTitle} />

@@ -7,6 +7,10 @@ import {
 import type { BoardSetRecord } from "../storage/board-set-storage";
 import { normalizeAssetPath } from "../storage/normalize-asset-path";
 
+// Browsers initiate anchor downloads asynchronously; revoking immediately can
+// abort large exports before the browser begins reading the blob.
+const EXPORT_URL_REVOKE_DELAY_MS = 60_000;
+
 export async function exportBoardSet(
   boardSet: Pick<BoardSetRecord, "id" | "name" | "rootBoardId">,
 ): Promise<void> {
@@ -39,7 +43,7 @@ function saveFile(file: Blob, fileName: string): void {
   link.download = fileName;
 
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), EXPORT_URL_REVOKE_DELAY_MS);
 }
 
 async function readStoredAssets(

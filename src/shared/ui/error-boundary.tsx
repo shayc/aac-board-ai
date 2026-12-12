@@ -1,6 +1,7 @@
-import { Component, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface ErrorBoundaryProps {
+  name?: string;
   fallback: ReactNode;
   children: ReactNode;
 }
@@ -17,6 +18,17 @@ export class ErrorBoundary extends Component<
 
   static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
+  }
+
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    if (errorInfo.componentStack) {
+      const label = this.props.name
+        ? `UI boundary "${this.props.name}"`
+        : "UI boundary";
+      console.warn(`${label} caught a render error`, errorInfo.componentStack);
+    }
+
+    reportError(error);
   }
 
   override render() {

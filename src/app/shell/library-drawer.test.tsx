@@ -1,9 +1,14 @@
-import { resetBoardsDB, seedBoardSets } from "@features/library/testing";
+import {
+  makeBoardsDBUnreadable,
+  resetBoardsDB,
+  seedBoardSets,
+} from "@features/library/testing";
 import { expectNoA11yViolations } from "@shared/testing/axe";
+import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { createMemoryRouter, Outlet } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { LibraryDrawer } from "./library-drawer";
 
@@ -121,5 +126,45 @@ describe("LibraryDrawer", () => {
     await expect
       .element(screen.getByRole("link", { name: "Animals", exact: true }))
       .not.toHaveAttribute("aria-current");
+  });
+
+  test("retries loading board sets when reopened after a storage error", async () => {
+    const reportedErrors = collectReportedErrors();
+    const restoreDB = await makeBoardsDBUnreadable();
+    const syncChannel = new BroadcastChannel("board-sets-sync");
+    onTestFinished(() => syncChannel.close());
+    syncChannel.postMessage(undefined);
+
+    await vi.waitFor(() => {
+      expect(reportedErrors).toMatchObject([{ name: "VersionError" }]);
+    });
+
+    function renderDrawer(open: boolean) {
+      const router = createMemoryRouter(
+        [
+          {
+            path: "/",
+            element: <LibraryDrawer open={open} onClose={vi.fn()} />,
+          },
+        ],
+        { initialEntries: ["/"] },
+      );
+
+      return <RouterProvider router={router} />;
+    }
+
+    const screen = await renderWithProviders(renderDrawer(true));
+
+    await expect
+      .element(screen.getByText("Couldn't load library"))
+      .toBeInTheDocument();
+
+    await screen.rerender(renderDrawer(false));
+    await restoreDB();
+    await screen.rerender(renderDrawer(true));
+
+    await expect
+      .element(screen.getByRole("button", { name: "Import board files" }))
+      .toBeInTheDocument();
   });
 });

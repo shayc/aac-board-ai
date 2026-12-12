@@ -59,6 +59,13 @@ export function useBoardSets(): BoardSetsSnapshot {
   return useExternalStore(boardSetsStore);
 }
 
+export function retryBoardSetsLoad(): void {
+  const { error, isLoading } = boardSetsStore.getSnapshot();
+  if (error && !isLoading) {
+    void refreshBoardSets();
+  }
+}
+
 export async function addBoardSet(input: BoardSetInput): Promise<void> {
   await insertBoardSetRecords(input);
   requestPersistentStorage();

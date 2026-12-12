@@ -48,6 +48,28 @@ describe("addBoardSet", () => {
     expect(persist).not.toHaveBeenCalled();
     expect(await getBoardSetRecord("insecure")).toBeDefined();
   });
+
+  test("keeps the stored board set and syncs when persist() throws synchronously", async () => {
+    vi.spyOn(navigator.storage, "persist").mockImplementation(() => {
+      throw new TypeError("Storage disabled");
+    });
+    const sync = listenForSync();
+
+    await addBoardSet(makeBoardSetInput({ id: "sync-throw" }));
+
+    expect(await getBoardSetRecord("sync-throw")).toBeDefined();
+    await expect(sync).resolves.toBeUndefined();
+  });
+
+  test("keeps the stored board set without unhandled rejection when persist() rejects", async () => {
+    vi.spyOn(navigator.storage, "persist").mockRejectedValue(
+      new DOMException("Blocked", "SecurityError"),
+    );
+
+    await addBoardSet(makeBoardSetInput({ id: "async-reject" }));
+
+    expect(await getBoardSetRecord("async-reject")).toBeDefined();
+  });
 });
 
 describe("saveBoardSetTranslations", () => {
