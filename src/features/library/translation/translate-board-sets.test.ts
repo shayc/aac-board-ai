@@ -202,7 +202,9 @@ describe("translateBoardSets", () => {
     await seedBoardSets([{ id: "zoo", name: "Zoo", rootBoardId: "home" }]);
     stubTranslator((input) =>
       input === "Food"
-        ? Promise.reject(new DOMException("model failure", "UnknownError"))
+        ? Promise.reject(
+            new DOMException('Could not translate "Food"', "UnknownError"),
+          )
         : `[es] ${input}`,
     );
 

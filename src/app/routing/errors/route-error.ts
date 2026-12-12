@@ -31,21 +31,24 @@ export function routeErrorResponse(code: RouteErrorCode) {
 }
 
 // The error page shows only a title, so an unexpected error is reported here.
-export const reportRouteError: ClientOnErrorFunction = (error, info) => {
+export function reportRouteError(
+  error: unknown,
+  { errorInfo, pattern }: Parameters<ClientOnErrorFunction>[1],
+): void {
   if (getRouteErrorCode(error)) {
     return;
   }
 
-  const componentStack = info.errorInfo?.componentStack;
+  const componentStack = errorInfo?.componentStack;
   if (componentStack) {
     console.warn(
-      `Route "${info.pattern || "/"}" caught a render error`,
+      `Route "${pattern || "/"}" caught a render error`,
       componentStack,
     );
   }
 
   reportError(error);
-};
+}
 
 export function getRouteErrorCode(error: unknown): RouteErrorCode | undefined {
   if (isRouteErrorResponse(error) && isRouteErrorPayload(error.data)) {

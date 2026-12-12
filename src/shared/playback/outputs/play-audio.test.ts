@@ -40,21 +40,40 @@ describe("playAudio", () => {
     expect(audio.play).not.toHaveBeenCalled();
   });
 
-  test("rejects when the element reports a media error", async () => {
+  test("rejects with a sanitized reason when the element reports a media error", async () => {
     audio.play.mockImplementation(function (this: HTMLAudioElement) {
       queueMicrotask(() => this.dispatchEvent(new Event("error")));
 
       return Promise.resolve();
     });
 
-    await expect(playAudio("boom.mp3")).rejects.toThrow("Audio failed to play");
-  });
-
-  test("rejects when playback is blocked", async () => {
-    audio.play.mockImplementation(() =>
-      Promise.reject(new Error("NotAllowedError")),
+    const error = await playAudio("https://private.example/boom.mp3").catch(
+      (reason: unknown) => reason,
     );
 
-    await expect(playAudio("a.mp3")).rejects.toThrow("Audio failed to play");
+    expect(error).toMatchObject({
+      message: "Audio failed to play: media error unknown",
+    });
+    expect((error as Error).cause).toBeUndefined();
+  });
+
+  test("rejects with only the error name when playback is blocked", async () => {
+    audio.play.mockImplementation(() =>
+      Promise.reject(
+        new DOMException(
+          "play() failed for https://private.example/secret.mp3",
+          "NotAllowedError",
+        ),
+      ),
+    );
+
+    const error = await playAudio("https://private.example/secret.mp3").catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toMatchObject({
+      message: "Audio failed to play: NotAllowedError",
+    });
+    expect((error as Error).cause).toBeUndefined();
   });
 });

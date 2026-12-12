@@ -87,8 +87,8 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
     <SnackbarContext value={contextValue}>
       {children}
 
-      {/* Portal to document.body so alerts triggered inside modal drawers stay
-          outside the aria-hidden app root and remain announced to screen readers. */}
+      {/* An open modal drawer marks the app root aria-hidden, which would keep
+          screen readers from announcing a snackbar rendered inside it. */}
       <Portal>
         <Snackbar
           key={state.current?.key}

@@ -85,12 +85,14 @@ async function translateBoardSet(
     language,
     { signal, onTranslating },
   ).catch((error: unknown) => {
-    warnUnexpectedTranslationFailure(
-      error,
-      signal,
-      [...stringsBySourceLanguage.keys()],
-      language,
-    );
+    if (!signal.aborted && !isExpectedTranslationFailure(error)) {
+      // Log only the error's name: its message could include board text.
+      console.warn("Board translation failed", {
+        sourceLanguages: [...stringsBySourceLanguage.keys()],
+        targetLanguage: language,
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+    }
 
     return undefined;
   });
@@ -239,6 +241,14 @@ async function translateStrings(
   return new Map(entries);
 }
 
+function isExpectedTranslationFailure(error: unknown): boolean {
+  return (
+    error instanceof UnsupportedError ||
+    error instanceof UnavailableError ||
+    (error instanceof Error && error.name === "AbortError")
+  );
+}
+
 function pickBoardTranslations(
   board: Board,
   findTranslation: (board: Board, text: string) => string,
@@ -249,26 +259,4 @@ function pickBoardTranslations(
       findTranslation(board, text),
     ]),
   );
-}
-
-function warnUnexpectedTranslationFailure(
-  error: unknown,
-  signal: AbortSignal,
-  sourceLanguages: readonly string[],
-  targetLanguage: string,
-): void {
-  if (
-    signal.aborted ||
-    error instanceof UnsupportedError ||
-    error instanceof UnavailableError ||
-    (error instanceof Error && error.name === "AbortError")
-  ) {
-    return;
-  }
-
-  console.warn("Board translation failed", {
-    sourceLanguages,
-    targetLanguage,
-    errorName: error instanceof Error ? error.name : "UnknownError",
-  });
 }
