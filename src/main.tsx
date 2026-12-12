@@ -8,7 +8,11 @@ if (!rootElement) {
   throw new Error("Root element #root not found");
 }
 
-createRoot(rootElement).render(
+// ErrorBoundary and RouterProvider's onError already report caught render
+// errors via reportError; suppress React's default duplicate console.error.
+createRoot(rootElement, {
+  onCaughtError: () => undefined,
+}).render(
   <StrictMode>
     <AppProviders>
       <AppRouter />

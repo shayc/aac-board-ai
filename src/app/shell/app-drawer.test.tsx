@@ -2,6 +2,7 @@ import { backdropClasses } from "@mui/material/Backdrop";
 import { drawerClasses } from "@mui/material/Drawer";
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
+import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { ReactNode } from "react";
@@ -152,15 +153,20 @@ describe("AppDrawer", () => {
   });
 
   test("has no accessibility violations when its content fails to render", async () => {
+    const reportedErrors = collectReportedErrors();
     const screen = await renderWithProviders(
       renderDrawer(true, <BrokenContent />),
     );
     await expect.element(screen.getByText("Couldn't load panel")).toBeVisible();
 
     await expectNoA11yViolations(document.body);
+    expect(reportedErrors).toMatchObject([
+      { message: "Panel content failed to render" },
+    ]);
   });
 
   test("keeps the drawer closable when its content fails to render", async () => {
+    collectReportedErrors();
     const onClose = vi.fn();
     const screen = await renderWithProviders(
       renderDrawer(true, <BrokenContent />, onClose),
@@ -174,6 +180,7 @@ describe("AppDrawer", () => {
   });
 
   test("retries content that failed to render when the drawer reopens", async () => {
+    collectReportedErrors();
     const screen = await renderWithProviders(
       renderDrawer(true, <BrokenContent />),
     );

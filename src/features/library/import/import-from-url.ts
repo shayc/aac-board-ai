@@ -98,7 +98,7 @@ async function downloadBoardFile(
   if (response.type === "opaqueredirect") {
     throw new BoardFileURLError(
       "redirect",
-      `Board file URL on ${url.host} answered with a redirect`,
+      "Board file URL answered with a redirect",
     );
   }
 

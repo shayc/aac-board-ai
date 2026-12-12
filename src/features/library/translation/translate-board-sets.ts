@@ -1,4 +1,8 @@
-import { createTranslator } from "@shayc/react-built-in-ai";
+import {
+  createTranslator,
+  UnavailableError,
+  UnsupportedError,
+} from "@shayc/react-built-in-ai";
 import {
   findStringTranslations,
   getSourceLanguage,
@@ -80,7 +84,16 @@ async function translateBoardSet(
     stringsBySourceLanguage,
     language,
     { signal, onTranslating },
-  ).catch(() => undefined);
+  ).catch((error: unknown) => {
+    warnUnexpectedTranslationFailure(
+      error,
+      signal,
+      [...stringsBySourceLanguage.keys()],
+      language,
+    );
+
+    return undefined;
+  });
   if (!translationsBySourceLanguage || signal.aborted) {
     return false;
   }
@@ -236,4 +249,26 @@ function pickBoardTranslations(
       findTranslation(board, text),
     ]),
   );
+}
+
+function warnUnexpectedTranslationFailure(
+  error: unknown,
+  signal: AbortSignal,
+  sourceLanguages: readonly string[],
+  targetLanguage: string,
+): void {
+  if (
+    signal.aborted ||
+    error instanceof UnsupportedError ||
+    error instanceof UnavailableError ||
+    (error instanceof Error && error.name === "AbortError")
+  ) {
+    return;
+  }
+
+  console.warn("Board translation failed", {
+    sourceLanguages,
+    targetLanguage,
+    errorName: error instanceof Error ? error.name : "UnknownError",
+  });
 }

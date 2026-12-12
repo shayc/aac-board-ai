@@ -77,6 +77,7 @@ function openConnection(): Promise<BoardsDB> {
       void closeBoardsDB();
     },
     terminated() {
+      console.warn("boards-db connection terminated unexpectedly");
       connection = null;
     },
   });

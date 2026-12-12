@@ -4,6 +4,18 @@ import {
   type SpeechText,
 } from "@shared/speech/speech-synthesis";
 
+export type SpeechFailureCode = SpeechSynthesisErrorCode | "speech-unavailable";
+
+export class SpeechPlaybackError extends Error {
+  readonly code: SpeechFailureCode;
+
+  constructor(code: SpeechFailureCode, message: string) {
+    super(message);
+    this.name = "SpeechPlaybackError";
+    this.code = code;
+  }
+}
+
 interface SpeakOptions {
   signal?: AbortSignal;
   onWordBoundary?: (charIndex: number) => void;
@@ -20,7 +32,12 @@ export function speak(
 
   const synthesis = getSpeechSynthesis();
   if (!synthesis) {
-    return Promise.reject(new Error("Speech synthesis is unavailable"));
+    return Promise.reject(
+      new SpeechPlaybackError(
+        "speech-unavailable",
+        "Speech synthesis is unavailable",
+      ),
+    );
   }
 
   const { promise, resolve, reject } = Promise.withResolvers<void>();
@@ -35,7 +52,10 @@ export function speak(
 
   function fail(event: SpeechSynthesisErrorEvent) {
     settled.abort();
-    reject(new Error(`Speech failed: ${event.error}`, { cause: event }));
+    // Do not attach event as cause: event.utterance.text carries user speech.
+    reject(
+      new SpeechPlaybackError(event.error, `Speech failed: ${event.error}`),
+    );
   }
 
   if (onWordBoundary) {

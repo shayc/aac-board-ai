@@ -196,7 +196,8 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("leaves a board set that fails in its source language and translates the rest", async () => {
+  test("leaves a board set that fails in its source language, warns without board text, and translates the rest", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await seedFoodSet();
     await seedBoardSets([{ id: "zoo", name: "Zoo", rootBoardId: "home" }]);
     stubTranslator((input) =>
@@ -213,6 +214,12 @@ describe("translateBoardSets", () => {
       es: "[es] Zoo",
     });
     expect(onBoardsTranslated).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith("Board translation failed", {
+      sourceLanguages: ["en"],
+      targetLanguage: "es",
+      errorName: "UnknownError",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("Food");
   });
 
   test("rejects when storage fails instead of leaving the board set as if no model were available", async () => {
@@ -249,7 +256,8 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("leaves a board set untranslated when its language has no translation model", async () => {
+  test("leaves a board set untranslated without warning when its language has no translation model", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await seedFoodSet();
     const { availability, translate } = stubTranslator();
     availability.mockResolvedValue("unavailable");
@@ -260,6 +268,7 @@ describe("translateBoardSets", () => {
     expect((await getBoardSetRecord("food"))?.translatedNames).toBeUndefined();
     expect(onTranslating).not.toHaveBeenCalled();
     expect(onBoardsTranslated).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test("names a board set from its root board's own translations instead of translating the name", async () => {
