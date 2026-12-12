@@ -25,15 +25,22 @@ export function playAudio(
     resolve();
   }
 
-  function fail(cause: unknown) {
+  // Browser error messages can include the media URL, so name only the reason.
+  function fail(reason: string) {
     release();
-    reject(new Error("Audio failed to play", { cause }));
+    reject(new Error(`Audio failed to play: ${reason}`));
   }
 
   audio.addEventListener("ended", finish, listenerOptions);
-  audio.addEventListener("error", () => fail(audio.error), listenerOptions);
+  audio.addEventListener(
+    "error",
+    () => fail(`media error ${audio.error?.code ?? "unknown"}`),
+    listenerOptions,
+  );
   signal?.addEventListener("abort", finish, listenerOptions);
-  audio.play().catch(fail);
+  audio.play().catch((error: unknown) => {
+    fail(error instanceof Error ? error.name : "unknown");
+  });
 
   return promise;
 }

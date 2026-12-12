@@ -117,6 +117,7 @@ export default defineConfig({
     ],
   },
   build: {
+    sourcemap: true,
     rolldownOptions: {
       output: {
         codeSplitting: {

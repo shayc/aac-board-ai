@@ -1,5 +1,9 @@
 import { isRecord } from "@shared/utils/is-record";
-import { data, isRouteErrorResponse } from "react-router";
+import {
+  type ClientOnErrorFunction,
+  data,
+  isRouteErrorResponse,
+} from "react-router";
 
 export const ROUTE_ERROR_CODES = {
   boardNotFound: "board-not-found",
@@ -27,9 +31,20 @@ export function routeErrorResponse(code: RouteErrorCode) {
 }
 
 // The error page shows only a title, so an unexpected error is reported here.
-export function reportRouteError(error: unknown): void {
+export function reportRouteError(
+  error: unknown,
+  { errorInfo, pattern }: Parameters<ClientOnErrorFunction>[1],
+): void {
   if (getRouteErrorCode(error)) {
     return;
+  }
+
+  const componentStack = errorInfo?.componentStack;
+  if (componentStack) {
+    console.warn(
+      `Route "${pattern || "/"}" caught a render error`,
+      componentStack,
+    );
   }
 
   reportError(error);

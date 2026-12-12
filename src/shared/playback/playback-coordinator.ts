@@ -96,7 +96,7 @@ export function createPlaybackCoordinator(
     setActiveCue(session, null);
 
     const { signal } = session.abortController;
-    let hasFailedStep = false;
+    let firstError: unknown;
 
     try {
       for (const step of request.steps) {
@@ -106,8 +106,8 @@ export function createPlaybackCoordinator(
 
         try {
           await playStep(session, step);
-        } catch {
-          hasFailedStep = true;
+        } catch (error) {
+          firstError ??= error;
         }
       }
 
@@ -115,7 +115,13 @@ export function createPlaybackCoordinator(
         return "interrupted";
       }
 
-      return hasFailedStep ? "failed" : "completed";
+      if (firstError !== undefined) {
+        console.warn("Playback failed", firstError);
+
+        return "failed";
+      }
+
+      return "completed";
     } finally {
       if (currentSession === session) {
         currentSession = null;

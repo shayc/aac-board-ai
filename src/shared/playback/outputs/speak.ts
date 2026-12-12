@@ -35,7 +35,8 @@ export function speak(
 
   function fail(event: SpeechSynthesisErrorEvent) {
     settled.abort();
-    reject(new Error(`Speech failed: ${event.error}`, { cause: event }));
+    // Do not attach event as cause: event.utterance.text carries user speech.
+    reject(new Error(`Speech failed: ${event.error}`));
   }
 
   if (onWordBoundary) {

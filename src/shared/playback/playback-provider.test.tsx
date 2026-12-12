@@ -8,7 +8,7 @@ import {
   stubSpeech,
 } from "@shared/testing/stub-speech";
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from "react";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, renderHook } from "vitest-browser-react";
 import { PlaybackProvider } from "./playback-provider";
 import { useActiveCue, useIsPlaying, usePlayback } from "./use-playback";
@@ -140,7 +140,8 @@ describe("PlaybackProvider", () => {
     expect(result.current.isTilePlaying).toBe(false);
   });
 
-  test("reports a failed step after playing the remaining steps", async () => {
+  test("reports a failed step after playing the remaining steps and warns without leaking content", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     failAudio(audio.play);
     const { result } = await renderHook(() => usePlayback(), {
       wrapper: TestPlaybackProvider,
@@ -149,13 +150,17 @@ describe("PlaybackProvider", () => {
     const outcome = result.current.play({
       owner: "message",
       steps: [
-        { kind: "audio", src: "recording.mp3" },
+        { kind: "audio", src: "https://private.example/secret-recording.mp3" },
         { kind: "speech", text: "hello", language: "en" },
       ],
     });
 
     await expect(outcome).resolves.toBe("failed");
     expect(speech.spokenTexts()).toEqual(["hello"]);
+    expect(warn).toHaveBeenCalledWith(
+      "Playback failed",
+      new Error("Audio failed to play: NotAllowedError"),
+    );
   });
 
   test("speaks the fallback text in place of audio that fails", async () => {
@@ -210,7 +215,8 @@ describe("PlaybackProvider", () => {
     await outcome;
   });
 
-  test("reports a failed step when the fallback text cannot be spoken either", async () => {
+  test("reports a failed step when the fallback text cannot be spoken either and warns without spoken text", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     failAudio(audio.play);
     failSpeech(speech.speak);
     const { result } = await renderHook(() => usePlayback(), {
@@ -223,12 +229,16 @@ describe("PlaybackProvider", () => {
         {
           kind: "audio",
           src: "recording.mp3",
-          fallback: { text: "dog", language: "en" },
+          fallback: { text: "private words", language: "en" },
         },
       ],
     });
 
     await expect(outcome).resolves.toBe("failed");
+    expect(warn).toHaveBeenCalledWith(
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
+    );
   });
 
   test("does not speak the fallback text of interrupted audio", async () => {

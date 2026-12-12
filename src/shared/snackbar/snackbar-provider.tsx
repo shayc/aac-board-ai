@@ -1,4 +1,5 @@
 import Alert, { alertClasses } from "@mui/material/Alert";
+import Portal from "@mui/material/Portal";
 import Snackbar, { type SnackbarCloseReason } from "@mui/material/Snackbar";
 import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
@@ -86,25 +87,29 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
     <SnackbarContext value={contextValue}>
       {children}
 
-      <Snackbar
-        key={state.current?.key}
-        open={state.open}
-        onClose={handleClose}
-        autoHideDuration={autoHideDurationMs}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        slotProps={{ transition: { onExited: handleExited } }}
-        sx={snackbarSx}
-      >
-        <Alert
-          role={isUrgent(severity) ? "alert" : "status"}
-          closeText={t(m.close)}
-          severity={severity}
+      {/* An open modal drawer marks the app root aria-hidden, which would keep
+          screen readers from announcing a snackbar rendered inside it. */}
+      <Portal>
+        <Snackbar
+          key={state.current?.key}
+          open={state.open}
           onClose={handleClose}
-          sx={(theme) => alertSx(theme, severity)}
+          autoHideDuration={autoHideDurationMs}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          slotProps={{ transition: { onExited: handleExited } }}
+          sx={snackbarSx}
         >
-          {message}
-        </Alert>
-      </Snackbar>
+          <Alert
+            role={isUrgent(severity) ? "alert" : "status"}
+            closeText={t(m.close)}
+            severity={severity}
+            onClose={handleClose}
+            sx={(theme) => alertSx(theme, severity)}
+          >
+            {message}
+          </Alert>
+        </Snackbar>
+      </Portal>
     </SnackbarContext>
   );
 }
