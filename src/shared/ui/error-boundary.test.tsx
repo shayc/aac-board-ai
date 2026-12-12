@@ -26,7 +26,7 @@ describe("ErrorBoundary", () => {
     const screen = await renderWithProviders(
       <>
         <p>Board</p>
-        <ErrorBoundary name="suggestions" fallback={null}>
+        <ErrorBoundary fallback={null}>
           <BrokenPart />
         </ErrorBoundary>
       </>,
@@ -37,7 +37,7 @@ describe("ErrorBoundary", () => {
       { message: "Part failed to render" },
     ]);
     expect(warn).toHaveBeenCalledWith(
-      'UI boundary "suggestions" caught a render error',
+      "ErrorBoundary caught a render error",
       expect.stringContaining("BrokenPart"),
     );
   });

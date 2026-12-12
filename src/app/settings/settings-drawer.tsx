@@ -31,7 +31,6 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       title={t(m.settingsTitle)}
       closeLabel={t(m.settingsClose)}
       errorTitle={t(m.settingsLoadFailed)}
-      errorBoundaryName="settings-drawer"
       open={open}
       onClose={onClose}
       anchor="right"

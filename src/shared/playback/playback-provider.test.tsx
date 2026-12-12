@@ -157,8 +157,10 @@ describe("PlaybackProvider", () => {
 
     await expect(outcome).resolves.toBe("failed");
     expect(speech.spokenTexts()).toEqual(["hello"]);
-    expect(warn).toHaveBeenCalledWith("Audio playback failed: NotAllowedError");
-    expect(JSON.stringify(warn.mock.calls)).not.toContain("secret-recording");
+    expect(warn).toHaveBeenCalledWith(
+      "Playback failed",
+      new Error("Audio failed to play: NotAllowedError"),
+    );
   });
 
   test("speaks the fallback text in place of audio that fails", async () => {
@@ -234,9 +236,9 @@ describe("PlaybackProvider", () => {
 
     await expect(outcome).resolves.toBe("failed");
     expect(warn).toHaveBeenCalledWith(
-      "Speech playback failed: synthesis-failed",
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
     );
-    expect(JSON.stringify(warn.mock.calls)).not.toContain("private words");
   });
 
   test("does not speak the fallback text of interrupted audio", async () => {

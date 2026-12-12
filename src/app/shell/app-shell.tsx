@@ -54,7 +54,7 @@ export function AppShell() {
         onClose={() => setIsSettingsOpen(false)}
       />
 
-      <ErrorBoundary name="onboarding" fallback={null}>
+      <ErrorBoundary fallback={null}>
         <OnboardingDialog
           open={onboarding.shouldShow}
           onClose={onboarding.dismiss}

@@ -16,7 +16,6 @@ export function LibraryDrawer({ open, onClose }: LibraryDrawerProps) {
       title={t(m.libraryTitle)}
       closeLabel={t(m.libraryClose)}
       errorTitle={t(m.libraryLoadFailed)}
-      errorBoundaryName="library-drawer"
       open={open}
       onClose={onClose}
       anchor="left"

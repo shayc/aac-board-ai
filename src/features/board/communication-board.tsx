@@ -159,7 +159,7 @@ export function CommunicationBoard({
               direction="row"
               sx={{ "&:empty": { display: "none" } }}
             >
-              <ErrorBoundary name="suggestions" fallback={null}>
+              <ErrorBoundary fallback={null}>
                 <MessageSuggestions
                   messageText={message.text}
                   language={communicationLanguage}

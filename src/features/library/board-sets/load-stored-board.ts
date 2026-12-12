@@ -46,7 +46,7 @@ async function readAssetURLByPath(
 ): Promise<Map<string, string>> {
   const urlByKey = await readAssetURLs(
     Array.from(collectMediaPaths([obfBoard]), (path) => ({ boardSetId, path })),
-    "Failed to read stored board assets",
+    `Failed to read stored assets of board set ${boardSetId}`,
   );
 
   const assetURLByPath = new Map<string, string>();

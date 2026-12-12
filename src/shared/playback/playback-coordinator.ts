@@ -1,8 +1,8 @@
 import type { SpeechParameters } from "@shared/speech/speech-synthesis";
 import { createExternalStore } from "@shared/stores/external-store";
 import { assertNever } from "@shared/utils/assert-never";
-import { AudioPlaybackError, playAudio } from "./outputs/play-audio";
-import { speak, SpeechPlaybackError } from "./outputs/speak";
+import { playAudio } from "./outputs/play-audio";
+import { speak } from "./outputs/speak";
 import type {
   AudioStep,
   PlaybackCoordinator,
@@ -116,7 +116,7 @@ export function createPlaybackCoordinator(
       }
 
       if (firstError !== undefined) {
-        warnPlaybackFailure(firstError);
+        console.warn("Playback failed", firstError);
 
         return "failed";
       }
@@ -141,22 +141,4 @@ export function createPlaybackCoordinator(
     play,
     stop,
   };
-}
-
-function warnPlaybackFailure(error: unknown): void {
-  if (error instanceof SpeechPlaybackError) {
-    console.warn(`Speech playback failed: ${error.code}`);
-
-    return;
-  }
-
-  if (error instanceof AudioPlaybackError) {
-    console.warn(`Audio playback failed: ${error.code}`);
-
-    return;
-  }
-
-  console.warn(
-    `Playback failed: ${error instanceof Error ? error.name : "unknown"}`,
-  );
 }
