@@ -1,6 +1,3 @@
-[build.environment]
-NODE_VERSION = "26"
-
 [[redirects]]
 from = "/*"
 to = "/index.html"
