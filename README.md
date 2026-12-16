@@ -69,8 +69,6 @@ Restart your browser to apply the changes. AI features need enough free disk spa
 
 ## Develop locally
 
-Requires Node.js 26+.
-
 ```bash
 git clone https://github.com/shayc/aac-board-ai.git
 cd aac-board-ai

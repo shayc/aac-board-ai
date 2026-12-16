@@ -61,8 +61,5 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "vitest-browser-react": "^2.3.0"
-  },
-  "engines": {
-    "node": ">=26"
   }
 }
