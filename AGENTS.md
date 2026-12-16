@@ -23,7 +23,7 @@
 - Lint specific files: `npm run lint -- <files>`
 - Build (includes typecheck): `npm run build`
 - Playwright browsers (required for `npm test` / CI): `npx playwright install --with-deps chromium webkit`
-- CI (Node 24) runs install → format check → lint → Playwright install → test:coverage → test:webkit → build → PWA offline test (CI enforces coverage floors on Chromium; `npm test` runs the same suite in both browsers without them).
+- CI runs install → format check → lint → Playwright install → test:coverage → test:webkit → build → PWA offline test (CI enforces coverage floors on Chromium; `npm test` runs the same suite in both browsers without them).
 - Pre-commit: `lint-staged` runs Oxlint `--fix` + Oxfmt on staged files.
 
 ## Project Structure
