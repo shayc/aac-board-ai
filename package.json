@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^3.5.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/dom-chromium-ai": "^0.0.18",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -56,8 +56,8 @@
     "oxc-transform-react": "^0.156.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "^7.0.2",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "vitest-browser-react": "^2.3.0"
