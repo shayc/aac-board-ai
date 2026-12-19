@@ -53,15 +53,10 @@ export function BackspaceButton({
     onLongPressEnd: () => setIsHolding(false),
   });
 
-  const label = t(m.messageBackspace);
   const buttonProps = mergeProps(pressProps, longPressProps);
 
   return (
-    <ShortcutTooltip
-      controlLabel={label}
-      action={t(m.messageClear)}
-      keys={shortcutLabels.clear}
-    >
+    <ShortcutTooltip action={t(m.messageClear)} keys={shortcutLabels.clear}>
       <IconButton
         {...buttonProps}
         {...focusableDisabledProps(disabled)}
@@ -71,7 +66,7 @@ export function BackspaceButton({
             buttonProps.onKeyDown?.(event);
           }
         }}
-        aria-label={label}
+        aria-label={t(m.messageBackspace)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
         sx={backspaceSx}
       >
