@@ -11,7 +11,7 @@ const SHAPE_SX = {
   // A larger icon must not push a grid row off screen.
   pill: (theme: Theme) => ({
     width: MIN_CELL_WIDTH_PX,
-    height: 56,
+    height: CONTROL_SIZES.pillHeight,
     py: 0,
     [`& .${svgIconClasses.root}`]: controlIconSx(theme),
   }),

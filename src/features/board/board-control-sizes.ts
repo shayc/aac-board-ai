@@ -1,7 +1,7 @@
 import type { Theme } from "@mui/material/styles";
 import { shortLandscape } from "@shared/theme/short-landscape";
 
-export const CONTROL_SIZES = { medium: 64, large: 80 } as const;
+export const CONTROL_SIZES = { pillHeight: 56, medium: 64, large: 80 } as const;
 
 // Set by the message bar, so its largest control cannot outgrow it.
 export const CONTROL_SIZE_PROPERTY = "--control-size";

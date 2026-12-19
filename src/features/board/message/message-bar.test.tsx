@@ -179,7 +179,7 @@ describe("MessageBar", () => {
     expect(bar.getBoundingClientRect().height).toBe(emptyHeight);
   });
 
-  test.each([
+  describe.each([
     {
       screen: "a phone",
       width: 375,
@@ -201,12 +201,14 @@ describe("MessageBar", () => {
       symbolSize: 64,
       labelSize: 16,
     },
-  ])(
-    "sizes a symbol to leave its label in view on $screen",
-    async ({ width, height, symbolSize, labelSize }) => {
+  ])("on $screen", ({ width, height, symbolSize, labelSize }) => {
+    async function renderSymbol(textSize: string) {
       await setTestViewport(width, height);
       const screen = await renderWithProviders(
-        <MessageBar {...createProps({ parts: SCROLL_PARTS.slice(0, 1) })} />,
+        <>
+          <style>{`html { font-size: ${textSize}; }`}</style>
+          <MessageBar {...createProps({ parts: SCROLL_PARTS.slice(0, 1) })} />
+        </>,
       );
       const label = screen.getByText("Part 1");
       await expect.element(label).toBeVisible();
@@ -214,13 +216,33 @@ describe("MessageBar", () => {
       assertDefined(symbol);
       const scroller = getScrollContainer(screen.container);
 
-      expect(symbol.getBoundingClientRect().height).toBe(symbolSize);
-      expect(getComputedStyle(label.element()).fontSize).toBe(`${labelSize}px`);
-      expect(label.element().getBoundingClientRect().bottom).toBeLessThan(
-        scroller.getBoundingClientRect().bottom,
-      );
-    },
-  );
+      return {
+        label: label.element(),
+        image: symbol.getBoundingClientRect(),
+        bounds: scroller.getBoundingClientRect(),
+      };
+    }
+
+    test("sizes a symbol to leave its label in view", async () => {
+      const { label, image, bounds } = await renderSymbol("100%");
+
+      expect(image.height).toBe(symbolSize);
+      expect(getComputedStyle(label).fontSize).toBe(`${labelSize}px`);
+      expect(label.getBoundingClientRect().bottom).toBeLessThan(bounds.bottom);
+    });
+
+    test("keeps the symbol and label in view at 200% text size", async () => {
+      const { label, image, bounds } = await renderSymbol("200%");
+      const text = label.getBoundingClientRect();
+
+      expect(getComputedStyle(label).fontSize).toBe(`${labelSize * 2}px`);
+      expect(image.height).toBeGreaterThan(0);
+      expect(image.top).toBeGreaterThanOrEqual(bounds.top);
+      expect(image.bottom).toBeLessThanOrEqual(text.top);
+      expect(text.bottom).toBeLessThan(bounds.bottom);
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    });
+  });
 
   test("keeps its height when the message outgrows the bar", async () => {
     const props = createProps();

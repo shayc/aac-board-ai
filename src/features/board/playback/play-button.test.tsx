@@ -12,6 +12,9 @@ import { BackspaceButton } from "../message/backspace-button";
 import { MessageBar } from "../message/message-bar";
 import { PlayButton } from "./play-button";
 
+// Product floors just below the lowest measured ratios across both themes.
+const MIN_DISABLED_CONTRAST = { play: 2, backspace: 1.8 } as const;
+
 const SHORTCUT_LABELS = { play: "⌘↩", stop: "Esc" };
 const BACKSPACE_SHORTCUT_LABELS = {
   clear: "⌘⌫",
@@ -197,13 +200,17 @@ describe.each(["round", "pill"] as const)(
   "%s PlayButton with an empty message",
   (shape) => {
     test.each(["light", "dark"] as const)(
-      "keeps its disabled glyph at least as visible as backspace's in %s mode",
+      "preserves disabled icon contrast and keeps Play at least as visible as Backspace in %s mode",
       async (mode) => {
         const { play, backspace } = await measureDisabledGlyphContrasts(
           mode,
           shape,
         );
 
+        expect(play).toBeGreaterThanOrEqual(MIN_DISABLED_CONTRAST.play);
+        expect(backspace).toBeGreaterThanOrEqual(
+          MIN_DISABLED_CONTRAST.backspace,
+        );
         expect(play).toBeGreaterThanOrEqual(backspace);
       },
     );
