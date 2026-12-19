@@ -349,7 +349,7 @@ describe("BackspaceButton in the message bar", () => {
     const ringEdges = ring.getBoundingClientRect();
     const gap = target.top - barEdges.top;
 
-    expect(target.width).toBe(CONTROL_SIZES.large);
+    expect(target.width).toBe(CONTROL_SIZES.regularDiameter);
     expect(ringEdges.toJSON()).toEqual(target.toJSON());
     expect(barEdges.bottom - target.bottom).toBeCloseTo(gap, 0);
     expect(barEdges.right - target.right).toBeCloseTo(gap, 0);

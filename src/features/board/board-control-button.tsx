@@ -11,19 +11,19 @@ const SHAPE_SX = {
   // A larger icon must not push a grid row off screen.
   pill: (theme: Theme) => ({
     width: MIN_CELL_WIDTH_PX,
-    height: 56,
+    height: CONTROL_SIZES.pillHeight,
     py: 0,
     [`& .${svgIconClasses.root}`]: controlIconSx(theme),
   }),
   round: (theme: Theme) => ({
     flexShrink: 0,
-    width: CONTROL_SIZES.large,
-    height: CONTROL_SIZES.large,
+    width: CONTROL_SIZES.regularDiameter,
+    height: CONTROL_SIZES.regularDiameter,
     px: 0,
     [`& .${svgIconClasses.root}`]: controlIconSx(theme),
     [shortLandscape(theme)]: {
-      width: CONTROL_SIZES.medium,
-      height: CONTROL_SIZES.medium,
+      width: CONTROL_SIZES.compactDiameter,
+      height: CONTROL_SIZES.compactDiameter,
     },
   }),
 };
