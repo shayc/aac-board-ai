@@ -1,6 +1,5 @@
 import { autocompleteClasses } from "@mui/material/Autocomplete";
 import { buttonClasses } from "@mui/material/Button";
-import { chipClasses } from "@mui/material/Chip";
 import { red } from "@mui/material/colors";
 import { outlinedInputClasses } from "@mui/material/OutlinedInput";
 import {
@@ -118,7 +117,6 @@ const themeOptions = {
           inheritContainedHoverBg: grey[100],
         },
         outline: OUTLINE.light,
-        Chip: { defaultBorder: OUTLINE.light },
         SnackbarContent: { bg: grey[900], color: grey[50] },
         action: { active: "rgba(0, 0, 0, 0.6)" },
       },
@@ -131,7 +129,6 @@ const themeOptions = {
         background: { default: BACKGROUND_DARK, paper: "#262930" },
         error: { main: red.A100 },
         outline: OUTLINE.dark,
-        Chip: { defaultBorder: OUTLINE.dark },
         SnackbarContent: { bg: grey[100], color: grey[900] },
         action: {
           active: "rgba(255, 255, 255, 0.7)",
@@ -314,54 +311,6 @@ const themeOptions = {
         }),
         notchedOutline: ({ theme }) => ({
           borderColor: theme.vars.palette.outline,
-        }),
-      },
-    },
-    MuiChip: {
-      styleOverrides: {
-        clickable: ({ theme }) => ({
-          ...theme.typography.button,
-          height: 48,
-          borderRadius: theme.vars.shape.borderRadiusFull,
-          fontSize: theme.typography.pxToRem(15),
-          ...buttonFeedbackTiming(theme),
-          [`& .${chipClasses.label}`]: {
-            paddingLeft: 20,
-            paddingRight: 20,
-          },
-          [`& .${chipClasses.icon}`]: { marginLeft: 12 },
-          variants: [
-            {
-              props: { variant: "outlined" },
-              style: {
-                [`& .${chipClasses.label}`]: {
-                  paddingLeft: 19,
-                  paddingRight: 19,
-                },
-              },
-            },
-            {
-              props: { variant: "filled", color: "default" },
-              style: {
-                backgroundColor: theme.alpha(theme.palette.common.black, 0.06),
-                [`&:hover, &.${chipClasses.focusVisible}`]: {
-                  backgroundColor: theme.alpha(theme.palette.common.black, 0.1),
-                },
-                ...theme.applyStyles("dark", {
-                  backgroundColor: theme.alpha(
-                    theme.palette.common.white,
-                    0.08,
-                  ),
-                  [`&:hover, &.${chipClasses.focusVisible}`]: {
-                    backgroundColor: theme.alpha(
-                      theme.palette.common.white,
-                      0.12,
-                    ),
-                  },
-                }),
-              },
-            },
-          ],
         }),
       },
     },

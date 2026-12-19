@@ -1,4 +1,4 @@
-import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
@@ -24,13 +24,26 @@ export function SuggestionStatusNotice({
       return null;
     case "not-enabled":
       return (
-        <Chip
-          icon={<StarShineFilledIcon />}
-          label={t(m.suggestionsEnable)}
-          color="primary"
+        <Button
           variant="outlined"
+          size="large"
           onClick={onEnable}
-        />
+          sx={(theme) => ({
+            flexShrink: 0,
+            maxWidth: "100%",
+            height: 48,
+            pl: 1.5,
+            pr: "19px",
+            py: 0,
+            gap: "13px",
+            borderColor: theme.alpha(theme.vars.palette.primary.main, 0.7),
+          })}
+        >
+          <StarShineFilledIcon />
+          <Typography component="span" variant="inherit" noWrap>
+            {t(m.suggestionsEnable)}
+          </Typography>
+        </Button>
       );
     case "downloading": {
       const progress =

@@ -1,6 +1,9 @@
 import Dialog from "@mui/material/Dialog";
 import { stubAudio } from "@shared/testing/stub-audio";
-import { stubRewriter } from "@shared/testing/stub-built-in-ai";
+import {
+  stubProofreader,
+  stubRewriter,
+} from "@shared/testing/stub-built-in-ai";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -53,18 +56,20 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
-  test.each([
-    ["Backspace", "{Backspace}"],
-    ["Ctrl+Backspace", "{Control>}{Backspace}{/Control}"],
-    ["⌘+Backspace", "{Meta>}{Backspace}{/Meta}"],
-  ])(
-    "%s leaves the message intact while a suggestion has focus",
-    async (_, keys) => {
-      const items = await focusSuggestion();
+  describe.each(["hello world!", "Enable suggestions"])(
+    "with %s focused",
+    (name) => {
+      test.each([
+        ["Backspace", "{Backspace}", ["hello"]],
+        ["Ctrl+Backspace", "{Control>}{Backspace}{/Control}", []],
+        ["⌘+Backspace", "{Meta>}{Backspace}{/Meta}", []],
+      ] as const)("%s edits the message", async (_, keys, expected) => {
+        const items = await focusSuggestion(name);
 
-      await userEvent.keyboard(keys);
+        await userEvent.keyboard(keys);
 
-      expect(messageWords(items)).toEqual(["hello", "world"]);
+        expect(messageWords(items)).toEqual(expected);
+      });
     },
   );
 
@@ -422,13 +427,14 @@ describe("board keyboard shortcuts", () => {
   });
 });
 
-async function focusSuggestion() {
+async function focusSuggestion(name = "hello world!") {
+  stubProofreader().availability.mockResolvedValue("downloadable");
   stubRewriter((input) => `${input}!`);
   const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
   await screen.getByRole("button", { name: "hello" }).click();
   await screen.getByRole("button", { name: "world" }).click();
 
-  const suggestion = screen.getByRole("button", { name: "hello world!" });
+  const suggestion = screen.getByRole("button", { name });
   await expect.element(suggestion).toBeVisible();
   suggestion.element().focus();
   await expect.element(suggestion).toHaveFocus();
