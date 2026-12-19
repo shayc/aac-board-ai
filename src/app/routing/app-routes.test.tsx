@@ -12,7 +12,6 @@ import {
   DEFAULT_LANGUAGE,
   setCommunicationLanguage,
 } from "@shared/language/language-store";
-import { assertDefined } from "@shared/testing/assert-defined";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { stubTranslator } from "@shared/testing/stub-built-in-ai";
@@ -23,7 +22,7 @@ import { setTestViewport } from "@shared/testing/viewport";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { assert, beforeEach, describe, expect, test, vi } from "vitest";
-import { type Locator, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
 
@@ -150,43 +149,34 @@ describe("app flow", () => {
   });
 
   test.each(["en", "ur"])(
-    "fits three starter rows below symmetric landscape controls when communicating in %s",
+    "fits three rows below mirrored controls in landscape in %s",
     async (language) => {
       await setTestViewport(844, 390);
       setCommunicationLanguage(language);
       const { screen } = await renderAppPastOnboarding();
       const grid = screen.getByRole("grid", { name: "First Words" });
-      await expect.element(grid).toBeVisible();
-
-      const viewport = grid.element().parentElement;
-      assertDefined(viewport);
+      await expect.element(grid).toBeInViewport({ ratio: 1 });
       expect(grid.getByRole("row").all()).toHaveLength(3);
-      expect(viewport.scrollHeight).toBeLessThanOrEqual(
-        viewport.clientHeight + 1,
-      );
-      expect(viewport.scrollWidth).toBeLessThanOrEqual(
-        viewport.clientWidth + 1,
-      );
+
       const header = bounds(screen.getByRole("banner"));
-      const home = bounds(screen.getByRole("button", { name: "Go home" }));
+      const homeButton = screen.getByRole("button", { name: "Go home" });
+      const home = bounds(homeButton);
       const speak = bounds(
         screen.getByRole("button", { name: "Speak message" }),
       );
-      expect(header.height).toBeCloseTo(52, 0);
+      expect(header.height).toBe(52);
       expect(home.top).toBeGreaterThanOrEqual(header.bottom);
-      expect(home.bottom).toBeLessThanOrEqual(
-        viewport.getBoundingClientRect().top,
-      );
-      expect(home.top).toBeCloseTo(speak.top, 0);
-      expect(home.left).toBeCloseTo(window.innerWidth - speak.right, 0);
+      expect(home.bottom).toBeLessThanOrEqual(bounds(grid).top);
+      expect(home.top).toBe(speak.top);
+      expect(home.left).toBe(window.innerWidth - speak.right);
       expect(home.left < speak.left).toBe(language === "en");
 
-      await screen.getByRole("button", { name: "food" }).click();
+      await grid.getByRole("button", { name: "food" }).click();
       await expect
         .element(screen.getByRole("grid", { name: "Food" }))
         .toBeVisible();
-      await screen.getByRole("button", { name: "Go home" }).click();
-      await expect.element(grid).toBeVisible();
+      await homeButton.click();
+      await expect.element(grid).toBeInViewport({ ratio: 1 });
     },
   );
 
@@ -194,7 +184,7 @@ describe("app flow", () => {
     { language: "en", width: 844, height: 390, shouldTruncate: false },
     { language: "he", width: 568, height: 320, shouldTruncate: true },
   ])(
-    "grows the centered landscape board selector without moving the edge buttons in $language",
+    "keeps the picker centered as its name grows in $language",
     async ({ language, width, height, shouldTruncate }) => {
       await setTestViewport(width, height);
       setCommunicationLanguage(language);
@@ -202,76 +192,71 @@ describe("app flow", () => {
       await seedTwoBoardSet(longName);
       const { screen } = await renderAppPastOnboarding();
       const header = screen.getByRole("banner");
-      const home = screen.getByRole("grid", { name: "Home", exact: true });
-
-      const buttons = header.getByRole("button");
-      const left = buttons.nth(language === "he" ? 2 : 0);
-      const right = buttons.nth(language === "he" ? 0 : 2);
       const picker = header.getByRole("heading").getByRole("button");
+      await expect.element(picker).toBeVisible();
 
       function checkHeader() {
-        const selector = bounds(picker);
-        expect(bounds(left).left).toBe(16);
-        expect(bounds(right).right).toBe(width - 16);
-        expect(selector.left).toBeCloseTo(width - selector.right, 0);
-        expect(selector.left).toBeGreaterThan(bounds(left).right);
-        expect(selector.right).toBeLessThan(bounds(right).left);
-        return selector.width;
+        const buttons = header.getByRole("button");
+        const library = bounds(buttons.first());
+        const settings = bounds(buttons.last());
+        const [left, right] =
+          language === "he" ? [settings, library] : [library, settings];
+        const box = bounds(picker);
+        expect(left.left).toBe(16);
+        expect(right.right).toBe(width - 16);
+        expect(box.left).toBeCloseTo(width - box.right, 0);
+        expect(box.left).toBeGreaterThan(left.right);
+        expect(box.right).toBeLessThan(right.left);
+        return box.width;
       }
 
-      await expect.element(home).toBeVisible();
       const initialWidth = checkHeader();
       await screen.getByRole("button", { name: "fruit", exact: true }).click();
-      await expect
-        .element(header.getByRole("button", { name: longName }))
-        .toBeVisible();
+      await expect.element(picker).toHaveAccessibleName(longName);
       expect(checkHeader()).toBeGreaterThan(initialWidth);
-      const longLabel = header.getByText(longName).element();
-      expect(longLabel.scrollWidth > longLabel.clientWidth).toBe(
-        shouldTruncate,
-      );
-      expect(getComputedStyle(longLabel).textOverflow).toBe("ellipsis");
+      const label = picker.getByText(longName).element();
+      expect(label.scrollWidth > label.clientWidth).toBe(shouldTruncate);
+      expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
 
       await picker.click();
       await screen.getByRole("option", { name: "Home", exact: true }).click();
-      await expect.element(home).toBeVisible();
+      await expect
+        .element(screen.getByRole("grid", { name: "Home", exact: true }))
+        .toBeVisible();
     },
   );
 
   test.each([
-    { width: 568, height: 320 },
-    { width: 667, height: 375 },
+    [568, 320],
+    [667, 375],
   ])(
-    "keeps two rows and scrolls a long message independently at $width × $height",
-    async ({ width, height }) => {
+    "fits two rows at %i × %i and keeps the latest word visible on rotation",
+    async (width, height) => {
       await setTestViewport(width, height);
       const { screen } = await renderAppPastOnboarding();
-      const grid = screen.getByRole("grid", { name: "First Words" });
-      await expect.element(grid).toBeVisible();
-      const viewport = grid.element().parentElement;
-      assertDefined(viewport);
-      expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
-      const secondRow = bounds(grid.getByRole("row").nth(1));
-      expect(secondRow.height).toBeGreaterThanOrEqual(72);
-      expect(secondRow.bottom).toBeLessThan(
-        viewport.getBoundingClientRect().bottom,
-      );
-
+      const grid = screen.getByRole("grid");
       const words = ["yes", "I", "want", "help", "yes", "I", "want", "more"];
       for (const name of words) {
         await grid.getByRole("button", { name, exact: true }).click();
       }
+
+      const rows = grid.getByRole("row");
+      await expect.element(rows.first()).toBeInViewport({ ratio: 1 });
+      await expect.element(rows.nth(1)).toBeInViewport({ ratio: 1 });
+      expect(bounds(rows.nth(1)).height).toBeGreaterThanOrEqual(72);
+      await expect.element(rows.last()).toBeInViewport();
+      await expect.element(rows.last()).not.toBeInViewport({ ratio: 1 });
+
       const message = screen.getByRole("list", { name: "Message" });
-      const lastPart = message.getByText("more");
-      await expect.element(lastPart).toBeVisible();
+      const last = message.getByRole("listitem").nth(words.length - 1);
+      await expect.element(last).toHaveTextContent("more");
       expect(message.element().scrollLeft).toBeGreaterThan(0);
-      expect(bounds(lastPart).left).toBeGreaterThanOrEqual(
-        bounds(message).left,
-      );
-      expect(bounds(lastPart).right).toBeLessThanOrEqual(bounds(message).right);
-      expect(viewport.scrollTop).toBe(0);
+      expect(bounds(last).right).toBeCloseTo(bounds(message).right, 0);
+
+      await page.viewport(height, width);
+      await expect.element(last).toBeInViewport({ ratio: 1 });
       await screen.getByRole("button", { name: "Backspace" }).click();
-      await expect.element(lastPart).not.toBeInTheDocument();
+      await expect.element(last).not.toBeInTheDocument();
     },
   );
 

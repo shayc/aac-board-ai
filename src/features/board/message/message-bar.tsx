@@ -5,7 +5,7 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { LIGHT_SCHEME_CLASS } from "@shared/theme/theme";
-import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
+import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import {
   AACSymbol,
   SYMBOL_IMAGE_SIZE_PROPERTY,
@@ -36,23 +36,11 @@ export interface MessageBarProps {
 export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   const t = useTranslate();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const highlightedPartRef = useRef<HTMLDivElement>(null);
 
   const playingPartId = usePlayingMessagePartId();
   const { areImagesVisible, isHighlightingEnabled } = useMessagePreferences();
   const highlightedPartId = isHighlightingEnabled ? playingPartId : null;
-
-  const revealCurrentPart = useEffectEvent(() => {
-    const scroller = scrollContainerRef.current;
-    if (highlightedPartId === null) {
-      scrollPartIntoView(scroller?.lastElementChild, "end");
-      return;
-    }
-
-    const index = parts.findIndex((part) => part.id === highlightedPartId);
-    if (index !== -1) {
-      scrollPartIntoView(scroller?.children.item(index), "nearest");
-    }
-  });
 
   useLayoutEffect(() => {
     scrollPartIntoView(scrollContainerRef.current?.lastElementChild, "end");
@@ -61,9 +49,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   // Declared after the newest-part scroll so it wins when an edit starts
   // playback in the same render, as a spelling tile's echo does.
   useLayoutEffect(() => {
-    if (highlightedPartId !== null) {
-      revealCurrentPart();
-    }
+    scrollPartIntoView(highlightedPartRef.current, "nearest");
   }, [highlightedPartId]);
 
   // Rotation changes both the space for the message and the size of its symbols.
@@ -73,7 +59,13 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
       return;
     }
 
-    const observer = new ResizeObserver(() => revealCurrentPart());
+    const observer = new ResizeObserver(() => {
+      const highlighted = highlightedPartRef.current;
+      scrollPartIntoView(
+        highlighted ?? scroller.lastElementChild,
+        highlighted ? "nearest" : "end",
+      );
+    });
     observer.observe(scroller);
     return () => observer.disconnect();
   }, []);
@@ -99,6 +91,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
         {parts.map((part) => (
           <MessagePartItem
             key={part.id}
+            highlightedPartRef={highlightedPartRef}
             label={part.label}
             language={part.language}
             imageSrc={part.kind === "tile" ? part.imageSrc : undefined}
@@ -191,6 +184,7 @@ function highlightedPartFillSx(theme: Theme) {
 }
 
 interface MessagePartItemProps {
+  highlightedPartRef: Ref<HTMLDivElement>;
   label: string;
   language: string | undefined;
   imageSrc?: string;
@@ -200,6 +194,7 @@ interface MessagePartItemProps {
 }
 
 function MessagePartItem({
+  highlightedPartRef,
   label,
   language,
   imageSrc,
@@ -209,6 +204,7 @@ function MessagePartItem({
 }: MessagePartItemProps) {
   return (
     <Stack
+      ref={isHighlighted ? highlightedPartRef : undefined}
       role="listitem"
       lang={language}
       direction="row"

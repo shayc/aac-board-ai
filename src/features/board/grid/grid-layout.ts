@@ -120,11 +120,13 @@ export function gridContentSx(
     };
   }
 
+  const phoneRules = buildBreakpointRules("xs");
+
   return {
     gap: GRID_GAP,
-    [theme.breakpoints.down("sm")]: buildBreakpointRules("xs"),
+    [theme.breakpoints.down("sm")]: phoneRules,
     [theme.breakpoints.up("sm")]: buildBreakpointRules("sm"),
-    [shortLandscape(theme)]: buildBreakpointRules("xs"),
+    [shortLandscape(theme)]: phoneRules,
     [COMPACT_LANDSCAPE]: buildAxisRules({
       axis: COMPACT_ROWS,
       breakpoint: "xs",

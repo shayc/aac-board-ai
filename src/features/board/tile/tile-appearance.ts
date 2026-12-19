@@ -41,10 +41,11 @@ export function tileColorStyle({
 export function tileSx(theme: Theme) {
   const background = tileBackground(theme);
   const borderColor = dim("var(--tile-border-color, transparent)");
-  const labelFontSize = `clamp(${theme.typography.body2.fontSize}, 12cqmin, ${theme.typography.h6.fontSize})`;
+  const labelFontSize = (size: string) =>
+    `clamp(${theme.typography.body2.fontSize}, ${size}, ${theme.typography.h6.fontSize})`;
 
   return {
-    [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize,
+    [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("12cqmin"),
     position: "relative",
     display: "grid",
     containerType: "size",
@@ -56,7 +57,7 @@ export function tileSx(theme: Theme) {
     px: 0.5,
     [COMPACT_LANDSCAPE]: {
       py: 0,
-      [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: `clamp(${theme.typography.body2.fontSize}, min(12cqi, 22cqb), ${theme.typography.h6.fontSize})`,
+      [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("min(12cqi, 22cqb)"),
     },
     overflow: "hidden",
     color: `contrast-color(${background})`,
@@ -101,17 +102,17 @@ export function folderTileSx(theme: Theme, isLabelAbove: boolean) {
     "&::after": {
       content: '""',
       position: "absolute",
-      top: -2,
+      insetBlockStart: -2,
       insetInlineEnd: -2,
       width: 0,
       height: 0,
       borderInlineEnd: `32px solid ${foldColor}`,
-      borderBottom: "32px solid transparent",
+      borderBlock: "solid transparent",
+      borderBlockWidth: "0 32px",
       [COMPACT_LANDSCAPE]: {
         // Draw the fold opposite the label to keep long names legible.
         insetBlock: isLabelAbove ? "auto -2px" : "-2px auto",
         borderInlineEndWidth: 22,
-        borderBlock: "solid transparent",
         borderBlockWidth: isLabelAbove ? "22px 0" : "0 22px",
       },
     },
