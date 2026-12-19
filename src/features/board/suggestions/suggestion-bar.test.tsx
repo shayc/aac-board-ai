@@ -18,7 +18,7 @@ function makeProps(
 }
 
 describe("SuggestionBar", () => {
-  test("has no accessibility violations with both suggestion controls", async () => {
+  test("has no accessibility violations with suggested phrases and the enable button", async () => {
     const props = makeProps({
       status: { kind: "not-enabled" },
       phrases: ["Hello", "Goodbye"],
@@ -105,7 +105,7 @@ describe("SuggestionBar", () => {
   });
 
   test.each(["Enter", "Space"])(
-    "activates each suggestion control once with %s",
+    "%s activates each focused suggestion button once",
     async (key) => {
       const props = makeProps({
         status: { kind: "not-enabled" },
@@ -138,7 +138,7 @@ describe("SuggestionBar", () => {
       .toHaveAttribute("lang", "es");
   });
 
-  test("groups the phrase buttons under a name", async () => {
+  test("groups suggested phrases under the Suggestions label", async () => {
     const props = makeProps({ phrases: ["Hello", "Goodbye"] });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     const suggestions = screen.getByRole("group", { name: "Suggestions" });
@@ -147,7 +147,7 @@ describe("SuggestionBar", () => {
   });
 
   test.each([266, 288])(
-    "keeps each tabbed button's full focus ring visible in a %ipx row",
+    "keeps the full focus ring visible when tabbing between phrases in a %ipx row",
     async (width) => {
       const props = makeProps({
         phrases: ["I want more.", "I'd like more.", "More, please."],
@@ -167,12 +167,12 @@ describe("SuggestionBar", () => {
         await userEvent.tab();
 
         await expect.element(button).toHaveFocus();
-        const bounds = button.element().getBoundingClientRect();
+        const buttonBounds = button.element().getBoundingClientRect();
         const viewport = group.getBoundingClientRect();
-        expect(bounds.left - viewport.left).toBeGreaterThanOrEqual(4);
-        expect(viewport.right - bounds.right).toBeGreaterThanOrEqual(4);
-        expect(bounds.top - viewport.top).toBeGreaterThanOrEqual(4);
-        expect(viewport.bottom - bounds.bottom).toBeGreaterThanOrEqual(4);
+        expect(buttonBounds.left - viewport.left).toBeGreaterThanOrEqual(4);
+        expect(viewport.right - buttonBounds.right).toBeGreaterThanOrEqual(4);
+        expect(buttonBounds.top - viewport.top).toBeGreaterThanOrEqual(4);
+        expect(viewport.bottom - buttonBounds.bottom).toBeGreaterThanOrEqual(4);
       }
     },
   );
@@ -187,7 +187,7 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("offers an enable button when suggestions are not enabled", async () => {
+  test("calls onEnable when the user clicks Enable suggestions", async () => {
     const props = makeProps({ status: { kind: "not-enabled" } });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
 

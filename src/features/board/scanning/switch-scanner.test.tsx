@@ -487,15 +487,21 @@ describe("switch scanning", () => {
         phrase.element(),
       );
       const outlineReach = parseFloat(outlineWidth) + parseFloat(outlineOffset);
-      const chip = phrase.element().getBoundingClientRect();
+      const buttonBounds = phrase.element().getBoundingClientRect();
       const scroller = screen
         .getByRole("group", { name: "Suggestions" })
         .element()
         .getBoundingClientRect();
-      expect(chip.left - scroller.left).toBeGreaterThanOrEqual(outlineReach);
-      expect(scroller.right - chip.right).toBeGreaterThanOrEqual(outlineReach);
-      expect(chip.top - scroller.top).toBeGreaterThanOrEqual(outlineReach);
-      expect(scroller.bottom - chip.bottom).toBeGreaterThanOrEqual(
+      expect(buttonBounds.left - scroller.left).toBeGreaterThanOrEqual(
+        outlineReach,
+      );
+      expect(scroller.right - buttonBounds.right).toBeGreaterThanOrEqual(
+        outlineReach,
+      );
+      expect(buttonBounds.top - scroller.top).toBeGreaterThanOrEqual(
+        outlineReach,
+      );
+      expect(scroller.bottom - buttonBounds.bottom).toBeGreaterThanOrEqual(
         outlineReach,
       );
     });

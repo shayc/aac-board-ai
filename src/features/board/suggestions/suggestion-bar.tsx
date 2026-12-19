@@ -58,7 +58,7 @@ export function SuggestionBar({
           // A live region would interrupt the tile's spoken feedback.
           role="group"
           aria-label={t(m.suggestionsLabel)}
-          onFocus={revealKeyboardFocusedButton}
+          onFocus={handlePhraseFocus}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -98,14 +98,14 @@ export function SuggestionBar({
   );
 }
 
-function revealKeyboardFocusedButton({ target }: FocusEvent) {
+function handlePhraseFocus({ target }: FocusEvent) {
   if (target.matches(":focus-visible")) {
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }
 
 function phraseButtonSx(theme: Theme) {
-  const highlighted = `&:hover, &.${buttonClasses.focusVisible}`;
+  const hoverOrFocusSelector = `&:hover, &.${buttonClasses.focusVisible}`;
   const { black, white } = theme.palette.common;
 
   return {
@@ -115,10 +115,10 @@ function phraseButtonSx(theme: Theme) {
     height: 48,
     p: 0,
     backgroundColor: theme.alpha(black, 0.06),
-    [highlighted]: { backgroundColor: theme.alpha(black, 0.1) },
+    [hoverOrFocusSelector]: { backgroundColor: theme.alpha(black, 0.1) },
     ...theme.applyStyles("dark", {
       backgroundColor: theme.alpha(white, 0.08),
-      [highlighted]: { backgroundColor: theme.alpha(white, 0.12) },
+      [hoverOrFocusSelector]: { backgroundColor: theme.alpha(white, 0.12) },
     }),
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },

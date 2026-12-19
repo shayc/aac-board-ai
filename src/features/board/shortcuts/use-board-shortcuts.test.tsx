@@ -8,7 +8,7 @@ import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { type Locator, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import {
   communicationBoardTree,
   renderCommunicationBoard,
@@ -56,28 +56,34 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
-  describe.each(["hello world!", "Enable suggestions"])(
-    "with %s focused",
-    (name) => {
-      test.each([
-        ["Backspace", "{Backspace}", ["hello"]],
-        ["Ctrl+Backspace", "{Control>}{Backspace}{/Control}", []],
-        ["⌘+Backspace", "{Meta>}{Backspace}{/Meta}", []],
-      ] as const)("%s edits the message", async (_, keys, expected) => {
-        const items = await focusSuggestion(name);
+  describe.each([
+    ["a suggested phrase", "hello world!"],
+    ["the Enable suggestions button", "Enable suggestions"],
+  ])("with %s focused", (_, buttonName) => {
+    test.each([
+      ["Backspace removes the last tile", "{Backspace}", ["hello"]],
+      [
+        "Ctrl+Backspace clears the message",
+        "{Control>}{Backspace}{/Control}",
+        [],
+      ],
+      ["⌘+Backspace clears the message", "{Meta>}{Backspace}{/Meta}", []],
+    ] as const)("%s", async (_, keys, expectedWords) => {
+      const board = await renderBoardWithSuggestions();
+      await board.focusSuggestionButton(buttonName);
 
-        await userEvent.keyboard(keys);
+      await userEvent.keyboard(keys);
 
-        expect(messageWords(items)).toEqual(expected);
-      });
-    },
-  );
+      expect(board.messageWords()).toEqual(expectedWords);
+    });
+  });
 
   describe.each(["Meta", "Control"])("%s+Enter", (modifier) => {
     const shortcut = `{${modifier}>}{Enter}{/${modifier}}`;
 
     test("speaks the original message without selecting the focused suggestion", async () => {
-      const items = await focusSuggestion();
+      const board = await renderBoardWithSuggestions();
+      await board.focusSuggestionButton("hello world!");
       speech.speak.mockClear();
 
       await userEvent.keyboard(shortcut);
@@ -85,7 +91,7 @@ describe("board keyboard shortcuts", () => {
       await vi.waitFor(() => {
         expect(speech.spokenTexts()).toEqual(["hello world"]);
       });
-      expect(messageWords(items)).toEqual(["hello", "world"]);
+      expect(board.messageWords()).toEqual(["hello", "world"]);
     });
 
     test("plays the message once when held on a tile", async () => {
@@ -427,21 +433,27 @@ describe("board keyboard shortcuts", () => {
   });
 });
 
-async function focusSuggestion(name = "hello world!") {
+async function renderBoardWithSuggestions() {
   stubProofreader().availability.mockResolvedValue("downloadable");
   stubRewriter((input) => `${input}!`);
   const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
   await screen.getByRole("button", { name: "hello" }).click();
   await screen.getByRole("button", { name: "world" }).click();
 
-  const suggestion = screen.getByRole("button", { name });
-  await expect.element(suggestion).toBeVisible();
-  suggestion.element().focus();
-  await expect.element(suggestion).toHaveFocus();
+  const messageItems = screen
+    .getByRole("list", { name: "Message" })
+    .getByRole("listitem");
 
-  return screen.getByRole("list", { name: "Message" }).getByRole("listitem");
-}
+  async function focusSuggestionButton(buttonName: string) {
+    const button = screen.getByRole("button", { name: buttonName });
+    await expect.element(button).toBeVisible();
+    button.element().focus();
+    await expect.element(button).toHaveFocus();
+  }
 
-function messageWords(items: Locator) {
-  return items.elements().map((item) => item.textContent);
+  function messageWords() {
+    return messageItems.elements().map((item) => item.textContent);
+  }
+
+  return { focusSuggestionButton, messageWords };
 }
