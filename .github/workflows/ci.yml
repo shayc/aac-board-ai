@@ -19,10 +19,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Use Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -34,22 +34,22 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
-      - name: Run lint
+      - name: Lint
         run: npm run lint
 
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium webkit
-
-      - name: Run tests with coverage
-        run: npm run test:coverage
-
-      - name: Run tests in WebKit
-        run: npm run test:webkit
-
-      - name: Build project
+      - name: Typecheck and build
         run: npm run build
 
-      - name: Test offline PWA
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Test in Chromium with coverage
+        run: npm run test:coverage
+
+      - name: Test in WebKit
+        run: npm run test:webkit
+
+      - name: Test PWA install and offline
         run: npx playwright test
 
       - name: Upload Playwright diagnostics
