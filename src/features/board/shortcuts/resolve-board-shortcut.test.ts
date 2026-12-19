@@ -131,7 +131,7 @@ describe("resolveBoardShortcut", () => {
     ).toBeNull();
   });
 
-  test("⌘/Ctrl+Enter plays unless the message is already playing", () => {
+  test("⌘/Ctrl+Enter always resolves to the play shortcut", () => {
     expect(
       resolveBoardShortcut(keyEvent({ key: "Enter", metaKey: true }), "idle"),
     ).toBe("play");
@@ -146,7 +146,7 @@ describe("resolveBoardShortcut", () => {
         keyEvent({ key: "Enter", metaKey: true }),
         "message",
       ),
-    ).toBeNull();
+    ).toBe("play");
   });
 
   test("Escape stops a playing message or tile, and is left alone while idle", () => {

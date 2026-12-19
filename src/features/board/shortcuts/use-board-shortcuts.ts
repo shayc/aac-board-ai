@@ -3,7 +3,10 @@ import { assertNever } from "@shared/utils/assert-never";
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import type { UseMessageReturn } from "../message/use-message";
 import type { UseBoardPlaybackReturn } from "../playback/use-board-playback";
-import { resolveBoardShortcut } from "./resolve-board-shortcut";
+import {
+  hasUnsupportedModifiers,
+  resolveBoardShortcut,
+} from "./resolve-board-shortcut";
 
 interface UseBoardShortcutsOptions {
   scopeRef: RefObject<HTMLElement | null>;
@@ -16,7 +19,7 @@ export function useBoardShortcuts({
   message,
   playback,
 }: UseBoardShortcutsOptions): void {
-  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent): boolean => {
     const scope = scopeRef.current;
     if (
       !scope ||
@@ -24,22 +27,24 @@ export function useBoardShortcuts({
       isCovered(scope) ||
       isFormFieldTarget(event)
     ) {
-      return;
+      return false;
     }
 
     if (
-      isHeldEnter(event) &&
+      event.repeat &&
+      (isActivationEnter(event) || isPlayShortcut(event)) &&
       event.target instanceof Node &&
       scope.contains(event.target)
     ) {
       event.preventDefault();
 
-      return;
+      return true;
     }
 
-    const action = resolveBoardShortcut(event, playback.getStatus());
+    const playbackStatus = playback.getStatus();
+    const action = resolveBoardShortcut(event, playbackStatus);
     if (!action) {
-      return;
+      return false;
     }
 
     event.preventDefault();
@@ -55,7 +60,10 @@ export function useBoardShortcuts({
         message.undo();
         break;
       case "play":
-        void message.play();
+        // Still consume the shortcut during playback so Enter cannot activate a button.
+        if (playbackStatus !== "message") {
+          void message.play();
+        }
         break;
       case "stop":
         playback.stop();
@@ -63,17 +71,42 @@ export function useBoardShortcuts({
       default:
         assertNever(action);
     }
+
+    return true;
   });
 
   useEffect(() => {
+    const scope = scopeRef.current;
+
+    // A focused control can claim Enter on keydown and activate on keyup.
+    // Give Speak first chance while leaving other shortcuts to bubble.
+    function capturePlayShortcut(event: KeyboardEvent) {
+      if (isPlayShortcut(event) && handleKeyDown(event)) {
+        event.stopPropagation();
+      }
+    }
+
+    scope?.addEventListener("keydown", capturePlayShortcut, true);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      scope?.removeEventListener("keydown", capturePlayShortcut, true);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [scopeRef]);
 }
 
-function isHeldEnter(event: Pick<KeyboardEvent, "key" | "repeat">): boolean {
-  return event.key === "Enter" && event.repeat;
+function isActivationEnter(event: KeyboardEvent): boolean {
+  // Shift+Enter also activates a native button on every repeated keydown.
+  return (
+    event.key === "Enter" && !event.altKey && !event.ctrlKey && !event.metaKey
+  );
+}
+
+function isPlayShortcut(event: KeyboardEvent): boolean {
+  return (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey) &&
+    !hasUnsupportedModifiers(event)
+  );
 }
