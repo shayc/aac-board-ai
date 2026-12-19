@@ -37,7 +37,8 @@ export function useBoardShortcuts({
       return;
     }
 
-    const action = resolveBoardShortcut(event, playback.getStatus());
+    const playbackStatus = playback.getStatus();
+    const action = resolveBoardShortcut(event, playbackStatus);
     if (!action) {
       return;
     }
@@ -55,7 +56,10 @@ export function useBoardShortcuts({
         message.undo();
         break;
       case "play":
-        void message.play();
+        // Still consume the shortcut during playback so Enter cannot activate a button.
+        if (playbackStatus !== "message") {
+          void message.play();
+        }
         break;
       case "stop":
         playback.stop();

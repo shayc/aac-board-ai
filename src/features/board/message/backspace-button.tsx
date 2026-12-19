@@ -12,7 +12,10 @@ import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { useState } from "react";
 import { mergeProps, useLongPress, usePress } from "react-aria";
 import { controlIconSx, MESSAGE_CONTROL_SIZE } from "../board-control-sizes";
-import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
+import {
+  BOARD_SHORTCUT_ARIA_KEYS,
+  isPlayShortcut,
+} from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
 const RING_DELAY_MS = 300;
@@ -50,12 +53,25 @@ export function BackspaceButton({
     onLongPressEnd: () => setIsHolding(false),
   });
 
+  const label = t(m.messageBackspace);
+  const buttonProps = mergeProps(pressProps, longPressProps);
+
   return (
-    <ShortcutTooltip action={t(m.messageClear)} keys={shortcutLabels.clear}>
+    <ShortcutTooltip
+      controlLabel={label}
+      action={t(m.messageClear)}
+      keys={shortcutLabels.clear}
+    >
       <IconButton
-        {...mergeProps(pressProps, longPressProps)}
+        {...buttonProps}
         {...focusableDisabledProps(disabled)}
-        aria-label={t(m.messageBackspace)}
+        onKeyDown={(event) => {
+          // React Aria would claim Enter before the board shortcut and delete on keyup.
+          if (!isPlayShortcut(event)) {
+            buttonProps.onKeyDown?.(event);
+          }
+        }}
+        aria-label={label}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
         sx={backspaceSx}
       >

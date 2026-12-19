@@ -65,6 +65,51 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
+  test.each(["Meta", "Control"])(
+    "%s+Enter on Backspace speaks the whole message without deleting a word",
+    async (modifier) => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
+      const items = screen.getByRole("listitem");
+      const backspace = screen.getByRole("button", { name: "Backspace" });
+
+      speech.speak.mockClear();
+      backspace.element().focus();
+      await userEvent.keyboard(`{${modifier}>}{Enter}{/${modifier}}`);
+
+      await expect.element(items).toHaveLength(2);
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["hello world"]);
+      });
+      await expect.element(backspace).toHaveFocus();
+
+      await userEvent.keyboard("{Enter}");
+      await expect.element(items).toHaveLength(1);
+      await expect.element(items).toHaveTextContent("hello");
+    },
+  );
+
+  test("pressing Speak again on Backspace keeps the message playing and intact", async () => {
+    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+    await screen.getByRole("button", { name: "hello" }).click();
+    preventSpeechEnd(speech.speak);
+    speech.speak.mockClear();
+
+    await screen.getByRole("button", { name: "Speak message" }).click();
+    const stop = screen.getByRole("button", { name: "Stop speaking" });
+    await expect.element(stop).toBeVisible();
+
+    screen.getByRole("button", { name: "Backspace" }).element().focus();
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+
+    await expect
+      .element(screen.getByRole("listitem"))
+      .toHaveTextContent("hello");
+    await expect.element(stop).toBeVisible();
+    expect(speech.speak).toHaveBeenCalledOnce();
+  });
+
   test("⌘+Enter counts the message as played, so the next tile starts a new one", async () => {
     const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
     const messageItems = screen

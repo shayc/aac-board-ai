@@ -226,7 +226,7 @@ describe("BackspaceButton shortcut hints", () => {
     vi.useRealTimers();
   });
 
-  test("shows the clear shortcut when focused from the keyboard", async () => {
+  test("shows Backspace above the clear shortcut on keyboard focus", async () => {
     const screen = await renderWithProviders(
       <BackspaceButton
         shortcutLabels={SHORTCUT_LABELS}
@@ -238,9 +238,13 @@ describe("BackspaceButton shortcut hints", () => {
 
     const tooltip = screen.getByRole("tooltip");
     await expect.element(tooltip).toBeInTheDocument();
-    expect(tooltip.element().textContent).toBe(
-      "Clear message (\u2066⌘⌫\u2069)",
+    expect(tooltip.element()).toHaveProperty(
+      "innerText",
+      "Backspace\nClear message (\u2066⌘⌫\u2069)",
     );
+    await expect
+      .element(screen.getByRole("button", { name: "Backspace", exact: true }))
+      .toHaveFocus();
   });
 
   test("keeps the shortcut tooltip closed on hover", async () => {
