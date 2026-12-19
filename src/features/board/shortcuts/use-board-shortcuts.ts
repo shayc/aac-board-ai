@@ -19,7 +19,7 @@ export function useBoardShortcuts({
   message,
   playback,
 }: UseBoardShortcutsOptions): void {
-  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent): boolean => {
     const scope = scopeRef.current;
     if (
       !scope ||
@@ -27,24 +27,24 @@ export function useBoardShortcuts({
       isCovered(scope) ||
       isFormFieldTarget(event)
     ) {
-      return;
+      return false;
     }
 
     if (
       event.repeat &&
-      isBoardEnter(event) &&
+      (isActivationEnter(event) || isPlayShortcut(event)) &&
       event.target instanceof Node &&
       scope.contains(event.target)
     ) {
       event.preventDefault();
 
-      return;
+      return true;
     }
 
     const playbackStatus = playback.getStatus();
     const action = resolveBoardShortcut(event, playbackStatus);
     if (!action) {
-      return;
+      return false;
     }
 
     event.preventDefault();
@@ -71,6 +71,8 @@ export function useBoardShortcuts({
       default:
         assertNever(action);
     }
+
+    return true;
   });
 
   useEffect(() => {
@@ -78,28 +80,33 @@ export function useBoardShortcuts({
 
     // A focused control can claim Enter on keydown and activate on keyup.
     // Give Speak first chance while leaving other shortcuts to bubble.
-    function captureEnter(event: KeyboardEvent) {
-      if (!isBoardEnter(event) || !(event.ctrlKey || event.metaKey)) {
-        return;
-      }
-
-      const wasPrevented = event.defaultPrevented;
-      handleKeyDown(event);
-      if (event.defaultPrevented && !wasPrevented) {
+    function capturePlayShortcut(event: KeyboardEvent) {
+      if (isPlayShortcut(event) && handleKeyDown(event)) {
         event.stopPropagation();
       }
     }
 
-    scope?.addEventListener("keydown", captureEnter, true);
+    scope?.addEventListener("keydown", capturePlayShortcut, true);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      scope?.removeEventListener("keydown", captureEnter, true);
+      scope?.removeEventListener("keydown", capturePlayShortcut, true);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [scopeRef]);
 }
 
-function isBoardEnter(event: KeyboardEvent): boolean {
-  return event.key === "Enter" && !hasUnsupportedModifiers(event);
+function isActivationEnter(event: KeyboardEvent): boolean {
+  // Shift+Enter also activates a native button on every repeated keydown.
+  return (
+    event.key === "Enter" && !event.altKey && !event.ctrlKey && !event.metaKey
+  );
+}
+
+function isPlayShortcut(event: KeyboardEvent): boolean {
+  return (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey) &&
+    !hasUnsupportedModifiers(event)
+  );
 }
