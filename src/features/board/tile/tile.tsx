@@ -39,7 +39,10 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
       tabIndex={tabIndex}
       style={colorStyle}
       onClick={() => onActivate(button)}
-      sx={[tileSx, isFolder && folderTileSx]}
+      sx={[
+        tileSx,
+        isFolder && ((theme) => folderTileSx(theme, symbolLabelPlacement)),
+      ]}
     >
       <AACSymbol
         label={button.label}

@@ -2,7 +2,12 @@ import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
 import type { CSSProperties } from "react";
-import { SYMBOL_LABEL_FONT_SIZE_PROPERTY } from "../aac-symbol";
+import {
+  SYMBOL_LABEL_FONT_SIZE_PROPERTY,
+  type SymbolLabelPlacement,
+} from "../aac-symbol";
+
+const FOLD_SIZE = "26px";
 
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
@@ -86,22 +91,29 @@ export function tileSx(theme: Theme) {
 // The fold mixes toward the tile's text color, so it darkens light tiles and
 // lightens dark ones; 60% keeps 3:1 even on saturated mid-tones. Boosting the
 // chroma restores some of the hue the mix greys out.
-export function folderTileSx(theme: Theme) {
+export function folderTileSx(
+  theme: Theme,
+  labelPlacement: SymbolLabelPlacement,
+) {
   const foldColor = scaleChroma(
     mixWithTextColor(tileBackground(theme), "60%"),
     1.5,
   );
+  const transparentBorder = `${FOLD_SIZE} solid transparent`;
+  const foldPosition =
+    labelPlacement === "top"
+      ? { bottom: -2, borderTop: transparentBorder }
+      : { top: -2, borderBottom: transparentBorder };
 
   return {
     "&::after": {
       content: '""',
       position: "absolute",
-      top: -2,
+      ...foldPosition,
       insetInlineEnd: -2,
       width: 0,
       height: 0,
-      borderInlineEnd: `32px solid ${foldColor}`,
-      borderBottom: "32px solid transparent",
+      borderInlineEnd: `${FOLD_SIZE} solid ${foldColor}`,
     },
   } as const;
 }

@@ -21,6 +21,7 @@ import { Tile } from "./tile";
 import {
   setTileBordersVisible,
   setTileBrightness,
+  setTileLabelPlacement,
   setTileSaturation,
   TILE_BRIGHTNESS,
 } from "./tile-preferences-store";
@@ -203,6 +204,31 @@ describe("Tile", () => {
       .element(screen.getByRole("button", { name: "Cat" }))
       .not.toHaveAccessibleDescription();
   });
+
+  test.each([
+    { placement: "top", edge: "bottom", fold: "borderTopWidth" },
+    { placement: "bottom", edge: "top", fold: "borderBottomWidth" },
+    { placement: "hidden", edge: "top", fold: "borderBottomWidth" },
+  ] as const)(
+    "folds the $edge corner when label placement is $placement",
+    async ({ placement, edge, fold }) => {
+      setTileLabelPlacement(placement);
+      const screen = await renderInTheme(
+        <div style={{ width: 88, height: 96 }}>
+          {tileElement({
+            label: "Activities",
+            linkedBoardId: "activities",
+            imageSrc: TEST_IMAGE_SRC,
+          })}
+        </div>,
+      );
+      const folder = screen.getByRole("button", { name: "Activities" });
+      const corner = styleOf(folder, "::after");
+
+      expect(parseFloat(corner[edge])).toBeLessThanOrEqual(0);
+      expect(parseFloat(corner[fold])).toBeGreaterThan(0);
+    },
+  );
 
   test.each([
     "#000000",
