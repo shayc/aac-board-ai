@@ -8,10 +8,11 @@ import { CONTROL_SIZES, controlIconSx } from "./board-control-sizes";
 import { MIN_CELL_WIDTH_PX } from "./grid/grid-layout";
 
 const SHAPE_SX = {
-  // Keep the bottom controls 56px tall so a larger icon can't displace a grid row.
+  // A larger icon must not push a grid row off screen.
   pill: (theme: Theme) => ({
     width: MIN_CELL_WIDTH_PX,
-    py: 1,
+    height: 56,
+    py: 0,
     [`& .${svgIconClasses.root}`]: controlIconSx(theme),
   }),
   round: (theme: Theme) => ({

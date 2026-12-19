@@ -55,14 +55,13 @@ export function PlayButton({
   );
 }
 
-// Play needs a stronger tint on the page to stay as visible as Backspace
-// inside the light message bar.
+// The darker Play fill needs a brighter icon to match Backspace's contrast.
 function disabledSx(theme: Theme) {
+  const { primary, action } = theme.vars.palette;
+
   return {
-    color: theme.alpha(theme.vars.palette.primary.main, 0.5),
-    backgroundColor: theme.alpha(
-      theme.vars.palette.primary.main,
-      theme.vars.palette.action.activatedOpacity,
-    ),
+    color: theme.alpha(primary.main, 0.5),
+    backgroundColor: theme.alpha(primary.main, action.activatedOpacity),
+    ...theme.applyStyles("dark", { color: theme.alpha(primary.main, 0.55) }),
   };
 }
