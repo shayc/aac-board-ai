@@ -2,9 +2,10 @@ import Dialog from "@mui/material/Dialog";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { stubRewriter } from "@shared/testing/stub-built-in-ai";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { type Locator, userEvent } from "vitest/browser";
 import {
   communicationBoardTree,
   renderCommunicationBoard,
@@ -63,10 +64,7 @@ describe("board keyboard shortcuts", () => {
 
       await userEvent.keyboard(keys);
 
-      expect(items.elements().map((item) => item.textContent)).toEqual([
-        "hello",
-        "world",
-      ]);
+      expect(messageWords(items)).toEqual(["hello", "world"]);
     },
   );
 
@@ -82,10 +80,7 @@ describe("board keyboard shortcuts", () => {
       await vi.waitFor(() => {
         expect(speech.spokenTexts()).toEqual(["hello world"]);
       });
-      expect(items.elements().map((item) => item.textContent)).toEqual([
-        "hello",
-        "world",
-      ]);
+      expect(messageWords(items)).toEqual(["hello", "world"]);
     });
 
     test("plays the message once when held on a tile", async () => {
@@ -326,43 +321,43 @@ describe("board keyboard shortcuts", () => {
   });
 
   test.each([
-    ["Backspace", "{Backspace}"],
-    ["Ctrl+Z", "{Control>}z{/Control}"],
-    ["Ctrl+Enter", "{Control>}{Enter}{/Control}"],
-    ["Escape", "{Escape}"],
-  ])("leaves %s to a focused control that handles it", async (_, keys) => {
-    const screen = await render(
-      <>
-        {communicationBoardTree(TWO_BUTTON_BOARD)}
-        <button
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-            } else {
-              event.preventDefault();
-            }
-          }}
-        >
-          Other control
-        </button>
-      </>,
-    );
-    preventSpeechEnd(speech.speak);
-    await screen.getByRole("button", { name: "hello" }).click();
-    await vi.waitFor(() => {
-      expect(speech.speak).toHaveBeenCalledOnce();
-    });
-    speech.cancel.mockClear();
+    { key: "Backspace", ctrlKey: false, method: "preventDefault" },
+    { key: "z", ctrlKey: true, method: "preventDefault" },
+    { key: "Enter", ctrlKey: true, method: "preventDefault" },
+    { key: "Escape", ctrlKey: false, method: "stopPropagation" },
+  ] as const)(
+    "leaves $key (ctrlKey=$ctrlKey) to a focused control calling $method",
+    async ({ key, ctrlKey, method }) => {
+      const handleKeyDown = vi.fn((event: ReactKeyboardEvent) => {
+        event[method]();
+      });
+      const screen = await render(
+        <>
+          {communicationBoardTree(TWO_BUTTON_BOARD)}
+          <button onKeyDown={handleKeyDown}>Other control</button>
+        </>,
+      );
+      preventSpeechEnd(speech.speak);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await vi.waitFor(() => {
+        expect(speech.speak).toHaveBeenCalledOnce();
+      });
+      speech.cancel.mockClear();
 
-    screen.getByRole("button", { name: "Other control" }).element().focus();
-    await userEvent.keyboard(keys);
+      screen.getByRole("button", { name: "Other control" }).element().focus();
+      const keys = `{${key}}`;
+      await userEvent.keyboard(ctrlKey ? `{Control>}${keys}{/Control}` : keys);
 
-    await expect
-      .element(screen.getByRole("listitem"))
-      .toHaveTextContent("hello");
-    expect(speech.spokenTexts()).toEqual(["hello"]);
-    expect(speech.cancel).not.toHaveBeenCalled();
-  });
+      expect(handleKeyDown).toHaveBeenCalledWith(
+        expect.objectContaining({ key, ctrlKey }),
+      );
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("hello");
+      expect(speech.spokenTexts()).toEqual(["hello"]);
+      expect(speech.cancel).not.toHaveBeenCalled();
+    },
+  );
 
   test("Backspace typed in a text field leaves the message alone", async () => {
     const screen = await render(
@@ -439,4 +434,8 @@ async function focusSuggestion() {
   await expect.element(suggestion).toHaveFocus();
 
   return screen.getByRole("list", { name: "Message" }).getByRole("listitem");
+}
+
+function messageWords(items: Locator) {
+  return items.elements().map((item) => item.textContent);
 }
