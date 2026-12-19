@@ -241,6 +241,7 @@ describe("MessageBar", () => {
       expect(image.bottom).toBeLessThanOrEqual(text.top);
       expect(text.bottom).toBeLessThan(bounds.bottom);
       expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
     });
   });
 

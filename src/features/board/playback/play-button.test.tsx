@@ -12,7 +12,7 @@ import { BackspaceButton } from "../message/backspace-button";
 import { MessageBar } from "../message/message-bar";
 import { PlayButton } from "./play-button";
 
-// Product floors just below the lowest measured ratios across both themes.
+// Based on the lowest measured contrast across both themes.
 const MIN_DISABLED_CONTRAST = { play: 2, backspace: 1.8 } as const;
 
 const SHORTCUT_LABELS = { play: "⌘↩", stop: "Esc" };
@@ -28,7 +28,6 @@ function createHandlers() {
   };
 }
 
-// Play sits on the page, while Backspace stays inside the light message bar.
 async function measureDisabledGlyphContrasts(
   mode: ColorMode,
   shape: BoardControlShape,
