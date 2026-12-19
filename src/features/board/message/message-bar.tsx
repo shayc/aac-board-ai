@@ -17,8 +17,8 @@ import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
 
 const BAR_SIZES = {
-  regular: { control: CONTROL_SIZES.large, symbol: 64, label: 16 },
-  compact: { control: CONTROL_SIZES.medium, symbol: 48, label: 14 },
+  regular: { control: CONTROL_SIZES.regularDiameter, symbol: 64, label: 16 },
+  compact: { control: CONTROL_SIZES.compactDiameter, symbol: 48, label: 14 },
 } as const;
 
 const BAR_INSET = 1;

@@ -17,13 +17,13 @@ const SHAPE_SX = {
   }),
   round: (theme: Theme) => ({
     flexShrink: 0,
-    width: CONTROL_SIZES.large,
-    height: CONTROL_SIZES.large,
+    width: CONTROL_SIZES.regularDiameter,
+    height: CONTROL_SIZES.regularDiameter,
     px: 0,
     [`& .${svgIconClasses.root}`]: controlIconSx(theme),
     [shortLandscape(theme)]: {
-      width: CONTROL_SIZES.medium,
-      height: CONTROL_SIZES.medium,
+      width: CONTROL_SIZES.compactDiameter,
+      height: CONTROL_SIZES.compactDiameter,
     },
   }),
 };
