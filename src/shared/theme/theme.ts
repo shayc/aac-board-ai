@@ -296,11 +296,6 @@ const themeOptions = {
         }),
       },
     },
-    MuiFab: {
-      styleOverrides: {
-        root: ({ theme }) => buttonFeedbackTiming(theme),
-      },
-    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({

@@ -356,7 +356,8 @@ describe("CommunicationBoard", () => {
         wholeRows: 5,
         isPlayBelowGrid: true,
         playEnd: 32,
-        playHeight: 32 + 2 * 12,
+        playHeight: 56,
+        controlIconSize: 40,
         messageBarStart: 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
@@ -369,8 +370,9 @@ describe("CommunicationBoard", () => {
         overflowHint: 8,
         wholeRows: 2,
         isPlayBelowGrid: false,
-        playEnd: 16 + 8 + 1,
+        playEnd: 16,
         playHeight: 64,
+        controlIconSize: 32,
         messageBarStart: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
@@ -383,8 +385,9 @@ describe("CommunicationBoard", () => {
         overflowHint: 8,
         wholeRows: 3,
         isPlayBelowGrid: false,
-        playEnd: 16 + 8 + 1,
+        playEnd: 16,
         playHeight: 64,
+        controlIconSize: 32,
         messageBarStart: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
@@ -397,8 +400,9 @@ describe("CommunicationBoard", () => {
         overflowHint: 16,
         wholeRows: 5,
         isPlayBelowGrid: false,
-        playEnd: 24 + 8 + 1,
+        playEnd: 24,
         playHeight: 80,
+        controlIconSize: 40,
         messageBarStart: 24 + 80 + 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
@@ -428,7 +432,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.playEnd).toBeCloseTo(playEnd, 0);
         expect(atStart.playHeight).toBeCloseTo(playHeight, 0);
         expect(atStart.messageBarStart).toBeCloseTo(messageBarStart, 0);
-        expect(atStart.messageBarEnd).toBeCloseTo(pageMargin, 0);
+        expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
         expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
@@ -447,7 +451,7 @@ describe("CommunicationBoard", () => {
 
     test.each(LAYOUT_CASES)(
       "uses consistent control icons and a full-size backspace on $name",
-      async ({ width, height, isPlayBelowGrid }) => {
+      async ({ width, height, isPlayBelowGrid, controlIconSize }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         await expect.element(screen.getByRole("grid")).toBeVisible();
@@ -458,9 +462,12 @@ describe("CommunicationBoard", () => {
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
 
-        expect([iconSize(home), iconSize(backspace), iconSize(play)]).toEqual([
-          32, 32, 32,
-        ]);
+        for (const control of [home, backspace, play]) {
+          expect(iconSize(control)).toBe(controlIconSize);
+        }
+        expect(home.element().getBoundingClientRect().height).toBe(
+          playSize.height,
+        );
         expect(backspaceSize.width).toBe(isPlayBelowGrid ? 80 : playSize.width);
         expect(backspaceSize.height).toBe(
           isPlayBelowGrid ? 80 : playSize.height,

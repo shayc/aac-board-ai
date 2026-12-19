@@ -24,50 +24,57 @@ function createHandlers() {
   };
 }
 
-// Measures each disabled glyph where it is seen: play's over its own tint,
-// backspace's straight on the bar, both against the bar.
+// Play sits on the page, while Backspace stays inside the light message bar.
 async function measureDisabledGlyphContrasts(mode: ColorMode) {
   const screen = await renderInColorMode(
-    <MessageBar
-      parts={[]}
-      isWordOpen={false}
-      endAction={
-        <>
+    <>
+      <MessageBar
+        parts={[]}
+        isWordOpen={false}
+        endAction={
           <BackspaceButton
             disabled
             shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
             onPress={vi.fn()}
             onLongPress={vi.fn()}
           />
-          <PlayButton
-            disabled
-            isPlaying={false}
-            shape="round"
-            shortcutLabels={SHORTCUT_LABELS}
-            {...createHandlers()}
-          />
-        </>
-      }
-    />,
+        }
+      />
+      <PlayButton
+        disabled
+        isPlaying={false}
+        shape="round"
+        shortcutLabels={SHORTCUT_LABELS}
+        {...createHandlers()}
+      />
+    </>,
     mode,
   );
 
   const play = screen.getByRole("button", { name: "Speak message" }).element();
   const backspace = screen.getByRole("button", { name: "Backspace" }).element();
 
-  const bar = play.parentElement;
+  const bar = backspace.parentElement;
   assertDefined(bar);
+  const pageColor = getComputedStyle(document.body).backgroundColor;
   const barColor = getComputedStyle(bar).backgroundColor;
   const playStyle = getComputedStyle(play);
-  const playGlyph = paint(barColor, playStyle.backgroundColor, playStyle.color);
-  const backspaceGlyph = paint(barColor, getComputedStyle(backspace).color);
+  const backspaceStyle = getComputedStyle(backspace);
+  const playGlyph = paint(
+    pageColor,
+    playStyle.backgroundColor,
+    playStyle.color,
+  );
+  const backspaceGlyph = paint(
+    barColor,
+    backspaceStyle.backgroundColor,
+    backspaceStyle.color,
+  );
   await screen.unmount();
 
-  const ground = paint(barColor);
-
   return {
-    play: contrastRatio(playGlyph, ground),
-    backspace: contrastRatio(backspaceGlyph, ground),
+    play: contrastRatio(playGlyph, paint(pageColor)),
+    backspace: contrastRatio(backspaceGlyph, paint(barColor)),
   };
 }
 
@@ -185,7 +192,7 @@ describe("PlayButton", () => {
   });
 });
 
-describe("PlayButton in an empty message bar", () => {
+describe("PlayButton beside an empty message bar", () => {
   test.each(["light", "dark"] as const)(
     "keeps its disabled glyph at least as visible as backspace's in %s mode",
     async (mode) => {
