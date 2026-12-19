@@ -32,11 +32,11 @@ export function resolveBoardShortcut(
     return null;
   }
 
-  if (isPlayShortcut(event)) {
-    return "play";
-  }
-
   if (event.metaKey || event.ctrlKey) {
+    if (event.key === "Enter") {
+      return "play";
+    }
+
     if (event.key === "Backspace") {
       return "clear";
     }
@@ -57,15 +57,6 @@ export function resolveBoardShortcut(
   }
 
   return null;
-}
-
-export function isPlayShortcut(event: BoardShortcutKeyEvent): boolean {
-  return (
-    event.key === "Enter" &&
-    !event.altKey &&
-    !event.shiftKey &&
-    event.ctrlKey !== event.metaKey
-  );
 }
 
 function isUndoKey(event: BoardShortcutKeyEvent): boolean {

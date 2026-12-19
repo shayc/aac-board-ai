@@ -65,9 +65,10 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
-  test.each(["Meta", "Control"])(
-    "%s+Enter on Backspace speaks the whole message without deleting a word",
-    async (modifier) => {
+  describe.each(["Meta", "Control"])("%s+Enter", (modifier) => {
+    const shortcut = `{${modifier}>}{Enter}{/${modifier}}`;
+
+    test("speaks the whole message with Backspace focused and leaves plain Enter available", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       await screen.getByRole("button", { name: "hello" }).click();
       await screen.getByRole("button", { name: "world" }).click();
@@ -76,7 +77,7 @@ describe("board keyboard shortcuts", () => {
 
       speech.speak.mockClear();
       backspace.element().focus();
-      await userEvent.keyboard(`{${modifier}>}{Enter}{/${modifier}}`);
+      await userEvent.keyboard(shortcut);
 
       await expect.element(items).toHaveLength(2);
       await vi.waitFor(() => {
@@ -87,27 +88,32 @@ describe("board keyboard shortcuts", () => {
       await userEvent.keyboard("{Enter}");
       await expect.element(items).toHaveLength(1);
       await expect.element(items).toHaveTextContent("hello");
-    },
-  );
+    });
 
-  test("pressing Speak again on Backspace keeps the message playing and intact", async () => {
-    const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-    await screen.getByRole("button", { name: "hello" }).click();
-    preventSpeechEnd(speech.speak);
-    speech.speak.mockClear();
+    test.each(["Backspace", "Stop speaking", "world"])(
+      "during playback neither restarts speech nor activates the focused %s button",
+      async (name) => {
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        await screen.getByRole("button", { name: "hello" }).click();
+        preventSpeechEnd(speech.speak);
+        speech.speak.mockClear();
 
-    await screen.getByRole("button", { name: "Speak message" }).click();
-    const stop = screen.getByRole("button", { name: "Stop speaking" });
-    await expect.element(stop).toBeVisible();
+        await screen.getByRole("button", { name: "Speak message" }).click();
+        const stop = screen.getByRole("button", { name: "Stop speaking" });
+        await expect.element(stop).toBeVisible();
 
-    screen.getByRole("button", { name: "Backspace" }).element().focus();
-    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+        const button = screen.getByRole("button", { name });
+        button.element().focus();
+        await userEvent.keyboard(shortcut);
 
-    await expect
-      .element(screen.getByRole("listitem"))
-      .toHaveTextContent("hello");
-    await expect.element(stop).toBeVisible();
-    expect(speech.speak).toHaveBeenCalledOnce();
+        await expect.element(button).toHaveFocus();
+        await expect
+          .element(screen.getByRole("listitem"))
+          .toHaveTextContent("hello");
+        await expect.element(stop).toBeVisible();
+        expect(speech.speak).toHaveBeenCalledOnce();
+      },
+    );
   });
 
   test("⌘+Enter counts the message as played, so the next tile starts a new one", async () => {

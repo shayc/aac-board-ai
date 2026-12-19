@@ -70,12 +70,30 @@ export function useBoardShortcuts({
   });
 
   useEffect(() => {
+    const scope = scopeRef.current;
+
+    // A focused control can claim Enter on keydown and activate on keyup.
+    // Give Speak first chance while leaving other shortcuts to bubble.
+    function captureEnter(event: KeyboardEvent) {
+      if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) {
+        return;
+      }
+
+      const wasPrevented = event.defaultPrevented;
+      handleKeyDown(event);
+      if (event.defaultPrevented && !wasPrevented) {
+        event.stopPropagation();
+      }
+    }
+
+    scope?.addEventListener("keydown", captureEnter, true);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      scope?.removeEventListener("keydown", captureEnter, true);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [scopeRef]);
 }
 
 function isHeldEnter(event: Pick<KeyboardEvent, "key" | "repeat">): boolean {
