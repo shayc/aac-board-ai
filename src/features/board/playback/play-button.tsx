@@ -1,19 +1,13 @@
 import { buttonClasses } from "@mui/material/Button";
-import Fab, { fabClasses } from "@mui/material/Fab";
 import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { focusableDisabledProps } from "@shared/ui/focusable-disabled";
 import { PlayArrowFilledIcon, StopFilledIcon } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import {
   BoardControlButton,
   type BoardControlShape,
 } from "../board-control-button";
-import {
-  CONTROL_ICON_SIZE,
-  MESSAGE_CONTROL_SIZE,
-} from "../board-control-sizes";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
@@ -42,66 +36,32 @@ export function PlayButton({
   const handleClick = isPlaying ? onStop : onPlay;
   const Icon = isPlaying ? StopFilledIcon : PlayArrowFilledIcon;
 
-  if (shape === "pill") {
-    return (
-      <ShortcutTooltip action={label} keys={shortcutKeys}>
-        <BoardControlButton
-          aria-label={label}
-          aria-keyshortcuts={ariaKeyShortcuts}
-          disabled={disabled}
-          color="primary"
-          onClick={handleClick}
-          sx={(theme) => ({
-            [`&.${buttonClasses.disabled}`]: disabledSx(theme),
-          })}
-        >
-          <Icon />
-        </BoardControlButton>
-      </ShortcutTooltip>
-    );
-  }
-
   return (
     <ShortcutTooltip action={label} keys={shortcutKeys}>
-      <Fab
-        {...focusableDisabledProps(disabled)}
+      <BoardControlButton
         aria-label={label}
         aria-keyshortcuts={ariaKeyShortcuts}
+        shape={shape}
+        disabled={disabled}
         color="primary"
-        onClick={disabled ? undefined : handleClick}
+        onClick={handleClick}
         sx={(theme) => ({
-          flexShrink: 0,
-          width: MESSAGE_CONTROL_SIZE,
-          height: MESSAGE_CONTROL_SIZE,
-          [`&, &:active, &.${fabClasses.focusVisible}`]: { boxShadow: "none" },
-          [`&.${fabClasses.disabled}`]: {
-            ...disabledSx(theme),
-            ...theme.applyStyles("dark", disabledOnDarkBarSx(theme)),
-          },
+          [`&.${buttonClasses.disabled}`]: disabledSx(theme),
         })}
       >
-        <Icon sx={{ fontSize: CONTROL_ICON_SIZE }} />
-      </Fab>
+        <Icon />
+      </BoardControlButton>
     </ShortcutTooltip>
   );
 }
 
-// A tint of the play color reads as "not yet" in an empty message; MUI's solid
-// grey would be the heaviest shape on screen.
+// The darker Play fill needs a brighter icon to match Backspace's contrast.
 function disabledSx(theme: Theme) {
-  return {
-    color: theme.alpha(
-      theme.vars.palette.primary.main,
-      theme.vars.palette.action.disabledOpacity,
-    ),
-    backgroundColor: theme.alpha(
-      theme.vars.palette.primary.main,
-      theme.vars.palette.action.activatedOpacity,
-    ),
-  };
-}
+  const { primary, action } = theme.vars.palette;
 
-// The bar's dark-mode grey mutes the tint, so play needs more contrast here.
-function disabledOnDarkBarSx(theme: Theme) {
-  return { color: theme.alpha(theme.vars.palette.primary.main, 0.6) };
+  return {
+    color: theme.alpha(primary.main, 0.5),
+    backgroundColor: theme.alpha(primary.main, action.activatedOpacity),
+    ...theme.applyStyles("dark", { color: theme.alpha(primary.main, 0.55) }),
+  };
 }

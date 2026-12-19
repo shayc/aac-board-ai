@@ -6,15 +6,19 @@ import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { LIGHT_SCHEME_CLASS } from "@shared/theme/theme";
 import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
-import { AACSymbol, SYMBOL_IMAGE_SIZE_PROPERTY } from "../aac-symbol";
+import {
+  AACSymbol,
+  SYMBOL_IMAGE_SIZE_PROPERTY,
+  SYMBOL_LABEL_FONT_SIZE_PROPERTY,
+} from "../aac-symbol";
 import { CONTROL_SIZE_PROPERTY, CONTROL_SIZES } from "../board-control-sizes";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
 
 const BAR_SIZES = {
-  regular: { control: CONTROL_SIZES.large, symbol: 64 },
-  compact: { control: CONTROL_SIZES.medium, symbol: 48 },
+  regular: { control: CONTROL_SIZES.large, symbol: 64, label: 16 },
+  compact: { control: CONTROL_SIZES.medium, symbol: 48, label: 14 },
 } as const;
 
 const BAR_INSET = 1;
@@ -106,7 +110,7 @@ function scrollPartIntoView(
 
 function messageBarSx(theme: Theme) {
   return {
-    ...barSizeProperties(BAR_SIZES.regular),
+    ...barSizeProperties(theme, BAR_SIZES.regular),
     flexGrow: 1,
     alignItems: "center",
     gap: 2,
@@ -122,16 +126,17 @@ function messageBarSx(theme: Theme) {
     userSelect: "text",
     ...theme.applyStyles("light", { boxShadow: theme.vars.shadows[1] }),
     ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
-    [shortLandscape(theme)]: barSizeProperties(BAR_SIZES.compact),
+    [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
   } as const;
 }
 
 type BarSize = (typeof BAR_SIZES)[keyof typeof BAR_SIZES];
 
-function barSizeProperties({ control, symbol }: BarSize) {
+function barSizeProperties(theme: Theme, { control, symbol, label }: BarSize) {
   return {
     [CONTROL_SIZE_PROPERTY]: `${control}px`,
     [SYMBOL_IMAGE_SIZE_PROPERTY]: `${symbol}px`,
+    [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: theme.typography.pxToRem(label),
   };
 }
 

@@ -145,13 +145,10 @@ export function CommunicationBoard({
               <MessageBar
                 parts={message.parts}
                 isWordOpen={message.isWordOpen}
-                endAction={
-                  <>
-                    {backspaceButton}
-                    {!areControlsBelowGrid && playButton}
-                  </>
-                }
+                endAction={backspaceButton}
               />
+
+              {!areControlsBelowGrid && playButton}
             </Stack>
 
             <Stack

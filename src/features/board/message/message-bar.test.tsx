@@ -180,12 +180,30 @@ describe("MessageBar", () => {
   });
 
   test.each([
-    { screen: "a phone", width: 375, height: 667, symbolSize: 64 },
-    { screen: "a phone on its side", width: 844, height: 390, symbolSize: 48 },
-    { screen: "a tablet", width: 1024, height: 768, symbolSize: 64 },
+    {
+      screen: "a phone",
+      width: 375,
+      height: 667,
+      symbolSize: 64,
+      labelSize: 16,
+    },
+    {
+      screen: "a phone on its side",
+      width: 844,
+      height: 390,
+      symbolSize: 48,
+      labelSize: 14,
+    },
+    {
+      screen: "a tablet",
+      width: 1024,
+      height: 768,
+      symbolSize: 64,
+      labelSize: 16,
+    },
   ])(
     "sizes a symbol to leave its label in view on $screen",
-    async ({ width, height, symbolSize }) => {
+    async ({ width, height, symbolSize, labelSize }) => {
       await setTestViewport(width, height);
       const screen = await renderWithProviders(
         <MessageBar {...createProps({ parts: SCROLL_PARTS.slice(0, 1) })} />,
@@ -197,6 +215,7 @@ describe("MessageBar", () => {
       const scroller = getScrollContainer(screen.container);
 
       expect(symbol.getBoundingClientRect().height).toBe(symbolSize);
+      expect(getComputedStyle(label.element()).fontSize).toBe(`${labelSize}px`);
       expect(label.element().getBoundingClientRect().bottom).toBeLessThan(
         scroller.getBoundingClientRect().bottom,
       );

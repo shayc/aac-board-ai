@@ -7,6 +7,7 @@ import {
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import type { BoardControlShape } from "../board-control-button";
 import { BackspaceButton } from "../message/backspace-button";
 import { MessageBar } from "../message/message-bar";
 import { PlayButton } from "./play-button";
@@ -24,51 +25,58 @@ function createHandlers() {
   };
 }
 
-// Measures each disabled glyph where it is seen: play's over its own tint,
-// backspace's straight on the bar, both against the bar.
-async function measureDisabledGlyphContrasts(mode: ColorMode) {
+// Play sits on the page, while Backspace stays inside the light message bar.
+async function measureDisabledGlyphContrasts(
+  mode: ColorMode,
+  shape: BoardControlShape,
+) {
   const screen = await renderInColorMode(
-    <MessageBar
-      parts={[]}
-      isWordOpen={false}
-      endAction={
-        <>
+    <>
+      <MessageBar
+        parts={[]}
+        isWordOpen={false}
+        endAction={
           <BackspaceButton
             disabled
             shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
             onPress={vi.fn()}
             onLongPress={vi.fn()}
           />
-          <PlayButton
-            disabled
-            isPlaying={false}
-            shape="round"
-            shortcutLabels={SHORTCUT_LABELS}
-            {...createHandlers()}
-          />
-        </>
-      }
-    />,
+        }
+      />
+      <PlayButton
+        disabled
+        isPlaying={false}
+        shape={shape}
+        shortcutLabels={SHORTCUT_LABELS}
+        {...createHandlers()}
+      />
+    </>,
     mode,
   );
 
   const play = screen.getByRole("button", { name: "Speak message" }).element();
   const backspace = screen.getByRole("button", { name: "Backspace" }).element();
 
-  const bar = play.parentElement;
+  const bar = backspace.parentElement;
   assertDefined(bar);
-  const barColor = getComputedStyle(bar).backgroundColor;
-  const playStyle = getComputedStyle(play);
-  const playGlyph = paint(barColor, playStyle.backgroundColor, playStyle.color);
-  const backspaceGlyph = paint(barColor, getComputedStyle(backspace).color);
+  const contrasts = {
+    play: glyphContrast(play, document.body),
+    backspace: glyphContrast(backspace, bar),
+  };
   await screen.unmount();
 
-  const ground = paint(barColor);
+  return contrasts;
+}
 
-  return {
-    play: contrastRatio(playGlyph, ground),
-    backspace: contrastRatio(backspaceGlyph, ground),
-  };
+function glyphContrast(button: Element, surface: Element) {
+  const surfaceColor = getComputedStyle(surface).backgroundColor;
+  const { backgroundColor, color } = getComputedStyle(button);
+
+  return contrastRatio(
+    paint(surfaceColor, backgroundColor, color),
+    paint(surfaceColor, backgroundColor),
+  );
 }
 
 describe("PlayButton", () => {
@@ -185,13 +193,19 @@ describe("PlayButton", () => {
   });
 });
 
-describe("PlayButton in an empty message bar", () => {
-  test.each(["light", "dark"] as const)(
-    "keeps its disabled glyph at least as visible as backspace's in %s mode",
-    async (mode) => {
-      const { play, backspace } = await measureDisabledGlyphContrasts(mode);
+describe.each(["round", "pill"] as const)(
+  "%s PlayButton with an empty message",
+  (shape) => {
+    test.each(["light", "dark"] as const)(
+      "keeps its disabled glyph at least as visible as backspace's in %s mode",
+      async (mode) => {
+        const { play, backspace } = await measureDisabledGlyphContrasts(
+          mode,
+          shape,
+        );
 
-      expect(play).toBeGreaterThanOrEqual(backspace);
-    },
-  );
-});
+        expect(play).toBeGreaterThanOrEqual(backspace);
+      },
+    );
+  },
+);
