@@ -10,7 +10,6 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
-import { COMPACT_BOARD } from "@shared/theme/short-landscape";
 import { ArrowDropDownIcon, CheckIcon, SearchIcon } from "@shared/ui/icons";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import { useBoardRoute } from "./use-board-route";
@@ -59,20 +58,6 @@ export function BoardSelector({ boards }: BoardSelectorProps) {
             pl: 2.5,
             pr: 1.5,
             font: "inherit",
-            [COMPACT_BOARD]: {
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1fr) auto",
-              // Balance the 24px arrow so the name stays centered.
-              paddingInline: "32px 8px",
-              py: 0.5,
-              // Leave space around the fill without shrinking the touch target.
-              borderBlock: "4px solid transparent",
-              backgroundClip: "padding-box",
-              bgcolor: "action.hover",
-              "@media (hover: hover)": {
-                "&:hover": { bgcolor: "action.selected" },
-              },
-            },
             [`& .${buttonClasses.endIcon}`]: { margin: 0 },
             [`& .${buttonClasses.endIcon} > *:nth-of-type(1)`]: {
               fontSize: 24,

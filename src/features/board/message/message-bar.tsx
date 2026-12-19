@@ -41,16 +41,17 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   const { areImagesVisible, isHighlightingEnabled } = useMessagePreferences();
   const highlightedPartId = isHighlightingEnabled ? playingPartId : null;
 
-  const scrollHighlightedPartIntoView = useEffectEvent((partId: string) => {
-    const index = parts.findIndex((part) => part.id === partId);
-    if (index === -1) {
+  const revealCurrentPart = useEffectEvent(() => {
+    const scroller = scrollContainerRef.current;
+    if (highlightedPartId === null) {
+      scrollPartIntoView(scroller?.lastElementChild, "end");
       return;
     }
 
-    scrollPartIntoView(
-      scrollContainerRef.current?.children.item(index),
-      "nearest",
-    );
+    const index = parts.findIndex((part) => part.id === highlightedPartId);
+    if (index !== -1) {
+      scrollPartIntoView(scroller?.children.item(index), "nearest");
+    }
   });
 
   useLayoutEffect(() => {
@@ -61,27 +62,18 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   // playback in the same render, as a spelling tile's echo does.
   useLayoutEffect(() => {
     if (highlightedPartId !== null) {
-      scrollHighlightedPartIntoView(highlightedPartId);
+      revealCurrentPart();
     }
   }, [highlightedPartId]);
 
   // Rotation changes both the space for the message and the size of its symbols.
-  const handleResize = useEffectEvent(() => {
-    if (highlightedPartId !== null) {
-      scrollHighlightedPartIntoView(highlightedPartId);
-      return;
-    }
-
-    scrollPartIntoView(scrollContainerRef.current?.lastElementChild, "end");
-  });
-
   useLayoutEffect(() => {
     const scroller = scrollContainerRef.current;
     if (!scroller) {
       return;
     }
 
-    const observer = new ResizeObserver(() => handleResize());
+    const observer = new ResizeObserver(() => revealCurrentPart());
     observer.observe(scroller);
     return () => observer.disconnect();
   }, []);

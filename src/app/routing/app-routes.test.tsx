@@ -23,9 +23,13 @@ import { setTestViewport } from "@shared/testing/viewport";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { assert, beforeEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { type Locator, userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
+
+function bounds(control: Locator) {
+  return control.element().getBoundingClientRect();
+}
 
 async function renderApp(initialEntry = "/") {
   const router = createMemoryRouter(appRoutes, {
@@ -163,18 +167,11 @@ describe("app flow", () => {
       expect(viewport.scrollWidth).toBeLessThanOrEqual(
         viewport.clientWidth + 1,
       );
-      const header = screen
-        .getByRole("banner")
-        .element()
-        .getBoundingClientRect();
-      const home = screen
-        .getByRole("button", { name: "Go home" })
-        .element()
-        .getBoundingClientRect();
-      const speak = screen
-        .getByRole("button", { name: "Speak message" })
-        .element()
-        .getBoundingClientRect();
+      const header = bounds(screen.getByRole("banner"));
+      const home = bounds(screen.getByRole("button", { name: "Go home" }));
+      const speak = bounds(
+        screen.getByRole("button", { name: "Speak message" }),
+      );
       expect(header.height).toBeCloseTo(52, 0);
       expect(home.top).toBeGreaterThanOrEqual(header.bottom);
       expect(home.bottom).toBeLessThanOrEqual(
@@ -207,53 +204,35 @@ describe("app flow", () => {
       const header = screen.getByRole("banner");
       const home = screen.getByRole("grid", { name: "Home", exact: true });
 
-      function buttonBounds() {
-        const [library, selector, settings] = header
-          .getByRole("button")
-          .all()
-          .map((button) => {
-            const { left, right, top, bottom, width } = button
-              .element()
-              .getBoundingClientRect();
-            return { left, right, top, bottom, width };
-          });
-        assertDefined(library);
-        assertDefined(selector);
-        assertDefined(settings);
-        return { library, selector, settings };
+      const buttons = header.getByRole("button");
+      const left = buttons.nth(language === "he" ? 2 : 0);
+      const right = buttons.nth(language === "he" ? 0 : 2);
+      const picker = header.getByRole("heading").getByRole("button");
+
+      function checkHeader() {
+        const selector = bounds(picker);
+        expect(bounds(left).left).toBe(16);
+        expect(bounds(right).right).toBe(width - 16);
+        expect(selector.left).toBeCloseTo(width - selector.right, 0);
+        expect(selector.left).toBeGreaterThan(bounds(left).right);
+        expect(selector.right).toBeLessThan(bounds(right).left);
+        return selector.width;
       }
 
       await expect.element(home).toBeVisible();
-      const { library, selector, settings } = buttonBounds();
-      const leftButton = language === "he" ? settings : library;
-      const rightButton = language === "he" ? library : settings;
-      expect(leftButton.left).toBeCloseTo(16, 0);
-      expect(rightButton.right).toBeCloseTo(width - 16, 0);
-      expect(selector.left).toBeCloseTo(width - selector.right, 0);
-      const label = header.getByText("Home").element().getBoundingClientRect();
-      expect(label.left).toBeCloseTo(width - label.right, 0);
-
+      const initialWidth = checkHeader();
       await screen.getByRole("button", { name: "fruit", exact: true }).click();
       await expect
-        .element(screen.getByRole("grid", { name: longName }))
+        .element(header.getByRole("button", { name: longName }))
         .toBeVisible();
-      const updated = buttonBounds();
-      expect(updated.library).toEqual(library);
-      expect(updated.settings).toEqual(settings);
-      expect(updated.selector.width).toBeGreaterThan(selector.width);
-      expect(updated.selector.left).toBeCloseTo(
-        width - updated.selector.right,
-        0,
-      );
-      expect(updated.selector.left).toBeGreaterThan(leftButton.right);
-      expect(updated.selector.right).toBeLessThan(rightButton.left);
+      expect(checkHeader()).toBeGreaterThan(initialWidth);
       const longLabel = header.getByText(longName).element();
       expect(longLabel.scrollWidth > longLabel.clientWidth).toBe(
         shouldTruncate,
       );
       expect(getComputedStyle(longLabel).textOverflow).toBe("ellipsis");
 
-      await header.getByRole("button", { name: longName, exact: true }).click();
+      await picker.click();
       await screen.getByRole("option", { name: "Home", exact: true }).click();
       await expect.element(home).toBeVisible();
     },
@@ -272,11 +251,7 @@ describe("app flow", () => {
       const viewport = grid.element().parentElement;
       assertDefined(viewport);
       expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
-      const secondRow = grid
-        .getByRole("row")
-        .nth(1)
-        .element()
-        .getBoundingClientRect();
+      const secondRow = bounds(grid.getByRole("row").nth(1));
       expect(secondRow.height).toBeGreaterThanOrEqual(72);
       expect(secondRow.bottom).toBeLessThan(
         viewport.getBoundingClientRect().bottom,
@@ -289,11 +264,11 @@ describe("app flow", () => {
       const message = screen.getByRole("list", { name: "Message" });
       const lastPart = message.getByText("more");
       await expect.element(lastPart).toBeVisible();
-      const bounds = message.element().getBoundingClientRect();
-      const word = lastPart.element().getBoundingClientRect();
       expect(message.element().scrollLeft).toBeGreaterThan(0);
-      expect(word.left).toBeGreaterThanOrEqual(bounds.left);
-      expect(word.right).toBeLessThanOrEqual(bounds.right);
+      expect(bounds(lastPart).left).toBeGreaterThanOrEqual(
+        bounds(message).left,
+      );
+      expect(bounds(lastPart).right).toBeLessThanOrEqual(bounds(message).right);
       expect(viewport.scrollTop).toBe(0);
       await screen.getByRole("button", { name: "Backspace" }).click();
       await expect.element(lastPart).not.toBeInTheDocument();

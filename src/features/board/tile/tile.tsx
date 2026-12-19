@@ -29,7 +29,7 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
     brightness,
   });
 
-  const symbolLabelPlacement = labelPlacement === "top" ? "top" : "bottom";
+  const isLabelAbove = labelPlacement === "top";
   const isLabelVisible = labelPlacement !== "hidden";
 
   return (
@@ -39,15 +39,12 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
       tabIndex={tabIndex}
       style={colorStyle}
       onClick={() => onActivate(button)}
-      sx={[
-        tileSx,
-        isFolder && ((theme) => folderTileSx(theme, labelPlacement === "top")),
-      ]}
+      sx={[tileSx, isFolder && ((theme) => folderTileSx(theme, isLabelAbove))]}
     >
       <AACSymbol
         label={button.label}
         imageSrc={button.imageSrc}
-        labelPlacement={symbolLabelPlacement}
+        labelPlacement={isLabelAbove ? "top" : "bottom"}
         isLabelVisible={isLabelVisible}
       />
     </Button>

@@ -13,7 +13,7 @@ import Box from "@mui/material/Box";
 import { useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaInset } from "@shared/theme/safe-area";
 import {
-  BOARD_PAGE_CONTAINER,
+  LANDSCAPE_CONTAINER,
   shortLandscape,
 } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
@@ -49,9 +49,7 @@ export function AppShell() {
           // Center the header and board in the usable space between cutouts.
           marginInlineStart: safeAreaInset(startSide),
           marginInlineEnd: safeAreaInset(endSide),
-          "&:has(main [data-communication-board])": {
-            container: `${BOARD_PAGE_CONTAINER} / size`,
-          },
+          container: `${LANDSCAPE_CONTAINER} / size`,
         },
       })}
     >

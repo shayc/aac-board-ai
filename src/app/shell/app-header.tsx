@@ -13,7 +13,10 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForLTR, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
-import { COMPACT_BOARD, shortLandscape } from "@shared/theme/short-landscape";
+import {
+  COMPACT_LANDSCAPE,
+  shortLandscape,
+} from "@shared/theme/short-landscape";
 import { SettingsIcon, ViewSidebarIcon } from "@shared/ui/icons";
 import { useRouteLoaderData } from "react-router";
 
@@ -41,7 +44,7 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           ...toolbarGutters(theme, 3),
           [theme.breakpoints.down("sm")]: toolbarGutters(theme, 2),
           [shortLandscape(theme)]: { px: 2 },
-          [COMPACT_BOARD]: { minHeight: 52 },
+          [COMPACT_LANDSCAPE]: boards && { minHeight: 52 },
         })}
       >
         <Tooltip title={t(m.libraryOpen)} placement={endSide}>
