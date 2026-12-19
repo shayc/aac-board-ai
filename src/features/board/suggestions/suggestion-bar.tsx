@@ -105,8 +105,11 @@ function handlePhraseFocus({ target }: FocusEvent) {
 }
 
 function phraseButtonSx(theme: Theme) {
-  const hoverOrFocusSelector = `&:hover, &.${buttonClasses.focusVisible}`;
   const { black, white } = theme.palette.common;
+  const highlightedFill = {
+    backgroundColor: theme.alpha(black, 0.1),
+    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.12) }),
+  };
 
   return {
     flexShrink: 0,
@@ -115,11 +118,11 @@ function phraseButtonSx(theme: Theme) {
     height: 48,
     p: 0,
     backgroundColor: theme.alpha(black, 0.06),
-    [hoverOrFocusSelector]: { backgroundColor: theme.alpha(black, 0.1) },
-    ...theme.applyStyles("dark", {
-      backgroundColor: theme.alpha(white, 0.08),
-      [hoverOrFocusSelector]: { backgroundColor: theme.alpha(white, 0.12) },
-    }),
+    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),
+    "&:hover": {
+      "@media (hover: hover)": highlightedFill,
+    },
+    [`&.${buttonClasses.focusVisible}`]: highlightedFill,
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },
   };
