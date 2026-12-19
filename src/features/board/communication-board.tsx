@@ -7,7 +7,7 @@ import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provider";
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
-import { shortLandscape } from "@shared/theme/short-landscape";
+import { COMPACT_BOARD, shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useRef } from "react";
 import {
@@ -124,16 +124,25 @@ export function CommunicationBoard({
       <ScanningScope>
         <Stack
           ref={boardRef}
+          data-communication-board=""
           // The document's dir follows the UI locale, not the board's language.
           dir={direction}
           direction="column"
-          sx={{
+          sx={(theme) => ({
             height: "100%",
             pl: { sm: safeAreaInset("left") },
             pr: { sm: safeAreaInset("right") },
-          }}
+            [shortLandscape(theme)]: { px: 0 },
+          })}
         >
-          <Stack spacing={pageMargin} sx={{ pt: pageMargin, px: pageMargin }}>
+          <Stack
+            sx={{
+              pt: pageMargin,
+              px: pageMargin,
+              gap: pageMargin,
+              [COMPACT_BOARD]: { pt: 0, gap: 1.5 },
+            }}
+          >
             <Stack
               {...scanGroupProps}
               direction="row"
@@ -168,7 +177,14 @@ export function CommunicationBoard({
             </Stack>
           </Stack>
 
-          <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              py: scrollClearance,
+              [COMPACT_BOARD]: { pb: maxSafeAreaGutter(4, "bottom") },
+            }}
+          >
             <Grid<BoardButton>
               aria-label={board.name || t(m.boardGridLabel)}
               items={board.buttons}

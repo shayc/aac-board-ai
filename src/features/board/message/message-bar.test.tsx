@@ -422,6 +422,28 @@ describe("MessageBar", () => {
   );
 
   describe("scroll-into-view", () => {
+    test("keeps the latest symbol in view when the bar narrows without an edit", async () => {
+      const props = createProps({ parts: SCROLL_PARTS });
+      const screen = await renderWithProviders(
+        <div style={{ width: 500 }}>
+          <MessageBar {...props} />
+        </div>,
+      );
+      const scroller = getScrollContainer(screen.container);
+      const lastPart = scroller.lastElementChild;
+      assertDefined(lastPart);
+
+      await screen.rerender(
+        <div style={{ width: 240 }}>
+          <MessageBar {...props} />
+        </div>,
+      );
+
+      await expect
+        .poll(() => lastPart.getBoundingClientRect().right)
+        .toBeCloseTo(scroller.getBoundingClientRect().right, 0);
+    });
+
     test("scrolls the newest part to the trailing edge when a part is added", async () => {
       const props = createProps();
       const screen = await renderWithProviders(

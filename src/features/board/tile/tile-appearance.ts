@@ -1,6 +1,7 @@
 import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
+import { COMPACT_BOARD } from "@shared/theme/short-landscape";
 import type { CSSProperties } from "react";
 import { SYMBOL_LABEL_FONT_SIZE_PROPERTY } from "../aac-symbol";
 
@@ -53,6 +54,10 @@ export function tileSx(theme: Theme) {
     height: "100%",
     py: 1,
     px: 0.5,
+    [COMPACT_BOARD]: {
+      py: 0,
+      [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: `clamp(${theme.typography.body2.fontSize}, min(12cqi, 22cqb), ${theme.typography.h6.fontSize})`,
+    },
     overflow: "hidden",
     color: `contrast-color(${background})`,
     backgroundColor: background,
@@ -86,7 +91,7 @@ export function tileSx(theme: Theme) {
 // The fold mixes toward the tile's text color, so it darkens light tiles and
 // lightens dark ones; 60% keeps 3:1 even on saturated mid-tones. Boosting the
 // chroma restores some of the hue the mix greys out.
-export function folderTileSx(theme: Theme) {
+export function folderTileSx(theme: Theme, isLabelAbove: boolean) {
   const foldColor = scaleChroma(
     mixWithTextColor(tileBackground(theme), "60%"),
     1.5,
@@ -102,6 +107,16 @@ export function folderTileSx(theme: Theme) {
       height: 0,
       borderInlineEnd: `32px solid ${foldColor}`,
       borderBottom: "32px solid transparent",
+      [COMPACT_BOARD]: {
+        borderInlineEndWidth: 22,
+        borderBottomWidth: 22,
+        // Keep the fold off the label when the tile has no vertical padding.
+        ...(isLabelAbove && {
+          top: "auto",
+          bottom: -2,
+          transform: "scaleY(-1)",
+        }),
+      },
     },
   } as const;
 }

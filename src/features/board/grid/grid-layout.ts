@@ -1,5 +1,5 @@
 import type { Theme } from "@mui/material/styles";
-import { shortLandscape } from "@shared/theme/short-landscape";
+import { COMPACT_BOARD, shortLandscape } from "@shared/theme/short-landscape";
 import { GRID_PADDING } from "../board-spacing";
 
 // Container-query thresholds require literal lengths for the theme's spacing unit.
@@ -9,20 +9,30 @@ const GRID_GAP = formatPx(GRID_GAP_PX);
 
 // Narrower than the height so wide boards fit more columns before scrolling.
 export const MIN_CELL_WIDTH_PX = 88;
-// A tile's symbol and label need the extra height.
 const MIN_CELL_HEIGHT_PX = 96;
+// Tighter vertical padding leaves room for a 14px label and a 43px symbol.
+const COMPACT_CELL_HEIGHT_PX = 72;
 
-type Breakpoint = "xs" | "sm";
+type Breakpoint = "xs" | "sm" | "compact";
 
-const OVERFLOW_HINT_PX: Record<Breakpoint, number> = { xs: 8, sm: 16 };
+const OVERFLOW_HINT_PX: Record<Breakpoint, number> = {
+  xs: 8,
+  sm: 16,
+  compact: 8,
+};
 
 const AXES = {
   inline: {
     containerFeature: "min-width",
     viewportSize: "100cqi",
     cellSizeProperty: "--grid-cell-width",
-    minCellSizePx: MIN_CELL_WIDTH_PX,
+    minCellSizePx: {
+      compact: MIN_CELL_WIDTH_PX,
+      xs: MIN_CELL_WIDTH_PX,
+      sm: MIN_CELL_WIDTH_PX,
+    },
     paddingPx: {
+      compact: spacingUnitsToPx(GRID_PADDING.inline.xs),
       xs: spacingUnitsToPx(GRID_PADDING.inline.xs),
       sm: spacingUnitsToPx(GRID_PADDING.inline.sm),
     },
@@ -33,8 +43,13 @@ const AXES = {
     containerFeature: "min-height",
     viewportSize: "100cqb",
     cellSizeProperty: "--grid-cell-height",
-    minCellSizePx: MIN_CELL_HEIGHT_PX,
+    minCellSizePx: {
+      compact: COMPACT_CELL_HEIGHT_PX,
+      xs: MIN_CELL_HEIGHT_PX,
+      sm: MIN_CELL_HEIGHT_PX,
+    },
     paddingPx: {
+      compact: 8,
       xs: spacingUnitsToPx(GRID_PADDING.block.xs),
       sm: spacingUnitsToPx(GRID_PADDING.block.sm),
     },
@@ -72,8 +87,9 @@ export function gridViewportSx(theme: Theme) {
     scrollSnapType: "both proximity",
     [theme.breakpoints.down("sm")]: buildScrollPadding("xs"),
     [theme.breakpoints.up("sm")]: buildScrollPadding("sm"),
-    // Declared last so it overrides the wide rules on a phone on its side.
+    // Landscape rules override the wide padding on a phone on its side.
     [shortLandscape(theme)]: buildScrollPadding("xs"),
+    [COMPACT_BOARD]: buildScrollPadding("compact"),
   };
 }
 
@@ -112,6 +128,7 @@ export function gridContentSx(
     [theme.breakpoints.down("sm")]: buildBreakpointRules("xs"),
     [theme.breakpoints.up("sm")]: buildBreakpointRules("sm"),
     [shortLandscape(theme)]: buildBreakpointRules("xs"),
+    [COMPACT_BOARD]: buildBreakpointRules("compact"),
   };
 }
 
@@ -153,6 +170,7 @@ function buildTrackFit(
   visibleTracks: number,
 ) {
   const isScrollable = visibleTracks < trackCount;
+  const minCellSizePx = axis.minCellSizePx[breakpoint];
   const insetPx = isScrollable
     ? scrollingInsetPx(axis, breakpoint)
     : 2 * axis.paddingPx[breakpoint];
@@ -160,9 +178,9 @@ function buildTrackFit(
   const fittedCellSize = `calc((${axis.viewportSize} - ${formatPx(gapsAndInsetPx)}) / ${visibleTracks})`;
 
   return {
-    minViewportSizePx: visibleTracks * axis.minCellSizePx + gapsAndInsetPx,
+    minViewportSizePx: visibleTracks * minCellSizePx + gapsAndInsetPx,
     cellSizeRule: {
-      [axis.cellSizeProperty]: `max(${formatPx(axis.minCellSizePx)}, ${fittedCellSize})`,
+      [axis.cellSizeProperty]: `max(${formatPx(minCellSizePx)}, ${fittedCellSize})`,
     },
   };
 }

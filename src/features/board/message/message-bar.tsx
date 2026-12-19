@@ -65,6 +65,27 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
     }
   }, [highlightedPartId]);
 
+  // Rotation changes both the space for the message and the size of its symbols.
+  const handleResize = useEffectEvent(() => {
+    if (highlightedPartId !== null) {
+      scrollHighlightedPartIntoView(highlightedPartId);
+      return;
+    }
+
+    scrollPartIntoView(scrollContainerRef.current?.lastElementChild, "end");
+  });
+
+  useLayoutEffect(() => {
+    const scroller = scrollContainerRef.current;
+    if (!scroller) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => handleResize());
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
+
   const lastPart = parts.at(-1);
   const caretPartId = lastPart?.kind === "text" ? lastPart.id : undefined;
   const caretPosition = isWordOpen ? "word-end" : "next-word";

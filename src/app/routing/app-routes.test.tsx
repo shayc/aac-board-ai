@@ -12,6 +12,7 @@ import {
   DEFAULT_LANGUAGE,
   setCommunicationLanguage,
 } from "@shared/language/language-store";
+import { assertDefined } from "@shared/testing/assert-defined";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { stubTranslator } from "@shared/testing/stub-built-in-ai";
@@ -69,7 +70,7 @@ function seedRecordedAudioSet() {
   ]);
 }
 
-function seedTwoBoardSet() {
+function seedTwoBoardSet(fruitBoardName = "Fruit") {
   return seedBoardSets([
     {
       id: "food",
@@ -84,7 +85,7 @@ function seedTwoBoardSet() {
           ],
           grid: { rows: 1, columns: 1, order: [["fruit"]] },
         }),
-        makeOBFBoard({ id: "fruit", name: "Fruit" }),
+        makeOBFBoard({ id: "fruit", name: fruitBoardName }),
       ],
     },
   ]);
@@ -143,6 +144,161 @@ describe("app flow", () => {
       expect(speech.spokenTexts()).toEqual(["i want water"]);
     });
   });
+
+  test.each(["en", "ur"])(
+    "fits three starter rows below symmetric landscape controls when communicating in %s",
+    async (language) => {
+      await setTestViewport(844, 390);
+      setCommunicationLanguage(language);
+      const { screen } = await renderAppPastOnboarding();
+      const grid = screen.getByRole("grid", { name: "First Words" });
+      await expect.element(grid).toBeVisible();
+
+      const viewport = grid.element().parentElement;
+      assertDefined(viewport);
+      expect(grid.getByRole("row").all()).toHaveLength(3);
+      expect(viewport.scrollHeight).toBeLessThanOrEqual(
+        viewport.clientHeight + 1,
+      );
+      expect(viewport.scrollWidth).toBeLessThanOrEqual(
+        viewport.clientWidth + 1,
+      );
+      const header = screen
+        .getByRole("banner")
+        .element()
+        .getBoundingClientRect();
+      const home = screen
+        .getByRole("button", { name: "Go home" })
+        .element()
+        .getBoundingClientRect();
+      const speak = screen
+        .getByRole("button", { name: "Speak message" })
+        .element()
+        .getBoundingClientRect();
+      expect(header.height).toBeCloseTo(52, 0);
+      expect(home.top).toBeGreaterThanOrEqual(header.bottom);
+      expect(home.bottom).toBeLessThanOrEqual(
+        viewport.getBoundingClientRect().top,
+      );
+      expect(home.top).toBeCloseTo(speak.top, 0);
+      expect(home.left).toBeCloseTo(window.innerWidth - speak.right, 0);
+      expect(home.left < speak.left).toBe(language === "en");
+
+      await screen.getByRole("button", { name: "food" }).click();
+      await expect
+        .element(screen.getByRole("grid", { name: "Food" }))
+        .toBeVisible();
+      await screen.getByRole("button", { name: "Go home" }).click();
+      await expect.element(grid).toBeVisible();
+    },
+  );
+
+  test.each([
+    { language: "en", width: 844, height: 390, shouldTruncate: false },
+    { language: "he", width: 568, height: 320, shouldTruncate: true },
+  ])(
+    "grows the centered landscape board selector without moving the edge buttons in $language",
+    async ({ language, width, height, shouldTruncate }) => {
+      await setTestViewport(width, height);
+      setCommunicationLanguage(language);
+      const longName = "Fruit for breakfast, lunch, dinner and school snacks";
+      await seedTwoBoardSet(longName);
+      const { screen } = await renderAppPastOnboarding();
+      const header = screen.getByRole("banner");
+      const home = screen.getByRole("grid", { name: "Home", exact: true });
+
+      function buttonBounds() {
+        const [library, selector, settings] = header
+          .getByRole("button")
+          .all()
+          .map((button) => {
+            const { left, right, top, bottom, width } = button
+              .element()
+              .getBoundingClientRect();
+            return { left, right, top, bottom, width };
+          });
+        assertDefined(library);
+        assertDefined(selector);
+        assertDefined(settings);
+        return { library, selector, settings };
+      }
+
+      await expect.element(home).toBeVisible();
+      const { library, selector, settings } = buttonBounds();
+      const leftButton = language === "he" ? settings : library;
+      const rightButton = language === "he" ? library : settings;
+      expect(leftButton.left).toBeCloseTo(16, 0);
+      expect(rightButton.right).toBeCloseTo(width - 16, 0);
+      expect(selector.left).toBeCloseTo(width - selector.right, 0);
+      const label = header.getByText("Home").element().getBoundingClientRect();
+      expect(label.left).toBeCloseTo(width - label.right, 0);
+
+      await screen.getByRole("button", { name: "fruit", exact: true }).click();
+      await expect
+        .element(screen.getByRole("grid", { name: longName }))
+        .toBeVisible();
+      const updated = buttonBounds();
+      expect(updated.library).toEqual(library);
+      expect(updated.settings).toEqual(settings);
+      expect(updated.selector.width).toBeGreaterThan(selector.width);
+      expect(updated.selector.left).toBeCloseTo(
+        width - updated.selector.right,
+        0,
+      );
+      expect(updated.selector.left).toBeGreaterThan(leftButton.right);
+      expect(updated.selector.right).toBeLessThan(rightButton.left);
+      const longLabel = header.getByText(longName).element();
+      expect(longLabel.scrollWidth > longLabel.clientWidth).toBe(
+        shouldTruncate,
+      );
+      expect(getComputedStyle(longLabel).textOverflow).toBe("ellipsis");
+
+      await header.getByRole("button", { name: longName, exact: true }).click();
+      await screen.getByRole("option", { name: "Home", exact: true }).click();
+      await expect.element(home).toBeVisible();
+    },
+  );
+
+  test.each([
+    { width: 568, height: 320 },
+    { width: 667, height: 375 },
+  ])(
+    "keeps two rows and scrolls a long message independently at $width × $height",
+    async ({ width, height }) => {
+      await setTestViewport(width, height);
+      const { screen } = await renderAppPastOnboarding();
+      const grid = screen.getByRole("grid", { name: "First Words" });
+      await expect.element(grid).toBeVisible();
+      const viewport = grid.element().parentElement;
+      assertDefined(viewport);
+      expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+      const secondRow = grid
+        .getByRole("row")
+        .nth(1)
+        .element()
+        .getBoundingClientRect();
+      expect(secondRow.height).toBeGreaterThanOrEqual(72);
+      expect(secondRow.bottom).toBeLessThan(
+        viewport.getBoundingClientRect().bottom,
+      );
+
+      const words = ["yes", "I", "want", "help", "yes", "I", "want", "more"];
+      for (const name of words) {
+        await grid.getByRole("button", { name, exact: true }).click();
+      }
+      const message = screen.getByRole("list", { name: "Message" });
+      const lastPart = message.getByText("more");
+      await expect.element(lastPart).toBeVisible();
+      const bounds = message.element().getBoundingClientRect();
+      const word = lastPart.element().getBoundingClientRect();
+      expect(message.element().scrollLeft).toBeGreaterThan(0);
+      expect(word.left).toBeGreaterThanOrEqual(bounds.left);
+      expect(word.right).toBeLessThanOrEqual(bounds.right);
+      expect(viewport.scrollTop).toBe(0);
+      await screen.getByRole("button", { name: "Backspace" }).click();
+      await expect.element(lastPart).not.toBeInTheDocument();
+    },
+  );
 
   test("starter board: Hebrew comes from the board file, not the translator", async () => {
     setCommunicationLanguage("he");
