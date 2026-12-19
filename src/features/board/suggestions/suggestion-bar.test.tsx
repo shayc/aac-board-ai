@@ -18,8 +18,11 @@ function makeProps(
 }
 
 describe("SuggestionBar", () => {
-  test("has no accessibility violations with phrase chips", async () => {
-    const props = makeProps({ phrases: ["Hello", "Goodbye"] });
+  test("has no accessibility violations with suggested phrases and the enable button", async () => {
+    const props = makeProps({
+      status: { kind: "not-enabled" },
+      phrases: ["Hello", "Goodbye"],
+    });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     await expect
       .element(screen.getByRole("button", { name: "Hello" }))
@@ -86,7 +89,7 @@ describe("SuggestionBar", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("selects the phrase of the chip that is clicked", async () => {
+  test("selects the clicked phrase", async () => {
     const props = makeProps({ phrases: ["Hello", "Goodbye"] });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
 
@@ -101,6 +104,31 @@ describe("SuggestionBar", () => {
     expect(props.onPhraseSelect).toHaveBeenCalledTimes(2);
   });
 
+  test.each(["Enter", "Space"])(
+    "%s activates each focused suggestion button once",
+    async (key) => {
+      const props = makeProps({
+        status: { kind: "not-enabled" },
+        phrases: ["Hello"],
+      });
+      const screen = await renderWithProviders(<SuggestionBar {...props} />);
+
+      await userEvent.tab();
+      await expect
+        .element(screen.getByRole("button", { name: "Enable suggestions" }))
+        .toHaveFocus();
+      await userEvent.keyboard(`{${key}}`);
+      expect(props.onEnable).toHaveBeenCalledOnce();
+
+      await userEvent.tab();
+      await expect
+        .element(screen.getByRole("button", { name: "Hello" }))
+        .toHaveFocus();
+      await userEvent.keyboard(`{${key}}`);
+      expect(props.onPhraseSelect).toHaveBeenCalledExactlyOnceWith("Hello");
+    },
+  );
+
   test("marks each phrase with the language it is written in", async () => {
     const props = makeProps({ phrases: ["Hola"], language: "es" });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
@@ -110,7 +138,7 @@ describe("SuggestionBar", () => {
       .toHaveAttribute("lang", "es");
   });
 
-  test("groups the phrase chips under a name", async () => {
+  test("groups suggested phrases under the Suggestions label", async () => {
     const props = makeProps({ phrases: ["Hello", "Goodbye"] });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     const suggestions = screen.getByRole("group", { name: "Suggestions" });
@@ -119,7 +147,7 @@ describe("SuggestionBar", () => {
   });
 
   test.each([266, 288])(
-    "keeps each tabbed chip's full focus ring visible in a %ipx row",
+    "keeps the full focus ring visible when tabbing between phrases in a %ipx row",
     async (width) => {
       const props = makeProps({
         phrases: ["I want more.", "I'd like more.", "More, please."],
@@ -139,12 +167,12 @@ describe("SuggestionBar", () => {
         await userEvent.tab();
 
         await expect.element(button).toHaveFocus();
-        const chip = button.element().getBoundingClientRect();
+        const buttonBounds = button.element().getBoundingClientRect();
         const viewport = group.getBoundingClientRect();
-        expect(chip.left - viewport.left).toBeGreaterThanOrEqual(4);
-        expect(viewport.right - chip.right).toBeGreaterThanOrEqual(4);
-        expect(chip.top - viewport.top).toBeGreaterThanOrEqual(4);
-        expect(viewport.bottom - chip.bottom).toBeGreaterThanOrEqual(4);
+        expect(buttonBounds.left - viewport.left).toBeGreaterThanOrEqual(4);
+        expect(viewport.right - buttonBounds.right).toBeGreaterThanOrEqual(4);
+        expect(buttonBounds.top - viewport.top).toBeGreaterThanOrEqual(4);
+        expect(viewport.bottom - buttonBounds.bottom).toBeGreaterThanOrEqual(4);
       }
     },
   );
@@ -159,7 +187,7 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("offers an enable chip when suggestions are not enabled", async () => {
+  test("calls onEnable when the user clicks Enable suggestions", async () => {
     const props = makeProps({ status: { kind: "not-enabled" } });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
 

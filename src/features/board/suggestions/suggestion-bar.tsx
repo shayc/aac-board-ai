@@ -1,7 +1,8 @@
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
+import Button, { buttonClasses } from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { keyframes } from "@mui/material/styles";
+import { keyframes, type Theme } from "@mui/material/styles";
+import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
@@ -57,7 +58,7 @@ export function SuggestionBar({
           // A live region would interrupt the tile's spoken feedback.
           role="group"
           aria-label={t(m.suggestionsLabel)}
-          onFocus={revealKeyboardFocusedChip}
+          onFocus={handlePhraseFocus}
           sx={{
             display: "flex",
             alignItems: "center",
@@ -69,18 +70,23 @@ export function SuggestionBar({
           }}
         >
           {phrases.map((phrase) => (
-            <Chip
+            <Button
               key={phrase}
               lang={language}
-              label={phrase}
+              size="large"
+              color="inherit"
               onClick={() => onPhraseSelect(phrase)}
-              sx={(theme) => ({
-                animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
-                "@media (prefers-reduced-motion: reduce)": {
-                  animation: "none",
-                },
-              })}
-            />
+              sx={phraseButtonSx}
+            >
+              <Typography
+                component="span"
+                variant="inherit"
+                noWrap
+                sx={{ px: 2.5 }}
+              >
+                {phrase}
+              </Typography>
+            </Button>
           ))}
         </Box>
       )}
@@ -92,10 +98,34 @@ export function SuggestionBar({
   );
 }
 
-function revealKeyboardFocusedChip({ target }: FocusEvent) {
+function handlePhraseFocus({ target }: FocusEvent) {
   if (target.matches(":focus-visible")) {
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
+}
+
+function phraseButtonSx(theme: Theme) {
+  const { black, white } = theme.palette.common;
+  const highlightedFill = {
+    backgroundColor: theme.alpha(black, 0.1),
+    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.12) }),
+  };
+
+  return {
+    flexShrink: 0,
+    minWidth: 0,
+    maxWidth: "100%",
+    height: 48,
+    p: 0,
+    backgroundColor: theme.alpha(black, 0.06),
+    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),
+    "&:hover": {
+      "@media (hover: hover)": highlightedFill,
+    },
+    [`&.${buttonClasses.focusVisible}`]: highlightedFill,
+    animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
+    "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+  };
 }
 
 function PendingDots() {

@@ -75,10 +75,9 @@ export function BackspaceButton({
   );
 }
 
-// A tonal fill like MUI's filled Chip, lighter than play's. The bar's light
-// scheme resolves the action tokens in both themes. MUI clears a disabled icon
-// button's fill; it stays to keep the button's shape, and the dark-mode bar's
-// grey needs a heavier disabled icon.
+// The bar uses the light scheme in both themes. Keep the fill when disabled
+// so the button retains its shape. The grey bar in dark mode needs a darker
+// disabled icon for contrast.
 function backspaceSx(theme: Theme) {
   const { action } = theme.vars.palette;
 

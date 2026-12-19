@@ -1,4 +1,5 @@
-import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
+import type { Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
@@ -24,13 +25,17 @@ export function SuggestionStatusNotice({
       return null;
     case "not-enabled":
       return (
-        <Chip
-          icon={<StarShineFilledIcon />}
-          label={t(m.suggestionsEnable)}
-          color="primary"
+        <Button
           variant="outlined"
+          size="large"
           onClick={onEnable}
-        />
+          sx={enableButtonSx}
+        >
+          <StarShineFilledIcon />
+          <Typography component="span" variant="inherit" noWrap>
+            {t(m.suggestionsEnable)}
+          </Typography>
+        </Button>
       );
     case "downloading": {
       const progress =
@@ -48,6 +53,24 @@ export function SuggestionStatusNotice({
     default:
       return assertNever(status);
   }
+}
+
+function enableButtonSx(theme: Theme) {
+  const iconInset = theme.spacing(1.5);
+  const labelInset = theme.spacing(2.5);
+
+  return {
+    flexShrink: 0,
+    maxWidth: "100%",
+    height: 48,
+    py: 0,
+    // Account for the 1px border so the icon stays centered and the label
+    // has the same outer inset as a phrase button.
+    paddingInlineStart: iconInset,
+    paddingInlineEnd: `calc(${labelInset} - 1px)`,
+    gap: `calc(${iconInset} + 1px)`,
+    borderColor: theme.alpha(theme.vars.palette.primary.main, 0.7),
+  };
 }
 
 interface StatusTextProps {
