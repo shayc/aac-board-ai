@@ -26,9 +26,7 @@ export function resolveBoardShortcut(
   event: BoardShortcutKeyEvent,
   playbackStatus: BoardPlaybackStatus,
 ): BoardShortcutAction | null {
-  // No board shortcut uses Alt, Shift, or both Ctrl and Meta together.
-  // Windows reports AltGr as Ctrl+Alt and macOS VoiceOver uses Ctrl+Option.
-  if (event.altKey || event.shiftKey || (event.ctrlKey && event.metaKey)) {
+  if (hasUnsupportedModifiers(event)) {
     return null;
   }
 
@@ -57,6 +55,11 @@ export function resolveBoardShortcut(
   }
 
   return null;
+}
+
+export function hasUnsupportedModifiers(event: BoardShortcutKeyEvent): boolean {
+  // Windows reports AltGr as Ctrl+Alt and macOS VoiceOver uses Ctrl+Option.
+  return event.altKey || event.shiftKey || (event.ctrlKey && event.metaKey);
 }
 
 function isUndoKey(event: BoardShortcutKeyEvent): boolean {

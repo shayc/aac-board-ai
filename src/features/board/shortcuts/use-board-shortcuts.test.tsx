@@ -195,6 +195,35 @@ describe("board keyboard shortcuts", () => {
     });
   });
 
+  test.each([
+    ["Ctrl+Alt", { ctrlKey: true, altKey: true }],
+    ["Meta+Shift", { metaKey: true, shiftKey: true }],
+    ["Ctrl+Meta", { ctrlKey: true, metaKey: true }],
+  ] as const)(
+    "%s+Enter reaches the focused tile even when held",
+    async (_, modifiers) => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "hello" }).element();
+      tile.focus();
+      const onKeyDown = vi.fn();
+      tile.addEventListener("keydown", onKeyDown);
+
+      for (const repeat of [false, true]) {
+        const event = new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+          repeat,
+          ...modifiers,
+        });
+        tile.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+
+      expect(onKeyDown).toHaveBeenCalledTimes(2);
+    },
+  );
+
   test("holding Enter on a tile adds it to the message once", async () => {
     const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 

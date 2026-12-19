@@ -3,7 +3,10 @@ import { assertNever } from "@shared/utils/assert-never";
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import type { UseMessageReturn } from "../message/use-message";
 import type { UseBoardPlaybackReturn } from "../playback/use-board-playback";
-import { resolveBoardShortcut } from "./resolve-board-shortcut";
+import {
+  hasUnsupportedModifiers,
+  resolveBoardShortcut,
+} from "./resolve-board-shortcut";
 
 interface UseBoardShortcutsOptions {
   scopeRef: RefObject<HTMLElement | null>;
@@ -28,7 +31,8 @@ export function useBoardShortcuts({
     }
 
     if (
-      isHeldEnter(event) &&
+      event.repeat &&
+      isBoardEnter(event) &&
       event.target instanceof Node &&
       scope.contains(event.target)
     ) {
@@ -75,7 +79,7 @@ export function useBoardShortcuts({
     // A focused control can claim Enter on keydown and activate on keyup.
     // Give Speak first chance while leaving other shortcuts to bubble.
     function captureEnter(event: KeyboardEvent) {
-      if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) {
+      if (!isBoardEnter(event) || !(event.ctrlKey || event.metaKey)) {
         return;
       }
 
@@ -96,6 +100,6 @@ export function useBoardShortcuts({
   }, [scopeRef]);
 }
 
-function isHeldEnter(event: Pick<KeyboardEvent, "key" | "repeat">): boolean {
-  return event.key === "Enter" && event.repeat;
+function isBoardEnter(event: KeyboardEvent): boolean {
+  return event.key === "Enter" && !hasUnsupportedModifiers(event);
 }
