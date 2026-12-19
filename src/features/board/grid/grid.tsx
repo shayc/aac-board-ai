@@ -6,6 +6,7 @@ import {
   gridCellSx,
   gridContentSx,
   gridRowSx,
+  type GridSpacing,
   gridViewportSx,
 } from "./grid-layout";
 import { useGridFocus } from "./use-grid-focus";
@@ -21,6 +22,7 @@ interface GridProps<Item extends { id: string }> {
   "aria-label": string;
   items: readonly Item[];
   order: GridOrder;
+  spacing?: GridSpacing;
   rowProps?: GridRowDataAttributes;
   /** For IDs that can name different items across renders, so each remounts. */
   getItemKey?: (item: Item) => string;
@@ -31,6 +33,7 @@ export function Grid<Item extends { id: string }>({
   "aria-label": ariaLabel,
   items,
   order,
+  spacing = "xs",
   rowProps,
   getItemKey = getItemId,
   renderItem,
@@ -43,32 +46,35 @@ export function Grid<Item extends { id: string }>({
   const rowCount = grid.length;
   const columnCount = grid[0]?.length ?? 0;
 
+  // The scroller needs a parent to query its available size for scroll padding.
   return (
-    <Box sx={gridViewportSx}>
-      <Stack
-        {...rootProps}
-        ref={rootRef}
-        role="grid"
-        aria-label={ariaLabel}
-        direction="column"
-        sx={(theme) => gridContentSx(theme, { rowCount, columnCount })}
-      >
-        {grid.map((row, rowIndex) => (
-          <GridRow
-            key={rowIndex}
-            items={row}
-            rowIndex={rowIndex}
-            tabStopColumn={
-              rowIndex === tabStopPosition.row
-                ? tabStopPosition.column
-                : undefined
-            }
-            rowProps={rowProps}
-            getItemKey={getItemKey}
-            renderItem={renderItem}
-          />
-        ))}
-      </Stack>
+    <Box sx={{ containerType: "size", height: "100%" }}>
+      <Box sx={gridViewportSx(spacing)}>
+        <Stack
+          {...rootProps}
+          ref={rootRef}
+          role="grid"
+          aria-label={ariaLabel}
+          direction="column"
+          sx={gridContentSx({ rowCount, columnCount, spacing })}
+        >
+          {grid.map((row, rowIndex) => (
+            <GridRow
+              key={rowIndex}
+              items={row}
+              rowIndex={rowIndex}
+              tabStopColumn={
+                rowIndex === tabStopPosition.row
+                  ? tabStopPosition.column
+                  : undefined
+              }
+              rowProps={rowProps}
+              getItemKey={getItemKey}
+              renderItem={renderItem}
+            />
+          ))}
+        </Stack>
+      </Box>
     </Box>
   );
 }

@@ -456,12 +456,13 @@ describe("Tile", () => {
   });
 
   test.each([
+    { size: "a short tile", width: 200, height: 80, fontSize: "15.84px" },
     { size: "a small tile", width: 96, height: 96, fontSize: "14px" },
-    { size: "a wide, short tile", width: 460, height: 120, fontSize: "14px" },
+    { size: "a wide, short tile", width: 460, height: 120, fontSize: "20px" },
     { size: "a mid-sized tile", width: 224, height: 174, fontSize: "18px" },
     { size: "a large tile", width: 460, height: 260, fontSize: "20px" },
   ])(
-    "sizes its label to the shorter side of $size",
+    "sizes the symbol label from the available space in $size",
     async ({ width, height, fontSize }) => {
       const screen = await render(
         <ThemeProvider>

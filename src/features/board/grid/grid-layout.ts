@@ -1,8 +1,3 @@
-import type { Theme } from "@mui/material/styles";
-import {
-  COMPACT_LANDSCAPE,
-  shortLandscape,
-} from "@shared/theme/short-landscape";
 import { GRID_PADDING } from "../board-spacing";
 
 // Container-query thresholds require literal lengths for the theme's spacing unit.
@@ -15,9 +10,9 @@ export const MIN_CELL_WIDTH_PX = 88;
 // A tile's symbol and label need the extra height.
 const MIN_CELL_HEIGHT_PX = 96;
 
-type Breakpoint = "xs" | "sm";
+export type GridSpacing = keyof typeof GRID_PADDING.inline;
 
-const OVERFLOW_HINT_PX: Record<Breakpoint, number> = { xs: 8, sm: 16 };
+const OVERFLOW_HINT_PX: Record<GridSpacing, number> = { xs: 8, sm: 16 };
 
 const AXES = {
   inline: {
@@ -47,7 +42,9 @@ const AXES = {
   },
 } as const;
 
-// Compact landscape only changes rows. Columns keep the phone layout.
+// Keep normal targets on square and tall grids. Wide, shallow grids can trade
+// height for an extra row without squeezing the columns.
+const SHORT_GRID = "@container (height < 360px) and (aspect-ratio >= 3/2)";
 const COMPACT_ROWS = {
   ...AXES.block,
   minCellSizePx: 72,
@@ -74,62 +71,39 @@ export const gridRowSx = {
   scrollSnapAlign: "start none",
 } as const;
 
-export function gridViewportSx(theme: Theme) {
+export function gridViewportSx(spacing: GridSpacing) {
   return {
     containerType: "size",
     height: "100%",
     overflow: "auto",
     scrollSnapType: "both proximity",
-    [theme.breakpoints.down("sm")]: buildScrollPadding("xs"),
-    [theme.breakpoints.up("sm")]: buildScrollPadding("sm"),
-    // Declared last so it overrides the wide rules on a phone on its side.
-    [shortLandscape(theme)]: buildScrollPadding("xs"),
-    [COMPACT_LANDSCAPE]: {
+    // Padding wider than the hint makes keyboard focus scroll the whole tile into view.
+    scrollPaddingInline: formatPx(scrollingInsetPx(AXES.inline, spacing) / 2),
+    scrollPaddingBlock: formatPx(scrollingInsetPx(AXES.block, spacing) / 2),
+    [SHORT_GRID]: {
       scrollPaddingBlock: formatPx(scrollingInsetPx(COMPACT_ROWS, "xs") / 2),
     },
-  };
-}
-
-// Padding wider than the hint makes keyboard focus scroll the whole tile into view.
-function buildScrollPadding(breakpoint: Breakpoint) {
-  return {
-    scrollPaddingInline: formatPx(
-      scrollingInsetPx(AXES.inline, breakpoint) / 2,
-    ),
-    scrollPaddingBlock: formatPx(scrollingInsetPx(AXES.block, breakpoint) / 2),
   };
 }
 
 interface GridDimensions {
   rowCount: number;
   columnCount: number;
+  spacing: GridSpacing;
 }
 
-export function gridContentSx(
-  theme: Theme,
-  { rowCount, columnCount }: GridDimensions,
-) {
-  function buildBreakpointRules(breakpoint: Breakpoint) {
-    return {
-      ...buildAxisRules({
-        axis: AXES.inline,
-        breakpoint,
-        trackCount: columnCount,
-      }),
-      ...buildAxisRules({ axis: AXES.block, breakpoint, trackCount: rowCount }),
-    };
-  }
-
-  const phoneRules = buildBreakpointRules("xs");
-
+export function gridContentSx({
+  rowCount,
+  columnCount,
+  spacing,
+}: GridDimensions) {
   return {
     gap: GRID_GAP,
-    [theme.breakpoints.down("sm")]: phoneRules,
-    [theme.breakpoints.up("sm")]: buildBreakpointRules("sm"),
-    [shortLandscape(theme)]: phoneRules,
-    [COMPACT_LANDSCAPE]: buildAxisRules({
+    ...buildAxisRules({ axis: AXES.inline, spacing, trackCount: columnCount }),
+    ...buildAxisRules({ axis: AXES.block, spacing, trackCount: rowCount }),
+    [SHORT_GRID]: buildAxisRules({
       axis: COMPACT_ROWS,
-      breakpoint: "xs",
+      spacing: "xs",
       trackCount: rowCount,
     }),
   };
@@ -137,15 +111,15 @@ export function gridContentSx(
 
 interface AxisLayout {
   axis: GridAxis;
-  breakpoint: Breakpoint;
+  spacing: GridSpacing;
   trackCount: number;
 }
 
 type AxisRules = Record<string, string | Record<string, string>>;
 
 function buildAxisRules(layout: AxisLayout): AxisRules {
-  const { axis, breakpoint, trackCount } = layout;
-  const paddingPx = axis.paddingPx[breakpoint];
+  const { axis, spacing, trackCount } = layout;
+  const paddingPx = axis.paddingPx[spacing];
   const gapsAndPaddingPx = (trackCount - 1) * GRID_GAP_PX + 2 * paddingPx;
 
   const rules: AxisRules = {
@@ -169,13 +143,13 @@ function buildAxisRules(layout: AxisLayout): AxisRules {
 }
 
 function buildTrackFit(
-  { axis, breakpoint, trackCount }: AxisLayout,
+  { axis, spacing, trackCount }: AxisLayout,
   visibleTracks: number,
 ) {
   const isScrollable = visibleTracks < trackCount;
   const insetPx = isScrollable
-    ? scrollingInsetPx(axis, breakpoint)
-    : 2 * axis.paddingPx[breakpoint];
+    ? scrollingInsetPx(axis, spacing)
+    : 2 * axis.paddingPx[spacing];
   const gapsAndInsetPx = (visibleTracks - 1) * GRID_GAP_PX + insetPx;
   const fittedCellSize = `calc((${axis.viewportSize} - ${formatPx(gapsAndInsetPx)}) / ${visibleTracks})`;
 
@@ -187,10 +161,8 @@ function buildTrackFit(
   };
 }
 
-function scrollingInsetPx(axis: GridAxis, breakpoint: Breakpoint): number {
-  return (
-    axis.paddingPx[breakpoint] + GRID_GAP_PX + OVERFLOW_HINT_PX[breakpoint]
-  );
+function scrollingInsetPx(axis: GridAxis, spacing: GridSpacing): number {
+  return axis.paddingPx[spacing] + GRID_GAP_PX + OVERFLOW_HINT_PX[spacing];
 }
 
 function spacingUnitsToPx(units: number): number {

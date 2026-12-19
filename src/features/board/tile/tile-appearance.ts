@@ -1,9 +1,11 @@
 import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
-import { COMPACT_LANDSCAPE } from "@shared/theme/short-landscape";
 import type { CSSProperties } from "react";
 import { SYMBOL_LABEL_FONT_SIZE_PROPERTY } from "../aac-symbol";
+
+// The button's content box excludes its border and horizontal padding.
+const SHORT_TILE = "@container (height < 160px)";
 
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
@@ -45,7 +47,6 @@ export function tileSx(theme: Theme) {
     `clamp(${theme.typography.body2.fontSize}, ${size}, ${theme.typography.h6.fontSize})`;
 
   return {
-    [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("12cqmin"),
     position: "relative",
     display: "grid",
     containerType: "size",
@@ -53,11 +54,16 @@ export function tileSx(theme: Theme) {
     justifyContent: "stretch",
     width: "100%",
     height: "100%",
-    py: 1,
+    py: 0,
     px: 0.5,
-    [COMPACT_LANDSCAPE]: {
-      py: 0,
-      [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("min(12cqi, 22cqb)"),
+    "& > *": {
+      containerType: "size",
+      py: 1,
+      [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("12cqmin"),
+      [SHORT_TILE]: {
+        py: 0,
+        [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize("min(12cqi, 22cqb)"),
+      },
     },
     overflow: "hidden",
     color: `contrast-color(${background})`,
@@ -109,7 +115,7 @@ export function folderTileSx(theme: Theme, isLabelAbove: boolean) {
       borderInlineEnd: `32px solid ${foldColor}`,
       borderBlock: "solid transparent",
       borderBlockWidth: "0 32px",
-      [COMPACT_LANDSCAPE]: {
+      [SHORT_TILE]: {
         // Draw the fold opposite the label to keep long names legible.
         insetBlock: isLabelAbove ? "auto -2px" : "-2px auto",
         borderInlineEndWidth: 22,

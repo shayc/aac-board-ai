@@ -7,9 +7,11 @@ import { assertDefined } from "@shared/testing/assert-defined";
 import { setTestViewport } from "@shared/testing/viewport";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import { getCellPosition } from "../testing/get-cell-position";
 import { rowMajorOrder } from "../testing/row-major-order";
 import { Grid } from "./grid";
+import type { GridSpacing } from "./grid-layout";
 
 const cssVariableTheme = createTheme({ cssVariables: true });
 
@@ -62,7 +64,7 @@ async function renderTracks(
   axis: Axis,
   containerSize: number,
   tracks: number,
-  { itemSize }: { itemSize?: number } = {},
+  { itemSize, spacing }: { itemSize?: number; spacing?: GridSpacing } = {},
 ) {
   const isColumns = axis === "columns";
   const items = Array.from({ length: tracks }, (_, index) => ({
@@ -83,6 +85,7 @@ async function renderTracks(
         <Grid
           aria-label="Board"
           items={items}
+          spacing={spacing}
           order={rowMajorOrder(items, isColumns ? tracks : 1)}
           renderItem={(item, props) => (
             <button
@@ -282,6 +285,14 @@ describe("Grid", () => {
   });
 
   describe("responsive sizing", () => {
+    test("fits three rows in a short grid regardless of screen size", async () => {
+      await setTestViewport(844, 390);
+      const grid = await renderTracks("rows", 248, 3);
+      expect(measureLayout(grid, "rows").visibleCellCount).toBe(3);
+      await page.viewport(1280, 800);
+      expect(measureLayout(grid, "rows").visibleCellCount).toBe(3);
+    });
+
     const FIT_CASES = [
       { axis: "columns", containerSize: 1000, tracks: 20, visible: 10 },
       { axis: "columns", containerSize: 1000, tracks: 4, visible: 4 },
@@ -340,10 +351,14 @@ describe("Grid", () => {
       },
     );
 
-    test.each(["columns", "rows"] as const)(
-      "scrolls the hinted track of the %s into view when its item takes focus",
-      async (axis) => {
-        const grid = await renderTracks(axis, 375, 20);
+    test.each([
+      { axis: "columns", size: 375 },
+      { axis: "rows", size: 375 },
+      { axis: "rows", size: 256 },
+    ] as const)(
+      "scrolls the hinted track into view on focus with $size px for $axis",
+      async ({ axis, size }) => {
+        const grid = await renderTracks(axis, size, 20);
         const item = grid.querySelectorAll("button").item(3);
         assertDefined(item);
 
@@ -367,11 +382,10 @@ describe("Grid", () => {
     );
 
     test.each(["columns", "rows"] as const)(
-      "widens the padding and the hint of the %s on a screen at or above sm",
+      "widens the padding and the hint of the %s with sm spacing",
       async (axis) => {
-        await setTestViewport(800, 600);
-
-        const layout = await renderAndMeasureTracks(axis, 375, 20);
+        const grid = await renderTracks(axis, 375, 20, { spacing: "sm" });
+        const layout = measureLayout(grid, axis);
 
         expect(layout.visibleCellCount).toBe(3);
         expect(layout.leadingSpace).toBeCloseTo(SM_PADDING_PX[axis], 0);
@@ -395,12 +409,15 @@ describe("Grid", () => {
       },
     );
 
-    test.each(["columns", "rows"] as const)(
-      "keeps %s at the minimum cell size in a container smaller than one cell",
-      async (axis) => {
+    test.each([
+      { axis: "columns", minimum: 88 },
+      { axis: "rows", minimum: 72 },
+    ] as const)(
+      "keeps $axis at the minimum cell size in a container smaller than one cell",
+      async ({ axis, minimum }) => {
         const layout = await renderAndMeasureTracks(axis, 80, 1);
 
-        expect(layout.cellSize).toBeGreaterThanOrEqual(MIN_CELL_SIZES_PX[axis]);
+        expect(layout.cellSize).toBe(minimum);
         expect(layout.overflows).toBe(true);
       },
     );

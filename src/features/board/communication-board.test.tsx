@@ -363,6 +363,7 @@ describe("CommunicationBoard", () => {
       },
       {
         name: "a phone on its side",
+        rowMargin: 12,
         width: 874,
         height: 354,
         pageMargin: 16,
@@ -414,6 +415,7 @@ describe("CommunicationBoard", () => {
         width,
         height,
         pageMargin,
+        rowMargin = pageMargin,
         clearance,
         overflowHint,
         wholeRows,
@@ -436,7 +438,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
         expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
-        expect(atStart.edgeAboveToFirstRow).toBeCloseTo(pageMargin, 0);
+        expect(atStart.edgeAboveToFirstRow).toBeCloseTo(rowMargin, 0);
         expect(atStart.wholeRows).toBe(wholeRows);
         expect(atStart.bottomHint).toBeCloseTo(overflowHint, 0);
         expect(atStart.sideHint).toBeCloseTo(overflowHint, 0);
@@ -444,7 +446,7 @@ describe("CommunicationBoard", () => {
         const atEnd = measureBoardLayout(screen.container, {
           isScrolledToEnd: true,
         });
-        expect(atEnd.lastRowToEdgeBelow).toBeCloseTo(pageMargin, 0);
+        expect(atEnd.lastRowToEdgeBelow).toBeCloseTo(rowMargin, 0);
         expect(atEnd.topHint).toBeCloseTo(overflowHint, 0);
       },
     );

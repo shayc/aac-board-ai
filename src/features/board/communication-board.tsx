@@ -65,10 +65,9 @@ export function CommunicationBoard({
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
-  const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
-  const scrollClearance = isShortLandscape
-    ? SCROLL_CLEARANCE.xs
-    : SCROLL_CLEARANCE;
+  const spacing = isNarrowScreen || isShortLandscape ? "xs" : "sm";
+  const pageMargin = PAGE_MARGIN[spacing];
+  const scrollClearance = SCROLL_CLEARANCE[spacing];
 
   const hasMessage = message.parts.length > 0;
 
@@ -188,6 +187,7 @@ export function CommunicationBoard({
           >
             <Grid<BoardButton>
               aria-label={board.name || t(m.boardGridLabel)}
+              spacing={spacing}
               items={board.buttons}
               order={board.grid.order}
               rowProps={scanRowProps}
