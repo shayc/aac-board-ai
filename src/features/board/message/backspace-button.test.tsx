@@ -312,6 +312,20 @@ describe("BackspaceButton colors", () => {
 });
 
 describe("BackspaceButton in the message bar", () => {
+  test("shows the press overlay while Space is held and removes it on release", async () => {
+    const screen = await renderWithProviders(barWithBackspace(false));
+    const button = screen.getByRole("button", { name: "Backspace" }).element();
+    const overlayOpacity = () =>
+      Number(getComputedStyle(button, "::before").opacity);
+
+    button.focus();
+    await userEvent.keyboard("[Space>]");
+    await expect.poll(overlayOpacity).toBeGreaterThan(0);
+
+    await userEvent.keyboard("[/Space]");
+    await expect.poll(overlayOpacity).toBe(0);
+  });
+
   test("keeps its fill while disabled and darkens it under the pointer", async () => {
     const screen = await renderWithProviders(barWithBackspace(false));
     const button = screen.getByRole("button", { name: "Backspace" });
