@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { makeBoardsDBUnreadable, resetBoardsDB } from "../testing";
+import {
+  makeBoardsDBUnreadable,
+  makeBoardSetRecord,
+  resetBoardsDB,
+} from "../testing";
 import { closeBoardsDB, getBoardsDB } from "./boards-db";
 
 beforeEach(async () => {
@@ -22,14 +26,9 @@ describe("getBoardsDB", () => {
     const second = await getBoardsDB();
     expect(second).not.toBe(first);
 
-    await second.add("boardSets", {
-      id: "set-1",
-      name: "Persisted",
-      rootBoardId: "root-1",
-      importedAt: 1,
-      boardCount: 0,
-    });
-    expect((await second.get("boardSets", "set-1"))?.name).toBe("Persisted");
+    const boardSet = makeBoardSetRecord();
+    await second.add("boardSets", boardSet);
+    expect(await second.get("boardSets", boardSet.id)).toEqual(boardSet);
   });
 
   test("clears a failed open attempt and connects once storage recovers", async () => {

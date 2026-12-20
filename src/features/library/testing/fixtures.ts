@@ -1,4 +1,5 @@
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
+import { randomId } from "@shared/utils/random-id";
 import { type OBFBoard, zip } from "@shayc/open-board-format";
 import { BOARD_FILE_IMPORT_LIMITS } from "../import/board-file-import";
 import { obfToBoardSetMetadata } from "../obf/obf-to-board-set-metadata";
@@ -53,6 +54,7 @@ export function makeBoardSetRecord(
 ): BoardSetRecord {
   return {
     id: "set-1",
+    importId: randomId(),
     name: "My Board",
     rootBoardId: "root",
     importedAt: 0,

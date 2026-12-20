@@ -137,8 +137,8 @@ State has distinct owners and lifetimes:
 A board set's filename-derived `id` is its address in the library and in URLs.
 After deletion another import can reuse that address. Storage assigns each new
 import a fresh `importId`, even when the file is identical. The pair forms a
-`BoardSetRef`. The import ID stays on the device and survives translation and
-reload. Older records without an import ID remain readable.
+`BoardSetRef` shared by the stored record and the import result. The import ID
+stays on the device and survives translation and reload.
 
 Stored boards retain their OBF structure for AAC compatibility, preserving
 imported fields while adding translations saved on this device. Board links
@@ -146,10 +146,10 @@ carry the linked board's ID, which the OBF library resolves from the archive.
 Board-set records store the set's translated names. `obfToBoard` derives the
 runtime `Board` on each read, so runtime types can evolve without rewriting
 stored records. The storage schema in
-[`boards-db.ts`](../src/features/library/storage/boards-db.ts) has no migrations
-yet: a schema change edits it in place, and a browser holding a database from
-another schema or version needs its site data cleared. Until then every load
-fails, and the error it reports names the mismatch.
+[`boards-db.ts`](../src/features/library/storage/boards-db.ts) changes in place
+during development. IndexedDB does not validate the fields of existing records.
+After an incompatible change, clear the site's development data and reimport
+the board sets.
 
 React Context provides theme, playback controls, and snackbar access.
 Components subscribe to external stores through `useExternalStore`, a

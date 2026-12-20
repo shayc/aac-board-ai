@@ -178,9 +178,7 @@ function validateId(id: string, fieldName: string): void {
   }
 }
 
-function buildBoardSetRecord(
-  input: BoardSetInput,
-): BoardSetRecord & BoardSetRef {
+function buildBoardSetRecord(input: BoardSetInput): BoardSetRecord {
   return {
     id: input.id,
     importId: randomId(),

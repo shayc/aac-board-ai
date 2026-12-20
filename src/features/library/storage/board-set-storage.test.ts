@@ -17,7 +17,7 @@ import {
   listBoardSetRecords,
   updateBoardSetTranslations,
 } from "./board-set-storage";
-import { closeBoardsDB, getBoardsDB } from "./boards-db";
+import { closeBoardsDB } from "./boards-db";
 
 beforeEach(async () => {
   await resetBoardsDB();
@@ -257,21 +257,6 @@ describe("getBoardSetRecord", () => {
       ...boardSet,
       translatedNames: { es: "Conjunto" },
     });
-  });
-
-  test("reads a board set stored before import IDs existed", async () => {
-    const db = await getBoardsDB();
-    const legacy = {
-      id: "old",
-      name: "Old",
-      rootBoardId: "home",
-      importedAt: 1000,
-      boardCount: 1,
-    };
-    await db.add("boardSets", legacy);
-
-    expect(await getBoardSetRecord(legacy.id)).toEqual(legacy);
-    expect(await listBoardSetRecords()).toEqual([legacy]);
   });
 });
 
