@@ -12,6 +12,7 @@ import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
+  HEADER_GAP,
   PAGE_MARGIN,
   SCROLL_CLEARANCE,
 } from "./board-spacing";
@@ -63,6 +64,7 @@ export function CommunicationBoard({
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
+  const headerGap = isShortLandscape ? HEADER_GAP.xs : HEADER_GAP;
   const scrollClearance = isShortLandscape
     ? SCROLL_CLEARANCE.xs
     : SCROLL_CLEARANCE;
@@ -133,7 +135,7 @@ export function CommunicationBoard({
             pr: { sm: safeAreaInset("right") },
           }}
         >
-          <Stack spacing={pageMargin} sx={{ pt: pageMargin, px: pageMargin }}>
+          <Stack spacing={pageMargin} sx={{ pt: headerGap, px: pageMargin }}>
             <Stack
               {...scanGroupProps}
               direction="row"

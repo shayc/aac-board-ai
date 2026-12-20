@@ -1,9 +1,29 @@
+import { assertDefined } from "@shared/testing/assert-defined";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { readStoredPreferences } from "@shared/testing/stored-preferences";
 import { describe, expect, test, vi } from "vitest";
 import { MessageSettings } from "./message-settings";
 
 describe("MessageSettings", () => {
+  test("keeps 16px between the clickable switch rows", async () => {
+    const screen = await renderWithProviders(<MessageSettings />);
+    const rows = screen
+      .getByRole("switch")
+      .elements()
+      .map((toggle) => {
+        const label = toggle.closest("label");
+        assertDefined(label);
+        return label.getBoundingClientRect();
+      });
+    const gaps = rows.slice(1).map((row, index) => {
+      const previous = rows[index];
+      assertDefined(previous);
+      return row.top - previous.bottom;
+    });
+
+    expect(gaps).toEqual([16, 16, 16]);
+  });
+
   test.each([
     {
       name: "Speak symbols when added",
