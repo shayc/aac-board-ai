@@ -129,7 +129,6 @@
   "quickPhraseLabel": "短语 {number}",
   "quickPhraseAdd": "添加短语",
   "quickPhraseDelete": "删除短语 {number}",
-  "quickPhrasesEmpty": "尚未添加快捷短语。",
   "quickPhraseHello": "你好",
   "quickPhraseWait": "请稍等",
   "quickPhraseThanks": "谢谢",

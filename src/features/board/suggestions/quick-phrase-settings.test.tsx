@@ -151,9 +151,7 @@ test("removing every phrase hides the board group until a phrase is added", asyn
   reloadPersistedStores();
   const group = screen.getByRole("group", { name: "Quick phrases" });
   await expect.element(group).not.toBeInTheDocument();
-  await expect
-    .element(screen.getByText("No quick phrases added."))
-    .toBeVisible();
+  await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
   const add = screen.getByRole("button", { name: "Add phrase" });
   await expect.element(add).toHaveFocus();
   await add.click();

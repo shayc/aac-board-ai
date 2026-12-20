@@ -3,7 +3,6 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { useStartSide } from "@shared/theme/rtl";
@@ -134,11 +133,6 @@ function PhraseEditor({
 
   return (
     <Stack spacing={1.5} ref={section}>
-      {fields.length === 0 && (
-        <Typography variant="body2" color="text.secondary">
-          {t(m.quickPhrasesEmpty)}
-        </Typography>
-      )}
       {controls}
       <Button
         ref={addButton}

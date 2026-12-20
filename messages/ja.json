@@ -129,7 +129,6 @@
   "quickPhraseLabel": "定型文 {number}",
   "quickPhraseAdd": "定型文を追加",
   "quickPhraseDelete": "定型文 {number} を削除",
-  "quickPhrasesEmpty": "定型文がありません。",
   "quickPhraseHello": "こんにちは",
   "quickPhraseWait": "ちょっと待ってください",
   "quickPhraseThanks": "ありがとう",

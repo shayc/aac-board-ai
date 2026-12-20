@@ -129,7 +129,6 @@
   "quickPhraseLabel": "العبارة {number}",
   "quickPhraseAdd": "إضافة عبارة",
   "quickPhraseDelete": "حذف العبارة {number}",
-  "quickPhrasesEmpty": "لم تُضَف أي عبارات سريعة.",
   "quickPhraseHello": "مرحبًا",
   "quickPhraseWait": "لحظة",
   "quickPhraseThanks": "شكرًا",

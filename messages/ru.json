@@ -129,7 +129,6 @@
   "quickPhraseLabel": "Фраза {number}",
   "quickPhraseAdd": "Добавить фразу",
   "quickPhraseDelete": "Удалить фразу {number}",
-  "quickPhrasesEmpty": "Быстрые фразы не добавлены.",
   "quickPhraseHello": "Здравствуйте",
   "quickPhraseWait": "Одну минуту",
   "quickPhraseThanks": "Спасибо",

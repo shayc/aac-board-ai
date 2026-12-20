@@ -129,7 +129,6 @@
   "quickPhraseLabel": "Ilmaus {number}",
   "quickPhraseAdd": "Lisää ilmaus",
   "quickPhraseDelete": "Poista ilmaus {number}",
-  "quickPhrasesEmpty": "Pikailmauksia ei ole lisätty.",
   "quickPhraseHello": "Hei",
   "quickPhraseWait": "Hetkinen",
   "quickPhraseThanks": "Kiitos",

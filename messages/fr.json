@@ -129,7 +129,6 @@
   "quickPhraseLabel": "Phrase {number}",
   "quickPhraseAdd": "Ajouter une phrase",
   "quickPhraseDelete": "Supprimer la phrase {number}",
-  "quickPhrasesEmpty": "Aucune phrase rapide ajoutée.",
   "quickPhraseHello": "Bonjour",
   "quickPhraseWait": "Un instant",
   "quickPhraseThanks": "Merci",
