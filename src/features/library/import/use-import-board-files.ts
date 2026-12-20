@@ -10,6 +10,8 @@ import {
 } from "./board-file-import";
 import { summarizeImport } from "./summarize-import";
 
+const IMPORT_PROGRESS_DELAY_MS = 500;
+
 interface UseImportBoardFilesReturn {
   importAndOpen: (
     files: readonly File[],
@@ -43,15 +45,19 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
       return [];
     }
 
-    if (boardFiles.length > 0) {
+    const operationId = Symbol("board import");
+    const progressTimer = setTimeout(() => {
       showSnackbar({
+        operationId,
         message: (t) =>
           t(m.libraryImportingBoardFiles, { count: boardFiles.length }),
       });
-    }
+    }, IMPORT_PROGRESS_DELAY_MS);
 
-    const { importedBoardSets, failures } =
-      await importEachBoardFile(boardFiles);
+    const { importedBoardSets, failures } = await importEachBoardFile(
+      boardFiles,
+    ).finally(() => clearTimeout(progressTimer));
+
     const { snackbar, errorsToReport } = summarizeImport({
       importedBoardSets,
       failures: [...boardReadFailures, ...failures],
@@ -61,7 +67,7 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
       reportError(error);
     }
 
-    showSnackbar(snackbar);
+    showSnackbar({ ...snackbar, operationId });
 
     return importedBoardSets;
   }

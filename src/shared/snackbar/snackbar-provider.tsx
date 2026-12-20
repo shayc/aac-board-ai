@@ -24,18 +24,19 @@ interface QueuedSnackbar extends SnackbarOptions {
 interface SnackbarState {
   queue: readonly QueuedSnackbar[];
   current: QueuedSnackbar | undefined;
-  open: boolean;
+  phase: "pending" | "open" | "closed";
 }
 
 type SnackbarAction =
   | { type: "show"; snackbar: QueuedSnackbar }
+  | { type: "enter" }
   | { type: "close" }
   | { type: "exited" };
 
 const INITIAL_STATE: SnackbarState = {
   queue: [],
   current: undefined,
-  open: false,
+  phase: "closed",
 };
 
 interface SnackbarProviderProps {
@@ -54,6 +55,10 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
     };
 
     dispatch({ type: "show", snackbar });
+  }
+
+  function handleEnter() {
+    dispatch({ type: "enter" });
   }
 
   function handleClose(
@@ -92,11 +97,13 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
       <Portal>
         <Snackbar
           key={state.current?.key}
-          open={state.open}
+          open={state.phase !== "closed"}
           onClose={handleClose}
           autoHideDuration={autoHideDurationMs}
           anchorOrigin={{ vertical: "top", horizontal: "center" }}
-          slotProps={{ transition: { onExited: handleExited } }}
+          slotProps={{
+            transition: { onEnter: handleEnter, onExited: handleExited },
+          }}
           sx={snackbarSx}
         >
           <Alert
@@ -120,35 +127,46 @@ function snackbarReducer(
 ): SnackbarState {
   switch (action.type) {
     case "show": {
-      if (state.current) {
-        return {
-          ...state,
-          queue: [...state.queue, action.snackbar],
-          open: false,
-        };
+      const { operationId } = action.snackbar;
+      const replacesCurrent =
+        operationId !== undefined &&
+        operationId === state.current?.operationId &&
+        state.phase !== "closed";
+      if (!state.current || replacesCurrent) {
+        return { ...state, current: action.snackbar, phase: "pending" };
       }
 
-      return { ...state, current: action.snackbar, open: true };
+      const queue = operationId
+        ? state.queue.filter((item) => item.operationId !== operationId)
+        : state.queue;
+
+      return closeCurrent({ ...state, queue: [...queue, action.snackbar] });
     }
 
+    case "enter":
+      return { ...state, phase: "open" };
+
     case "close":
-      return { ...state, open: false };
+      return closeCurrent(state);
 
     case "exited": {
-      if (state.queue.length > 0) {
-        return {
-          current: state.queue[0],
-          queue: state.queue.slice(1),
-          open: true,
-        };
+      const [current, ...queue] = state.queue;
+      if (!current) {
+        return INITIAL_STATE;
       }
 
-      return { ...state, current: undefined };
+      return { current, queue, phase: "pending" };
     }
 
     default:
       return assertNever(action);
   }
+}
+
+function closeCurrent(state: SnackbarState): SnackbarState {
+  // React can batch a close with a show before MUI calls onEnter.
+  // A snackbar that mounts closed never fires onExited to advance the queue.
+  return state.phase === "open" ? { ...state, phase: "closed" } : state;
 }
 
 function defaultDurationMs(severity: SnackbarSeverity): number | null {

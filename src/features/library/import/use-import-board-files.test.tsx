@@ -1,7 +1,12 @@
+import { AppProviders } from "@shared/providers/app-providers";
 import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { MemoryRouter, useLocation } from "react-router";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { renderHook } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import { rootBoardPath } from "../board-paths";
 import { listBoardSetRecords } from "../storage/board-set-storage";
 import {
@@ -55,22 +60,91 @@ function renderImport(files: File[]) {
   );
 }
 
+function renderTimedImport() {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
+  return renderHook(useImportBoardFiles, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <AppProviders>
+        <MemoryRouter>{children}</MemoryRouter>
+      </AppProviders>
+    ),
+  });
+}
+
 describe("useImportBoardFiles", () => {
   beforeEach(async () => {
     await resetBoardsDB();
   });
 
-  test("confirms a single board set import", async () => {
+  test("keeps the success message past the progress delay", async () => {
     const reportedErrors = collectReportedErrors();
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
-    const screen = await renderImport([file]);
+    const { result } = await renderTimedImport();
+    const status = page.getByRole("status");
 
-    await screen.getByRole("button", { name: "import" }).click();
+    await result.current.importAndOpen([file]);
+
+    await expect.element(status).toHaveTextContent("Board set imported");
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect.element(status).toHaveTextContent("Board set imported");
+    expect(reportedErrors).toEqual([]);
+  });
+
+  test("shows progress at 500 ms and replaces it on completion", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    const { result } = await renderTimedImport();
+    const status = page.getByRole("status");
+
+    // Advance time before yielding to the browser's file read.
+    const pending = result.current.importAndOpen([file]);
+    flushSync(() => vi.advanceTimersByTime(499));
+    expect(status.query()).toBeNull();
+    flushSync(() => vi.advanceTimersByTime(1));
+    expect(status.element()).toHaveTextContent("Importing board file…");
+
+    await pending;
+    await expect.element(status).toHaveTextContent("Board set imported");
+  });
+
+  test("shows the result and later errors when React batches import updates", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    const { result, act } = await renderTimedImport();
+
+    await act(async () => {
+      const pending = result.current.importAndOpen([file]);
+      vi.advanceTimersByTime(500);
+      await pending;
+    });
 
     await expect
-      .element(screen.getByRole("status"))
+      .element(page.getByRole("status"))
       .toHaveTextContent("Board set imported");
-    expect(reportedErrors).toEqual([]);
+
+    await act(() => result.current.importAndOpen([new File([], "notes.txt")]));
+    await vi.advanceTimersByTimeAsync(500);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Only board files can be imported");
+  });
+
+  test("replaces queued progress while an earlier error is closing", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    const { result, act } = await renderTimedImport();
+    await result.current.importAndOpen([new File([], "notes.txt")]);
+    await expect.element(page.getByRole("alert")).toBeVisible();
+
+    const pending = result.current.importAndOpen([file]);
+    flushSync(() => vi.advanceTimersByTime(500));
+    await act(() => pending);
+
+    await vi.advanceTimersByTimeAsync(500);
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Board set imported");
   });
 
   test("confirms multiple board set imports in the plural", async () => {

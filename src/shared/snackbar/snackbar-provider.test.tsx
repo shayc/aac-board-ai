@@ -1,10 +1,13 @@
 import Dialog from "@mui/material/Dialog";
 import { m } from "@paraglide/messages.js";
 import { setCommunicationLanguage } from "@shared/language/language-store";
+import { AppProviders } from "@shared/providers/app-providers";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { renderHook } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import type { SnackbarOptions } from "./snackbar-context";
 import { useSnackbar } from "./use-snackbar";
 
@@ -34,6 +37,14 @@ function ShowButtons({
 
 function renderSnackbars(snackbars: Record<string, SnackbarOptions>) {
   return renderWithProviders(<ShowButtons snackbars={snackbars} />);
+}
+
+async function renderSnackbarActions() {
+  const { result, act } = await renderHook(useSnackbar, {
+    wrapper: AppProviders,
+  });
+
+  return { showSnackbar: result.current.showSnackbar, act };
 }
 
 describe("SnackbarProvider", () => {
@@ -67,6 +78,42 @@ describe("SnackbarProvider", () => {
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("second");
+  });
+
+  test("shows batched messages in order and accepts later alerts", async () => {
+    const { showSnackbar, act } = await renderSnackbarActions();
+    const alert = page.getByRole("alert");
+
+    await act(() => {
+      showSnackbar({ message: "Import failed", severity: "error" });
+      showSnackbar({ message: "Saved" });
+    });
+
+    expect(alert.element()).toHaveTextContent("Import failed");
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Saved");
+
+    await act(() => {
+      showSnackbar({ message: "Export failed", severity: "error" });
+    });
+    await expect.element(alert).toHaveTextContent("Export failed");
+  });
+
+  test("keeps the result when Escape and completion are batched", async () => {
+    const { showSnackbar, act } = await renderSnackbarActions();
+    const operationId = Symbol("save");
+    const status = page.getByRole("status");
+
+    await act(() => {
+      showSnackbar({ message: "Saving", operationId });
+    });
+    expect(status.element()).toHaveTextContent("Saving");
+
+    await act(() => {
+      showSnackbar({ message: "Saved", operationId });
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(status.element()).toHaveTextContent("Saved");
   });
 
   test("ignores clickaway so the message stays visible", async () => {
