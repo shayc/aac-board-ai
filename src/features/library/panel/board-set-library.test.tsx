@@ -195,7 +195,7 @@ describe("BoardSetLibrary", () => {
       cancelBoardSetDownload(starterBoardSet.url);
     });
 
-    test("axe checks pass for library during a board set download", async () => {
+    test("axe checks pass while the Cancel button reports download progress", async () => {
       const download = stubStreamingDownload({ "content-length": "2000000" });
 
       const screen = await renderBoardSetLibrary();
@@ -210,6 +210,9 @@ describe("BoardSetLibrary", () => {
       await expect
         .element(cancelButton)
         .toHaveAccessibleDescription("0.5 of 2 MB");
+      await expect
+        .element(cancelButton)
+        .toHaveAttribute("aria-disabled", "false");
 
       await expectNoA11yViolations(
         screen.getByRole("navigation", { name: "Board sets" }).element(),
@@ -258,31 +261,6 @@ describe("BoardSetLibrary", () => {
         .element(screen.getByRole("link", { name: "First Words" }))
         .toHaveFocus();
       expect(listedBoardSetNames(screen)).toEqual(namesBeforeDownload);
-    });
-
-    test("describes downloaded and total megabytes on the Cancel button", async () => {
-      const download = stubStreamingDownload({ "content-length": "2000000" });
-
-      const screen = await renderBoardSetLibrary();
-      await screen
-        .getByRole("button", { name: "Download First Words" })
-        .click();
-      download.send(500_000);
-
-      const cancelButton = screen.getByRole("button", {
-        name: "Cancel downloading First Words",
-      });
-      await expect
-        .element(cancelButton)
-        .toHaveAccessibleDescription("0.5 of 2 MB");
-      await expect
-        .element(cancelButton)
-        .toHaveAttribute("aria-disabled", "false");
-
-      await cancelButton.click();
-      await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
-        .toBeInTheDocument();
     });
 
     test("describes an unknown-size download without a percentage", async () => {

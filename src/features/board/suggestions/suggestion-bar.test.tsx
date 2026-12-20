@@ -64,18 +64,16 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("hides pending dots when the first suggestion arrives", async () => {
+  test("pending dots hide and reappear when the first suggestion arrives", async () => {
     const props = makeProps({ status: { kind: "pending" } });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
-    await expect
-      .element(screen.getByTestId("suggestions-pending"), { timeout: 3000 })
-      .toHaveStyle({ opacity: "1" });
+    const dots = screen.getByTestId("suggestions-pending");
+    await expect.element(dots, { timeout: 3000 }).toHaveStyle({ opacity: "1" });
 
     await screen.rerender(<SuggestionBar {...props} phrases={["Hello"]} />);
 
-    await expect
-      .element(screen.getByTestId("suggestions-pending"))
-      .toHaveStyle({ opacity: "0" });
+    await expect.element(dots).toHaveStyle({ opacity: "0" });
+    await expect.element(dots, { timeout: 3000 }).toHaveStyle({ opacity: "1" });
   });
 
   test("axe checks pass for suggestion error state", async () => {

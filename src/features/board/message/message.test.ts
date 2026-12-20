@@ -314,21 +314,23 @@ describe("applyEdits", () => {
 });
 
 describe("hasSameContent", () => {
-  const message = closeWord(spell(EMPTY_MESSAGE, "hi", "en"));
+  const openWord = spell(EMPTY_MESSAGE, "hi", "en");
+  const closedWord = closeWord(openWord);
 
   test("ignores whether the message has played", () => {
-    expect(hasSameContent(markPlayed(message, true), message)).toBe(true);
+    expect(hasSameContent(markPlayed(closedWord, true), closedWord)).toBe(true);
   });
 
-  test.each([
-    { description: "a letter", edited: spell(message, "a", "en") },
-    {
-      description: "a backspace that only reopens the word",
-      edited: applyBackspace(message),
-    },
-    { description: "a space", edited: closeWord(spell(message, "a", "en")) },
-  ])("detects a message change after $description", ({ edited }) => {
-    expect(hasSameContent(edited, message)).toBe(false);
+  test("detects a letter added to an open word", () => {
+    expect(hasSameContent(spell(openWord, "a", "en"), openWord)).toBe(false);
+  });
+
+  test("detects Backspace reopening a word without deleting a letter", () => {
+    expect(hasSameContent(applyBackspace(closedWord), closedWord)).toBe(false);
+  });
+
+  test("detects a space closing a word without changing its letters", () => {
+    expect(hasSameContent(closedWord, openWord)).toBe(false);
   });
 });
 
