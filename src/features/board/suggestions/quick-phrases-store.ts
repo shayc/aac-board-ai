@@ -40,22 +40,14 @@ function parseQuickPhrases(raw: unknown): Record<string, QuickPhrase[]> {
     return lists;
   }
 
-  for (const [key, value] of Object.entries(raw)) {
-    if (Array.isArray(value) && /^[a-z]{2,8}$/.test(key)) {
-      if (
-        value.every(isQuickPhrase) &&
-        new Set(value.map(({ id }) => id)).size === value.length
-      ) {
-        lists[key] = value;
-      }
-      continue;
-    }
-
-    // Older settings only saved overrides, keyed by language and default slot.
-    const [, language, id] = /^([a-z]{2,8})-([0-2])$/.exec(key) ?? [];
-    if (language && id && typeof value === "string") {
-      const rows = (lists[language] ??= defaultRows.slice());
-      rows[Number(id)] = { id, text: value.trim() };
+  for (const [language, rows] of Object.entries(raw)) {
+    if (
+      /^[a-z]{2,8}$/.test(language) &&
+      Array.isArray(rows) &&
+      rows.every(isQuickPhrase) &&
+      new Set(rows.map(({ id }) => id)).size === rows.length
+    ) {
+      lists[language] = rows;
     }
   }
   return lists;
