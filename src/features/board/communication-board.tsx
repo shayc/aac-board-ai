@@ -8,7 +8,6 @@ import { useTranslate } from "@shared/language/use-translate";
 import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provider";
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useLayoutEffect, useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
@@ -26,16 +25,11 @@ import { HomeButton } from "./navigation/home-button";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import {
-  scanGroupProps,
-  scanLastGroupProps,
-  scanRowProps,
-} from "./scanning/scan-targets";
+import { scanGroupProps, scanRowProps } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
 import { MessageSuggestions } from "./suggestions/message-suggestions";
-import { QuickPhraseBar } from "./suggestions/suggestion-bar";
 import { Tile } from "./tile/tile";
 import { createTileActivator } from "./tile/tile-activation";
 
@@ -133,10 +127,6 @@ export function CommunicationBoard({
     />
   );
 
-  const quickPhrases = (
-    <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
-  );
-
   // Pass individual members so message edits do not re-render every tile.
   const activateTile = createTileActivator({
     message: {
@@ -201,21 +191,12 @@ export function CommunicationBoard({
               {!areControlsBelowGrid && playButton}
             </Stack>
 
-            <Stack
-              {...scanLastGroupProps}
-              direction="row"
-              sx={{ "&:empty": { display: "none" } }}
-            >
-              <ErrorBoundary fallback={quickPhrases}>
-                <MessageSuggestions
-                  fallback={quickPhrases}
-                  messageText={message.labelText}
-                  language={communicationLanguage}
-                  onRequestMessageFocus={focusMessage}
-                  onPhraseSelect={message.replaceWithText}
-                />
-              </ErrorBoundary>
-            </Stack>
+            <MessageSuggestions
+              messageText={message.labelText}
+              language={communicationLanguage}
+              onRequestMessageFocus={focusMessage}
+              onPhraseSelect={message.replaceWithText}
+            />
           </Stack>
 
           <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>

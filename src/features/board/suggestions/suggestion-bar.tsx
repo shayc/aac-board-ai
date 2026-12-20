@@ -7,7 +7,6 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent, MouseEventHandler } from "react";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
-import { useQuickPhrases } from "./quick-phrases-store";
 import type { SuggestionStatus } from "./suggestion-status";
 import { SuggestionStatusNotice } from "./suggestion-status-notice";
 
@@ -49,7 +48,6 @@ export function SuggestionBar({
         flex: 1,
         alignItems: "center",
         minWidth: 0,
-        minHeight: 48,
         gap: 2,
       }}
     >
@@ -70,33 +68,17 @@ export function SuggestionBar({
   );
 }
 
-interface QuickPhraseBarProps {
-  onPhraseSelect: (phrase: string, language: string) => void;
-}
-
-export function QuickPhraseBar({ onPhraseSelect }: QuickPhraseBarProps) {
-  const t = useTranslate();
-  const { phrases } = useQuickPhrases();
-  if (phrases.length === 0) {
-    return null;
-  }
-
-  return (
-    <PhraseButtons
-      label={t(m.quickPhrases)}
-      phrases={phrases}
-      onPhraseSelect={onPhraseSelect}
-    />
-  );
-}
-
 interface PhraseButtonsProps {
   label: string;
   phrases: readonly { id: string; phrase: string; language: string }[];
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
-function PhraseButtons({ label, phrases, onPhraseSelect }: PhraseButtonsProps) {
+export function PhraseButtons({
+  label,
+  phrases,
+  onPhraseSelect,
+}: PhraseButtonsProps) {
   return (
     <Box
       // A live region would interrupt the tile's spoken feedback.

@@ -7,6 +7,7 @@ import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ExternalLink } from "@shared/ui/external-link";
+import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
 import {
@@ -15,6 +16,7 @@ import {
 } from "./sources/suggestion-support";
 import {
   setSuggestionCustomInstructions,
+  setSuggestSentences,
   useSuggestionPreferences,
 } from "./suggestion-preferences-store";
 
@@ -44,9 +46,11 @@ export function SuggestionSettings() {
   switch (languageSupport.value) {
     case "suggestions-only":
       return (
-        <UnavailableNotice hasEnableHelp>
-          {t(m.suggestionsCustomInstructionsUnsupported)}
-        </UnavailableNotice>
+        <SentenceSettings>
+          <UnavailableNotice hasEnableHelp>
+            {t(m.suggestionsCustomInstructionsUnsupported)}
+          </UnavailableNotice>
+        </SentenceSettings>
       );
     case "language-unavailable":
       return (
@@ -62,10 +66,34 @@ export function SuggestionSettings() {
       );
     case "custom-instructions":
     case undefined:
-      return <CustomInstructionsField />;
+      return (
+        <SentenceSettings>
+          <CustomInstructionsField />
+        </SentenceSettings>
+      );
     default:
       return assertNever(languageSupport.value);
   }
+}
+
+interface SentenceSettingsProps {
+  children: ReactNode;
+}
+
+function SentenceSettings({ children }: SentenceSettingsProps) {
+  const t = useTranslate();
+  const { shouldSuggestSentences } = useSuggestionPreferences();
+
+  return (
+    <Stack spacing={1.5}>
+      <SettingsSwitch
+        label={t(m.suggestSentences)}
+        checked={shouldSuggestSentences}
+        onChange={setSuggestSentences}
+      />
+      {shouldSuggestSentences && children}
+    </Stack>
+  );
 }
 
 interface UnavailableNoticeProps {
@@ -112,7 +140,6 @@ function CustomInstructionsField() {
       <TextField
         id={inputId}
         placeholder={t(m.suggestionsCustomInstructionsPlaceholder)}
-        helperText={t(m.suggestionsCustomInstructionsHelper)}
         value={customInstructions}
         onChange={(event) =>
           setSuggestionCustomInstructions(event.target.value)

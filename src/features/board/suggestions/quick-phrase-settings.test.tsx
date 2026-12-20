@@ -4,13 +4,15 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { MessageSuggestions } from "./message-suggestions";
 import { QuickPhraseSettings } from "./quick-phrase-settings";
 import { setQuickPhrases } from "./quick-phrases-store";
-import { QuickPhraseBar } from "./suggestion-bar";
 
-test("shows Restore defaults only for custom phrases and keeps keyboard focus after reset", async () => {
+test("shows Restore default phrases only for custom phrases and keeps keyboard focus after reset", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
-  const restore = screen.getByRole("button", { name: "Restore defaults" });
+  const restore = screen.getByRole("button", {
+    name: "Restore default phrases",
+  });
   const last = screen.getByRole("textbox", { name: "Phrase 3" });
   await expect.element(restore).not.toBeInTheDocument();
   await last.fill("Thanks");
@@ -43,12 +45,7 @@ test("shows Restore defaults only for custom phrases and keeps keyboard focus af
 
 test("saves edits by language and restores only the current language’s defaults", async () => {
   const onPhraseSelect = vi.fn();
-  const screen = await renderWithProviders(
-    <>
-      <QuickPhraseSettings />
-      <QuickPhraseBar onPhraseSelect={onPhraseSelect} />
-    </>,
-  );
+  const screen = await renderSettingsWithBoardPhrases(onPhraseSelect);
   const first = screen.getByRole("textbox", { name: "Phrase 1" });
   const greeting = screen.getByRole("button", { name: "Good morning!" });
 
@@ -66,7 +63,7 @@ test("saves edits by language and restores only the current language’s default
   await screen.getByRole("textbox", { name: "Frase 1" }).fill("Buenos días");
   setCommunicationLanguage("en");
   await expect.element(greeting).toBeVisible();
-  await screen.getByRole("button", { name: "Restore defaults" }).click();
+  await screen.getByRole("button", { name: "Restore default phrases" }).click();
   await expect.element(first).toHaveValue("Hi");
   await expect
     .element(screen.getByRole("button", { name: "Hi" }))
@@ -78,12 +75,7 @@ test("saves edits by language and restores only the current language’s default
 });
 
 test("clearing an added phrase never saves a leftover character", async () => {
-  const screen = await renderWithProviders(
-    <>
-      <QuickPhraseSettings />
-      <QuickPhraseBar onPhraseSelect={vi.fn()} />
-    </>,
-  );
+  const screen = await renderSettingsWithBoardPhrases();
   const fourth = screen.getByRole("textbox", { name: "Phrase 4" });
   const buttons = screen
     .getByRole("group", { name: "Quick phrases" })
@@ -154,7 +146,9 @@ test("deleting near the top of a long list keeps Undo and the next phrase in vie
 test("undoing a reset restores an empty list and cannot overwrite newer edits", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
   const remove = screen.getByRole("button", { name: "Delete phrase 1" });
-  const restore = screen.getByRole("button", { name: "Restore defaults" });
+  const restore = screen.getByRole("button", {
+    name: "Restore default phrases",
+  });
   const undo = screen.getByRole("button", { name: "Undo reset" });
   for (let i = 0; i < 3; i++) {
     await remove.click();
@@ -172,12 +166,7 @@ test("undoing a reset restores an empty list and cannot overwrite newer edits", 
 
 test("adds phrases beyond the defaults and keeps unfinished fields off the board", async () => {
   const onPhraseSelect = vi.fn();
-  const screen = await renderWithProviders(
-    <>
-      <QuickPhraseSettings />
-      <QuickPhraseBar onPhraseSelect={onPhraseSelect} />
-    </>,
-  );
+  const screen = await renderSettingsWithBoardPhrases(onPhraseSelect);
   const add = screen.getByRole("button", { name: "Add phrase" });
   const buttons = screen
     .getByRole("group", { name: "Quick phrases" })
@@ -232,12 +221,7 @@ test("preserves legacy edits and undoes a deletion in place without losing later
 });
 
 test("removing every phrase hides the board group until a phrase is added or restored", async () => {
-  const screen = await renderWithProviders(
-    <>
-      <QuickPhraseSettings />
-      <QuickPhraseBar onPhraseSelect={vi.fn()} />
-    </>,
-  );
+  const screen = await renderSettingsWithBoardPhrases();
   const remove = screen.getByRole("button", { name: "Delete phrase 1" });
   for (let i = 0; i < 3; i++) {
     await remove.click();
@@ -271,12 +255,7 @@ test("restores a blank phrase when leaving the field", async () => {
 
 test("uses the fallback language only for defaults without a translation", async () => {
   setCommunicationLanguage("ur");
-  const screen = await renderWithProviders(
-    <>
-      <QuickPhraseSettings />
-      <QuickPhraseBar onPhraseSelect={vi.fn()} />
-    </>,
-  );
+  const screen = await renderSettingsWithBoardPhrases();
 
   await screen.getByRole("textbox", { name: "Phrase 1" }).fill("سلام");
   await expect
@@ -286,3 +265,17 @@ test("uses the fallback language only for defaults without a translation", async
     .element(screen.getByRole("button", { name: "One moment" }))
     .toHaveAttribute("lang", "en");
 });
+
+function renderSettingsWithBoardPhrases(onPhraseSelect = vi.fn()) {
+  return renderWithProviders(
+    <>
+      <QuickPhraseSettings />
+      <MessageSuggestions
+        language="en"
+        messageText=""
+        onPhraseSelect={onPhraseSelect}
+        onRequestMessageFocus={vi.fn()}
+      />
+    </>,
+  );
+}

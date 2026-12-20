@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { setQuickPhrases } from "../suggestions/quick-phrases-store";
+import { setQuickPhrasesVisible } from "../suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -530,6 +531,18 @@ describe("switch scanning", () => {
       await expectNoA11yViolations(screen.container, {
         reviewedIncomplete: [EMPTY_MESSAGE_REVIEW],
       });
+    });
+
+    test("wraps to the first row when the sentence row is empty", async () => {
+      stubRewriter();
+      setQuickPhrasesVisible(false);
+      await renderCommunicationBoard(TWO_ROW_BOARD);
+
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
     test("scans quick phrases after the tiles and inserts the selected phrase without speaking", async () => {
