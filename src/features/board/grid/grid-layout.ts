@@ -49,13 +49,6 @@ type GridAxis = (typeof AXES)[keyof typeof AXES];
 const GRID_CELL_WIDTH = `var(${AXES.inline.cellSizeProperty})`;
 const GRID_CELL_HEIGHT = `var(${AXES.block.cellSizeProperty})`;
 
-export const gridCellSx = {
-  flex: 1,
-  minWidth: GRID_CELL_WIDTH,
-  minHeight: GRID_CELL_HEIGHT,
-  scrollSnapAlign: "none start",
-} as const;
-
 // Keep row and cell snap axes separate to prevent Safari focus from shifting columns.
 export const gridRowSx = {
   flex: 1,
@@ -63,6 +56,19 @@ export const gridRowSx = {
   gap: GRID_GAP,
   scrollSnapAlign: "start none",
 } as const;
+
+export function gridCellSx(theme: Theme) {
+  return {
+    flex: 1,
+    minWidth: GRID_CELL_WIDTH,
+    minHeight: GRID_CELL_HEIGHT,
+    scrollSnapAlign: "none start",
+    "&:empty": {
+      backgroundColor: theme.vars.palette.action.hover,
+      borderRadius: theme.vars.shape.borderRadiusSm,
+    },
+  };
+}
 
 export function gridViewportSx(theme: Theme) {
   return {
