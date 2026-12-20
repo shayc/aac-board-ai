@@ -61,6 +61,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("shows the imported message for a fresh import", async () => {
+    const reportedErrors = collectReportedErrors();
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([file]);
 
@@ -69,6 +70,7 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("Board set imported");
+    expect(reportedErrors).toEqual([]);
   });
 
   test("shows the plural imported message for multiple files", async () => {
@@ -107,6 +109,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("reports an error when several files aren't board files", async () => {
+    const reportedErrors = collectReportedErrors();
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
     const folder = new File([], "Boards");
     const screen = await renderImport([pdf, folder]);
@@ -116,6 +119,7 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Only board files can be imported");
+    expect(reportedErrors).toEqual([]);
   });
 
   test("shows an error and reports the cause when a single import fails", async () => {
@@ -223,6 +227,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("keeps the too-large reason when another file imports", async () => {
+    const reportedErrors = collectReportedErrors();
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([
       goodFile,
@@ -235,9 +240,11 @@ describe("useImportBoardFiles", () => {
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Board file is too large to import");
     expect(await listBoardSetRecords()).toHaveLength(1);
+    expect(reportedErrors).toEqual([]);
   });
 
   test("shows the too-large message when every file exceeds the decompression limit", async () => {
+    const reportedErrors = collectReportedErrors();
     const screen = await renderImport([
       await makeOversizedOBZ("first.obz"),
       await makeOversizedOBZ("second.obz"),
@@ -248,7 +255,59 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Board files are too large to import");
+    expect(reportedErrors).toEqual([]);
   });
+
+  test("reports both oversized archives when the alert only gives the failure count", async () => {
+    const reportedErrors = collectReportedErrors();
+    const screen = await renderImport([
+      await loadFixtureFile(SAMPLE_OBF_FILE),
+      await makeOversizedOBZ("first.obz"),
+      await makeOversizedOBZ("second.obz"),
+    ]);
+
+    await screen.getByRole("button", { name: "import" }).click();
+
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("Couldn't import some board files (2 of 3)");
+    expect(reportedErrors).toMatchObject([
+      { info: { code: "archive-too-large" } },
+      { info: { code: "archive-too-large" } },
+    ]);
+    expect(reportedErrors[0]).not.toBe(reportedErrors[1]);
+  });
+
+  test.each([
+    { hasSuccessfulImport: false, message: "Couldn't import board files" },
+    {
+      hasSuccessfulImport: true,
+      message: "Couldn't import some board files (2 of 3)",
+    },
+  ])(
+    "reports both causes for mixed failures with '$message'",
+    async ({ hasSuccessfulImport, message }) => {
+      const reportedErrors = collectReportedErrors();
+      const files = [
+        await makeOversizedOBZ("large.obz"),
+        makeCorruptBoardFile("corrupt.obf"),
+      ];
+      if (hasSuccessfulImport) {
+        files.push(await loadFixtureFile(SAMPLE_OBF_FILE));
+      }
+      const screen = await renderImport(files);
+
+      await screen.getByRole("button", { name: "import" }).click();
+
+      await expect
+        .element(screen.getByRole("alert"))
+        .toHaveTextContent(message);
+      expect(reportedErrors).toMatchObject([
+        { info: { code: "archive-too-large" } },
+        { info: { code: "not-json" } },
+      ]);
+    },
+  );
 
   test("opens the board set picked from the file picker", async () => {
     stubFilePicker(await loadFixtureFile(SAMPLE_OBF_FILE));
