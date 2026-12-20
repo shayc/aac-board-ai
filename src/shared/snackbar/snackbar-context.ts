@@ -8,6 +8,8 @@ export interface SnackbarOptions {
   message: SnackbarMessage;
   severity?: SnackbarSeverity;
   durationMs?: number;
+  /** Only the latest queued message for the same operation is still relevant. */
+  queueKey?: symbol;
 }
 
 export interface SnackbarContextValue {

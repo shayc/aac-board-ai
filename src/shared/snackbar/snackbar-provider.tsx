@@ -121,9 +121,14 @@ function snackbarReducer(
   switch (action.type) {
     case "show": {
       if (state.current) {
+        const { queueKey } = action.snackbar;
+        const queue = queueKey
+          ? state.queue.filter((item) => item.queueKey !== queueKey)
+          : state.queue;
+
         return {
           ...state,
-          queue: [...state.queue, action.snackbar],
+          queue: [...queue, action.snackbar],
           open: false,
         };
       }
