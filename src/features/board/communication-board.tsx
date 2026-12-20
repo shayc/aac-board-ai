@@ -59,7 +59,7 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
-  const focusedPhrase = useRef<Element | null>(null);
+  const focusedHeaderButton = useRef<HTMLButtonElement | null>(null);
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
@@ -68,16 +68,21 @@ export function CommunicationBoard({
   const shortcutLabels = useBoardShortcutLabels();
 
   useLayoutEffect(() => {
-    const button = focusedPhrase.current;
-    focusedPhrase.current = null;
-    // AI suggestions can replace the button that just added the phrase.
+    const button = focusedHeaderButton.current;
+    focusedHeaderButton.current = null;
+    // A keyboard edit can remove the focused button from either phrase row.
     if (
-      button &&
-      !button.isConnected &&
-      document.activeElement === document.body
+      !button ||
+      button.isConnected ||
+      document.activeElement !== document.body
     ) {
-      boardRef.current?.querySelector<HTMLElement>('[role="list"]')?.focus();
+      return;
     }
+
+    const target = message.parts.length
+      ? '[role="list"]'
+      : '[role="group"] button';
+    boardRef.current?.querySelector<HTMLElement>(target)?.focus();
   }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
@@ -118,15 +123,13 @@ export function CommunicationBoard({
     />
   );
 
-  function handleQuickPhraseSelect(text: string, language: string) {
-    focusedPhrase.current =
-      boardRef.current?.querySelector("button:focus-visible") ?? null;
-    message.apply([{ kind: "phrase", text, language }]);
-  }
-
   const quickPhrases = (
     <Stack {...scanLastGroupProps} direction="row">
-      <QuickPhraseBar onPhraseSelect={handleQuickPhraseSelect} />
+      <QuickPhraseBar
+        onPhraseSelect={(text, language) =>
+          message.apply([{ kind: "phrase", text, language }])
+        }
+      />
     </Stack>
   );
 
@@ -157,6 +160,9 @@ export function CommunicationBoard({
       <ScanningScope>
         <Stack
           ref={boardRef}
+          onPointerDownCapture={() => {
+            focusedHeaderButton.current = null;
+          }}
           // The document's dir follows the UI locale, not the board's language.
           dir={direction}
           direction="column"
@@ -166,7 +172,14 @@ export function CommunicationBoard({
             pr: { sm: safeAreaInset("right") },
           }}
         >
-          <Stack spacing={pageMargin} sx={{ pt: headerGap, px: pageMargin }}>
+          <Stack
+            spacing={pageMargin}
+            sx={{ pt: headerGap, px: pageMargin }}
+            onKeyDownCapture={({ target }) => {
+              focusedHeaderButton.current =
+                target instanceof HTMLButtonElement ? target : null;
+            }}
+          >
             <Stack
               {...scanGroupProps}
               direction="row"

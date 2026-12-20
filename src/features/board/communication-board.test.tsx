@@ -363,10 +363,27 @@ describe("CommunicationBoard", () => {
         .toHaveFocus();
 
       expect(tile.getBoundingClientRect().top).toBe(before.top);
+      suggestions.getByRole("button", { name: "Good day" }).element().focus();
       await userEvent.keyboard("{Control>}{Backspace}{/Control}");
 
-      await expect.element(phrases).toBeVisible();
+      await expect
+        .element(phrases.getByRole("button", { name: "Hi!" }))
+        .toHaveFocus();
       await expect.element(suggestions).not.toBeInTheDocument();
+    });
+
+    test("returns focus to the message after accepting a suggestion with the keyboard", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      const suggestion = screen.getByRole("button", { name: "Good day" });
+      await expect.element(suggestion).toBeVisible();
+      suggestion.element().focus();
+      await userEvent.keyboard("{Enter}");
+
+      const message = screen.getByRole("list", { name: "Message" });
+      await expect.element(message.getByText("day")).toBeVisible();
+      await expect.element(message).toHaveFocus();
     });
   });
 
