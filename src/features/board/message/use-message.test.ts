@@ -35,7 +35,7 @@ describe("useMessage", () => {
     result.current.replaceWithText("Más agua, por favor.", "es");
     await rerender();
 
-    expect(result.current.text).toBe("Más agua, por favor.");
+    expect(result.current.labelText).toBe("Más agua, por favor.");
     expect(result.current.parts[0]?.language).toBe("es");
   });
 
@@ -250,7 +250,7 @@ describe("useMessage", () => {
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("I want water");
+      expect(result.current.labelText).toBe("I want water");
     });
 
     test("steps back through one change at a time", async () => {
@@ -264,12 +264,12 @@ describe("useMessage", () => {
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("h");
+      expect(result.current.labelText).toBe("h");
 
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("hi");
+      expect(result.current.labelText).toBe("hi");
     });
 
     test("restores a message that a suggestion replaced", async () => {
@@ -282,7 +282,7 @@ describe("useMessage", () => {
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("I want");
+      expect(result.current.labelText).toBe("I want");
     });
 
     test("does not count playing the message as a change", async () => {
@@ -296,7 +296,7 @@ describe("useMessage", () => {
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("hi");
+      expect(result.current.labelText).toBe("hi");
     });
 
     test("does not count clearing an empty message", async () => {
@@ -310,7 +310,7 @@ describe("useMessage", () => {
       result.current.undo();
       await rerender();
 
-      expect(result.current.text).toBe("h");
+      expect(result.current.labelText).toBe("h");
     });
 
     test("keeps the last 100 changes", async () => {
@@ -328,7 +328,7 @@ describe("useMessage", () => {
       }
       await rerender();
 
-      expect(result.current.text).toBe("a");
+      expect(result.current.labelText).toBe("a");
     });
 
     test("opens a played message it brings back for more", async () => {

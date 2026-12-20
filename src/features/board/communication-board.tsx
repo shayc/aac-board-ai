@@ -158,7 +158,7 @@ export function CommunicationBoard({
             >
               <ErrorBoundary fallback={null}>
                 <MessageSuggestions
-                  messageText={message.text}
+                  messageText={message.labelText}
                   language={communicationLanguage}
                   onPhraseSelect={(phrase) =>
                     message.replaceWithText(phrase, communicationLanguage)
