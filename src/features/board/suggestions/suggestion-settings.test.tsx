@@ -5,6 +5,7 @@ import {
 } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { readStoredPreferences } from "@shared/testing/stored-preferences";
 import {
   stubProofreader,
   stubRewriter,
@@ -80,6 +81,9 @@ describe("SuggestionSettings", () => {
       name: "How to enable suggestions (opens in new tab)",
     });
 
+    await expect
+      .element(screen.getByRole("switch", { name: "Suggest sentences" }))
+      .not.toBeInTheDocument();
     await expect.element(helpLink).toBeVisible();
     await expect
       .element(helpLink)
@@ -180,9 +184,9 @@ describe("SuggestionSettings", () => {
       .element(instructions)
       .toHaveValue("Prefer short, everyday words");
     await vi.waitFor(() =>
-      expect(localStorage.getItem("suggestion-preferences")).toBe(
-        JSON.stringify({ customInstructions: "Prefer short, everyday words" }),
-      ),
+      expect(readStoredPreferences("suggestion-preferences")).toMatchObject({
+        customInstructions: "Prefer short, everyday words",
+      }),
     );
   });
 });

@@ -55,11 +55,8 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
           <MessageSettings />
         </SettingsSection>
 
-        <SettingsSection title={t(m.quickPhrases)}>
-          <QuickPhraseSettings />
-        </SettingsSection>
-
         <SettingsSection title={t(m.settingsSectionSuggestions)}>
+          <QuickPhraseSettings />
           <SuggestionSettings />
         </SettingsSection>
 

@@ -4,7 +4,10 @@ import { AppProviders } from "@shared/providers/app-providers";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { stubAudio } from "@shared/testing/stub-audio";
-import { stubRewriter } from "@shared/testing/stub-built-in-ai";
+import {
+  stubProofreader,
+  stubRewriter,
+} from "@shared/testing/stub-built-in-ai";
 import {
   endUtterance,
   failUtterance,
@@ -28,6 +31,10 @@ import {
   setMessageImagesVisible,
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
+import {
+  setQuickPhrasesVisible,
+  setSuggestSentences,
+} from "./suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -272,6 +279,65 @@ describe("CommunicationBoard", () => {
   });
 
   describe("quick phrases", () => {
+    test("keeps quick phrases available without starting disabled sentence engines", async () => {
+      const rewriter = stubRewriter();
+      const proofreader = stubProofreader();
+      setSuggestSentences(false);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "Hi" }).click();
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("Hi");
+      expect(rewriter.create).not.toHaveBeenCalled();
+      expect(proofreader.create).not.toHaveBeenCalled();
+    });
+
+    test("keeps tiles stationary and returns focus to the grid with only sentences enabled", async () => {
+      stubRewriter(() => "Good day");
+      setQuickPhrasesVisible(false);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "world" });
+      const before = tile.element().getBoundingClientRect();
+      const suggestion = screen.getByRole("button", { name: "Good day" });
+      await expect
+        .element(screen.getByRole("group", { name: "Quick phrases" }))
+        .not.toBeInTheDocument();
+      tile.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(suggestion).toBeVisible();
+      expect(tile.element().getBoundingClientRect().top).toBe(before.top);
+
+      suggestion.element().focus();
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      await expect.element(tile).toHaveFocus();
+      expect(tile.element().getBoundingClientRect().top).toBe(before.top);
+    });
+
+    test.each(["disabled", "unsupported"])(
+      "reclaims the row with hidden quick phrases and %s sentences",
+      async (status) => {
+        if (status === "disabled") {
+          stubRewriter();
+          setSuggestSentences(false);
+        }
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const tile = screen.getByRole("button", { name: "world" });
+        const before = tile.element().getBoundingClientRect();
+        setQuickPhrasesVisible(false);
+        await expect
+          .element(screen.getByRole("group", { name: "Quick phrases" }))
+          .not.toBeInTheDocument();
+        await tile.click();
+        await expect
+          .element(screen.getByRole("listitem"))
+          .toHaveTextContent("world");
+        expect(tile.element().getBoundingClientRect().top).toBeLessThan(
+          before.top,
+        );
+      },
+    );
+
     test("fits all three default phrases on a narrow phone with full-size targets", async () => {
       await setTestViewport(320, 568);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);

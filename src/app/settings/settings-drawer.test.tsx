@@ -1,5 +1,6 @@
 import { backdropClasses } from "@mui/material/Backdrop";
 import { drawerClasses } from "@mui/material/Drawer";
+import { reloadPersistedStores } from "@shared/stores/persisted-store";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
@@ -71,6 +72,39 @@ describe("SettingsDrawer", () => {
     await expect
       .element(screen.getByText(/^Version \d+\.\d+\.\d+$/))
       .toBeInTheDocument();
+  });
+
+  test("remembers each suggestions switch without losing custom text", async () => {
+    stubRewriter();
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    const group = screen.getByRole("group", { name: "Suggestions" });
+    const phrases = group.getByRole("switch", { name: "Show quick phrases" });
+    const sentences = group.getByRole("switch", { name: "Suggest sentences" });
+    const phrase = group.getByRole("textbox", { name: "Phrase 1" });
+    const instructions = group.getByRole("textbox", {
+      name: "Custom instructions",
+    });
+
+    await expect.element(phrases).toBeChecked();
+    await expect.element(sentences).toBeChecked();
+    await phrase.fill("Hi there");
+    await instructions.fill("Use short words");
+    await phrases.click();
+    await expect.element(phrase).not.toBeInTheDocument();
+    await expect.element(instructions).toHaveValue("Use short words");
+    await sentences.click();
+    reloadPersistedStores();
+    await expect.element(phrases).not.toBeChecked();
+    await expect.element(sentences).not.toBeChecked();
+    await expect.element(instructions).not.toBeInTheDocument();
+
+    await phrases.click();
+    await expect.element(phrase).toHaveValue("Hi there");
+    await expect.element(instructions).not.toBeInTheDocument();
+    await sentences.click();
+    await expect.element(instructions).toHaveValue("Use short words");
   });
 
   test("keeps the backdrop transparent and calls onClose on outside clicks", async () => {
