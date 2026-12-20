@@ -442,6 +442,29 @@ describe("app flow", () => {
       .not.toBeInTheDocument();
   });
 
+  test("reimporting the same board set starts with its original tile order", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1);
+    await seedRecordedAudioSet();
+    now.mockRestore();
+    const { router, screen } = await renderAppPastOnboarding(
+      "/sets/recorded-set/boards/home",
+    );
+    const firstCell = screen.getByRole("gridcell").first();
+
+    await userEvent.dragAndDrop(
+      screen.getByRole("button", { name: "hello" }),
+      screen.getByRole("button", { name: "more" }),
+    );
+    await router.revalidate();
+    await expect.element(firstCell).toHaveTextContent("more");
+
+    await resetBoardsDB();
+    await seedRecordedAudioSet();
+    await router.revalidate();
+
+    await expect.element(firstCell).toHaveTextContent("hello");
+  });
+
   test("reuses the board list when navigating within a board set", async () => {
     await seedTwoBoardSet();
 

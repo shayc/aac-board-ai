@@ -9,8 +9,8 @@ export function BoardPage() {
   const { board: storedBoard, restoredMessage } =
     useLoaderData<typeof boardLoader>();
   const { board, boardLanguage } = useBoardInLanguage(storedBoard);
-  const rootBoardId =
-    useRouteLoaderData<typeof boardSetLoader>(BOARD_SET_ROUTE_ID)?.rootBoardId;
+  const boardSet =
+    useRouteLoaderData<typeof boardSetLoader>(BOARD_SET_ROUTE_ID);
 
   useScreenWakeLock();
 
@@ -20,7 +20,8 @@ export function BoardPage() {
       <CommunicationBoard
         board={board}
         boardLanguage={boardLanguage}
-        rootBoardId={rootBoardId}
+        rootBoardId={boardSet?.rootBoardId}
+        boardSetImportedAt={boardSet?.importedAt}
         initialMessage={restoredMessage}
       />
     </>

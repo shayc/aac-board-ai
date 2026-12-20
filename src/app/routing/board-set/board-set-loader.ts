@@ -11,6 +11,7 @@ export const BOARD_SET_ROUTE_ID = "board-set";
 interface BoardSetRouteData {
   /** Undefined for a set that isn't stored; the board loader reports it. */
   rootBoardId: string | undefined;
+  importedAt: number | undefined;
   boards: BoardSummary[];
 }
 
@@ -27,5 +28,9 @@ export async function boardSetLoader({
     listBoardSummaries(boardSetId),
   ]);
 
-  return { rootBoardId: boardSet?.rootBoardId, boards };
+  return {
+    rootBoardId: boardSet?.rootBoardId,
+    importedAt: boardSet?.importedAt,
+    boards,
+  };
 }

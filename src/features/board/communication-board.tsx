@@ -43,6 +43,7 @@ interface CommunicationBoardProps {
   board: Board;
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
+  boardSetImportedAt?: number;
   initialMessage?: Message;
 }
 
@@ -50,6 +51,7 @@ export function CommunicationBoard({
   board,
   boardLanguage,
   rootBoardId,
+  boardSetImportedAt,
   initialMessage,
 }: CommunicationBoardProps) {
   const t = useTranslate();
@@ -70,8 +72,8 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
-  const boardKey = JSON.stringify([boardSetId, board.id]);
-  // A replacement import can reuse both IDs with a different grid.
+  // A replacement import can reuse every ID and the original grid.
+  const boardKey = JSON.stringify([boardSetId, boardSetImportedAt, board.id]);
   const layoutKey = JSON.stringify([boardKey, board.grid.order]);
   const order = orders.get(layoutKey) ?? board.grid.order;
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
