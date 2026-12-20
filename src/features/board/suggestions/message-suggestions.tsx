@@ -1,3 +1,4 @@
+import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
 import { SuggestionBar } from "./suggestion-bar";
 import { useMessageSuggestions } from "./use-message-suggestions";
@@ -19,8 +20,17 @@ export function MessageSuggestions({
 }: MessageSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
 
-  if (!messageText.trim() || !suggestions.isAvailable) {
+  if (!suggestions.isAvailable) {
     return fallback;
+  }
+
+  if (!messageText.trim()) {
+    // Reserve the suggestion height so the first tile press cannot shift the grid.
+    return (
+      <Stack direction="row" sx={{ minHeight: 48, minWidth: 0 }}>
+        {fallback}
+      </Stack>
+    );
   }
 
   return (

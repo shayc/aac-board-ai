@@ -18,10 +18,22 @@ test("shows Restore defaults only for custom phrases and keeps keyboard focus af
 
   await last.fill("Thanks again");
   await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Delete phrase 3" }))
+    .toHaveFocus();
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Add phrase" }))
+    .toHaveFocus();
+  await userEvent.tab();
   await expect.element(restore).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(restore).not.toBeInTheDocument();
   await expect.element(last).toHaveValue("Thank you");
+  const undo = screen.getByRole("button", { name: "Undo reset" });
+  await expect.element(undo).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(last).toHaveValue("Thanks again");
   await expect
     .element(screen.getByRole("textbox", { name: "Phrase 1" }))
     .toHaveFocus();
@@ -63,9 +75,158 @@ test("saves edits by language and restores only the current language’s default
     .toBeVisible();
 });
 
+test("clearing an added phrase never saves a leftover character", async () => {
+  const screen = await renderWithProviders(
+    <>
+      <QuickPhraseSettings />
+      <QuickPhraseBar onPhraseSelect={vi.fn()} />
+    </>,
+  );
+  const fourth = screen.getByRole("textbox", { name: "Phrase 4" });
+  const buttons = screen
+    .getByRole("group", { name: "Quick phrases" })
+    .getByRole("button");
+  await screen.getByRole("button", { name: "Add phrase" }).click();
+  await userEvent.keyboard("Yes{Backspace}{Backspace}{Backspace}{Tab}");
+  await expect.element(fourth).toHaveValue("");
+  await expect.element(buttons).toHaveLength(3);
+
+  await fourth.fill("Yes");
+  await userEvent.tab();
+  await fourth.click();
+  await userEvent.keyboard("{End}{Backspace}{Backspace}{Backspace}{Tab}");
+  reloadPersistedStores();
+  await expect.element(fourth).toHaveValue("Yes");
+  await expect.element(buttons.last()).toHaveTextContent("Yes");
+});
+
+test("a row restored in another tab invalidates the old deletion undo", async () => {
+  const screen = await renderWithProviders(<QuickPhraseSettings />);
+  await screen.getByRole("button", { name: "Delete phrase 1" }).click();
+  const undo = screen.getByRole("button", { name: "Undo deletion" });
+  await expect.element(undo).toBeVisible();
+  localStorage.setItem(
+    "quick-phrases",
+    JSON.stringify({ en: [{ id: "0", text: "Howdy" }] }),
+  );
+  reloadPersistedStores();
+  await expect.element(undo).not.toBeInTheDocument();
+  await expect.element(screen.getByRole("textbox")).toHaveValue("Howdy");
+});
+
+test("undoing a reset restores an empty list and cannot overwrite newer edits", async () => {
+  const screen = await renderWithProviders(<QuickPhraseSettings />);
+  const remove = screen.getByRole("button", { name: "Delete phrase 1" });
+  const restore = screen.getByRole("button", { name: "Restore defaults" });
+  const undo = screen.getByRole("button", { name: "Undo reset" });
+  for (let i = 0; i < 3; i++) {
+    await remove.click();
+  }
+  await restore.click();
+  await undo.click();
+  await expect
+    .element(screen.getByRole("button", { name: "Add phrase" }))
+    .toHaveFocus();
+  await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
+  await restore.click();
+  await screen.getByRole("textbox", { name: "Phrase 1" }).fill("Welcome");
+  await expect.element(undo).not.toBeInTheDocument();
+});
+
+test("adds phrases beyond the defaults and keeps unfinished fields off the board", async () => {
+  const onPhraseSelect = vi.fn();
+  const screen = await renderWithProviders(
+    <>
+      <QuickPhraseSettings />
+      <QuickPhraseBar onPhraseSelect={onPhraseSelect} />
+    </>,
+  );
+  const add = screen.getByRole("button", { name: "Add phrase" });
+  const buttons = screen
+    .getByRole("group", { name: "Quick phrases" })
+    .getByRole("button");
+  await add.click();
+  const fourth = screen.getByRole("textbox", { name: "Phrase 4" });
+  await expect.element(fourth).toHaveFocus();
+  await fourth.fill("   ");
+  await expect.element(buttons).toHaveLength(3);
+  await fourth.fill("Please help");
+  await add.click();
+  await screen.getByRole("textbox", { name: "Phrase 5" }).fill(" Yes ");
+  reloadPersistedStores();
+  await expect.element(buttons).toHaveLength(5);
+  await buttons.last().click();
+  expect(onPhraseSelect).toHaveBeenCalledWith("Yes", "en");
+  await add.click();
+  await screen.getByRole("button", { name: "Delete phrase 6" }).click();
+  await expect.element(add).toHaveFocus();
+  await expect.element(screen.getByRole("textbox")).toHaveLength(5);
+});
+
+test("preserves legacy edits and undoes a deletion in place without losing later edits", async () => {
+  localStorage.setItem(
+    "quick-phrases",
+    JSON.stringify({ "en-1": "Wait", "es-0": "Buenas" }),
+  );
+  reloadPersistedStores();
+  const screen = await renderWithProviders(<QuickPhraseSettings />);
+  const second = screen.getByRole("textbox", { name: "Phrase 2" });
+  await expect.element(second).toHaveValue("Wait");
+  await screen.getByRole("button", { name: "Delete phrase 2" }).click();
+  await expect.element(second).toHaveValue("Thank you");
+  const undo = screen.getByRole("button", { name: "Undo deletion" });
+  await expect.element(undo).toHaveFocus();
+  await second.fill("Thanks");
+  await undo.click();
+  await expect.element(second).toHaveFocus();
+  await expect.element(second).toHaveValue("Wait");
+  await expect
+    .element(screen.getByRole("textbox", { name: "Phrase 3" }))
+    .toHaveValue("Thanks");
+  await screen.getByRole("button", { name: "Delete phrase 1" }).click();
+  setCommunicationLanguage("es");
+  reloadPersistedStores();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Frase 1" }))
+    .toHaveValue("Buenas");
+  setCommunicationLanguage("en");
+  await expect.element(undo).not.toBeInTheDocument();
+  await expect.element(screen.getByRole("textbox")).toHaveLength(2);
+});
+
+test("removing every phrase hides the board group until a phrase is added or restored", async () => {
+  const screen = await renderWithProviders(
+    <>
+      <QuickPhraseSettings />
+      <QuickPhraseBar onPhraseSelect={vi.fn()} />
+    </>,
+  );
+  const remove = screen.getByRole("button", { name: "Delete phrase 1" });
+  for (let i = 0; i < 3; i++) {
+    await remove.click();
+  }
+  reloadPersistedStores();
+  const group = screen.getByRole("group", { name: "Quick phrases" });
+  await expect.element(group).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByText("No quick phrases added."))
+    .toBeVisible();
+  await screen.getByRole("button", { name: "Undo deletion" }).click();
+  await expect
+    .element(group.getByRole("button", { name: "Thank you" }))
+    .toBeVisible();
+  await remove.click();
+  await screen.getByRole("button", { name: "Add phrase" }).click();
+  await screen.getByRole("textbox").fill("Hello");
+  await expect
+    .element(group.getByRole("button", { name: "Hello" }))
+    .toBeVisible();
+});
+
 test("restores a blank phrase when leaving the field", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
   const second = screen.getByRole("textbox", { name: "Phrase 2" });
+  await second.fill("Just a second");
   await second.fill("   ");
   await screen.getByRole("textbox", { name: "Phrase 3" }).click();
   await expect.element(second).toHaveValue("One moment");

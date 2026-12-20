@@ -28,6 +28,7 @@ import {
   setMessageImagesVisible,
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
+import { setQuickPhrases } from "./suggestions/quick-phrases-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -272,6 +273,24 @@ describe("CommunicationBoard", () => {
   });
 
   describe("quick phrases", () => {
+    test("keeps suggestions and grid positions when all quick phrases are removed", async () => {
+      setQuickPhrases("en", []);
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "hello" });
+      await expect
+        .element(screen.getByRole("group", { name: "Quick phrases" }))
+        .not.toBeInTheDocument();
+      const top = tile.element().getBoundingClientRect().top;
+      await tile.click();
+      const suggestion = screen.getByRole("button", { name: "Good day" });
+      await expect.element(suggestion).toBeVisible();
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+      suggestion.element().focus();
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      await expect.element(tile).toHaveFocus();
+    });
+
     test("fits all three default phrases on a narrow phone with full-size targets", async () => {
       await setTestViewport(320, 568);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);

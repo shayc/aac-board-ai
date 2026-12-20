@@ -1,62 +1,201 @@
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { useRef } from "react";
+import { AddIcon, RemoveCircleIcon } from "@shared/ui/icons";
+import { randomId } from "@shared/utils/random-id";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
-  restoreQuickPhrases,
-  setQuickPhrase,
+  type QuickPhrase,
+  setQuickPhrases,
   useQuickPhrases,
 } from "./quick-phrases-store";
 
+interface Draft extends QuickPhrase {
+  originalText?: string;
+}
+
+type Undo =
+  | { deleted: QuickPhrase; index: number }
+  | { previous: QuickPhrase[] };
+
 export function QuickPhraseSettings() {
-  const t = useTranslate();
   const phrases = useQuickPhrases();
-  const firstInput = useRef<HTMLInputElement>(null);
-  const hasCustomPhrases = phrases.some(
-    ({ phrase, defaultPhrase }) => phrase !== defaultPhrase,
-  );
+  return <PhraseEditor key={phrases.language} {...phrases} />;
+}
+
+function PhraseEditor({
+  language,
+  rows,
+  phrases,
+  defaultRows,
+  hasCustomPhrases,
+}: ReturnType<typeof useQuickPhrases>) {
+  const t = useTranslate();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const section = useRef<HTMLDivElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const focusTarget = useRef<number | "undo" | null>(null);
+
+  useLayoutEffect(() => {
+    const target = focusTarget.current;
+    focusTarget.current = null;
+    if (target === "undo") {
+      undoButton.current?.focus();
+    } else if (target !== null) {
+      const input = section.current?.querySelectorAll("input")[target];
+      (input ?? addButton.current)?.focus();
+    }
+  });
+
+  const pending =
+    draft && draft.originalText === undefined && !draft.text.trim()
+      ? draft
+      : null;
+  const fields = pending ? [...rows, pending] : rows;
+
+  // A reset replaces the entire list. A deletion can safely be undone after
+  // other edits unless another tab has already restored the same row.
+  const canUndo =
+    undo &&
+    ("deleted" in undo
+      ? !rows.some(({ id }) => id === undo.deleted.id)
+      : rows === defaultRows);
+
+  function handleAdd() {
+    focusTarget.current = rows.length;
+    setDraft({ id: randomId(), text: "" });
+  }
+
+  function handleChange(row: QuickPhrase, index: number, text: string) {
+    const { id } = row;
+    const originalText = draft?.id === id ? draft.originalText : row.text;
+    setDraft({ id, text, originalText });
+
+    // A new blank field belongs only to the editor. Clearing a saved field
+    // restores the default or the phrase from before this edit.
+    const trimmed = text.trim();
+    const saved = trimmed ? text : originalText;
+    if (saved === undefined) {
+      if (row !== pending) {
+        setQuickPhrases(language, rows.toSpliced(index, 1));
+      }
+      return;
+    }
+    const fallback = phrases[index]?.defaultPhrase;
+    const useDefault = fallback && (!trimmed || trimmed === fallback);
+    const next = { id, text: useDefault ? "" : saved };
+    setQuickPhrases(language, rows.toSpliced(index, 1, next));
+  }
+
+  function handleDelete(row: QuickPhrase, index: number) {
+    setDraft(null);
+    if (row === pending) {
+      addButton.current?.focus();
+      return;
+    }
+    focusTarget.current = "undo";
+    setUndo({ deleted: row, index });
+    setQuickPhrases(language, rows.toSpliced(index, 1));
+  }
+
+  function handleRestore() {
+    focusTarget.current = "undo";
+    setDraft(null);
+    setUndo({ previous: rows });
+    setQuickPhrases(language, defaultRows);
+  }
+
+  function handleUndo(action: Undo) {
+    setDraft(null);
+    setUndo(null);
+    if ("deleted" in action) {
+      focusTarget.current = action.index;
+      setQuickPhrases(
+        language,
+        rows.toSpliced(action.index, 0, action.deleted),
+      );
+      return;
+    }
+    focusTarget.current = 0;
+    setQuickPhrases(language, action.previous);
+  }
 
   return (
-    <Stack spacing={2}>
-      {phrases.map(
-        ({ id, customPhrase, defaultPhrase, phrase, language }, index) => (
+    <Stack spacing={1.5} ref={section}>
+      {fields.length === 0 && (
+        <Typography variant="body2" color="text.secondary">
+          {t(m.quickPhrasesEmpty)}
+        </Typography>
+      )}
+      {fields.map((row, index) => (
+        <Stack
+          key={row.id}
+          direction="row"
+          spacing={0.5}
+          sx={{ alignItems: "center" }}
+        >
           <TextField
-            key={id}
             size="small"
-            inputRef={index === 0 ? firstInput : undefined}
-            placeholder={defaultPhrase}
-            value={customPhrase ?? defaultPhrase}
-            onChange={(event) => setQuickPhrase(id, event.target.value)}
+            value={
+              draft?.id === row.id ? draft.text : (phrases[index]?.phrase ?? "")
+            }
+            onChange={(event) => handleChange(row, index, event.target.value)}
             onBlur={() => {
-              if (customPhrase !== undefined && phrase === defaultPhrase) {
-                restoreQuickPhrases([id]);
+              if (row !== pending) {
+                setDraft(null);
               }
             }}
             slotProps={{
               htmlInput: {
                 "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
-                lang: language,
+                lang: phrases[index]?.language ?? language,
                 dir: "auto",
               },
             }}
             fullWidth
           />
-        ),
-      )}
-      {hasCustomPhrases && (
+          <IconButton
+            aria-label={t(m.quickPhraseDelete, { number: index + 1 })}
+            onClick={() => handleDelete(row, index)}
+            sx={{
+              p: 1.25,
+              color: "text.secondary",
+              "&:focus-visible": { color: "error.main" },
+              "@media (hover: hover)": { "&:hover": { color: "error.main" } },
+            }}
+          >
+            <RemoveCircleIcon />
+          </IconButton>
+        </Stack>
+      ))}
+      <Stack
+        direction="row"
+        sx={{ flexWrap: "wrap", justifyContent: "space-between" }}
+      >
+        <Button ref={addButton} startIcon={<AddIcon />} onClick={handleAdd}>
+          {t(m.quickPhraseAdd)}
+        </Button>
+        {hasCustomPhrases && (
+          <Button color="inherit" onClick={handleRestore}>
+            {t(m.quickPhrasesRestore)}
+          </Button>
+        )}
+      </Stack>
+      {canUndo && (
         <Button
+          ref={undoButton}
+          onClick={() => handleUndo(undo)}
           sx={{ alignSelf: "flex-start" }}
-          onClick={(event) => {
-            // Keep keyboard focus in the section when the button disappears.
-            if (event.currentTarget.matches(":focus-visible")) {
-              firstInput.current?.focus();
-            }
-            restoreQuickPhrases(phrases.map(({ id }) => id));
-          }}
         >
-          {t(m.quickPhrasesRestore)}
+          {"deleted" in undo
+            ? t(m.quickPhraseUndo)
+            : t(m.quickPhrasesUndoRestore)}
         </Button>
       )}
     </Stack>

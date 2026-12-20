@@ -146,9 +146,17 @@ test("a custom quick phrase replaces the message and survives an offline reload"
   await page.getByRole("button", { name: "Open settings" }).click();
   await page.getByRole("textbox", { name: "Phrase 1" }).fill("Good morning");
   await context.setOffline(true);
+  await page.getByRole("button", { name: "Add phrase" }).click();
+  await page.getByRole("textbox", { name: "Phrase 4" }).fill("Please help");
+  await page.getByRole("button", { name: "Delete phrase 2" }).click();
   await page.reload();
 
   const phrases = page.getByRole("group", { name: "Quick phrases" });
+  await expect(phrases.getByRole("button")).toHaveText([
+    "Good morning",
+    "Thank you",
+    "Please help",
+  ]);
   await page.getByRole("button", { name: "want" }).click();
   await phrases.getByRole("button", { name: "Good morning" }).click();
   const message = page.getByRole("list", { name: "Message" });

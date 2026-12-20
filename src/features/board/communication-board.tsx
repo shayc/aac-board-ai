@@ -89,7 +89,9 @@ export function CommunicationBoard({
     }
 
     boardRef.current
-      ?.querySelector<HTMLElement>('[role="group"] button')
+      ?.querySelector<HTMLElement>(
+        '[role="group"] button, [role="grid"] [tabindex="0"]',
+      )
       ?.focus();
   }, [message.parts]);
 
@@ -199,7 +201,11 @@ export function CommunicationBoard({
               {!areControlsBelowGrid && playButton}
             </Stack>
 
-            <Stack {...scanLastGroupProps} direction="row">
+            <Stack
+              {...scanLastGroupProps}
+              direction="row"
+              sx={{ "&:empty": { display: "none" } }}
+            >
               <ErrorBoundary fallback={quickPhrases}>
                 <MessageSuggestions
                   fallback={quickPhrases}

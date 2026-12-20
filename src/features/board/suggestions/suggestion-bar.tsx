@@ -76,7 +76,10 @@ interface QuickPhraseBarProps {
 
 export function QuickPhraseBar({ onPhraseSelect }: QuickPhraseBarProps) {
   const t = useTranslate();
-  const phrases = useQuickPhrases();
+  const { phrases } = useQuickPhrases();
+  if (phrases.length === 0) {
+    return null;
+  }
 
   return (
     <PhraseButtons
