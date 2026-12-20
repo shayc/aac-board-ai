@@ -84,6 +84,55 @@ describe("useLatestAsync", () => {
     });
   });
 
+  test("stays pending when returning to earlier deps before the next request settles", async () => {
+    const second = Promise.withResolvers<string>();
+    const retry = Promise.withResolvers<string>();
+    const run = vi
+      .fn(() => retry.promise)
+      .mockResolvedValueOnce("first a")
+      .mockReturnValueOnce(second.promise);
+    const { result, rerender } = await renderHook(
+      ({ id }: { id: string } = { id: "a" }) =>
+        useLatestAsync({ deps: [id], run }),
+      { initialProps: { id: "a" } },
+    );
+
+    await vi.waitFor(() => expect(result.current.value).toBe("first a"));
+    await rerender({ id: "b" });
+    await rerender({ id: "a" });
+
+    expect(result.current.value).toBeUndefined();
+    expect(result.current.isPending).toBe(true);
+
+    retry.resolve("fresh a");
+    await vi.waitFor(() => expect(result.current.value).toBe("fresh a"));
+  });
+
+  test("discards a previous error when re-enabled with the same deps", async () => {
+    const retry = Promise.withResolvers<string>();
+    const run = vi
+      .fn(() => retry.promise)
+      .mockRejectedValueOnce(new Error("first attempt"));
+    const { result, rerender } = await renderHook(
+      ({ isReady }: { isReady: boolean } = { isReady: true }) =>
+        useLatestAsync({ deps: ["a"], run: isReady ? run : undefined }),
+      { initialProps: { isReady: true } },
+    );
+
+    await vi.waitFor(() =>
+      expect(result.current.error?.message).toBe("first attempt"),
+    );
+    await rerender({ isReady: false });
+    expect(result.current.isPending).toBe(false);
+    await rerender({ isReady: true });
+
+    expect(result.current.error).toBeUndefined();
+    expect(result.current.isPending).toBe(true);
+
+    retry.resolve("recovered");
+    await vi.waitFor(() => expect(result.current.value).toBe("recovered"));
+  });
+
   test("starts a new round for dependency tuples that join to the same string", async () => {
     interface TestProps {
       deps: readonly (string | number | boolean)[];

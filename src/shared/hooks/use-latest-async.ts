@@ -54,14 +54,14 @@ export function useLatestAsync<T>({
     return () => controller.abort();
   }, [isEnabled, dependencyKey]);
 
-  const currentResult =
-    isEnabled && result?.dependencyKey === dependencyKey ? result : undefined;
+  // Keeping a hidden result would expose it again if the same inputs return.
+  if (result && (!isEnabled || result.dependencyKey !== dependencyKey)) {
+    setResult(undefined);
+  }
 
   return {
-    value:
-      currentResult?.status === "resolved" ? currentResult.value : undefined,
-    error:
-      currentResult?.status === "rejected" ? currentResult.error : undefined,
-    isPending: isEnabled && !currentResult,
+    value: result?.status === "resolved" ? result.value : undefined,
+    error: result?.status === "rejected" ? result.error : undefined,
+    isPending: isEnabled && !result,
   };
 }
