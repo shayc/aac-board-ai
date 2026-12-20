@@ -224,7 +224,7 @@ describe("BoardSetLibrary", () => {
         .toBeInTheDocument();
     });
 
-    test("downloads a catalog board set and focuses its new library entry", async () => {
+    test("focuses the downloaded board set without showing a success snackbar", async () => {
       const screen = await renderBoardSetLibrary();
 
       await screen
@@ -233,9 +233,7 @@ describe("BoardSetLibrary", () => {
 
       const link = screen.getByRole("link", { name: "First Words" });
       await expect.element(link).toHaveFocus();
-      await expect
-        .element(screen.getByText('Board set "First Words" downloaded'))
-        .toBeInTheDocument();
+      await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
       await expect
         .element(screen.getByRole("button", { name: "Download First Words" }))
         .not.toBeInTheDocument();

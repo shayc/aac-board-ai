@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Lisää vaihtoehtoja: {name}",
   "libraryDownload": "Lataa",
   "libraryDownloadBoardSet": "Lataa {name}",
-  "libraryDownloadedBoardSet": "Taulusarja ”{name}” ladattu",
   "libraryDownloadFailed": "Taulusarjan ”{name}” lataus epäonnistui",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "Ladataan…",

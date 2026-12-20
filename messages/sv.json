@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Fler alternativ för {name}",
   "libraryDownload": "Ladda ned",
   "libraryDownloadBoardSet": "Ladda ned {name}",
-  "libraryDownloadedBoardSet": "Taveluppsättningen ”{name}” har laddats ned",
   "libraryDownloadFailed": "Det gick inte att ladda ned taveluppsättningen ”{name}”",
   "libraryDownloadProgress": "{loaded} av {total}",
   "libraryDownloadingStatus": "Laddar ned…",

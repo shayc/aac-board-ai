@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Tùy chọn khác cho {name}",
   "libraryDownload": "Tải xuống",
   "libraryDownloadBoardSet": "Tải xuống {name}",
-  "libraryDownloadedBoardSet": "Đã tải xuống bộ bảng \"{name}\"",
   "libraryDownloadFailed": "Không thể tải xuống bộ bảng \"{name}\"",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "Đang tải xuống…",

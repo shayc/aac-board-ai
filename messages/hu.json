@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "További lehetőségek: {name}",
   "libraryDownload": "Letöltés",
   "libraryDownloadBoardSet": "Letöltés: {name}",
-  "libraryDownloadedBoardSet": "A(z) „{name}” táblakészlet letöltve",
   "libraryDownloadFailed": "A(z) „{name}” táblakészlet letöltése nem sikerült",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "Letöltés…",

@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Altre opzioni per {name}",
   "libraryDownload": "Scarica",
   "libraryDownloadBoardSet": "Scarica {name}",
-  "libraryDownloadedBoardSet": "Set di tabelle \"{name}\" scaricato",
   "libraryDownloadFailed": "Impossibile scaricare il set di tabelle \"{name}\"",
   "libraryDownloadProgress": "{loaded} di {total}",
   "libraryDownloadingStatus": "Download in corso…",

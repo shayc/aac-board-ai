@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Още опции за {name}",
   "libraryDownload": "Изтегляне",
   "libraryDownloadBoardSet": "Изтегляне на {name}",
-  "libraryDownloadedBoardSet": "Наборът от табла „{name}“ е изтеглен",
   "libraryDownloadFailed": "Наборът от табла „{name}“ не може да бъде изтеглен",
   "libraryDownloadProgress": "{loaded} от {total}",
   "libraryDownloadingStatus": "Изтегляне…",

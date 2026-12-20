@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Opsi lainnya untuk {name}",
   "libraryDownload": "Unduh",
   "libraryDownloadBoardSet": "Unduh {name}",
-  "libraryDownloadedBoardSet": "Set papan \"{name}\" telah diunduh",
   "libraryDownloadFailed": "Tidak dapat mengunduh set papan \"{name}\"",
   "libraryDownloadProgress": "{loaded} dari {total}",
   "libraryDownloadingStatus": "Mengunduh…",

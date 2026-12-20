@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Другие действия: {name}",
   "libraryDownload": "Скачать",
   "libraryDownloadBoardSet": "Скачать: {name}",
-  "libraryDownloadedBoardSet": "Набор досок «{name}» скачан",
   "libraryDownloadFailed": "Не удалось скачать набор досок «{name}»",
   "libraryDownloadProgress": "{loaded} из {total}",
   "libraryDownloadingStatus": "Скачивание…",

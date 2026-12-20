@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Meer opties voor {name}",
   "libraryDownload": "Downloaden",
   "libraryDownloadBoardSet": "{name} downloaden",
-  "libraryDownloadedBoardSet": "Bordset \"{name}\" gedownload",
   "libraryDownloadFailed": "Kan bordset \"{name}\" niet downloaden",
   "libraryDownloadProgress": "{loaded} van {total}",
   "libraryDownloadingStatus": "Downloaden…",
