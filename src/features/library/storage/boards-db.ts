@@ -7,6 +7,8 @@ const DB_VERSION = 1;
 
 export interface BoardSetRecord extends BoardSetMetadata {
   readonly id: string;
+  /** Older installations may have stored the set before import IDs existed. */
+  readonly importId?: string;
   readonly rootBoardId: string;
   readonly importedAt: number;
   readonly boardCount: number;

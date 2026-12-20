@@ -1,3 +1,9 @@
+/** Identifies one import even if its board set ID is reused after deletion. */
+export interface BoardSetRef {
+  readonly id: string;
+  readonly importId: string;
+}
+
 export interface BoardKey {
   readonly boardSetId: string;
   readonly boardId: string;

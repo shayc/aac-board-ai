@@ -1,6 +1,7 @@
 import { assertDefined } from "@shared/testing/assert-defined";
 import { loadOBF, loadOBZ, OBFError } from "@shayc/open-board-format";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { deleteBoardSet } from "../board-sets/board-sets-store";
 import { getAssetBlob, getBoardRecord } from "../storage/board-content-storage";
 import { listBoardSetRecords } from "../storage/board-set-storage";
 import {
@@ -33,7 +34,8 @@ describe("importBoardFile", () => {
 
     const importedBoardSet = await importBoardFile(fixtureFile);
 
-    expect(importedBoardSet).toEqual({
+    expect(importedBoardSet.importId).toMatch(/\S/);
+    expect(importedBoardSet).toMatchObject({
       id: SAMPLE_BOARD_SET_ID,
       rootBoardId: board.id,
     });
@@ -42,8 +44,7 @@ describe("importBoardFile", () => {
 
     expect(boardSets).toHaveLength(1);
     expect(boardSets[0]).toMatchObject({
-      id: SAMPLE_BOARD_SET_ID,
-      rootBoardId: board.id,
+      ...importedBoardSet,
       boardCount: 1,
       name: board.name,
       locale: board.locale,
@@ -82,7 +83,8 @@ describe("importBoardFile", () => {
 
     const importedBoardSet = await importBoardFile(fixtureFile);
 
-    expect(importedBoardSet).toEqual({
+    expect(importedBoardSet.importId).toMatch(/\S/);
+    expect(importedBoardSet).toMatchObject({
       id: SAMPLE_BOARD_SET_ID,
       rootBoardId,
     });
@@ -91,8 +93,7 @@ describe("importBoardFile", () => {
 
     expect(boardSets).toHaveLength(1);
     expect(boardSets[0]).toMatchObject({
-      id: SAMPLE_BOARD_SET_ID,
-      rootBoardId,
+      ...importedBoardSet,
       boardCount: archive.boards.size,
       name: archive.boards.get(rootBoardId)?.name,
     });
@@ -215,11 +216,25 @@ describe("importBoardFile", () => {
 
     const second = await importBoardFile(fixtureFile);
     expect(second.id).toBe(`${SAMPLE_BOARD_SET_ID}-2`);
+    expect(second.importId).not.toBe(first.importId);
 
     const boardSets = await listBoardSetRecords();
     expect(new Set(boardSets.map((set) => set.id))).toEqual(
       new Set([`${SAMPLE_BOARD_SET_ID}-2`, SAMPLE_BOARD_SET_ID]),
     );
+  });
+
+  test("reusing a deleted set's ID gives the same file a new import ID", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+
+    const first = await importBoardFile(file);
+    await deleteBoardSet(first.id);
+    const second = await importBoardFile(file);
+
+    expect(second.id).toBe(first.id);
+    expect(second.importId).not.toBe(first.importId);
+    expect(await listBoardSetRecords()).toMatchObject([second]);
   });
 
   test("preserves the existing boards and assets on a filename collision", async () => {

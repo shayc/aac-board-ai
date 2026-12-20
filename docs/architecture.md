@@ -134,6 +134,12 @@ State has distinct owners and lifetimes:
 | Message draft         | `useMessage` + localStorage           | The message being composed, restored by the board loader when the board opens again                    |
 | Interaction state     | Local React state                     | Message undo history and remembered grid focus                                                         |
 
+A board set's filename-derived `id` is its address in the library and in URLs.
+After deletion another import can reuse that address. Storage assigns each new
+import a fresh `importId`, even when the file is identical. The pair forms a
+`BoardSetRef`. The import ID stays on the device and survives translation and
+reload. Older records without an import ID remain readable.
+
 Stored boards retain their OBF structure for AAC compatibility, preserving
 imported fields while adding translations saved on this device. Board links
 carry the linked board's ID, which the OBF library resolves from the archive.

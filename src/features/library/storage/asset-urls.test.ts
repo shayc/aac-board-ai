@@ -13,7 +13,7 @@ import { findAssetKey, getAssetURL, readAssetURLs } from "./asset-urls";
 const SET_ID = "asset-url-set";
 const ASSET_PATH = "notes/hello.txt";
 
-function seedAsset(content: string, boardSetId = SET_ID): Promise<void> {
+function seedAsset(content: string, boardSetId = SET_ID) {
   return addBoardSet(
     makeBoardSetInput({
       id: boardSetId,
