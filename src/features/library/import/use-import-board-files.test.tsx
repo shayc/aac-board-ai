@@ -279,17 +279,20 @@ describe("useImportBoardFiles", () => {
   });
 
   test.each([
-    { hasSuccess: false, message: "Couldn't import board files" },
-    { hasSuccess: true, message: "Couldn't import some board files (2 of 3)" },
+    { hasSuccessfulImport: false, message: "Couldn't import board files" },
+    {
+      hasSuccessfulImport: true,
+      message: "Couldn't import some board files (2 of 3)",
+    },
   ])(
     "reports both causes for mixed failures with '$message'",
-    async ({ hasSuccess, message }) => {
+    async ({ hasSuccessfulImport, message }) => {
       const reportedErrors = collectReportedErrors();
       const files = [
         await makeOversizedOBZ("large.obz"),
         makeCorruptBoardFile("corrupt.obf"),
       ];
-      if (hasSuccess) {
+      if (hasSuccessfulImport) {
         files.push(await loadFixtureFile(SAMPLE_OBF_FILE));
       }
       const screen = await renderImport(files);
