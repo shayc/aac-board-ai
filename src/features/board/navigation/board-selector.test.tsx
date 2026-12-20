@@ -60,7 +60,7 @@ describe("BoardSelector", () => {
       .toBeVisible();
   });
 
-  test("has no accessibility violations with the popup open", async () => {
+  test("axe checks pass for open board selector", async () => {
     const { screen } = await renderSelector("set-1", "root");
 
     await screen.getByRole("button", { name: "Home" }).click();
@@ -100,7 +100,7 @@ describe("BoardSelector", () => {
     await expect.element(listbox).not.toHaveAttribute("aria-labelledby");
   });
 
-  test("opens the popup with an empty search field, boards listed alphabetically and the current board selected", async () => {
+  test("opens the sorted board list with an empty search and current board selected", async () => {
     const { screen } = await renderSelector("set-1", "root");
 
     await screen.getByRole("button", { name: "Home" }).click();
@@ -203,7 +203,7 @@ describe("BoardSelector", () => {
       .toBeVisible();
   });
 
-  test("closes the popup on Escape, returns focus to the heading button and forgets the search", async () => {
+  test("Escape closes the board list, restores heading focus and resets search", async () => {
     const { router, screen } = await renderSelector("set-1", "root");
     const button = screen.getByRole("button", { name: "Home" });
 
@@ -220,7 +220,7 @@ describe("BoardSelector", () => {
     await expect.element(screen.getByRole("combobox")).toHaveValue("");
   });
 
-  test("shows the cached translated name for the active language, falling back to the raw name otherwise", async () => {
+  test("uses translated board names where available and original names elsewhere", async () => {
     await seedBoardSets([
       {
         id: "set-2",
@@ -249,7 +249,7 @@ describe("BoardSelector", () => {
       .toBeInTheDocument();
   });
 
-  test("shows the name of a board named after an inherited object property that its translations leave out", async () => {
+  test("keeps the board name 'constructor' when its translation is missing", async () => {
     await seedBoardSets([
       {
         id: "set-2",

@@ -28,7 +28,7 @@ function labelsOf(message: Message): string[] {
 }
 
 describe("createTilePart", () => {
-  test("mints a distinct ID for each part even with identical content", () => {
+  test("assigns distinct IDs to identical tile parts", () => {
     const first = createTilePart({ label: "cat", language: "en" });
     const second = createTilePart({ label: "cat", language: "en" });
 
@@ -152,7 +152,7 @@ describe("spell", () => {
     expect(spell(EMPTY_MESSAGE, "", "en")).toBe(EMPTY_MESSAGE);
   });
 
-  test("leaves the input untouched", () => {
+  test("leaves the original message unchanged when spelling", () => {
     const original = spell(EMPTY_MESSAGE, "ca", "en");
 
     spell(original, "t", "en");
@@ -294,13 +294,13 @@ describe("applyEdits", () => {
     expect(labelsOf(message)).toEqual(["hello", "w", "a"]);
   });
 
-  test("empties the message for a clear", () => {
+  test("clears a nonempty message", () => {
     const message = spell(EMPTY_MESSAGE, "hi", "en");
 
     expect(applyEdits(message, [{ kind: "clear" }])).toBe(EMPTY_MESSAGE);
   });
 
-  test("returns an empty message itself for a clear", () => {
+  test("clearing an empty message preserves its identity", () => {
     const emptied = applyBackspace(spell(EMPTY_MESSAGE, "h", "en"));
 
     expect(applyEdits(emptied, [{ kind: "clear" }])).toBe(emptied);
@@ -327,7 +327,7 @@ describe("hasSameContent", () => {
       edited: applyBackspace(message),
     },
     { description: "a space", edited: closeWord(spell(message, "a", "en")) },
-  ])("tells a message from itself after $description", ({ edited }) => {
+  ])("detects a message change after $description", ({ edited }) => {
     expect(hasSameContent(edited, message)).toBe(false);
   });
 });

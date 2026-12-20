@@ -146,7 +146,7 @@ describe("useMessageSuggestions", () => {
     expect(result.current.phrases).toEqual([]);
   });
 
-  test("reports idle when the healthy engine has nothing to suggest and the other is broken", async () => {
+  test("returns idle when one engine fails and the other has no suggestions", async () => {
     const rejecters: ((error: Error) => void)[] = [];
     stubProofreader((input) => makeProofreadResult(input));
     stubRewriter(
@@ -192,7 +192,7 @@ describe("useMessageSuggestions", () => {
     { engine: "Proofreader", sessions: 1 },
     { engine: "Rewriter", sessions: 2 },
   ] as const)(
-    "downloads every $engine model when enabled from a user gesture",
+    "creates monitored $engine sessions only after a user gesture",
     async ({ engine, sessions }) => {
       const { availability, create } = ENGINE_STUBS[engine]();
       availability.mockResolvedValue("downloadable");
@@ -216,7 +216,7 @@ describe("useMessageSuggestions", () => {
     },
   );
 
-  test("offers enabling again after an engine fails, and recovers from that gesture", async () => {
+  test("retries a failed suggestion engine on the next Enable click", async () => {
     const { create } = stubProofreader(() =>
       makeProofreadResult("I want to eat."),
     );
@@ -340,7 +340,7 @@ describe("useMessageSuggestions", () => {
     }
   });
 
-  test("uses the selected language rather than English", async () => {
+  test("sets the rewrite input and output languages to Hebrew", async () => {
     const { create } = stubRewriter();
 
     await renderMessageSuggestions("שלום", "he");
@@ -358,7 +358,7 @@ describe("useMessageSuggestions", () => {
     }
   });
 
-  test("reports a pending status while a suggestion is in flight and clears it once resolved", async () => {
+  test("returns from pending to idle when both rewrites arrive", async () => {
     const resolvers: ((rewritten: string) => void)[] = [];
     stubRewriter(
       () => new Promise<string>((resolve) => resolvers.push(resolve)),
@@ -380,7 +380,7 @@ describe("useMessageSuggestions", () => {
     });
   });
 
-  test("ignores a stale in-flight result when the text changes mid-flight", async () => {
+  test("ignores late suggestions for earlier text", async () => {
     const resolvers = new Map<string, (result: ProofreadResult) => void>();
     stubProofreader(
       (input) =>
@@ -415,7 +415,7 @@ describe("useMessageSuggestions", () => {
     });
   });
 
-  test("clears stale suggestions immediately when the text changes, before new ones resolve", async () => {
+  test("clears suggestions immediately when the text changes", async () => {
     const resolvers = new Map<string, (result: ProofreadResult) => void>();
     stubProofreader(
       (input) =>

@@ -365,7 +365,7 @@ describe("MessageBar", () => {
     expect(getSelection()?.toString()).toContain("I");
   });
 
-  test("shows labels without images when images are hidden", async () => {
+  test("shows one image for two tiles, one unlabeled, with message images off", async () => {
     const parts: MessagePart[] = [
       {
         kind: "tile",

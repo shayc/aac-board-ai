@@ -60,7 +60,7 @@ describe("useImportBoardFiles", () => {
     await resetBoardsDB();
   });
 
-  test("shows the imported message for a fresh import", async () => {
+  test("confirms a single board set import", async () => {
     const reportedErrors = collectReportedErrors();
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([file]);
@@ -73,7 +73,7 @@ describe("useImportBoardFiles", () => {
     expect(reportedErrors).toEqual([]);
   });
 
-  test("shows the plural imported message for multiple files", async () => {
+  test("confirms multiple board set imports in the plural", async () => {
     const firstFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const secondFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([firstFile, secondFile]);
@@ -85,7 +85,7 @@ describe("useImportBoardFiles", () => {
       .toHaveTextContent("Board sets imported");
   });
 
-  test("imports only the board files when other files are included", async () => {
+  test("reports one successful import for a board file and a PDF", async () => {
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
     const boardFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([pdf, boardFile]);
@@ -176,7 +176,7 @@ describe("useImportBoardFiles", () => {
     expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
   });
 
-  test("reports how many files failed when several fail alongside imports", async () => {
+  test("shows the failure count for a partial board file import", async () => {
     const reportedErrors = collectReportedErrors();
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([
@@ -214,7 +214,7 @@ describe("useImportBoardFiles", () => {
     ]);
   });
 
-  test("names the cause, and reports nothing, when a file exceeds the decompression limit", async () => {
+  test("shows the size limit error without reporting an exception for one oversized file", async () => {
     const reportedErrors = collectReportedErrors();
     const screen = await renderImport([await makeOversizedOBZ("zip-bomb.obz")]);
 
@@ -226,7 +226,7 @@ describe("useImportBoardFiles", () => {
     expect(reportedErrors).toEqual([]);
   });
 
-  test("keeps the too-large reason when another file imports", async () => {
+  test("keeps the size warning when another board file imports successfully", async () => {
     const reportedErrors = collectReportedErrors();
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([

@@ -122,7 +122,7 @@ describe("app flow", () => {
     await resetBoardsDB();
   });
 
-  test("starter board: a sentence continues into the food folder", async () => {
+  test("speaks a message built across the starter board and Food", async () => {
     const { screen } = await renderApp();
 
     await screen.getByRole("button", { name: "Continue" }).click();
@@ -170,7 +170,7 @@ describe("app flow", () => {
     expect(translator.create).not.toHaveBeenCalled();
   });
 
-  test("an imported board set opens, composes across boards, and speaks", async () => {
+  test("speaks a message built across two imported boards", async () => {
     await importBoardFileFromURL(SAMPLE_OBZ_URL);
 
     const { screen } = await renderAppPastOnboarding();
@@ -223,7 +223,7 @@ describe("app flow", () => {
     expect(await response.text()).toBe("recording");
   });
 
-  test("a message being composed comes back after a reload, recording included", async () => {
+  test("restores the draft and its recording on reload", async () => {
     await seedRecordedAudioSet();
     const first = await renderAppPastOnboarding();
     await first.screen.getByRole("button", { name: "hello" }).click();
@@ -442,7 +442,7 @@ describe("app flow", () => {
       .not.toBeInTheDocument();
   });
 
-  test("moving between boards of a board set keeps the loaded board list", async () => {
+  test("reuses the board list when navigating within a board set", async () => {
     await seedTwoBoardSet();
 
     const { router, screen } = await renderAppPastOnboarding(
@@ -598,7 +598,7 @@ describe("app flow", () => {
       .toBeVisible();
   });
 
-  test("a board set added while a translation model downloads leaves the download running", async () => {
+  test("translates a board set added during a model download", async () => {
     await seedTwoBoardSet();
     const translator = stubTranslator((input) => `[es] ${input}`);
     const download = Promise.withResolvers<void>();
@@ -694,7 +694,7 @@ describe("app flow", () => {
     await expect.element(notice).not.toBeInTheDocument();
   });
 
-  test("the screen stays awake while a board is open, and no longer after leaving it", async () => {
+  test("holds the screen wake lock until the user leaves the board", async () => {
     const { locks } = stubWakeLock();
     const { router, screen } = await renderAppPastOnboarding();
 

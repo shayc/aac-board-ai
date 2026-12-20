@@ -5,7 +5,7 @@ import { makeBoardSetRecord } from "../testing";
 import { BoardSetDeleteDialog } from "./board-set-delete-dialog";
 
 describe("BoardSetDeleteDialog", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for board set deletion dialog", async () => {
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
         boardSet={makeBoardSetRecord({ name: "Core Words" })}
@@ -68,7 +68,7 @@ describe("BoardSetDeleteDialog", () => {
     await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
   });
 
-  test("renders nothing when no board set is targeted", async () => {
+  test("hides the delete dialog when no board set is selected", async () => {
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
         boardSet={null}

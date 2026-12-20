@@ -20,7 +20,7 @@ describe("parseSpeechPreferences", () => {
     });
   });
 
-  test("keeps valid stored values", () => {
+  test("preserves valid speech preferences", () => {
     expect(
       parseSpeechPreferences({
         voiceURIs: { en: "voice-1", he: "he-voice" },
@@ -52,7 +52,7 @@ describe("parseSpeechPreferences", () => {
     });
   });
 
-  test("drops saved voices that are not voice URIs", () => {
+  test("drops non-string entries from saved voice URIs", () => {
     expect(
       parseSpeechPreferences({
         voiceURIs: { en: "voice-1", he: 7, fr: null },
@@ -67,12 +67,9 @@ describe("parseSpeechPreferences", () => {
     ["pitch", 3, 2],
     ["volume", 0, 0.1],
     ["volume", 2, 1],
-  ] as const)(
-    "clamps %s values to their supported range",
-    (key, value, expected) => {
-      expect(parseSpeechPreferences({ [key]: value })[key]).toBe(expected);
-    },
-  );
+  ] as const)("clamps %s from %s to %s", (key, value, expected) => {
+    expect(parseSpeechPreferences({ [key]: value })[key]).toBe(expected);
+  });
 });
 
 describe("getSpeechParameters", () => {

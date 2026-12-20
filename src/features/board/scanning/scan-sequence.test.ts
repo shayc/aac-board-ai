@@ -50,7 +50,7 @@ describe("startScan", () => {
     expect(startScan(GROUPS)).toEqual(atGroup("row 1"));
   });
 
-  test("stays paused when there is nothing to scan", () => {
+  test("starts paused when there are no scan groups", () => {
     expect(startScan([])).toBeNull();
   });
 });
@@ -69,7 +69,7 @@ describe("advanceScan", () => {
     expect(advanceTimes(atGroup("row 2"), 1)).toEqual(atGroup("row 1", 1));
   });
 
-  test("pauses once the groups were passed the maximum number of times", () => {
+  test("pauses scanning at the group pass limit", () => {
     const maxPasses = 2;
     const stepsPerPass = GROUPS.length;
 
@@ -100,7 +100,7 @@ describe("advanceScan", () => {
     );
   });
 
-  test("moves on to the next group once the items were passed the maximum number of times", () => {
+  test("advances to the next group at the item pass limit", () => {
     const maxPasses = 2;
 
     expect(advanceTimes(atExit("row 1"), 1, maxPasses)).toEqual(
@@ -127,7 +127,7 @@ describe("advanceScan", () => {
     );
   });
 
-  test("stays paused when there is nothing to scan", () => {
+  test("returns a paused scan when there are no groups to advance through", () => {
     expect(advanceScan([], null, NO_PAUSE)).toBeNull();
     expect(advanceScan([], atGroup("row 1"), NO_PAUSE)).toBeNull();
   });

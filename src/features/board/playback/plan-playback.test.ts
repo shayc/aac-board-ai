@@ -57,7 +57,7 @@ describe("planPlayback", () => {
     ]);
   });
 
-  test("speaks text in an unknown language in the same step as the communication language", () => {
+  test("groups untagged text with speech in the communication language", () => {
     const steps = planPlayback(
       [
         { kind: "tile", id: "1", label: "אני", language: "he" },
@@ -143,7 +143,7 @@ describe("planPlayback", () => {
     ]);
   });
 
-  test("gives a sound part's fallback text the part's language, falling back to default", () => {
+  test("uses the part language or the default for fallback speech", () => {
     const steps = planPlayback(
       [
         {
@@ -170,7 +170,7 @@ describe("planPlayback", () => {
     ]);
   });
 
-  test("gives a sound part without spoken text nothing to fall back on", () => {
+  test("omits the audio fallback when there is no spoken text", () => {
     const steps = planPlayback(
       [
         {

@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { ThemeSettings } from "./theme-settings";
 
 describe("ThemeSettings", () => {
-  test("has no accessibility violations with a theme selected", async () => {
+  test("axe checks pass for selected theme controls", async () => {
     const screen = await renderWithProviders(<ThemeSettings />);
     const darkButton = screen.getByRole("button", { name: "Dark" });
 
@@ -71,7 +71,7 @@ describe("ThemeSettings", () => {
       .toHaveAttribute("aria-pressed", "true");
   });
 
-  test("switches every control to the new theme at once", async () => {
+  test("selects Dark without animating another button", async () => {
     const screen = await renderWithProviders(
       <>
         <ThemeSettings />

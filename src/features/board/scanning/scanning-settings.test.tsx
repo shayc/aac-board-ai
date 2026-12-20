@@ -6,7 +6,7 @@ import { userEvent } from "vitest/browser";
 import { ScanningSettings } from "./scanning-settings";
 
 describe("ScanningSettings", () => {
-  test("has no accessibility violations with scanning on", async () => {
+  test("axe checks pass for enabled scanning controls", async () => {
     const screen = await renderWithProviders(<ScanningSettings />);
 
     await screen

@@ -39,7 +39,7 @@ describe("boardSetToOBZ", () => {
     await resetBoardsDB();
   });
 
-  test("exports every board and asset, and the archive imports back", async () => {
+  test("preserves board IDs on OBZ reimport and includes an image and a sound", async () => {
     const boardSet = await importFixtureSet();
     const storedBoards = await listBoardRecords(boardSet.id);
 

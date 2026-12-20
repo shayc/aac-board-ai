@@ -107,7 +107,7 @@ describe("obfToBoard", () => {
       { description: "empty", text: "" },
       { description: "whitespace-only", text: " \t\n\u00a0 " },
     ])(
-      "normalizes $description button labels to empty strings and vocalizations to undefined",
+      "maps $description labels to empty strings and vocalizations to undefined",
       ({ text }) => {
         const obfBoard = boardWithButton({
           id: "btn-1",
@@ -326,7 +326,7 @@ describe("obfToBoard", () => {
   });
 
   describe("media resolution", () => {
-    test("prefers embedded data over a url for images and sounds without stored assets", () => {
+    test("prefers embedded image data and falls back to the sound URL", () => {
       const obfBoard = boardWithButton(
         {
           id: "btn-1",
@@ -478,7 +478,7 @@ describe("obfToBoard", () => {
       expect(board.buttons[0]?.soundSrc).toBeUndefined();
     });
 
-    test("leaves a button's referenced image and sound unset when the board has no media lists", () => {
+    test("omits linked images and sounds when the board has no media lists", () => {
       const obfBoard: OBFBoard = {
         format: "open-board-0.1",
         id: "board-no-media-arrays",

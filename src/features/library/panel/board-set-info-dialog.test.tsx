@@ -7,7 +7,7 @@ import { makeBoardSetRecord } from "../testing";
 import { BoardSetInfoDialog } from "./board-set-info-dialog";
 
 describe("BoardSetInfoDialog", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for board set info dialog", async () => {
     const screen = await renderWithProviders(
       <BoardSetInfoDialog
         boardSet={makeBoardSetRecord({
@@ -134,7 +134,7 @@ describe("BoardSetInfoDialog", () => {
       .not.toBeInTheDocument();
   });
 
-  test("renders nothing when no board set is targeted", async () => {
+  test("hides the info dialog when no board set is selected", async () => {
     const screen = await renderWithProviders(
       <BoardSetInfoDialog boardSet={null} onClose={vi.fn()} />,
     );

@@ -10,7 +10,7 @@ import { setTileLabelPlacement } from "./tile-preferences-store";
 import { TileSettings } from "./tile-settings";
 
 describe("TileSettings", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for tile settings", async () => {
     const screen = await renderWithProviders(<TileSettings />);
     await expect
       .element(screen.getByRole("slider", { name: "Color intensity" }))
@@ -69,7 +69,7 @@ describe("TileSettings", () => {
     { placement: "bottom", name: "Bottom" },
     { placement: "hidden", name: "Hidden" },
   ] as const)(
-    "shows one focus outline around the $name label option's preview while keeping its symbol visible",
+    "shows one focus outline and a visible symbol in the $name label preview",
     async ({ placement, name }) => {
       setTileLabelPlacement(placement);
       const screen = await renderWithProviders(<TileSettings />);

@@ -37,7 +37,7 @@ function renderSnackbars(snackbars: Record<string, SnackbarOptions>) {
 }
 
 describe("SnackbarProvider", () => {
-  test("has no accessibility violations while a message shows", async () => {
+  test("axe checks pass for visible snackbar", async () => {
     const screen = await renderSnackbars({
       "show-saved": { message: "Saved" },
     });
@@ -93,7 +93,7 @@ describe("SnackbarProvider", () => {
       .toHaveTextContent("sticky");
   });
 
-  test("announces errors assertively and other messages politely", async () => {
+  test("exposes errors as alerts and successes as status messages", async () => {
     const screen = await renderSnackbars({
       "show-error": { message: "failed", severity: "error" },
       "show-success": {
@@ -116,7 +116,7 @@ describe("SnackbarProvider", () => {
     { screen: "a phone on its side", width: 844, height: 390 },
     { screen: "a desktop", width: 1024, height: 667 },
   ])(
-    "keeps a persistent error clear of controls along the bottom on $screen",
+    "keeps the error above the screen midpoint on $screen",
     async ({ width, height }) => {
       await setTestViewport(width, height);
       const screen = await renderWithProviders(
@@ -184,7 +184,7 @@ describe("SnackbarProvider", () => {
     });
   });
 
-  test("remains announced to assistive technology when shown while a modal is open", async () => {
+  test("exposes the error alert while a dialog is open", async () => {
     const screen = await renderWithProviders(
       <Dialog open>
         <ShowButtons

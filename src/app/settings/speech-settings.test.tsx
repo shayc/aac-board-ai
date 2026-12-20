@@ -9,7 +9,7 @@ import { userEvent } from "vitest/browser";
 import { SpeechSettings } from "./speech-settings";
 
 describe("SpeechSettings", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for speech settings", async () => {
     stubVoices([{ voiceURI: "us-1", name: "Samantha", lang: "en-US" }]);
 
     const screen = await renderWithProviders(<SpeechSettings />);
@@ -137,7 +137,7 @@ describe("SpeechSettings", () => {
       .toHaveTextContent("Carmit");
   });
 
-  test("names voice locales in the UI locale when the language has only a voice", async () => {
+  test("names voice locales in the UI language for a voice-only language", async () => {
     stubVoices([
       { voiceURI: "fa-1", name: "Dilara", lang: "fa-IR" },
       { voiceURI: "fa-2", name: "Farid", lang: "fa-AF" },
@@ -153,7 +153,7 @@ describe("SpeechSettings", () => {
       .toBeInTheDocument();
   });
 
-  test("formats slider values in the UI locale when the language has only a voice", async () => {
+  test("formats speech sliders in the UI locale for a voice-only language", async () => {
     stubVoices([{ voiceURI: "fa-1", name: "Dilara", lang: "fa-IR" }]);
     setCommunicationLanguage("fa");
 
@@ -204,7 +204,7 @@ describe("SpeechSettings", () => {
     await expect.element(volumeSlider).toHaveAttribute("aria-valuetext", "10%");
   });
 
-  test("plays the voice preview through app playback", async () => {
+  test("speaks the preview text when Preview voice is clicked", async () => {
     const speech = stubSpeech();
     const screen = await renderWithProviders(<SpeechSettings />);
 

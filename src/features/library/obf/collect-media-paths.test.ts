@@ -37,7 +37,7 @@ describe("collectMediaPaths", () => {
     expect(collectMediaPaths([board]).size).toBe(0);
   });
 
-  test("returns a path as the board spells it", () => {
+  test("preserves the board's original media path", () => {
     const board = makeOBFBoard({
       images: [{ id: "img-1", path: "/images//cat.png" }],
     });
@@ -45,7 +45,7 @@ describe("collectMediaPaths", () => {
     expect([...collectMediaPaths([board])]).toEqual(["/images//cat.png"]);
   });
 
-  test("reads a board with no images or sounds", () => {
+  test("returns no paths for a board without media", () => {
     const board = makeOBFBoard({ images: undefined, sounds: undefined });
 
     expect(collectMediaPaths([board]).size).toBe(0);

@@ -188,7 +188,7 @@ describe("insertBoardSetRecords", () => {
     expect(await asset.text()).toBe("second");
   });
 
-  test("stores only the bytes an asset views in a larger buffer", async () => {
+  test("stores only the asset's byte range from a larger buffer", async () => {
     const archive = new TextEncoder().encode("before|asset|after");
 
     await insertBoardSetRecords(

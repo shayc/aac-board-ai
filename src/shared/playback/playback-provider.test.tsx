@@ -112,7 +112,7 @@ describe("PlaybackProvider", () => {
     expect(speech.speak).toHaveBeenCalledTimes(1);
   });
 
-  test("keeps a playback that interrupts another active until it is stopped", async () => {
+  test("keeps tile speech active until Stop after it interrupts a message", async () => {
     preventSpeechEnd(speech.speak);
     const { result, rerender } = await renderHook(
       () => ({ playback: usePlayback(), isTilePlaying: useIsPlaying("tile") }),
@@ -140,7 +140,7 @@ describe("PlaybackProvider", () => {
     expect(result.current.isTilePlaying).toBe(false);
   });
 
-  test("reports a failed step after playing the remaining steps and warns without leaking content", async () => {
+  test("continues after audio failure and warns without the audio URL", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     failAudio(audio.play);
     const { result } = await renderHook(() => usePlayback(), {
@@ -215,7 +215,7 @@ describe("PlaybackProvider", () => {
     await outcome;
   });
 
-  test("reports a failed step when the fallback text cannot be spoken either and warns without spoken text", async () => {
+  test("reports failed fallback speech without logging the spoken text", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     failAudio(audio.play);
     failSpeech(speech.speak);
@@ -268,7 +268,7 @@ describe("PlaybackProvider", () => {
     expect(speech.speak).not.toHaveBeenCalled();
   });
 
-  test("speaks each request with the parameters current at that moment", async () => {
+  test("uses the current speech rate for each playback request", async () => {
     let currentParameters = speechParameters;
     const { result } = await renderHook(() => usePlayback(), {
       wrapper: ({ children }: { children: ReactNode }) => (

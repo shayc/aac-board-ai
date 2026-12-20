@@ -35,7 +35,7 @@ describe("useBoardPlayback", () => {
     audio = stubAudio();
   });
 
-  test("tracks whether the message plays and which part through speech boundaries and completion", async () => {
+  test("tracks message playback and the active part from start to finish", async () => {
     let fireBoundary: ((charIndex: number) => void) | undefined;
     let endSpeak: (() => void) | undefined;
     speech.speak.mockImplementationOnce((utterance) => {
@@ -217,7 +217,7 @@ describe("useBoardPlayback", () => {
     await playPromise;
   });
 
-  test("aborts the playing message and speaks only the new one when another message plays", async () => {
+  test("only the second of two overlapping playback requests completes", async () => {
     let resolveFirstSpeak: (() => void) | undefined;
     speech.speak.mockImplementationOnce((utterance) => {
       resolveFirstSpeak = () => endUtterance(utterance);
@@ -345,7 +345,7 @@ describe("useBoardPlayback", () => {
     expect(page.getByRole("alert").elements()).toHaveLength(0);
   });
 
-  test("highlights the part being spoken in place of its failing sound", async () => {
+  test("tracks the active message part during fallback speech", async () => {
     failAudio(audio.play);
     preventSpeechEnd(speech.speak);
     const { result, rerender } = await renderPlayback();
@@ -387,7 +387,7 @@ describe("useBoardPlayback", () => {
     expect(page.getByRole("alert").elements()).toHaveLength(1);
   });
 
-  test("resolves as completed without reporting anything", async () => {
+  test("successful message playback returns true without an alert", async () => {
     const { result, rerender } = await renderPlayback();
 
     await expect(
@@ -400,7 +400,7 @@ describe("useBoardPlayback", () => {
     expect(page.getByRole("alert").elements()).toHaveLength(0);
   });
 
-  test("resolves a stopped message as not completed without reporting it", async () => {
+  test("stopped message playback returns false without an alert", async () => {
     speech.speak.mockImplementationOnce(() => undefined);
     const { result, rerender } = await renderPlayback();
 

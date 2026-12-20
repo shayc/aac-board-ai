@@ -71,7 +71,7 @@ describe("loadStoredBoard", () => {
     expect(await isObjectURLAlive(imageSrc)).toBe(true);
   });
 
-  test("falls back to the media url when its stored asset is missing", async () => {
+  test("uses the image URL when the stored asset is missing", async () => {
     await insertBoardSetRecords({
       id: SET_ID,
       name: "Loader Test",
@@ -98,7 +98,7 @@ describe("loadStoredBoard", () => {
     expect(getImageURL(board)).toBe("https://example.com/test.png");
   });
 
-  test("falls back to the media url when its path names no file", async () => {
+  test("uses the image URL when the asset path names no file", async () => {
     await insertBoardSetRecords({
       id: SET_ID,
       name: "Loader Test",

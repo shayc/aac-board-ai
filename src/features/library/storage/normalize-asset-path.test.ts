@@ -8,7 +8,7 @@ describe("normalizeAssetPath", () => {
     ["images//cat.png", "images/cat.png"],
     ["images\\cat.png", "images/cat.png"],
     ["\\images\\\\cat.png", "images/cat.png"],
-  ])("spells %j as %j", (rawPath, expected) => {
+  ])("normalizes asset path %j to %j", (rawPath, expected) => {
     expect(normalizeAssetPath(rawPath)).toBe(expected);
   });
 

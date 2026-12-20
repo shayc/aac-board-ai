@@ -107,7 +107,7 @@ describe("BoardSetLibrary", () => {
   });
 
   describe("listing", () => {
-    test("has no accessibility violations with stored and downloadable board sets", async () => {
+    test("axe checks pass for library with stored and downloadable board sets", async () => {
       await seedBoardSets([
         { id: "zoo", rootBoardId: "root", name: "Zoo" },
         { id: "animals", rootBoardId: "root", name: "Animals" },
@@ -136,7 +136,7 @@ describe("BoardSetLibrary", () => {
         .toBeInTheDocument();
     });
 
-    test("shows an error instead of the empty state and reports the cause when board sets cannot be retrieved", async () => {
+    test("shows a library error and reports the cause if loading board sets fails", async () => {
       const reportedErrors = collectReportedErrors();
       const db = await getBoardsDB();
       db.close();
@@ -195,7 +195,7 @@ describe("BoardSetLibrary", () => {
       cancelBoardSetDownload(starterBoardSet.url);
     });
 
-    test("has no accessibility violations while a board set downloads", async () => {
+    test("axe checks pass for library during a board set download", async () => {
       const download = stubStreamingDownload({ "content-length": "2000000" });
 
       const screen = await renderBoardSetLibrary();
@@ -260,7 +260,7 @@ describe("BoardSetLibrary", () => {
       expect(listedBoardSetNames(screen)).toEqual(namesBeforeDownload);
     });
 
-    test("describes how much of a download has arrived", async () => {
+    test("describes downloaded and total megabytes on the Cancel button", async () => {
       const download = stubStreamingDownload({ "content-length": "2000000" });
 
       const screen = await renderBoardSetLibrary();
@@ -285,7 +285,7 @@ describe("BoardSetLibrary", () => {
         .toBeInTheDocument();
     });
 
-    test("describes a download of unknown size as in progress without a percentage", async () => {
+    test("describes an unknown-size download without a percentage", async () => {
       const download = stubStreamingDownload();
 
       const screen = await renderBoardSetLibrary();
@@ -383,7 +383,7 @@ describe("BoardSetLibrary", () => {
       ]);
     });
 
-    test("marks the button unavailable while a downloaded board set imports", async () => {
+    test("marks Download unavailable during board set import", async () => {
       const starterBoardBytes = await fetch("/boards/first-words.obz").then(
         (response) => response.bytes(),
       );

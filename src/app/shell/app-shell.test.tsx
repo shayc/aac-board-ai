@@ -61,7 +61,7 @@ describe("AppShell", () => {
     await expect.element(dialog).toBeVisible();
   });
 
-  test("has no accessibility violations with onboarding open", async () => {
+  test("axe checks pass for app shell with onboarding open", async () => {
     await renderAppShell();
 
     await expectNoA11yViolations(document.body, {
@@ -77,7 +77,7 @@ describe("AppShell", () => {
     });
   });
 
-  test("has no accessibility violations past onboarding", async () => {
+  test("axe checks pass for app shell after onboarding", async () => {
     const screen = await renderAppShell();
 
     await screen.getByRole("button", { name: "Continue" }).click();
@@ -187,7 +187,7 @@ describe("AppShell", () => {
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
   });
 
-  test("keeps the document language on the fallback locale for a language with only a voice", async () => {
+  test("uses the fallback document language for a voice-only language", async () => {
     stubVoices([{ voiceURI: "nb-1", name: "Nora", lang: "nb-NO" }]);
     const screen = await renderAppShellPastOnboarding();
     await screen.getByRole("button", { name: "Open settings" }).click();
@@ -204,7 +204,7 @@ describe("AppShell", () => {
     expect(document.documentElement).toHaveAttribute("lang", "en");
   });
 
-  test("keeps the document direction on the fallback locale for a right-to-left language with only a voice", async () => {
+  test("keeps the fallback text direction for a voice-only RTL language", async () => {
     stubVoices([{ voiceURI: "ur-1", name: "Asad", lang: "ur-PK" }]);
     const screen = await renderAppShellPastOnboarding();
     await screen.getByRole("button", { name: "Open settings" }).click();

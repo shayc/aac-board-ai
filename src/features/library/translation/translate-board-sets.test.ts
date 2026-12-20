@@ -61,7 +61,7 @@ describe("translateBoardSets", () => {
     await resetBoardsDB();
   });
 
-  test("saves translations for every board and the board set name, then reports the board set", async () => {
+  test("saves board and board set name translations and signals completion", async () => {
     await seedFoodSet();
     const { create } = stubTranslator((input) => `[es] ${input}`);
 
@@ -149,7 +149,7 @@ describe("translateBoardSets", () => {
     });
   });
 
-  test("keeps a board's own translations and translates only the boards missing the language", async () => {
+  test("translates only boards missing the target language", async () => {
     await seedBoardSets([
       {
         id: "food",
@@ -196,7 +196,7 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("leaves a board set that fails in its source language, warns without board text, and translates the rest", async () => {
+  test("skips the failed board set, omits its text from warnings and translates the rest", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await seedFoodSet();
     await seedBoardSets([{ id: "zoo", name: "Zoo", rootBoardId: "home" }]);
@@ -224,7 +224,7 @@ describe("translateBoardSets", () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain("Food");
   });
 
-  test("rejects when storage fails instead of leaving the board set as if no model were available", async () => {
+  test("rejects on a translation storage error", async () => {
     await seedFoodSet();
     const boardSets = await listBoardSetRecords();
     stubTranslator((input) => `[es] ${input}`);
@@ -258,7 +258,7 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("leaves a board set untranslated without warning when its language has no translation model", async () => {
+  test("skips translation without warning when no model is available", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     await seedFoodSet();
     const { availability, translate } = stubTranslator();
@@ -273,7 +273,7 @@ describe("translateBoardSets", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  test("names a board set from its root board's own translations instead of translating the name", async () => {
+  test("reuses the root board's translated name for the board set", async () => {
     await seedBoardSets([
       {
         id: "home-set",
@@ -316,7 +316,7 @@ describe("translateBoardSets", () => {
     expect(translate.mock.calls.map((call) => call.at(0))).toEqual(["Home"]);
   });
 
-  test("translates a board set's name without reporting the set when its boards need no translation", async () => {
+  test("translates only the set name without signaling a board translation", async () => {
     await seedBoardSets([
       {
         id: "named",
@@ -341,7 +341,7 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("names a board set its board file fully translates when the Translator API is unavailable", async () => {
+  test("uses the bundled set name translation when the Translator API is unavailable", async () => {
     await seedBoardSets([
       {
         id: "shipped",
@@ -366,7 +366,7 @@ describe("translateBoardSets", () => {
     expect(onBoardsTranslated).not.toHaveBeenCalled();
   });
 
-  test("leaves a board set with boards to translate untouched when the Translator API is unavailable", async () => {
+  test("skips the set name when a board needs translation and Translator is unavailable", async () => {
     await seedBoardSets([
       {
         id: "partial",

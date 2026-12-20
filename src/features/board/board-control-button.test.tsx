@@ -104,7 +104,7 @@ describe("BoardControlButton shapes", () => {
     { mode: "dark", disabled: false },
     { mode: "dark", disabled: true },
   ] as const)(
-    "fills the round button as the pill in $mode mode, disabled: $disabled",
+    "matches round and pill button fills in $mode mode (disabled=$disabled)",
     async ({ mode, disabled }) => {
       const round = await measureFill("round", mode, disabled);
       const pill = await measureFill("pill", mode, disabled);

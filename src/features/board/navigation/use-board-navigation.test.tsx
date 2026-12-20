@@ -55,19 +55,19 @@ function setup({
 
 describe("useBoardNavigation", () => {
   describe("canGoHome", () => {
-    test("is true when the root board is known", async () => {
+    test("allows home navigation from another board when the root is known", async () => {
       const { result } = await setup();
 
       expect(result.current.nav.canGoHome).toBe(true);
     });
 
-    test("is false on the root board", async () => {
+    test("blocks home navigation on the root board", async () => {
       const { result } = await setup({ pathname: "/sets/set-1/boards/root-1" });
 
       expect(result.current.nav.canGoHome).toBe(false);
     });
 
-    test("is false when the root board is unknown", async () => {
+    test("blocks home navigation when the root board is unknown", async () => {
       const { result } = await setup({ hasRootBoard: false });
 
       expect(result.current.nav.canGoHome).toBe(false);
@@ -75,7 +75,7 @@ describe("useBoardNavigation", () => {
   });
 
   describe("goToBoard", () => {
-    test("navigates to the board", async () => {
+    test("opens the requested board in the same board set", async () => {
       const { result, act } = await setup();
 
       await act(() => result.current.nav.goToBoard("board-2"));

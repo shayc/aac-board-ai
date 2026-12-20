@@ -134,7 +134,7 @@ describe("switch scanning", () => {
     }
   });
 
-  test("leaves the board alone while scanning is off", async () => {
+  test("the switch key activates the focused tile when scanning is off", async () => {
     const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
     const no = screen.getByRole("button", { name: "no" });
 
@@ -242,7 +242,7 @@ describe("switch scanning", () => {
       });
     });
 
-    test("highlights the row again after its last tile, as a step that leaves it", async () => {
+    test("highlights the whole row as the exit step after its last tile", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
@@ -506,7 +506,7 @@ describe("switch scanning", () => {
       );
     });
 
-    test("has no accessibility violations while a row is highlighted", async () => {
+    test("axe checks pass for highlighted row in step scanning", async () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();

@@ -114,7 +114,7 @@ describe("BackspaceButton", () => {
     vi.useRealTimers();
   });
 
-  test("calls onPress when clicked", async () => {
+  test("clicking Backspace calls only onPress", async () => {
     const handlers = createHandlers();
 
     const screen = await renderWithProviders(
@@ -128,7 +128,7 @@ describe("BackspaceButton", () => {
     expect(handlers.onLongPress).not.toHaveBeenCalled();
   });
 
-  test("calls onLongPress when long-pressed", async () => {
+  test("holding Backspace calls only onLongPress", async () => {
     const handlers = createHandlers();
 
     const screen = await renderWithProviders(
@@ -264,7 +264,7 @@ describe("BackspaceButton shortcut hints", () => {
     await expect.element(screen.getByRole("tooltip")).toBeInTheDocument();
   });
 
-  test("names the clear shortcut in the hint and its own key", async () => {
+  test("describes the clear shortcut and exposes Backspace as the button key", async () => {
     const screen = await renderWithProviders(
       <BackspaceButton
         shortcutLabels={SHORTCUT_LABELS}

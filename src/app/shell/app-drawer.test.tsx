@@ -140,7 +140,7 @@ describe("AppDrawer", () => {
     },
   );
 
-  test("gives its header the app bar's full height on a phone on its side", async () => {
+  test("keeps the drawer header 64 px tall on a landscape phone", async () => {
     await setTestViewport(844, 390);
     const screen = await renderWithProviders(renderDrawer(true));
 
@@ -152,7 +152,7 @@ describe("AppDrawer", () => {
     expect(bounds?.height).toBeCloseTo(64, 0);
   });
 
-  test("has no accessibility violations when its content fails to render", async () => {
+  test("axe checks pass for drawer error fallback", async () => {
     const reportedErrors = collectReportedErrors();
     const screen = await renderWithProviders(
       renderDrawer(true, <BrokenContent />),

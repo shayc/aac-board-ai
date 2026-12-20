@@ -174,7 +174,7 @@ describe("importBoardFile", () => {
     expect(importedBoardSet.id).toBe("imported-board");
   });
 
-  test("names the board set by its ID when neither the root board nor the file has a name", async () => {
+  test("uses the board set ID when the root name and filename stem are missing", async () => {
     const board = makeOBFBoard({ id: "root", name: undefined });
     const extensionOnlyFile = new File([JSON.stringify(board)], ".obf", {
       type: "application/json",

@@ -61,7 +61,7 @@ describe("board translation coordinator", () => {
     await expect.poll(() => result.current).toBe(false);
   });
 
-  test("queues a pass for the same language behind the one in progress without aborting it", async () => {
+  test("queues same-language translation without interrupting the current run", async () => {
     const first = await startPass("es");
     const second = holdPass();
 

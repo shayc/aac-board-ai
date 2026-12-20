@@ -82,7 +82,7 @@ function glyphContrast(button: Element, surface: Element) {
 }
 
 describe("PlayButton", () => {
-  test("calls onPlay while idle", async () => {
+  test("clicking Speak message calls onPlay while idle", async () => {
     const handlers = createHandlers();
 
     const screen = await renderWithProviders(
@@ -100,7 +100,7 @@ describe("PlayButton", () => {
     expect(handlers.onStop).not.toHaveBeenCalled();
   });
 
-  test("calls onStop while playing", async () => {
+  test("clicking Stop speaking calls onStop during playback", async () => {
     const handlers = createHandlers();
 
     const screen = await renderWithProviders(
@@ -199,7 +199,7 @@ describe.each(["round", "pill"] as const)(
   "%s PlayButton with an empty message",
   (shape) => {
     test.each(["light", "dark"] as const)(
-      "preserves disabled icon contrast and keeps Play at least as visible as Backspace in %s mode",
+      "keeps disabled icon contrast in %s mode with Play at least as clear as Backspace",
       async (mode) => {
         const { play, backspace } = await measureDisabledGlyphContrasts(
           mode,

@@ -38,7 +38,7 @@ async function expectBoardUsable(
   await expect(playMessageButton).toBeEnabled();
 }
 
-test("a stored board opens and remains usable offline", async ({
+test("a stored board opens offline and tile selection enables Speak message", async ({
   context,
   page,
 }) => {
@@ -56,7 +56,7 @@ test("a stored board opens and remains usable offline", async ({
   expect([...startupErrors, ...offlineErrors]).toEqual([]);
 });
 
-test("a nested board opened directly offline remains usable", async ({
+test("an offline link opens a nested board where tiles enable Speak message", async ({
   context,
   page,
 }) => {
@@ -77,7 +77,7 @@ test("a nested board opened directly offline remains usable", async ({
   expect([...startupErrors, ...offlineErrors]).toEqual([]);
 });
 
-test("a message being composed survives an offline reload", async ({
+test("a draft and its symbol survive an offline reload", async ({
   context,
   page,
 }) => {
@@ -118,7 +118,7 @@ test("deleting the last board set offline restores the starter board set", async
   expect(pageErrors).toEqual([]);
 });
 
-test("downloading a non-precached catalog board offline reports failure and keeps the board usable", async ({
+test("an offline catalog error leaves tile selection working on the current board", async ({
   context,
   page,
 }) => {

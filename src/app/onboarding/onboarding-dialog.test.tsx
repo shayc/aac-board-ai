@@ -11,7 +11,7 @@ function renderDialog(onClose: () => void) {
 }
 
 describe("OnboardingDialog", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for onboarding dialog", async () => {
     const screen = await renderDialog(vi.fn());
     await expect
       .element(screen.getByRole("dialog", { name: "Welcome to AAC Board AI" }))
@@ -20,7 +20,7 @@ describe("OnboardingDialog", () => {
     await expectNoA11yViolations(document.body);
   });
 
-  test("renders the onboarding content", async () => {
+  test("introduces tap-to-speak, privacy and offline use", async () => {
     const screen = await renderDialog(vi.fn());
 
     await expect
@@ -37,7 +37,7 @@ describe("OnboardingDialog", () => {
     }
   });
 
-  test("promises the interface languages when suggestions are unsupported", async () => {
+  test("shows the UI language count when suggestions are unavailable", async () => {
     const screen = await renderDialog(vi.fn());
 
     await expect
@@ -50,7 +50,7 @@ describe("OnboardingDialog", () => {
       .not.toBeInTheDocument();
   });
 
-  test("promises suggestions when a suggestion engine is supported", async () => {
+  test("introduces suggestions when an engine is available", async () => {
     stubRewriter();
     const screen = await renderDialog(vi.fn());
 

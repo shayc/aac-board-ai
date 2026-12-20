@@ -207,7 +207,7 @@ describe("board keyboard shortcuts", () => {
     expect(speech.cancel).toHaveBeenCalledOnce();
   });
 
-  test("Escape stops nothing while the board is silent", async () => {
+  test("Escape skips speech cancellation while idle", async () => {
     const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
     await screen.getByRole("button", { name: "hello" }).click();
     await expect

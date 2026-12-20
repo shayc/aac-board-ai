@@ -21,7 +21,7 @@ describe("boardLoader", () => {
     await resetBoardsDB();
   });
 
-  test("throws 404 when params are missing", async () => {
+  test("throws 404 when both board set and board IDs are missing", async () => {
     await expect(callLoader(undefined, undefined)).rejects.toMatchObject({
       init: { status: 404 },
     });

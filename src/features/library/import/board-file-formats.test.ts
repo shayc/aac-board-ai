@@ -12,7 +12,7 @@ describe("hasBoardFileExtension", () => {
     expect(hasBoardFileExtension("board.json")).toBe(false);
   });
 
-  test("matches case-insensitively", () => {
+  test("accepts uppercase board file extensions", () => {
     expect(hasBoardFileExtension("BOARD.OBF")).toBe(true);
   });
 

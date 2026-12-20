@@ -18,7 +18,7 @@ function makeProps(
 }
 
 describe("SuggestionBar", () => {
-  test("has no accessibility violations with suggested phrases and the enable button", async () => {
+  test("axe checks pass for suggestions with the Enable button", async () => {
     const props = makeProps({
       status: { kind: "not-enabled" },
       phrases: ["Hello", "Goodbye"],
@@ -31,7 +31,7 @@ describe("SuggestionBar", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("has no accessibility violations while more phrases are pending", async () => {
+  test("axe checks pass for suggestions while more phrases are pending", async () => {
     const props = makeProps({
       status: { kind: "pending" },
       phrases: ["Hello"],
@@ -64,7 +64,7 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("fades the pending dots in again once the first phrase arrives", async () => {
+  test("hides pending dots when the first suggestion arrives", async () => {
     const props = makeProps({ status: { kind: "pending" } });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     await expect
@@ -78,7 +78,7 @@ describe("SuggestionBar", () => {
       .toHaveStyle({ opacity: "0" });
   });
 
-  test("has no accessibility violations when suggestions failed", async () => {
+  test("axe checks pass for suggestion error state", async () => {
     const screen = await renderWithProviders(
       <SuggestionBar {...makeProps({ status: { kind: "failed" } })} />,
     );
@@ -208,7 +208,7 @@ describe("SuggestionBar", () => {
       .toBeVisible();
   });
 
-  test("shows a percentless download message while progress is unknown", async () => {
+  test("omits the download percentage while progress is unknown", async () => {
     const screen = await renderWithProviders(
       <SuggestionBar
         {...makeProps({ status: { kind: "downloading", percent: null } })}
