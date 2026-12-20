@@ -111,7 +111,7 @@ function PhraseButtons({
         display: "flex",
         alignItems: "center",
         gap: 2,
-        [NARROW_PHONE]: { gap: 1.5 },
+        [NARROW_PHONE]: { gap: 1 },
         p: OUTLINE_CLEARANCE,
         m: `-${OUTLINE_CLEARANCE}`,
         overflowX: "auto",
@@ -131,7 +131,7 @@ function PhraseButtons({
             component="span"
             variant="inherit"
             noWrap
-            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1.25 } }}
+            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
           >
             {phrase}
           </Typography>

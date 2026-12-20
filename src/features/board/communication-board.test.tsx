@@ -312,6 +312,16 @@ describe("CommunicationBoard", () => {
         .toHaveTextContent("world");
     });
 
+    test("the first Backspace edits the last word of a quick phrase", async () => {
+      const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
+      await screen.getByRole("button", { name: "One moment" }).click();
+      await screen.getByRole("button", { name: "Backspace" }).click();
+      const lastWord = getMessageItems(screen).last();
+      expect(lastWord.element().textContent).toBe("momen");
+      await screen.getByRole("button", { name: "C", exact: true }).click();
+      expect(lastWord.element().textContent).toBe("momenc");
+    });
+
     test("starts a new word when spelling after a quick phrase", async () => {
       const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
       await screen.getByRole("button", { name: "Hi!" }).click();
@@ -322,7 +332,18 @@ describe("CommunicationBoard", () => {
       await expect.element(words.nth(1)).toHaveTextContent("c");
     });
 
-    test("replaces the starters with suggestions only while composing", async () => {
+    test("keeps keyboard focus on a quick phrase while it remains available", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const greeting = screen.getByRole("button", { name: "Hi!" });
+      greeting.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("Hi!");
+      await expect.element(greeting).toHaveFocus();
+    });
+
+    test("focuses the message when suggestions replace the keyboard-selected phrase", async () => {
       stubRewriter(() => "Good day");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       const phrases = screen.getByRole("group", { name: "Quick phrases" });
@@ -330,12 +351,16 @@ describe("CommunicationBoard", () => {
 
       const tile = screen.getByRole("button", { name: "world" }).element();
       const before = tile.getBoundingClientRect();
-      await phrases.getByRole("button", { name: "Hi!" }).click();
+      phrases.getByRole("button", { name: "Hi!" }).element().focus();
+      await userEvent.keyboard("{Enter}");
 
       await expect.element(phrases).not.toBeInTheDocument();
       await expect
         .element(suggestions.getByRole("button", { name: "Good day" }))
         .toBeVisible();
+      await expect
+        .element(screen.getByRole("list", { name: "Message" }))
+        .toHaveFocus();
 
       expect(tile.getBoundingClientRect().top).toBe(before.top);
       await userEvent.keyboard("{Control>}{Backspace}{/Control}");

@@ -362,10 +362,9 @@ is built:
 - **Message part** — one item in the message. A tile part comes from a tile,
   with its label and any vocalization, image, or sound, and backspace removes it
   whole. A text part is a word from spelling, a quick phrase, or a suggestion.
-  Backspace removes one character at a time. Spelling extends the last text part
-  until a space or another tile closes the word; the first backspace on a closed
-  word reopens it. During spelling, the message bar shows a caret at the end of
-  an open word or after the space that follows a closed word.
+  Backspace removes one character at a time. After a quick phrase, spelling
+  starts a new word and Backspace edits the phrase immediately. An explicit
+  space moves the caret past the word. Backspace then removes that space first.
 - **Message draft** — the message being composed, saved on the device on every
   change so it survives a reload or an app restart. The board opens with it.
 - **Page margin** — the space between the screen's edges and the board's

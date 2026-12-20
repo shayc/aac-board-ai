@@ -9,7 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
   HEADER_GAP,
@@ -59,12 +59,26 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const focusedPhrase = useRef<Element | null>(null);
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
   const navigation = useBoardNavigation(rootBoardId);
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
+
+  useLayoutEffect(() => {
+    const button = focusedPhrase.current;
+    focusedPhrase.current = null;
+    // AI suggestions can replace the button that just added the phrase.
+    if (
+      button &&
+      !button.isConnected &&
+      document.activeElement === document.body
+    ) {
+      boardRef.current?.querySelector<HTMLElement>('[role="list"]')?.focus();
+    }
+  }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
@@ -104,13 +118,15 @@ export function CommunicationBoard({
     />
   );
 
+  function handleQuickPhraseSelect(text: string, language: string) {
+    focusedPhrase.current =
+      boardRef.current?.querySelector("button:focus-visible") ?? null;
+    message.apply([{ kind: "phrase", text, language }]);
+  }
+
   const quickPhrases = (
     <Stack {...scanLastGroupProps} direction="row">
-      <QuickPhraseBar
-        onPhraseSelect={(text, language) =>
-          message.apply([{ kind: "phrase", text, language }])
-        }
-      />
+      <QuickPhraseBar onPhraseSelect={handleQuickPhraseSelect} />
     </Stack>
   );
 

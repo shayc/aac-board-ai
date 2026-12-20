@@ -9,10 +9,13 @@ import { assertDefined } from "@shared/testing/assert-defined";
 import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { describe, expect, onTestFinished, test } from "vitest";
 import {
+  applyBackspace,
+  applyEdits,
   createTextPart,
   createTilePart,
   EMPTY_MESSAGE,
   type Message,
+  spell,
 } from "./message";
 import { restoreMessageDraft, saveMessageDraft } from "./message-draft";
 
@@ -37,6 +40,21 @@ describe("message draft", () => {
     saveMessageDraft(MESSAGE);
 
     expect(await restoreMessageDraft()).toEqual(MESSAGE);
+  });
+
+  test("restores a phrase with no trailing space and starts spelling a new word", async () => {
+    saveMessageDraft(
+      applyEdits(EMPTY_MESSAGE, [
+        { kind: "phrase", text: "Hi!", language: "en" },
+      ]),
+    );
+
+    const restored = await restoreMessageDraft();
+    expect(applyBackspace(restored).parts).toMatchObject([{ label: "Hi" }]);
+    expect(spell(restored, "a", "en").parts).toMatchObject([
+      { label: "Hi!" },
+      { label: "a" },
+    ]);
   });
 
   test.each([

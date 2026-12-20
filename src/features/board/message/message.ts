@@ -36,11 +36,10 @@ export type MessagePart = TilePart | TextPart;
 
 export interface Message {
   readonly parts: readonly MessagePart[];
-  /**
-   * True while the last part is a text part that spelling still extends. A
-   * space or a new tile closes the word, so it is never true for a tile part.
-   */
+  /** The caret is at the last letter, with no space to backspace first. */
   readonly isWordOpen: boolean;
+  /** Spelling after a complete phrase starts a new word without inserting a space. */
+  readonly isAtPhraseEnd?: true;
   /**
    * True after the message finishes playing unchanged. Changing the message
    * resets it. The message stays visible for listeners to read. With clearing
@@ -106,9 +105,9 @@ export function spell(
     return message;
   }
 
-  const { parts, isWordOpen } = messageToAddTo(message);
+  const { parts, isWordOpen, isAtPhraseEnd } = messageToAddTo(message);
   const lastPart = parts.at(-1);
-  if (!isWordOpen || lastPart?.kind !== "text") {
+  if (!isWordOpen || isAtPhraseEnd || lastPart?.kind !== "text") {
     return {
       parts: [...parts, createTextPart(text, language)],
       isWordOpen: true,
@@ -128,7 +127,7 @@ export function closeWord(message: Message): Message {
     return message;
   }
 
-  return { ...message, isWordOpen: false };
+  return { parts: message.parts, isWordOpen: false, hasPlayed: false };
 }
 
 export function markPlayed(message: Message, hasPlayed: boolean): Message {
@@ -140,7 +139,11 @@ export function markPlayed(message: Message, hasPlayed: boolean): Message {
 }
 
 export function hasSameContent(first: Message, second: Message): boolean {
-  return first.parts === second.parts && first.isWordOpen === second.isWordOpen;
+  return (
+    first.parts === second.parts &&
+    first.isWordOpen === second.isWordOpen &&
+    first.isAtPhraseEnd === second.isAtPhraseEnd
+  );
 }
 
 export function applyBackspace(message: Message): Message {
@@ -208,7 +211,7 @@ function applyEdit(message: Message, edit: MessageEdit): Message {
       return {
         ...phrase,
         parts: [...parts, ...phrase.parts],
-        isWordOpen: false,
+        isAtPhraseEnd: true,
       };
     }
     case "space":
