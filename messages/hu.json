@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Néhány táblafájl importálása nem sikerült ({failed} / {total})",
-  "libraryDropToImport": "Ejtsd ide a táblafájlokat az importáláshoz",
+  "libraryDropToImport": "Az importáláshoz ejtse a fájlokat bárhová",
+  "libraryDropFileTypes": "{obz} és {obf} kiterjesztésű táblafájlok",
   "libraryInfo": "Információ",
   "libraryExport": "Exportálás",
   "libraryDelete": "Törlés",

@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Nie udało się zaimportować niektórych plików tablic ({failed} z {total})",
-  "libraryDropToImport": "Upuść pliki tablic, aby je zaimportować",
+  "libraryDropToImport": "Upuść w dowolnym miejscu, aby zaimportować",
+  "libraryDropFileTypes": "Pliki tablic {obz} i {obf}",
   "libraryInfo": "Informacje",
   "libraryExport": "Eksportuj",
   "libraryDelete": "Usuń",

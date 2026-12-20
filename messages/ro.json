@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Unele fișiere de table nu au putut fi importate ({failed} din {total})",
-  "libraryDropToImport": "Plasează aici fișierele de table pentru a le importa",
+  "libraryDropToImport": "Plasează fișierele oriunde pentru a le importa",
+  "libraryDropFileTypes": "Fișiere de table {obz} și {obf}",
   "libraryInfo": "Informații",
   "libraryExport": "Exportă",
   "libraryDelete": "Șterge",

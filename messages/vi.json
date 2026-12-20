@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Không thể nhập một số tệp bảng ({failed} / {total})",
-  "libraryDropToImport": "Thả tệp bảng vào đây để nhập",
+  "libraryDropToImport": "Thả ở bất kỳ đâu để nhập",
+  "libraryDropFileTypes": "Tệp bảng {obz} và {obf}",
   "libraryInfo": "Thông tin",
   "libraryExport": "Xuất",
   "libraryDelete": "Xóa",

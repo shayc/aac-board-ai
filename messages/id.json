@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Tidak dapat mengimpor beberapa berkas papan ({failed} dari {total})",
-  "libraryDropToImport": "Lepaskan berkas papan di sini untuk mengimpor",
+  "libraryDropToImport": "Lepaskan di mana saja untuk mengimpor",
+  "libraryDropFileTypes": "Berkas papan {obz} dan {obf}",
   "libraryInfo": "Info",
   "libraryExport": "Ekspor",
   "libraryDelete": "Hapus",

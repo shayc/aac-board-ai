@@ -26,6 +26,41 @@ function renderAppShellPastOnboarding() {
 }
 
 describe("AppShell", () => {
+  test("shows board file drop instructions above the onboarding dialog", async () => {
+    await setTestViewport(320, 568);
+    const screen = await renderAppShell();
+    const dialog = screen
+      .getByRole("dialog", { name: "Welcome to AAC Board AI" })
+      .element();
+    const instruction = screen.getByText("Drop anywhere to import");
+    const formats = screen.getByText(/\.obz.*and.*\.obf.*board files/);
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([""], "board.obz"));
+    const drag = { bubbles: true, dataTransfer };
+
+    dialog.dispatchEvent(new DragEvent("dragenter", drag));
+
+    await expect.element(instruction).toBeVisible();
+    await expect.element(formats).toBeVisible();
+    await expect.element(instruction).toBeInViewport({ ratio: 1 });
+    await expect.element(formats).toBeInViewport({ ratio: 1 });
+
+    // The overlay lets drags pass through. Include the prompt in hit testing
+    // just long enough to check which element is in front.
+    const prompt = instruction.element();
+    const { left, top, width, height } = prompt.getBoundingClientRect();
+    prompt.style.pointerEvents = "auto";
+    const front = document.elementFromPoint(left + width / 2, top + height / 2);
+    prompt.style.removeProperty("pointer-events");
+    expect(front).toBe(prompt);
+
+    dialog.dispatchEvent(new DragEvent("dragleave", drag));
+
+    await expect.element(instruction).not.toBeVisible();
+    await expect.element(formats).not.toBeVisible();
+    await expect.element(dialog).toBeVisible();
+  });
+
   test("has no accessibility violations with onboarding open", async () => {
     await renderAppShell();
 

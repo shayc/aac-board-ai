@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "นำเข้าไฟล์บอร์ดบางไฟล์ไม่สำเร็จ ({failed} จาก {total})",
-  "libraryDropToImport": "วางไฟล์บอร์ดที่นี่เพื่อนำเข้า",
+  "libraryDropToImport": "วางที่ใดก็ได้เพื่อนำเข้า",
+  "libraryDropFileTypes": "ไฟล์บอร์ด {obz} และ {obf}",
   "libraryInfo": "ข้อมูล",
   "libraryExport": "ส่งออก",
   "libraryDelete": "ลบ",

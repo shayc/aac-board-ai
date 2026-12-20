@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Nogle tavlefiler kunne ikke importeres ({failed} af {total})",
-  "libraryDropToImport": "Slip tavlefiler her for at importere dem",
+  "libraryDropToImport": "Slip hvor som helst for at importere",
+  "libraryDropFileTypes": "Tavlefiler i formaterne {obz} og {obf}",
   "libraryInfo": "Info",
   "libraryExport": "Eksportér",
   "libraryDelete": "Slet",

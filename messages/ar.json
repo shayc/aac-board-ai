@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "تعذّر استيراد بعض ملفات اللوحات ({failed} من {total})",
-  "libraryDropToImport": "أفلت ملفات اللوحات لاستيرادها",
+  "libraryDropToImport": "أفلت الملفات في أي مكان لاستيرادها",
+  "libraryDropFileTypes": "ملفات اللوحات بصيغتَي {obz} و{obf}",
   "libraryInfo": "معلومات",
   "libraryExport": "تصدير",
   "libraryDelete": "حذف",

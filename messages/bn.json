@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "কিছু বোর্ড ফাইল আমদানি করা যায়নি ({total}-এর মধ্যে {failed})",
-  "libraryDropToImport": "আমদানি করতে বোর্ড ফাইল এখানে ছাড়ুন",
+  "libraryDropToImport": "আমদানি করতে যেকোনো জায়গায় ছাড়ুন",
+  "libraryDropFileTypes": "{obz} ও {obf} বোর্ড ফাইল",
   "libraryInfo": "তথ্য",
   "libraryExport": "রপ্তানি করুন",
   "libraryDelete": "মুছুন",

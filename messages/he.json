@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "ייבוא חלק מקובצי הלוחות נכשל ({failed} מתוך {total})",
-  "libraryDropToImport": "גררו לכאן קובצי לוחות כדי לייבא אותם",
+  "libraryDropToImport": "שחררו בכל מקום כדי לייבא",
+  "libraryDropFileTypes": "קובצי לוחות בסיומות {obz} ו־{obf}",
   "libraryInfo": "מידע",
   "libraryExport": "ייצוא",
   "libraryDelete": "מחיקה",

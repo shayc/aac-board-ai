@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Δεν ήταν δυνατή η εισαγωγή ορισμένων αρχείων πινάκων ({failed} από {total})",
-  "libraryDropToImport": "Αφήστε εδώ αρχεία πινάκων για εισαγωγή",
+  "libraryDropToImport": "Αφήστε τα αρχεία οπουδήποτε για εισαγωγή",
+  "libraryDropFileTypes": "Αρχεία πινάκων {obz} και {obf}",
   "libraryInfo": "Πληροφορίες",
   "libraryExport": "Εξαγωγή",
   "libraryDelete": "Διαγραφή",

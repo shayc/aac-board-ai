@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "ಕೆಲವು ಬೋರ್ಡ್ ಫೈಲ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಲಾಗಲಿಲ್ಲ ({total} ರಲ್ಲಿ {failed})",
-  "libraryDropToImport": "ಆಮದು ಮಾಡಲು ಬೋರ್ಡ್ ಫೈಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಬಿಡಿ",
+  "libraryDropToImport": "ಆಮದು ಮಾಡಲು ಎಲ್ಲಿ ಬೇಕಾದರೂ ಬಿಡಿ",
+  "libraryDropFileTypes": "{obz} ಮತ್ತು {obf} ಬೋರ್ಡ್ ಫೈಲ್‌ಗಳು",
   "libraryInfo": "ಮಾಹಿತಿ",
   "libraryExport": "ರಫ್ತು ಮಾಡಿ",
   "libraryDelete": "ಅಳಿಸಿ",

@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Някои файлове с табла не могат да бъдат импортирани ({failed} от {total})",
-  "libraryDropToImport": "Пуснете файловете с табла тук, за да ги импортирате",
+  "libraryDropToImport": "Пуснете файловете където и да е, за да ги импортирате",
+  "libraryDropFileTypes": "Файлове с табла във формат {obz} и {obf}",
   "libraryInfo": "Информация",
   "libraryExport": "Експортиране",
   "libraryDelete": "Изтриване",

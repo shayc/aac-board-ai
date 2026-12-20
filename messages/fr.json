@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Impossible d’importer certains fichiers de tableaux ({failed} sur {total})",
-  "libraryDropToImport": "Déposez des fichiers de tableaux pour les importer",
+  "libraryDropToImport": "Déposez les fichiers où vous voulez pour les importer",
+  "libraryDropFileTypes": "Fichiers de tableaux {obz} et {obf}",
   "libraryInfo": "Infos",
   "libraryExport": "Exporter",
   "libraryDelete": "Supprimer",

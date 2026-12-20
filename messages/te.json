@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "కొన్ని బోర్డు ఫైళ్లను దిగుమతి చేయలేకపోయాం ({total}లో {failed})",
-  "libraryDropToImport": "దిగుమతి చేయడానికి బోర్డు ఫైళ్లను ఇక్కడ వదలండి",
+  "libraryDropToImport": "దిగుమతి చేయడానికి ఎక్కడైనా వదలండి",
+  "libraryDropFileTypes": "{obz} మరియు {obf} బోర్డు ఫైళ్లు",
   "libraryInfo": "సమాచారం",
   "libraryExport": "ఎగుమతి చేయి",
   "libraryDelete": "తొలగించు",

@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "一部のボードファイルをインポートできませんでした（{failed} / {total}）",
-  "libraryDropToImport": "ボードファイルをドロップしてインポート",
+  "libraryDropToImport": "どこにドロップしてもインポートできます",
+  "libraryDropFileTypes": "{obz} と {obf} のボードファイル",
   "libraryInfo": "情報",
   "libraryExport": "エクスポート",
   "libraryDelete": "削除",

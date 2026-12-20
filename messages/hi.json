@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "कुछ बोर्ड फ़ाइलें आयात नहीं की जा सकीं ({total} में से {failed})",
-  "libraryDropToImport": "आयात करने के लिए बोर्ड फ़ाइलें यहाँ छोड़ें",
+  "libraryDropToImport": "आयात करने के लिए कहीं भी छोड़ें",
+  "libraryDropFileTypes": "{obz} और {obf} बोर्ड फ़ाइलें",
   "libraryInfo": "जानकारी",
   "libraryExport": "निर्यात करें",
   "libraryDelete": "हटाएँ",
