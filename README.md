@@ -28,7 +28,6 @@ Suggestions are optional and replace the original message only when accepted.
 
 ## Core features
 
-- Three quick phrases you can edit in Settings for each communication language
 - Optional on-device AI suggestions and board translation
 - First Words and Quick Core board sets
 - Touch, keyboard navigation, and switch scanning with one or two switches
