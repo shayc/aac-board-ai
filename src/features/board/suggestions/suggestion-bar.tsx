@@ -5,7 +5,7 @@ import { keyframes, type Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import type { FocusEvent } from "react";
+import type { FocusEvent, MouseEventHandler } from "react";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 import { useQuickPhrases } from "./quick-phrases-store";
 import type { SuggestionStatus } from "./suggestion-status";
@@ -28,7 +28,7 @@ export interface SuggestionBarProps {
   status: SuggestionStatus;
   phrases: readonly string[];
   language: string;
-  onEnable: () => void;
+  onEnable: MouseEventHandler<HTMLButtonElement>;
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
