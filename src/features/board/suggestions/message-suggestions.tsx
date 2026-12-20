@@ -1,7 +1,8 @@
 import Stack from "@mui/material/Stack";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { scanLastGroupProps } from "../scanning/scan-targets";
+import { areSuggestionsSupported } from "./sources/suggestion-support";
 import { QuickPhraseBar, SuggestionBar } from "./suggestion-bar";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
@@ -30,7 +31,7 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
     </PhraseRow>
   ) : null;
 
-  if (!shouldSuggestSentences) {
+  if (!shouldSuggestSentences || !areSuggestionsSupported()) {
     return quickPhrases;
   }
 
@@ -49,14 +50,16 @@ function SentenceSuggestions({
   onPhraseSelect,
 }: SentenceSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
+  const [isRowReserved, setIsRowReserved] = useState(suggestions.isAvailable);
+  const hasText = messageText.trim() !== "";
 
-  if (!suggestions.isAvailable) {
-    return fallback;
+  // A late availability check must not move the tiles mid-message.
+  if (!hasText && isRowReserved !== suggestions.isAvailable) {
+    setIsRowReserved(suggestions.isAvailable);
   }
 
-  if (!messageText.trim()) {
-    // Reserve the row so the first tile press doesn't move the grid.
-    return fallback ?? <PhraseRow />;
+  if (!hasText || !suggestions.isAvailable) {
+    return fallback ?? (isRowReserved ? <PhraseRow /> : null);
   }
 
   return (

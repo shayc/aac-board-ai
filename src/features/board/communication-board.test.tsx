@@ -314,6 +314,23 @@ describe("CommunicationBoard", () => {
       expect(tile.element().getBoundingClientRect().top).toBe(before.top);
     });
 
+    test("keeps tiles in place until the message clears when sentence support resolves late", async () => {
+      const availability = Promise.withResolvers<Availability>();
+      stubRewriter().availability.mockReturnValue(availability.promise);
+      setQuickPhrasesVisible(false);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "hello" });
+      const top = tile.element().getBoundingClientRect().top;
+
+      await tile.click();
+      availability.resolve("unavailable");
+      await screen.getByRole("button", { name: "world" }).click();
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      expect(tile.element().getBoundingClientRect().top).toBeLessThan(top);
+    });
+
     test.each(["disabled", "unsupported"])(
       "reclaims the row with hidden quick phrases and %s sentences",
       async (status) => {
