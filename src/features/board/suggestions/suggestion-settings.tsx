@@ -87,7 +87,7 @@ function SentenceSettings({ children }: SentenceSettingsProps) {
   return (
     <Stack spacing={1.5}>
       <SettingsSwitch
-        label={t(m.suggestSentences)}
+        label={t(m.showAISuggestions)}
         checked={shouldSuggestSentences}
         onChange={setSuggestSentences}
       />

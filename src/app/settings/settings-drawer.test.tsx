@@ -74,36 +74,32 @@ describe("SettingsDrawer", () => {
       .toBeInTheDocument();
   });
 
-  test("remembers each suggestions switch without losing custom text", async () => {
+  test("remembers the AI setting without losing instructions or hiding quick phrases", async () => {
     stubRewriter();
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
     const group = screen.getByRole("group", { name: "Suggestions" });
-    const phrases = group.getByRole("switch", { name: "Show quick phrases" });
-    const sentences = group.getByRole("switch", { name: "Suggest sentences" });
-    const phrase = group.getByRole("textbox", { name: "Phrase 1" });
+    const suggestions = group.getByRole("switch", {
+      name: "Show AI suggestions",
+    });
+    const phrases = screen.getByRole("group", { name: "Quick phrases" });
+    const phrase = phrases.getByRole("textbox", { name: "Phrase 1" });
     const instructions = group.getByRole("textbox", {
       name: "Custom instructions",
     });
 
-    await expect.element(phrases).toBeChecked();
-    await expect.element(sentences).toBeChecked();
+    await expect.element(phrases.getByRole("switch")).not.toBeInTheDocument();
+    await expect.element(suggestions).toBeChecked();
     await phrase.fill("Hi there");
     await instructions.fill("Use short words");
-    await phrases.click();
-    await expect.element(phrase).not.toBeInTheDocument();
-    await expect.element(instructions).toHaveValue("Use short words");
-    await sentences.click();
+    await suggestions.click();
     reloadPersistedStores();
-    await expect.element(phrases).not.toBeChecked();
-    await expect.element(sentences).not.toBeChecked();
+    await expect.element(suggestions).not.toBeChecked();
     await expect.element(instructions).not.toBeInTheDocument();
-
-    await phrases.click();
     await expect.element(phrase).toHaveValue("Hi there");
-    await expect.element(instructions).not.toBeInTheDocument();
-    await sentences.click();
+
+    await suggestions.click();
     await expect.element(instructions).toHaveValue("Use short words");
   });
 

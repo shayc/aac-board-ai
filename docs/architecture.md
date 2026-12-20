@@ -312,11 +312,9 @@ One line per flow, each linked to where it starts in the code.
   `activateTile` opens a linked board, adds the tile to the message and plays
   it unless a message setting keeps tiles silent, or runs the tile's actions.
 - **[Quick phrases](../src/features/board/suggestions/quick-phrases-store.ts)**
-  replace the message as one undoable edit. When enabled, they appear while
-  the message is empty or sentence suggestions are off or unavailable.
-  With only sentence suggestions active, the empty row keeps tiles in place
-  as the message changes. Switch scanning skips the row when it has no
-  buttons and reaches it last otherwise.
+  replace the message as one undoable edit. They appear when the message
+  is empty or AI suggestions are off or unavailable. Switch scanning reaches
+  the shared row for quick phrases and AI suggestions last.
 - **[Suggest a message](../src/features/board/suggestions/use-message-suggestions.ts):**
   the Proofreader and Rewriter offer phrasings of the message, and selecting
   one replaces it.
