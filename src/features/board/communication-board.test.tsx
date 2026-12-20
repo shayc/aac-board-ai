@@ -378,9 +378,9 @@ describe("CommunicationBoard", () => {
     test.each(["Enter", "Space"])(
       "focuses the message after enabling suggestions with %s",
       async (key) => {
-        const { enable, suggestion, message } =
-          await renderDownloadableSuggestions();
-        enable.element().focus();
+        const { enableButton, suggestion, message } =
+          await renderBoardWithDownloadableModel();
+        enableButton.element().focus();
         await userEvent.keyboard(`{${key}}`);
         await expect.element(suggestion).toBeVisible();
         await expect.element(message).toHaveFocus();
@@ -388,9 +388,9 @@ describe("CommunicationBoard", () => {
     );
 
     test("enabling suggestions by click leaves the message unfocused", async () => {
-      const { enable, suggestion, message } =
-        await renderDownloadableSuggestions();
-      await enable.click();
+      const { enableButton, suggestion, message } =
+        await renderBoardWithDownloadableModel();
+      await enableButton.click();
       await expect.element(suggestion).toBeVisible();
       await expect.element(message).not.toHaveFocus();
     });
@@ -1323,14 +1323,16 @@ function iconSize(button: Locator): number {
   return icon.getBoundingClientRect().width;
 }
 
-async function renderDownloadableSuggestions() {
+async function renderBoardWithDownloadableModel() {
   stubRewriter(() => "Good day").availability.mockResolvedValue("downloadable");
   const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
   await screen.getByRole("button", { name: "hello" }).click();
-  const enable = screen.getByRole("button", { name: "Enable suggestions" });
-  await expect.element(enable).toBeVisible();
+  const enableButton = screen.getByRole("button", {
+    name: "Enable suggestions",
+  });
+  await expect.element(enableButton).toBeVisible();
   return {
-    enable,
+    enableButton,
     suggestion: screen.getByRole("button", { name: "Good day" }),
     message: screen.getByRole("list", { name: "Message" }),
   };

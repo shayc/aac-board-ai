@@ -205,7 +205,7 @@ export function CommunicationBoard({
                   fallback={quickPhrases}
                   messageText={message.labelText}
                   language={communicationLanguage}
-                  onFocusMessage={focusMessage}
+                  onRequestMessageFocus={focusMessage}
                   onPhraseSelect={message.replaceWithText}
                 />
               </ErrorBoundary>

@@ -6,7 +6,7 @@ interface MessageSuggestionsProps {
   fallback: ReactNode;
   messageText: string;
   language: string;
-  onFocusMessage: () => void;
+  onRequestMessageFocus: () => void;
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
@@ -14,7 +14,7 @@ export function MessageSuggestions({
   fallback,
   messageText,
   language,
-  onFocusMessage,
+  onRequestMessageFocus,
   onPhraseSelect,
 }: MessageSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
@@ -30,7 +30,7 @@ export function MessageSuggestions({
       language={language}
       onEnable={(event) => {
         if (event.currentTarget.matches(":focus-visible")) {
-          onFocusMessage();
+          onRequestMessageFocus();
         }
         suggestions.enable();
       }}
