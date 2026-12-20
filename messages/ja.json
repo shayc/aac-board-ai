@@ -131,7 +131,7 @@
   "quickPhraseHello": "こんにちは",
   "quickPhraseWait": "ちょっと待ってください",
   "quickPhraseThanks": "ありがとう",
-  "quickPhrasesRestore": "初期設定に戻す",
+  "quickPhrasesRestore": "定型文を初期状態に戻す",
   "suggestSentences": "文を提案",
   "suggestionsCustomInstructions": "カスタム指示",
   "suggestionsCustomInstructionsPlaceholder": "短い文と日常的な言葉を使う",
