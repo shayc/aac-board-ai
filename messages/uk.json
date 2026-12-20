@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Не вдалося імпортувати деякі файли дощок ({failed} з {total})",
-  "libraryDropToImport": "Перетягніть файли дощок для імпорту",
+  "libraryDropToImport": "Відпустіть у будь-якому місці для імпорту",
+  "libraryDropFileTypes": "Файли дощок {obz} та {obf}",
   "libraryInfo": "Інформація",
   "libraryExport": "Експортувати",
   "libraryDelete": "Видалити",

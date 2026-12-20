@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Nekaterih datotek tabel ni bilo mogoče uvoziti ({failed} od {total})",
-  "libraryDropToImport": "Spustite datoteke tabel za uvoz",
+  "libraryDropToImport": "Za uvoz spustite datoteke kjer koli",
+  "libraryDropFileTypes": "Datoteke tabel {obz} in {obf}",
   "libraryInfo": "Informacije",
   "libraryExport": "Izvozi",
   "libraryDelete": "Izbriši",

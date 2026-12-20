@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Não foi possível importar alguns arquivos de pranchas ({failed} de {total})",
-  "libraryDropToImport": "Solte arquivos de pranchas para importar",
+  "libraryDropToImport": "Solte em qualquer lugar para importar",
+  "libraryDropFileTypes": "Arquivos de pranchas {obz} e {obf}",
   "libraryInfo": "Informações",
   "libraryExport": "Exportar",
   "libraryDelete": "Excluir",

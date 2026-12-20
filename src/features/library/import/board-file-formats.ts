@@ -1,6 +1,9 @@
+export const OBZ_EXTENSION = ".obz";
+export const OBF_EXTENSION = ".obf";
+
 export const BOARD_FILE_EXTENSIONS_BY_MIME_TYPE: Record<string, string[]> = {
-  "application/zip": [".obz"],
-  "application/json": [".obf"],
+  "application/zip": [OBZ_EXTENSION],
+  "application/json": [OBF_EXTENSION],
 };
 
 const BOARD_FILE_EXTENSIONS = Object.values(

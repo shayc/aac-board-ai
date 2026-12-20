@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Joidenkin taulutiedostojen tuonti epäonnistui ({failed} / {total})",
-  "libraryDropToImport": "Tuo taulutiedostot pudottamalla ne tähän",
+  "libraryDropToImport": "Tuo pudottamalla mihin tahansa",
+  "libraryDropFileTypes": "Taulutiedostot ({obz} ja {obf})",
   "libraryInfo": "Tiedot",
   "libraryExport": "Vie",
   "libraryDelete": "Poista",

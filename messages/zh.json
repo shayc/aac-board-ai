@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "无法导入部分沟通板文件（{failed} / {total}）",
-  "libraryDropToImport": "拖放沟通板文件以导入",
+  "libraryDropToImport": "拖放到任意位置即可导入",
+  "libraryDropFileTypes": "{obz} 和 {obf} 格式的沟通板文件",
   "libraryInfo": "信息",
   "libraryExport": "导出",
   "libraryDelete": "删除",

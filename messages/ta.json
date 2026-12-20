@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "சில பலகைக் கோப்புகளை இறக்குமதி செய்ய முடியவில்லை ({total} இல் {failed})",
-  "libraryDropToImport": "இறக்குமதி செய்ய பலகைக் கோப்புகளை இங்கே விடுங்கள்",
+  "libraryDropToImport": "இறக்குமதி செய்ய எங்கு வேண்டுமானாலும் விடுங்கள்",
+  "libraryDropFileTypes": "{obz} மற்றும் {obf} பலகைக் கோப்புகள்",
   "libraryInfo": "தகவல்",
   "libraryExport": "ஏற்றுமதி செய்",
   "libraryDelete": "நீக்கு",

@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Couldn't import some board files ({failed} of {total})",
-  "libraryDropToImport": "Drop board files to import",
+  "libraryDropToImport": "Drop anywhere to import",
+  "libraryDropFileTypes": "{obz} and {obf} board files",
   "libraryInfo": "Info",
   "libraryExport": "Export",
   "libraryDelete": "Delete",

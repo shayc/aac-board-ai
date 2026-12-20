@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Einige Tafeldateien konnten nicht importiert werden ({failed} von {total})",
-  "libraryDropToImport": "Tafeldateien zum Importieren ablegen",
+  "libraryDropToImport": "Zum Importieren irgendwo ablegen",
+  "libraryDropFileTypes": "Tafeldateien mit den Endungen {obz} und {obf}",
   "libraryInfo": "Info",
   "libraryExport": "Exportieren",
   "libraryDelete": "Löschen",

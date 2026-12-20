@@ -26,6 +26,32 @@ function renderAppShellPastOnboarding() {
 }
 
 describe("AppShell", () => {
+  test("shows where to drop board files during a file drag over onboarding", async () => {
+    await setTestViewport(320, 568);
+    const screen = await renderAppShell();
+    const dialog = screen
+      .getByRole("dialog", { name: "Welcome to AAC Board AI" })
+      .element();
+    const instruction = screen.getByText("Drop anywhere to import");
+    const formats = screen.getByText(/\.obz.*and.*\.obf.*board files/);
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([""], "board.obz"));
+    const drag = { bubbles: true, dataTransfer };
+
+    dialog.dispatchEvent(new DragEvent("dragenter", drag));
+
+    await expect.element(instruction).toBeVisible();
+    await expect.element(formats).toBeVisible();
+    await expect.element(instruction).toBeInViewport({ ratio: 1 });
+    await expect.element(formats).toBeInViewport({ ratio: 1 });
+
+    dialog.dispatchEvent(new DragEvent("dragleave", drag));
+
+    await expect.element(instruction).not.toBeVisible();
+    await expect.element(formats).not.toBeVisible();
+    await expect.element(dialog).toBeVisible();
+  });
+
   test("has no accessibility violations with onboarding open", async () => {
     await renderAppShell();
 

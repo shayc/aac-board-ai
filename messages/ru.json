@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Не удалось импортировать некоторые файлы досок ({failed} из {total})",
-  "libraryDropToImport": "Перетащите файлы досок для импорта",
+  "libraryDropToImport": "Отпустите в любом месте для импорта",
+  "libraryDropFileTypes": "Файлы досок {obz} и {obf}",
   "libraryInfo": "Информация",
   "libraryExport": "Экспортировать",
   "libraryDelete": "Удалить",

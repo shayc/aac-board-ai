@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Det gick inte att importera vissa tavelfiler ({failed} av {total})",
-  "libraryDropToImport": "Släpp tavelfiler här för att importera dem",
+  "libraryDropToImport": "Släpp var som helst för att importera",
+  "libraryDropFileTypes": "Tavelfiler i formaten {obz} och {obf}",
   "libraryInfo": "Info",
   "libraryExport": "Exportera",
   "libraryDelete": "Ta bort",

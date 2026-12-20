@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Některé soubory tabulek se nepodařilo importovat ({failed} z {total})",
-  "libraryDropToImport": "Přetáhněte sem soubory tabulek pro import",
+  "libraryDropToImport": "Pro import pusťte soubory kdekoli",
+  "libraryDropFileTypes": "Soubory tabulek {obz} a {obf}",
   "libraryInfo": "Informace",
   "libraryExport": "Exportovat",
   "libraryDelete": "Smazat",

@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Kan sommige bordbestanden niet importeren ({failed} van {total})",
-  "libraryDropToImport": "Sleep bordbestanden hierheen om ze te importeren",
+  "libraryDropToImport": "Laat de bestanden ergens los om ze te importeren",
+  "libraryDropFileTypes": "Bordbestanden met de extensies {obz} en {obf}",
   "libraryInfo": "Info",
   "libraryExport": "Exporteren",
   "libraryDelete": "Verwijderen",

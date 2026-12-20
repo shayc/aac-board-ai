@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Neke datoteke ploča nije moguće uvesti ({failed} od {total})",
-  "libraryDropToImport": "Ispustite datoteke ploča za uvoz",
+  "libraryDropToImport": "Ispustite bilo gdje za uvoz",
+  "libraryDropFileTypes": "Datoteke ploča {obz} i {obf}",
   "libraryInfo": "Informacije",
   "libraryExport": "Izvezi",
   "libraryDelete": "Izbriši",

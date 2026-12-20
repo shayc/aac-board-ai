@@ -53,7 +53,8 @@
     }
   ],
   "libraryImportPartiallyFailedBoardFiles": "Bazı pano dosyaları içe aktarılamadı ({failed} / {total})",
-  "libraryDropToImport": "İçe aktarmak için pano dosyalarını bırakın",
+  "libraryDropToImport": "İçe aktarmak için herhangi bir yere bırakın",
+  "libraryDropFileTypes": "{obz} ve {obf} uzantılı pano dosyaları",
   "libraryInfo": "Bilgi",
   "libraryExport": "Dışa aktar",
   "libraryDelete": "Sil",
