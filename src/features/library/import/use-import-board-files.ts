@@ -45,10 +45,10 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
       return [];
     }
 
-    const queueKey = Symbol("board import");
+    const operationId = Symbol("board import");
     const progressTimer = setTimeout(() => {
       showSnackbar({
-        queueKey,
+        operationId,
         message: (t) =>
           t(m.libraryImportingBoardFiles, { count: boardFiles.length }),
       });
@@ -67,7 +67,7 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
       reportError(error);
     }
 
-    showSnackbar({ ...snackbar, queueKey });
+    showSnackbar({ ...snackbar, operationId });
 
     return importedBoardSets;
   }

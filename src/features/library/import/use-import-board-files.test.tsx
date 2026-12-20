@@ -80,7 +80,7 @@ describe("useImportBoardFiles", () => {
     await resetBoardsDB();
   });
 
-  test("keeps the success message after a fast import", async () => {
+  test("keeps the success message past the progress delay", async () => {
     const reportedErrors = collectReportedErrors();
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const { result } = await renderTimedImport();
@@ -94,9 +94,9 @@ describe("useImportBoardFiles", () => {
     expect(reportedErrors).toEqual([]);
   });
 
-  test("shows progress only after an import has been pending for 500 ms", async () => {
+  test("shows progress at 500 ms and replaces it on completion", async () => {
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
-    const { result, rerender } = await renderTimedImport();
+    const { result } = await renderTimedImport();
     const status = page.getByRole("status");
 
     // Advance time before yielding to the browser's file read.
@@ -107,12 +107,10 @@ describe("useImportBoardFiles", () => {
     expect(status.element()).toHaveTextContent("Importing board file…");
 
     await pending;
-    await rerender();
-    await vi.advanceTimersByTimeAsync(500);
     await expect.element(status).toHaveTextContent("Board set imported");
   });
 
-  test("shows the result and later errors when progress and completion are batched", async () => {
+  test("shows the result and later errors when React batches import updates", async () => {
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const { result, act } = await renderTimedImport();
 
@@ -133,16 +131,15 @@ describe("useImportBoardFiles", () => {
       .toHaveTextContent("Only board files can be imported");
   });
 
-  test("skips queued progress if the import finishes while an earlier error is closing", async () => {
+  test("replaces queued progress while an earlier error is closing", async () => {
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
-    const { result, rerender } = await renderTimedImport();
+    const { result, act } = await renderTimedImport();
     await result.current.importAndOpen([new File([], "notes.txt")]);
     await expect.element(page.getByRole("alert")).toBeVisible();
 
     const pending = result.current.importAndOpen([file]);
     flushSync(() => vi.advanceTimersByTime(500));
-    await pending;
-    await rerender();
+    await act(() => pending);
 
     await vi.advanceTimersByTimeAsync(500);
     await expect

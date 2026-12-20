@@ -39,6 +39,14 @@ function renderSnackbars(snackbars: Record<string, SnackbarOptions>) {
   return renderWithProviders(<ShowButtons snackbars={snackbars} />);
 }
 
+async function renderSnackbarActions() {
+  const { result, act } = await renderHook(useSnackbar, {
+    wrapper: AppProviders,
+  });
+
+  return { showSnackbar: result.current.showSnackbar, act };
+}
+
 describe("SnackbarProvider", () => {
   test("axe checks pass for visible snackbar", async () => {
     const screen = await renderSnackbars({
@@ -72,18 +80,13 @@ describe("SnackbarProvider", () => {
       .toHaveTextContent("second");
   });
 
-  test("shows unrelated messages batched together in order and accepts later alerts", async () => {
-    const { result, act } = await renderHook(useSnackbar, {
-      wrapper: AppProviders,
-    });
+  test("shows batched messages in order and accepts later alerts", async () => {
+    const { showSnackbar, act } = await renderSnackbarActions();
     const alert = page.getByRole("alert");
 
     await act(() => {
-      result.current.showSnackbar({
-        message: "Import failed",
-        severity: "error",
-      });
-      result.current.showSnackbar({ message: "Saved" });
+      showSnackbar({ message: "Import failed", severity: "error" });
+      showSnackbar({ message: "Saved" });
     });
 
     expect(alert.element()).toHaveTextContent("Import failed");
@@ -91,28 +94,23 @@ describe("SnackbarProvider", () => {
     await expect.element(page.getByRole("status")).toHaveTextContent("Saved");
 
     await act(() => {
-      result.current.showSnackbar({
-        message: "Export failed",
-        severity: "error",
-      });
+      showSnackbar({ message: "Export failed", severity: "error" });
     });
     await expect.element(alert).toHaveTextContent("Export failed");
   });
 
-  test("dismissing progress cannot close its replacement in the same batch", async () => {
-    const { result, act } = await renderHook(useSnackbar, {
-      wrapper: AppProviders,
-    });
-    const queueKey = Symbol("save");
+  test("keeps the result when Escape and completion are batched", async () => {
+    const { showSnackbar, act } = await renderSnackbarActions();
+    const operationId = Symbol("save");
     const status = page.getByRole("status");
 
     await act(() => {
-      result.current.showSnackbar({ message: "Saving", queueKey });
+      showSnackbar({ message: "Saving", operationId });
     });
     expect(status.element()).toHaveTextContent("Saving");
 
     await act(() => {
-      result.current.showSnackbar({ message: "Saved", queueKey });
+      showSnackbar({ message: "Saved", operationId });
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     });
     expect(status.element()).toHaveTextContent("Saved");

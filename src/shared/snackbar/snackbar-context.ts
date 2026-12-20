@@ -9,7 +9,7 @@ export interface SnackbarOptions {
   severity?: SnackbarSeverity;
   durationMs?: number;
   /** Replaces an open or queued message for the same operation. */
-  queueKey?: symbol;
+  operationId?: symbol;
 }
 
 export interface SnackbarContextValue {

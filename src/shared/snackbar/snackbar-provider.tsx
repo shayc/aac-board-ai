@@ -127,17 +127,17 @@ function snackbarReducer(
 ): SnackbarState {
   switch (action.type) {
     case "show": {
-      const { queueKey } = action.snackbar;
+      const { operationId } = action.snackbar;
       const replacesCurrent =
-        queueKey !== undefined &&
-        queueKey === state.current?.queueKey &&
+        operationId !== undefined &&
+        operationId === state.current?.operationId &&
         state.phase !== "closed";
       if (!state.current || replacesCurrent) {
         return { ...state, current: action.snackbar, phase: "pending" };
       }
 
-      const queue = queueKey
-        ? state.queue.filter((item) => item.queueKey !== queueKey)
+      const queue = operationId
+        ? state.queue.filter((item) => item.operationId !== operationId)
         : state.queue;
 
       return closeCurrent({ ...state, queue: [...queue, action.snackbar] });
