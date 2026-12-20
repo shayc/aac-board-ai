@@ -1,10 +1,13 @@
 import Dialog from "@mui/material/Dialog";
 import { m } from "@paraglide/messages.js";
 import { setCommunicationLanguage } from "@shared/language/language-store";
+import { AppProviders } from "@shared/providers/app-providers";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { renderHook } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import type { SnackbarOptions } from "./snackbar-context";
 import { useSnackbar } from "./use-snackbar";
 
@@ -67,6 +70,52 @@ describe("SnackbarProvider", () => {
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("second");
+  });
+
+  test("shows unrelated messages batched together in order and accepts later alerts", async () => {
+    const { result, act } = await renderHook(useSnackbar, {
+      wrapper: AppProviders,
+    });
+    const alert = page.getByRole("alert");
+
+    await act(() => {
+      result.current.showSnackbar({
+        message: "Import failed",
+        severity: "error",
+      });
+      result.current.showSnackbar({ message: "Saved" });
+    });
+
+    expect(alert.element()).toHaveTextContent("Import failed");
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Saved");
+
+    await act(() => {
+      result.current.showSnackbar({
+        message: "Export failed",
+        severity: "error",
+      });
+    });
+    await expect.element(alert).toHaveTextContent("Export failed");
+  });
+
+  test("dismissing progress cannot close its replacement in the same batch", async () => {
+    const { result, act } = await renderHook(useSnackbar, {
+      wrapper: AppProviders,
+    });
+    const queueKey = Symbol("save");
+    const status = page.getByRole("status");
+
+    await act(() => {
+      result.current.showSnackbar({ message: "Saving", queueKey });
+    });
+    expect(status.element()).toHaveTextContent("Saving");
+
+    await act(() => {
+      result.current.showSnackbar({ message: "Saved", queueKey });
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(status.element()).toHaveTextContent("Saved");
   });
 
   test("ignores clickaway so the message stays visible", async () => {
