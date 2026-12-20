@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "{name}-এর জন্য আরও বিকল্প",
   "libraryDownload": "ডাউনলোড করুন",
   "libraryDownloadBoardSet": "{name} ডাউনলোড করুন",
-  "libraryDownloadedBoardSet": "বোর্ড সেট \"{name}\" ডাউনলোড হয়েছে",
   "libraryDownloadFailed": "বোর্ড সেট \"{name}\" ডাউনলোড করা যায়নি",
   "libraryDownloadProgress": "{total}-এর মধ্যে {loaded}",
   "libraryDownloadingStatus": "ডাউনলোড হচ্ছে…",

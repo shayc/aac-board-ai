@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Plus d’options pour {name}",
   "libraryDownload": "Télécharger",
   "libraryDownloadBoardSet": "Télécharger {name}",
-  "libraryDownloadedBoardSet": "Ensemble de tableaux « {name} » téléchargé",
   "libraryDownloadFailed": "Impossible de télécharger l’ensemble de tableaux « {name} »",
   "libraryDownloadProgress": "{loaded} sur {total}",
   "libraryDownloadingStatus": "Téléchargement…",

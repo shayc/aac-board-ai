@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "{name} için diğer seçenekler",
   "libraryDownload": "İndir",
   "libraryDownloadBoardSet": "İndir: {name}",
-  "libraryDownloadedBoardSet": "\"{name}\" pano seti indirildi",
   "libraryDownloadFailed": "\"{name}\" pano seti indirilemedi",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "İndiriliyor…",

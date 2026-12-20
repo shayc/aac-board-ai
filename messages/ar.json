@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "خيارات إضافية لـ {name}",
   "libraryDownload": "تنزيل",
   "libraryDownloadBoardSet": "تنزيل {name}",
-  "libraryDownloadedBoardSet": "تم تنزيل مجموعة اللوحات \"{name}\"",
   "libraryDownloadFailed": "تعذّر تنزيل مجموعة اللوحات \"{name}\"",
   "libraryDownloadProgress": "{loaded} من {total}",
   "libraryDownloadingStatus": "جارٍ التنزيل…",

@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "{name} のその他のオプション",
   "libraryDownload": "ダウンロード",
   "libraryDownloadBoardSet": "{name} をダウンロード",
-  "libraryDownloadedBoardSet": "ボードセット「{name}」をダウンロードしました",
   "libraryDownloadFailed": "ボードセット「{name}」をダウンロードできませんでした",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "ダウンロードしています…",

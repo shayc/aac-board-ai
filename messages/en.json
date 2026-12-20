@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "More options for {name}",
   "libraryDownload": "Download",
   "libraryDownloadBoardSet": "Download {name}",
-  "libraryDownloadedBoardSet": "Board set \"{name}\" downloaded",
   "libraryDownloadFailed": "Couldn't download board set \"{name}\"",
   "libraryDownloadProgress": "{loaded} of {total}",
   "libraryDownloadingStatus": "Downloading…",

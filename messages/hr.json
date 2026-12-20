@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Više opcija za {name}",
   "libraryDownload": "Preuzmi",
   "libraryDownloadBoardSet": "Preuzmi {name}",
-  "libraryDownloadedBoardSet": "Skup ploča „{name}” je preuzet",
   "libraryDownloadFailed": "Skup ploča „{name}” nije moguće preuzeti",
   "libraryDownloadProgress": "{loaded} od {total}",
   "libraryDownloadingStatus": "Preuzimanje…",

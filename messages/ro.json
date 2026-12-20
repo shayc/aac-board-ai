@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Mai multe opțiuni pentru {name}",
   "libraryDownload": "Descarcă",
   "libraryDownloadBoardSet": "Descarcă {name}",
-  "libraryDownloadedBoardSet": "Setul de table „{name}” a fost descărcat",
   "libraryDownloadFailed": "Setul de table „{name}” nu a putut fi descărcat",
   "libraryDownloadProgress": "{loaded} din {total}",
   "libraryDownloadingStatus": "Se descarcă…",

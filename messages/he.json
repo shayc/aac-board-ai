@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "אפשרויות נוספות עבור {name}",
   "libraryDownload": "הורדה",
   "libraryDownloadBoardSet": "הורדת {name}",
-  "libraryDownloadedBoardSet": "ערכת הלוחות \"{name}\" הורדה בהצלחה",
   "libraryDownloadFailed": "הורדת ערכת הלוחות \"{name}\" נכשלה",
   "libraryDownloadProgress": "{loaded} מתוך {total}",
   "libraryDownloadingStatus": "מתבצעת הורדה…",

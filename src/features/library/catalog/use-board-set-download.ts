@@ -25,15 +25,7 @@ export function useBoardSetDownload({
 
   async function download() {
     try {
-      const importedBoardSet = await downloadBoardSet(url);
-      if (!importedBoardSet) {
-        return;
-      }
-
-      showSnackbar({
-        message: (t) => t(m.libraryDownloadedBoardSet, { name }),
-        severity: "success",
-      });
+      await downloadBoardSet(url);
     } catch (error) {
       reportError(error);
       showSnackbar({

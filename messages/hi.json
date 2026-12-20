@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "{name} के लिए अधिक विकल्प",
   "libraryDownload": "डाउनलोड करें",
   "libraryDownloadBoardSet": "{name} डाउनलोड करें",
-  "libraryDownloadedBoardSet": "बोर्ड सेट \"{name}\" डाउनलोड हो गया",
   "libraryDownloadFailed": "बोर्ड सेट \"{name}\" डाउनलोड नहीं किया जा सका",
   "libraryDownloadProgress": "{total} में से {loaded}",
   "libraryDownloadingStatus": "डाउनलोड हो रहा है…",

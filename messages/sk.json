@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Ďalšie možnosti pre {name}",
   "libraryDownload": "Stiahnuť",
   "libraryDownloadBoardSet": "Stiahnuť {name}",
-  "libraryDownloadedBoardSet": "Súprava tabuliek „{name}“ bola stiahnutá",
   "libraryDownloadFailed": "Súpravu tabuliek „{name}“ sa nepodarilo stiahnuť",
   "libraryDownloadProgress": "{loaded} z {total}",
   "libraryDownloadingStatus": "Sťahuje sa…",

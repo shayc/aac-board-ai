@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Інші дії: {name}",
   "libraryDownload": "Завантажити",
   "libraryDownloadBoardSet": "Завантажити: {name}",
-  "libraryDownloadedBoardSet": "Набір дощок «{name}» завантажено",
   "libraryDownloadFailed": "Не вдалося завантажити набір дощок «{name}»",
   "libraryDownloadProgress": "{loaded} з {total}",
   "libraryDownloadingStatus": "Завантаження…",

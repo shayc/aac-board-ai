@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "{name} 的更多选项",
   "libraryDownload": "下载",
   "libraryDownloadBoardSet": "下载 {name}",
-  "libraryDownloadedBoardSet": "已下载沟通板集“{name}”",
   "libraryDownloadFailed": "无法下载沟通板集“{name}”",
   "libraryDownloadProgress": "{loaded} / {total}",
   "libraryDownloadingStatus": "正在下载……",

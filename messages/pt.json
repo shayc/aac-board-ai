@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Mais opções para {name}",
   "libraryDownload": "Baixar",
   "libraryDownloadBoardSet": "Baixar {name}",
-  "libraryDownloadedBoardSet": "Conjunto de pranchas \"{name}\" baixado",
   "libraryDownloadFailed": "Não foi possível baixar o conjunto de pranchas \"{name}\"",
   "libraryDownloadProgress": "{loaded} de {total}",
   "libraryDownloadingStatus": "Baixando…",

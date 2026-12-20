@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Więcej opcji dla {name}",
   "libraryDownload": "Pobierz",
   "libraryDownloadBoardSet": "Pobierz {name}",
-  "libraryDownloadedBoardSet": "Pobrano zestaw tablic „{name}”",
   "libraryDownloadFailed": "Nie udało się pobrać zestawu tablic „{name}”",
   "libraryDownloadProgress": "{loaded} z {total}",
   "libraryDownloadingStatus": "Pobieranie…",

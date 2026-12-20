@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Weitere Optionen für {name}",
   "libraryDownload": "Herunterladen",
   "libraryDownloadBoardSet": "{name} herunterladen",
-  "libraryDownloadedBoardSet": "Tafelsatz „{name}“ heruntergeladen",
   "libraryDownloadFailed": "Tafelsatz „{name}“ konnte nicht heruntergeladen werden",
   "libraryDownloadProgress": "{loaded} von {total}",
   "libraryDownloadingStatus": "Wird heruntergeladen…",

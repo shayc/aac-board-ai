@@ -64,7 +64,6 @@
   "libraryMoreOptionsFor": "Další možnosti pro {name}",
   "libraryDownload": "Stáhnout",
   "libraryDownloadBoardSet": "Stáhnout {name}",
-  "libraryDownloadedBoardSet": "Sada tabulek „{name}“ byla stažena",
   "libraryDownloadFailed": "Sadu tabulek „{name}“ se nepodařilo stáhnout",
   "libraryDownloadProgress": "{loaded} z {total}",
   "libraryDownloadingStatus": "Stahování…",
