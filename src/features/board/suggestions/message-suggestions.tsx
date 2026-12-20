@@ -1,5 +1,5 @@
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { SuggestionBar } from "./suggestion-bar";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
@@ -19,13 +19,19 @@ export function MessageSuggestions({
   onPhraseSelect,
 }: MessageSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
+  const [isRowReserved, setIsRowReserved] = useState(suggestions.isAvailable);
+  const hasText = messageText.trim() !== "";
 
-  if (!suggestions.isAvailable) {
-    return fallback;
+  // A late availability result must not move tiles while someone is composing.
+  if (!hasText && isRowReserved !== suggestions.isAvailable) {
+    setIsRowReserved(suggestions.isAvailable);
   }
 
-  if (!messageText.trim()) {
-    // Reserve the suggestion height so the first tile press cannot shift the grid.
+  if (!hasText || !suggestions.isAvailable) {
+    if (!isRowReserved) {
+      return fallback;
+    }
+
     return (
       <Stack direction="row" sx={{ minHeight: 48, minWidth: 0 }}>
         {fallback}

@@ -291,6 +291,23 @@ describe("CommunicationBoard", () => {
       await expect.element(tile).toHaveFocus();
     });
 
+    test("keeps tiles in place until the message clears when suggestions become unavailable", async () => {
+      setQuickPhrases("en", []);
+      const availability = Promise.withResolvers<Availability>();
+      stubRewriter().availability.mockReturnValue(availability.promise);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "hello" });
+      const top = tile.element().getBoundingClientRect().top;
+
+      await tile.click();
+      availability.resolve("unavailable");
+      await screen.getByRole("button", { name: "world" }).click();
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      expect(tile.element().getBoundingClientRect().top).toBeLessThan(top);
+    });
+
     test("fits all three default phrases on a narrow phone with full-size targets", async () => {
       await setTestViewport(320, 568);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
