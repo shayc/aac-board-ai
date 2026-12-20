@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Säg mer med färre tryck",
   "onboardingSuggestionsDescription": "AI gör några få symboler till en hel mening. Du väljer vad som sägs.",
   "onboardingLanguageTitle": "På ditt språk",
-  "onboardingLanguageDescription": "Använd appen på något av {count} språk.",
+  "onboardingLanguageDescription": "Välj bland {count} språk.",
   "onboardingFreePrivateTitle": "Gratis och privat",
   "onboardingFreePrivateDescription": "Inget konto, ingen reklam, ingen spårning. Fungerar offline.",
   "errorGenericTitle": "Det gick inte att läsa in sidan",

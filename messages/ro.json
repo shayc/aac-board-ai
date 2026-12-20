@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Spune mai mult cu mai puține atingeri",
   "onboardingSuggestionsDescription": "AI transformă câteva simboluri într-o propoziție completă. Tu alegi ce se spune.",
   "onboardingLanguageTitle": "În limba ta",
-  "onboardingLanguageDescription": "Folosește aplicația în oricare dintre cele {count} de limbi.",
+  "onboardingLanguageDescription": "Alege dintre {count} de limbi.",
   "onboardingFreePrivateTitle": "Gratuit și privat",
   "onboardingFreePrivateDescription": "Fără cont, fără reclame, fără urmărire. Funcționează offline.",
   "errorGenericTitle": "Pagina nu a putut fi încărcată",

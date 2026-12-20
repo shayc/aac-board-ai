@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Powiedz więcej mniejszą liczbą dotknięć",
   "onboardingSuggestionsDescription": "AI zamienia kilka symboli w pełne zdanie. To Ty decydujesz, co zostanie powiedziane.",
   "onboardingLanguageTitle": "W Twoim języku",
-  "onboardingLanguageDescription": "Korzystaj z aplikacji w jednym z {count} języków.",
+  "onboardingLanguageDescription": "Wybierz spośród {count} języków.",
   "onboardingFreePrivateTitle": "Bezpłatnie i prywatnie",
   "onboardingFreePrivateDescription": "Bez konta, bez reklam, bez śledzenia. Działa offline.",
   "errorGenericTitle": "Nie udało się wczytać strony",

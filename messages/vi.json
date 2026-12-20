@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Nói nhiều hơn với ít lần chạm hơn",
   "onboardingSuggestionsDescription": "AI biến vài biểu tượng thành một câu hoàn chỉnh. Bạn chọn điều sẽ được nói.",
   "onboardingLanguageTitle": "Bằng ngôn ngữ của bạn",
-  "onboardingLanguageDescription": "Dùng ứng dụng bằng bất kỳ ngôn ngữ nào trong {count} ngôn ngữ.",
+  "onboardingLanguageDescription": "Chọn một trong {count} ngôn ngữ.",
   "onboardingFreePrivateTitle": "Miễn phí và riêng tư",
   "onboardingFreePrivateDescription": "Không tài khoản, không quảng cáo, không theo dõi. Hoạt động ngoại tuyến.",
   "errorGenericTitle": "Không thể tải trang",

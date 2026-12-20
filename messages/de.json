@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Sage mehr mit weniger Tippen",
   "onboardingSuggestionsDescription": "KI macht aus wenigen Symbolen einen ganzen Satz. Du entscheidest, was gesagt wird.",
   "onboardingLanguageTitle": "In deiner Sprache",
-  "onboardingLanguageDescription": "Nutze die App in einer von {count} Sprachen.",
+  "onboardingLanguageDescription": "Wähle aus {count} Sprachen.",
   "onboardingFreePrivateTitle": "Kostenlos und privat",
   "onboardingFreePrivateDescription": "Kein Konto, keine Werbung, kein Tracking. Funktioniert offline.",
   "errorGenericTitle": "Seite konnte nicht geladen werden",

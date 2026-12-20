@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "สื่อสารได้มากขึ้นด้วยการแตะน้อยลง",
   "onboardingSuggestionsDescription": "AI เปลี่ยนสัญลักษณ์เพียงไม่กี่ตัวให้เป็นประโยคที่สมบูรณ์ คุณเป็นผู้เลือกว่าจะพูดอะไร",
   "onboardingLanguageTitle": "ในภาษาของคุณ",
-  "onboardingLanguageDescription": "ใช้แอปได้ในภาษาใดก็ได้จาก {count} ภาษา",
+  "onboardingLanguageDescription": "เลือกได้จาก {count} ภาษา",
   "onboardingFreePrivateTitle": "ฟรีและเป็นส่วนตัว",
   "onboardingFreePrivateDescription": "ไม่มีบัญชี ไม่มีโฆษณา ไม่มีการติดตาม ใช้งานแบบออฟไลน์ได้",
   "errorGenericTitle": "ไม่สามารถโหลดหน้านี้ได้",

@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "कम टैप में ज़्यादा कहें",
   "onboardingSuggestionsDescription": "AI कुछ प्रतीकों को पूरे वाक्य में बदल देता है। क्या कहा जाए, यह आप चुनते हैं।",
   "onboardingLanguageTitle": "आपकी भाषा में",
-  "onboardingLanguageDescription": "ऐप को {count} भाषाओं में से किसी में भी इस्तेमाल करें।",
+  "onboardingLanguageDescription": "{count} भाषाओं में से चुनें।",
   "onboardingFreePrivateTitle": "मुफ़्त और निजी",
   "onboardingFreePrivateDescription": "न कोई खाता, न विज्ञापन, न ट्रैकिंग। ऑफ़लाइन काम करता है।",
   "errorGenericTitle": "पृष्ठ लोड नहीं हो सका",

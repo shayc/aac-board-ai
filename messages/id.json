@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Sampaikan lebih banyak dengan lebih sedikit ketukan",
   "onboardingSuggestionsDescription": "AI mengubah beberapa simbol menjadi kalimat lengkap. Kamu yang memilih apa yang diucapkan.",
   "onboardingLanguageTitle": "Dalam bahasamu",
-  "onboardingLanguageDescription": "Gunakan aplikasi ini dalam salah satu dari {count} bahasa.",
+  "onboardingLanguageDescription": "Pilih salah satu dari {count} bahasa.",
   "onboardingFreePrivateTitle": "Gratis dan privat",
   "onboardingFreePrivateDescription": "Tanpa akun, tanpa iklan, tanpa pelacakan. Bisa dipakai offline.",
   "errorGenericTitle": "Tidak dapat memuat halaman",

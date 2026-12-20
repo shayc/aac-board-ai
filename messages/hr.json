@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Recite više uz manje dodira",
   "onboardingSuggestionsDescription": "Umjetna inteligencija pretvara nekoliko simbola u cijelu rečenicu. Vi birate što će se reći.",
   "onboardingLanguageTitle": "Na vašem jeziku",
-  "onboardingLanguageDescription": "Koristite aplikaciju na bilo kojem od {count} jezika.",
+  "onboardingLanguageDescription": "Odaberite jedan od {count} jezika.",
   "onboardingFreePrivateTitle": "Besplatno i privatno",
   "onboardingFreePrivateDescription": "Bez računa, bez oglasa, bez praćenja. Radi izvan mreže.",
   "errorGenericTitle": "Nije moguće učitati stranicu",

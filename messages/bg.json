@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Кажете повече с по-малко докосвания",
   "onboardingSuggestionsDescription": "Изкуственият интелект превръща няколко символа в цяло изречение. Вие избирате какво да бъде казано.",
   "onboardingLanguageTitle": "На вашия език",
-  "onboardingLanguageDescription": "Използвайте приложението на всеки от {count} езика.",
+  "onboardingLanguageDescription": "Изберете от {count} езика.",
   "onboardingFreePrivateTitle": "Безплатно и поверително",
   "onboardingFreePrivateDescription": "Без профил, без реклами, без проследяване. Работи офлайн.",
   "errorGenericTitle": "Страницата не можа да се зареди",

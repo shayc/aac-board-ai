@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Daha az dokunuşla daha çok şey söyleyin",
   "onboardingSuggestionsDescription": "Yapay zekâ birkaç sembolü tam bir cümleye dönüştürür. Ne söyleneceğini siz seçersiniz.",
   "onboardingLanguageTitle": "Kendi dilinizde",
-  "onboardingLanguageDescription": "Uygulamayı {count} dilden herhangi birinde kullanın.",
+  "onboardingLanguageDescription": "{count} dil arasından seçim yapın.",
   "onboardingFreePrivateTitle": "Ücretsiz ve gizli",
   "onboardingFreePrivateDescription": "Hesap yok, reklam yok, takip yok. Çevrimdışı çalışır.",
   "errorGenericTitle": "Sayfa yüklenemedi",

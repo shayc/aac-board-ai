@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "কম ট্যাপে আরও বেশি বলুন",
   "onboardingSuggestionsDescription": "AI কয়েকটি প্রতীককে একটি পূর্ণ বাক্যে পরিণত করে। কী বলা হবে, তা আপনিই বেছে নেন।",
   "onboardingLanguageTitle": "আপনার ভাষায়",
-  "onboardingLanguageDescription": "{count}টি ভাষার যেকোনোটিতে অ্যাপটি ব্যবহার করুন।",
+  "onboardingLanguageDescription": "{count}টি ভাষা থেকে বেছে নিন।",
   "onboardingFreePrivateTitle": "বিনামূল্যে ও ব্যক্তিগত",
   "onboardingFreePrivateDescription": "কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। অফলাইনে কাজ করে।",
   "errorGenericTitle": "এই পৃষ্ঠাটি লোড করা যায়নি",

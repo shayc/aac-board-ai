@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Sig mere med færre tryk",
   "onboardingSuggestionsDescription": "AI gør nogle få symboler til en hel sætning. Du vælger, hvad der bliver sagt.",
   "onboardingLanguageTitle": "På dit sprog",
-  "onboardingLanguageDescription": "Brug appen på et hvilket som helst af {count} sprog.",
+  "onboardingLanguageDescription": "Vælg mellem {count} sprog.",
   "onboardingFreePrivateTitle": "Gratis og privat",
   "onboardingFreePrivateDescription": "Ingen konto, ingen reklamer, ingen sporing. Virker offline.",
   "errorGenericTitle": "Siden kunne ikke indlæses",

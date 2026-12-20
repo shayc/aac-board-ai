@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Di’ di più con meno tocchi",
   "onboardingSuggestionsDescription": "L’IA trasforma pochi simboli in una frase completa. Sei tu a scegliere cosa dire.",
   "onboardingLanguageTitle": "Nella tua lingua",
-  "onboardingLanguageDescription": "Usa l’app in una qualsiasi delle {count} lingue disponibili.",
+  "onboardingLanguageDescription": "Scegli tra {count} lingue.",
   "onboardingFreePrivateTitle": "Gratuita e privata",
   "onboardingFreePrivateDescription": "Nessun account, nessuna pubblicità, nessun tracciamento. Funziona offline.",
   "errorGenericTitle": "Impossibile caricare la pagina",

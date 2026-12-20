@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "عبّر عن المزيد بلمسات أقل",
   "onboardingSuggestionsDescription": "يحوّل الذكاء الاصطناعي بضعة رموز إلى جملة كاملة. وأنت تختار ما يُقال.",
   "onboardingLanguageTitle": "بلغتك",
-  "onboardingLanguageDescription": "استخدم التطبيق بأي لغة من {count} لغة.",
+  "onboardingLanguageDescription": "اختر من بين {count} لغة.",
   "onboardingFreePrivateTitle": "مجاني وخاص",
   "onboardingFreePrivateDescription": "بلا حساب، بلا إعلانات، بلا تتبّع. يعمل دون اتصال.",
   "errorGenericTitle": "تعذّر تحميل هذه الصفحة",

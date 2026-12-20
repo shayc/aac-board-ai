@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Dites-en plus en moins d’appuis",
   "onboardingSuggestionsDescription": "L’IA transforme quelques symboles en phrase complète. C’est vous qui choisissez ce qui est dit.",
   "onboardingLanguageTitle": "Dans votre langue",
-  "onboardingLanguageDescription": "Utilisez l’application dans l’une des {count} langues disponibles.",
+  "onboardingLanguageDescription": "Choisissez parmi {count} langues.",
   "onboardingFreePrivateTitle": "Gratuit et confidentiel",
   "onboardingFreePrivateDescription": "Aucun compte, aucune publicité, aucun suivi. Fonctionne hors ligne.",
   "errorGenericTitle": "Impossible de charger la page",

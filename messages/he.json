@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "אמרו יותר בפחות הקשות",
   "onboardingSuggestionsDescription": "בינה מלאכותית הופכת כמה סמלים למשפט שלם. אתם בוחרים מה ייאמר.",
   "onboardingLanguageTitle": "בשפה שלכם",
-  "onboardingLanguageDescription": "השתמשו באפליקציה בכל אחת מ-{count} השפות.",
+  "onboardingLanguageDescription": "בחרו מתוך {count} שפות.",
   "onboardingFreePrivateTitle": "חינמי ופרטי",
   "onboardingFreePrivateDescription": "בלי חשבון, בלי פרסומות, בלי מעקב. עובד במצב לא מקוון.",
   "errorGenericTitle": "לא ניתן לטעון את הדף",

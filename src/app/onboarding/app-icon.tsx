@@ -26,7 +26,6 @@ export function AppIcon() {
         width: 96,
         height: 96,
         mx: "auto",
-        mb: 2,
         borderRadius: "22%",
         boxShadow: (theme) => `0 0 0 1px ${theme.vars.palette.divider}`,
       }}

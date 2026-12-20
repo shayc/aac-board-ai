@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "用更少的点按表达更多",
   "onboardingSuggestionsDescription": "AI 能把几个符号变成完整的句子。说什么由你决定。",
   "onboardingLanguageTitle": "使用你的语言",
-  "onboardingLanguageDescription": "可在 {count} 种语言中任选一种使用本应用。",
+  "onboardingLanguageDescription": "可从 {count} 种语言中选择。",
   "onboardingFreePrivateTitle": "免费且私密",
   "onboardingFreePrivateDescription": "无需账户，没有广告，没有追踪。可离线使用。",
   "errorGenericTitle": "无法加载页面",

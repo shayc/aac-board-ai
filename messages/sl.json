@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Povejte več z manj dotiki",
   "onboardingSuggestionsDescription": "Umetna inteligenca nekaj simbolov spremeni v celo poved. Vi izberete, kaj bo izrečeno.",
   "onboardingLanguageTitle": "V vašem jeziku",
-  "onboardingLanguageDescription": "Aplikacijo uporabljajte v katerem koli od {count} jezikov.",
+  "onboardingLanguageDescription": "Izberite enega od {count} jezikov.",
   "onboardingFreePrivateTitle": "Brezplačno in zasebno",
   "onboardingFreePrivateDescription": "Brez računa, brez oglasov, brez sledenja. Deluje brez povezave.",
   "errorGenericTitle": "Strani ni bilo mogoče naložiti",

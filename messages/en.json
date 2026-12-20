@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Say more with fewer taps",
   "onboardingSuggestionsDescription": "AI turns a few symbols into a full sentence. You choose what's said.",
   "onboardingLanguageTitle": "In your language",
-  "onboardingLanguageDescription": "Use the app in any of {count} languages.",
+  "onboardingLanguageDescription": "Choose from {count} languages.",
   "onboardingFreePrivateTitle": "Free and private",
   "onboardingFreePrivateDescription": "No account, ads or tracking. Works offline.",
   "errorGenericTitle": "Couldn't load this page",

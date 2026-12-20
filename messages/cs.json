@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Řekněte více s méně klepnutími",
   "onboardingSuggestionsDescription": "AI promění několik symbolů v celou větu. Vy rozhodujete, co zazní.",
   "onboardingLanguageTitle": "Ve vašem jazyce",
-  "onboardingLanguageDescription": "Používejte aplikaci v kterémkoli z {count} jazyků.",
+  "onboardingLanguageDescription": "Vyberte si z {count} jazyků.",
   "onboardingFreePrivateTitle": "Zdarma a soukromě",
   "onboardingFreePrivateDescription": "Bez účtu, bez reklam, bez sledování. Funguje offline.",
   "errorGenericTitle": "Stránku se nepodařilo načíst",

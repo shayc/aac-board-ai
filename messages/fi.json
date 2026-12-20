@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Sano enemmän vähemmillä napautuksilla",
   "onboardingSuggestionsDescription": "Tekoäly muuttaa muutaman symbolin kokonaiseksi lauseeksi. Sinä päätät, mitä sanotaan.",
   "onboardingLanguageTitle": "Omalla kielelläsi",
-  "onboardingLanguageDescription": "Käytä sovellusta millä tahansa {count} kielestä.",
+  "onboardingLanguageDescription": "Valitse {count} kielestä.",
   "onboardingFreePrivateTitle": "Ilmainen ja yksityinen",
   "onboardingFreePrivateDescription": "Ei tiliä, ei mainoksia, ei seurantaa. Toimii ilman verkkoyhteyttä.",
   "errorGenericTitle": "Sivua ei voitu ladata",

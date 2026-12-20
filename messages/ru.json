@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Говорите больше, нажимая меньше",
   "onboardingSuggestionsDescription": "ИИ превращает несколько символов в полное предложение. Вы сами выбираете, что будет сказано.",
   "onboardingLanguageTitle": "На вашем языке",
-  "onboardingLanguageDescription": "Пользуйтесь приложением на любом из {count} языков.",
+  "onboardingLanguageDescription": "Выберите один из {count} языков.",
   "onboardingFreePrivateTitle": "Бесплатно и конфиденциально",
   "onboardingFreePrivateDescription": "Без учётной записи, без рекламы, без отслеживания. Работает офлайн.",
   "errorGenericTitle": "Не удалось загрузить страницу",

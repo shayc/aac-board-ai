@@ -158,7 +158,7 @@
   "onboardingSuggestionsTitle": "Mondj többet kevesebb koppintással",
   "onboardingSuggestionsDescription": "A mesterséges intelligencia néhány szimbólumból teljes mondatot készít. Te döntöd el, mi hangozzon el.",
   "onboardingLanguageTitle": "A saját nyelveden",
-  "onboardingLanguageDescription": "{count} nyelv közül bármelyiken használhatod az alkalmazást.",
+  "onboardingLanguageDescription": "Válassz {count} nyelv közül.",
   "onboardingFreePrivateTitle": "Ingyenes és privát",
   "onboardingFreePrivateDescription": "Nincs fiók, nincs reklám, nincs követés. Offline működik.",
   "errorGenericTitle": "Nem sikerült betölteni az oldalt",
