@@ -8,6 +8,9 @@ const ITEM_SELECTOR =
 /** Spread on an element to scan the enabled buttons inside it as one group. */
 export const scanGroupProps = { [GROUP_ATTRIBUTE]: "" } as const;
 
+// Keep the scan order stable when the phrase row changes.
+export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
+
 /** A scan group of alike controls, such as a row of tiles, highlighted as one outline. */
 export const scanRowProps = { [GROUP_ATTRIBUTE]: "row" } as const;
 
@@ -26,17 +29,22 @@ export const SCAN_OUTLINE_REACH_PX =
 
 export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
   const groups: ScanGroup<HTMLElement>[] = [];
+  const lastGroups: ScanGroup<HTMLElement>[] = [];
 
   for (const container of root.querySelectorAll<HTMLElement>(
     `[${GROUP_ATTRIBUTE}]`,
   )) {
     const [firstItem, ...otherItems] = listScanItems(container);
     if (firstItem) {
-      groups.push({ container, items: [firstItem, ...otherItems] });
+      const target =
+        container.getAttribute(GROUP_ATTRIBUTE) === "last"
+          ? lastGroups
+          : groups;
+      target.push({ container, items: [firstItem, ...otherItems] });
     }
   }
 
-  return groups;
+  return groups.concat(lastGroups);
 }
 
 function listScanItems(container: HTMLElement): HTMLElement[] {

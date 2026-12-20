@@ -7,6 +7,7 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
+import { useQuickPhrases } from "./quick-phrases-store";
 import type { SuggestionStatus } from "./suggestion-status";
 import { SuggestionStatusNotice } from "./suggestion-status-notice";
 
@@ -20,6 +21,7 @@ const pendingPulse = keyframes`
 `;
 
 const PENDING_DOTS_DELAY_MS = 700;
+const NARROW_PHONE = "@media (width < 375px)";
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 export interface SuggestionBarProps {
@@ -27,7 +29,7 @@ export interface SuggestionBarProps {
   phrases: readonly string[];
   language: string;
   onEnable: () => void;
-  onPhraseSelect: (phrase: string) => void;
+  onPhraseSelect: (phrase: string, language: string) => void;
 }
 
 export function SuggestionBar({
@@ -54,47 +56,81 @@ export function SuggestionBar({
       <SuggestionStatusNotice status={status} onEnable={onEnable} />
 
       {hasPhrases && (
-        <Box
-          // A live region would interrupt the tile's spoken feedback.
-          role="group"
-          aria-label={t(m.suggestionsLabel)}
-          onFocus={handlePhraseFocus}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: OUTLINE_CLEARANCE,
-            m: `-${OUTLINE_CLEARANCE}`,
-            overflowX: "auto",
-            scrollPaddingInline: OUTLINE_CLEARANCE,
-          }}
-        >
-          {phrases.map((phrase) => (
-            <Button
-              key={phrase}
-              lang={language}
-              size="large"
-              color="inherit"
-              onClick={() => onPhraseSelect(phrase)}
-              sx={phraseButtonSx}
-            >
-              <Typography
-                component="span"
-                variant="inherit"
-                noWrap
-                sx={{ px: 2.5 }}
-              >
-                {phrase}
-              </Typography>
-            </Button>
-          ))}
-        </Box>
+        <PhraseButtons
+          label={t(m.suggestionsLabel)}
+          phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
+          onPhraseSelect={onPhraseSelect}
+        />
       )}
 
       {status.kind === "pending" && (
         <PendingDots key={hasPhrases ? "after-phrases" : "alone"} />
       )}
     </Stack>
+  );
+}
+
+interface QuickPhraseBarProps {
+  onPhraseSelect: (phrase: string, language: string) => void;
+}
+
+export function QuickPhraseBar({ onPhraseSelect }: QuickPhraseBarProps) {
+  const t = useTranslate();
+  const phrases = useQuickPhrases();
+
+  return (
+    <PhraseButtons
+      label={t(m.quickPhrases)}
+      phrases={phrases}
+      onPhraseSelect={onPhraseSelect}
+    />
+  );
+}
+
+interface PhraseButtonsProps {
+  label: string;
+  phrases: readonly { id: string; phrase: string; language: string }[];
+  onPhraseSelect: (phrase: string, language: string) => void;
+}
+
+function PhraseButtons({ label, phrases, onPhraseSelect }: PhraseButtonsProps) {
+  return (
+    <Box
+      // A live region would interrupt the tile's spoken feedback.
+      role="group"
+      aria-label={label}
+      onFocus={handlePhraseFocus}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+        [NARROW_PHONE]: { gap: 1 },
+        p: OUTLINE_CLEARANCE,
+        m: `-${OUTLINE_CLEARANCE}`,
+        overflowX: "auto",
+        scrollPaddingInline: OUTLINE_CLEARANCE,
+      }}
+    >
+      {phrases.map(({ id, phrase, language }) => (
+        <Button
+          key={id}
+          lang={language}
+          size="large"
+          color="inherit"
+          onClick={() => onPhraseSelect(phrase, language)}
+          sx={phraseButtonSx}
+        >
+          <Typography
+            component="span"
+            variant="inherit"
+            noWrap
+            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+          >
+            {phrase}
+          </Typography>
+        </Button>
+      ))}
+    </Box>
   );
 }
 
@@ -113,7 +149,7 @@ function phraseButtonSx(theme: Theme) {
 
   return {
     flexShrink: 0,
-    minWidth: 0,
+    minWidth: 48,
     maxWidth: "100%",
     height: 48,
     p: 0,

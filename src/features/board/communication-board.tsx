@@ -9,7 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
   HEADER_GAP,
@@ -26,11 +26,16 @@ import { HomeButton } from "./navigation/home-button";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import { scanGroupProps, scanRowProps } from "./scanning/scan-targets";
+import {
+  scanGroupProps,
+  scanLastGroupProps,
+  scanRowProps,
+} from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
 import { MessageSuggestions } from "./suggestions/message-suggestions";
+import { QuickPhraseBar } from "./suggestions/suggestion-bar";
 import { Tile } from "./tile/tile";
 import { createTileActivator } from "./tile/tile-activation";
 
@@ -54,12 +59,31 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const focusedHeaderButton = useRef<HTMLButtonElement | null>(null);
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
   const navigation = useBoardNavigation(rootBoardId);
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
+
+  useLayoutEffect(() => {
+    const button = focusedHeaderButton.current;
+    focusedHeaderButton.current = null;
+    // A keyboard edit can remove the focused button from the shared phrase row.
+    if (
+      !button ||
+      button.isConnected ||
+      document.activeElement !== document.body
+    ) {
+      return;
+    }
+
+    const target = message.parts.length
+      ? '[role="list"]'
+      : '[role="group"] button';
+    boardRef.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
@@ -99,6 +123,10 @@ export function CommunicationBoard({
     />
   );
 
+  const quickPhrases = (
+    <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
+  );
+
   // Pass individual members so message edits do not re-render every tile.
   const activateTile = createTileActivator({
     message: {
@@ -126,6 +154,9 @@ export function CommunicationBoard({
       <ScanningScope>
         <Stack
           ref={boardRef}
+          onPointerDownCapture={() => {
+            focusedHeaderButton.current = null;
+          }}
           // The document's dir follows the UI locale, not the board's language.
           dir={direction}
           direction="column"
@@ -135,7 +166,14 @@ export function CommunicationBoard({
             pr: { sm: safeAreaInset("right") },
           }}
         >
-          <Stack spacing={pageMargin} sx={{ pt: headerGap, px: pageMargin }}>
+          <Stack
+            spacing={pageMargin}
+            sx={{ pt: headerGap, px: pageMargin }}
+            onKeyDownCapture={({ target }) => {
+              focusedHeaderButton.current =
+                target instanceof HTMLButtonElement ? target : null;
+            }}
+          >
             <Stack
               {...scanGroupProps}
               direction="row"
@@ -153,18 +191,13 @@ export function CommunicationBoard({
               {!areControlsBelowGrid && playButton}
             </Stack>
 
-            <Stack
-              {...scanGroupProps}
-              direction="row"
-              sx={{ "&:empty": { display: "none" } }}
-            >
-              <ErrorBoundary fallback={null}>
+            <Stack {...scanLastGroupProps} direction="row">
+              <ErrorBoundary fallback={quickPhrases}>
                 <MessageSuggestions
+                  fallback={quickPhrases}
                   messageText={message.labelText}
                   language={communicationLanguage}
-                  onPhraseSelect={(phrase) =>
-                    message.replaceWithText(phrase, communicationLanguage)
-                  }
+                  onPhraseSelect={message.replaceWithText}
                 />
               </ErrorBoundary>
             </Stack>
