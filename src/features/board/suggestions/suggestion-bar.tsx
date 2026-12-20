@@ -49,7 +49,6 @@ export function SuggestionBar({
         flex: 1,
         alignItems: "center",
         minWidth: 0,
-        minHeight: 48,
         gap: 2,
       }}
     >

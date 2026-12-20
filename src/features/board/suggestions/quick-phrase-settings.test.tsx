@@ -6,9 +6,11 @@ import { userEvent } from "vitest/browser";
 import { QuickPhraseSettings } from "./quick-phrase-settings";
 import { QuickPhraseBar } from "./suggestion-bar";
 
-test("shows Restore defaults only for custom phrases and keeps keyboard focus after reset", async () => {
+test("shows Restore default phrases only for custom phrases and keeps keyboard focus after reset", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
-  const restore = screen.getByRole("button", { name: "Restore defaults" });
+  const restore = screen.getByRole("button", {
+    name: "Restore default phrases",
+  });
   const last = screen.getByRole("textbox", { name: "Phrase 3" });
   await expect.element(restore).not.toBeInTheDocument();
   await last.fill("Thanks");
@@ -52,7 +54,7 @@ test("saves edits by language and restores only the current language’s default
   await screen.getByRole("textbox", { name: "Frase 1" }).fill("Buenos días");
   setCommunicationLanguage("en");
   await expect.element(greeting).toBeVisible();
-  await screen.getByRole("button", { name: "Restore defaults" }).click();
+  await screen.getByRole("button", { name: "Restore default phrases" }).click();
   await expect.element(first).toHaveValue("Hi");
   await expect
     .element(screen.getByRole("button", { name: "Hi" }))
