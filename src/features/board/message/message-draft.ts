@@ -59,13 +59,11 @@ export async function restoreMessageDraft(): Promise<Message> {
     "Failed to read stored assets of the message draft",
   );
   const parts = savedParts.map((part) => restorePart(part, assetURLByKey));
-  const isWordOpen =
-    parseBoolean(saved.isWordOpen, false) && parts.at(-1)?.kind === "text";
 
   return {
     parts,
-    isWordOpen,
-    ...(isWordOpen && saved.isAtPhraseEnd === true && { isAtPhraseEnd: true }),
+    isWordOpen:
+      parseBoolean(saved.isWordOpen, false) && parts.at(-1)?.kind === "text",
     hasPlayed: parseBoolean(saved.hasPlayed, false),
   };
 }

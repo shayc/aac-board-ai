@@ -285,7 +285,7 @@ describe("CommunicationBoard", () => {
       }
     });
 
-    test("appends a phrase without speaking or moving tiles and undoes it as one edit", async () => {
+    test("replaces the message without speaking or moving tiles and undoes it as one edit", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       const phrases = screen.getByRole("group", { name: "Quick phrases" });
       const tile = screen.getByRole("button", { name: "world" });
@@ -301,7 +301,7 @@ describe("CommunicationBoard", () => {
           .getByRole("listitem")
           .all()
           .map((item) => item.element().textContent),
-      ).toEqual(["world", "One", "moment"]);
+      ).toEqual(["One", "moment"]);
       expect(speech.spokenTexts()).toEqual([]);
       expect(tile.element().getBoundingClientRect().top).toBe(before.top);
 
@@ -322,14 +322,17 @@ describe("CommunicationBoard", () => {
       expect(lastWord.element().textContent).toBe("momenc");
     });
 
-    test("starts a new word when spelling after a quick phrase", async () => {
+    test("spelling extends the last word of a quick phrase until a space", async () => {
       const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
-      await screen.getByRole("button", { name: "Hi!" }).click();
+      await screen.getByRole("button", { name: "One moment" }).click();
+      await screen.getByRole("button", { name: "A", exact: true }).click();
+      await screen.getByRole("button", { name: "Space", exact: true }).click();
       await screen.getByRole("button", { name: "C", exact: true }).click();
 
-      const words = screen.getByRole("listitem");
-      await expect.element(words).toHaveLength(2);
-      await expect.element(words.nth(1)).toHaveTextContent("c");
+      const words = getMessageItems(screen);
+      await expect.element(words).toHaveLength(3);
+      await expect.element(words.nth(1)).toHaveTextContent("momenta");
+      await expect.element(words.nth(2)).toHaveTextContent("c");
     });
 
     test("keeps keyboard focus on a quick phrase while it remains available", async () => {

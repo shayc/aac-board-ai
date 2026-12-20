@@ -93,12 +93,12 @@ describe("SuggestionBar", () => {
 
     await screen.getByRole("button", { name: "Hello" }).click();
 
-    expect(props.onPhraseSelect).toHaveBeenCalledWith("Hello");
+    expect(props.onPhraseSelect).toHaveBeenCalledWith("Hello", "en");
     expect(props.onPhraseSelect).toHaveBeenCalledTimes(1);
 
     await screen.getByRole("button", { name: "Goodbye" }).click();
 
-    expect(props.onPhraseSelect).toHaveBeenCalledWith("Goodbye");
+    expect(props.onPhraseSelect).toHaveBeenCalledWith("Goodbye", "en");
     expect(props.onPhraseSelect).toHaveBeenCalledTimes(2);
   });
 
@@ -123,7 +123,10 @@ describe("SuggestionBar", () => {
         .element(screen.getByRole("button", { name: "Hello" }))
         .toHaveFocus();
       await userEvent.keyboard(`{${key}}`);
-      expect(props.onPhraseSelect).toHaveBeenCalledExactlyOnceWith("Hello");
+      expect(props.onPhraseSelect).toHaveBeenCalledExactlyOnceWith(
+        "Hello",
+        "en",
+      );
     },
   );
 

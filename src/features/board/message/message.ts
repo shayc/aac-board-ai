@@ -36,10 +36,11 @@ export type MessagePart = TilePart | TextPart;
 
 export interface Message {
   readonly parts: readonly MessagePart[];
-  /** The caret is at the last letter, with no space to backspace first. */
+  /**
+   * True while the last part is a text part that spelling still extends. A
+   * space or a new tile closes the word, so it is never true for a tile part.
+   */
   readonly isWordOpen: boolean;
-  /** Spelling after a complete phrase starts a new word without inserting a space. */
-  readonly isAtPhraseEnd?: true;
   /**
    * True after the message finishes playing unchanged. Changing the message
    * resets it. The message stays visible for listeners to read. With clearing
@@ -54,11 +55,6 @@ export type MessageEdit =
       readonly kind: "spell";
       readonly text: string;
       readonly language: string | undefined;
-    }
-  | {
-      readonly kind: "phrase";
-      readonly text: string;
-      readonly language: string;
     }
   | { readonly kind: "space" }
   | { readonly kind: "backspace" }
@@ -105,9 +101,9 @@ export function spell(
     return message;
   }
 
-  const { parts, isWordOpen, isAtPhraseEnd } = messageToAddTo(message);
+  const { parts, isWordOpen } = messageToAddTo(message);
   const lastPart = parts.at(-1);
-  if (!isWordOpen || isAtPhraseEnd || lastPart?.kind !== "text") {
+  if (!isWordOpen || lastPart?.kind !== "text") {
     return {
       parts: [...parts, createTextPart(text, language)],
       isWordOpen: true,
@@ -127,7 +123,7 @@ export function closeWord(message: Message): Message {
     return message;
   }
 
-  return { parts: message.parts, isWordOpen: false, hasPlayed: false };
+  return { ...message, isWordOpen: false };
 }
 
 export function markPlayed(message: Message, hasPlayed: boolean): Message {
@@ -139,11 +135,7 @@ export function markPlayed(message: Message, hasPlayed: boolean): Message {
 }
 
 export function hasSameContent(first: Message, second: Message): boolean {
-  return (
-    first.parts === second.parts &&
-    first.isWordOpen === second.isWordOpen &&
-    first.isAtPhraseEnd === second.isAtPhraseEnd
-  );
+  return first.parts === second.parts && first.isWordOpen === second.isWordOpen;
 }
 
 export function applyBackspace(message: Message): Message {
@@ -205,15 +197,6 @@ function applyEdit(message: Message, edit: MessageEdit): Message {
       return appendTilePart(message, edit.part);
     case "spell":
       return spell(message, edit.text, edit.language);
-    case "phrase": {
-      const phrase = createMessageFromText(edit.text, edit.language);
-      const { parts } = messageToAddTo(message);
-      return {
-        ...phrase,
-        parts: [...parts, ...phrase.parts],
-        isAtPhraseEnd: true,
-      };
-    }
     case "space":
       return closeWord(message);
     case "backspace":

@@ -138,7 +138,7 @@ test("an offline catalog error leaves tile selection working on the current boar
   await expectBoardUsable(page, "First Words", "want");
 });
 
-test("a custom quick phrase is available after an offline reload", async ({
+test("a custom quick phrase replaces the message and survives an offline reload", async ({
   context,
   page,
 }) => {
@@ -149,8 +149,11 @@ test("a custom quick phrase is available after an offline reload", async ({
   await page.reload();
 
   const phrases = page.getByRole("group", { name: "Quick phrases" });
+  await page.getByRole("button", { name: "want" }).click();
   await phrases.getByRole("button", { name: "Good morning" }).click();
   const message = page.getByRole("list", { name: "Message" });
+  await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
+  await page.reload();
   await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
   await expect(phrases).toBeVisible();
 });

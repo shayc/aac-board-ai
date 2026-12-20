@@ -125,11 +125,7 @@ export function CommunicationBoard({
 
   const quickPhrases = (
     <Stack {...scanLastGroupProps} direction="row">
-      <QuickPhraseBar
-        onPhraseSelect={(text, language) =>
-          message.apply([{ kind: "phrase", text, language }])
-        }
-      />
+      <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
     </Stack>
   );
 
@@ -202,9 +198,7 @@ export function CommunicationBoard({
                 fallback={quickPhrases}
                 messageText={message.labelText}
                 language={communicationLanguage}
-                onPhraseSelect={(phrase) =>
-                  message.replaceWithText(phrase, communicationLanguage)
-                }
+                onPhraseSelect={message.replaceWithText}
               />
             </ErrorBoundary>
           </Stack>

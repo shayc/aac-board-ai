@@ -29,7 +29,7 @@ export interface SuggestionBarProps {
   phrases: readonly string[];
   language: string;
   onEnable: () => void;
-  onPhraseSelect: (phrase: string) => void;
+  onPhraseSelect: (phrase: string, language: string) => void;
 }
 
 export function SuggestionBar({
@@ -59,7 +59,7 @@ export function SuggestionBar({
         <PhraseButtons
           label={t(m.suggestionsLabel)}
           phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
-          onPhraseSelect={(phrase) => onPhraseSelect(phrase)}
+          onPhraseSelect={onPhraseSelect}
         />
       )}
 

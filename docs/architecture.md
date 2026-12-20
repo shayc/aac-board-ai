@@ -311,7 +311,7 @@ One line per flow, each linked to where it starts in the code.
   `activateTile` opens a linked board, adds the tile to the message and plays
   it unless a message setting keeps tiles silent, or runs the tile's actions.
 - **[Quick phrases](../src/features/board/suggestions/quick-phrases-store.ts)**
-  append the selected words as one undoable edit. They appear when the message
+  replace the message as one undoable edit. They appear when the message
   is empty or AI suggestions are unavailable. Switch scanning reaches them
   after the tiles to preserve the starting position.
 - **[Suggest a message](../src/features/board/suggestions/use-message-suggestions.ts):**
@@ -362,9 +362,8 @@ is built:
 - **Message part** — one item in the message. A tile part comes from a tile,
   with its label and any vocalization, image, or sound, and backspace removes it
   whole. A text part is a word from spelling, a quick phrase, or a suggestion.
-  Backspace removes one character at a time. After a quick phrase, spelling
-  starts a new word and Backspace edits the phrase immediately. An explicit
-  space moves the caret past the word. Backspace then removes that space first.
+  Backspace removes one character at a time. Spelling extends the last word
+  until an explicit space. Backspace then removes that space first.
 - **Message draft** — the message being composed, saved on the device on every
   change so it survives a reload or an app restart. The board opens with it.
 - **Page margin** — the space between the screen's edges and the board's

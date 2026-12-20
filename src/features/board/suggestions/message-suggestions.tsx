@@ -8,7 +8,7 @@ interface MessageSuggestionsProps {
   fallback: ReactNode;
   messageText: string;
   language: string;
-  onPhraseSelect: (phrase: string) => void;
+  onPhraseSelect: (phrase: string, language: string) => void;
 }
 
 export function MessageSuggestions({
