@@ -36,6 +36,7 @@ export function communicationBoardTree(
         <div style={{ height: "100vh" }}>
           <CommunicationBoard
             board={obfToBoard(obfBoard)}
+            boardInstanceKey={obfBoard.id}
             boardLanguage={obfBoard.locale}
             rootBoardId={rootBoardId}
           />

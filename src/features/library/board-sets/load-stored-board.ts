@@ -5,6 +5,11 @@ import { obfToBoard } from "../obf/obf-to-board";
 import { readAssetURLs } from "../storage/asset-urls";
 import { getBoardRecord, listBoardIds } from "../storage/board-content-storage";
 
+interface LoadedBoard {
+  board: Board;
+  boardInstanceKey: string;
+}
+
 export class BoardNotFoundError extends Error {
   constructor({ boardSetId, boardId }: BoardKey) {
     super(`Board not found: ${boardSetId}/${boardId}`);
@@ -15,29 +20,27 @@ export class BoardNotFoundError extends Error {
 export async function loadStoredBoard(
   key: BoardKey,
   signal?: AbortSignal,
-): Promise<Board> {
-  const obfBoard = await readOBFBoard(key);
-  signal?.throwIfAborted();
-
-  const [assetURLByPath, storedBoardIds] = await Promise.all([
-    readAssetURLByPath(key.boardSetId, obfBoard),
-    listBoardIds(key.boardSetId),
-  ]);
-  signal?.throwIfAborted();
-
-  return withoutBrokenLinks(
-    obfToBoard(obfBoard, assetURLByPath),
-    new Set(storedBoardIds),
-  );
-}
-
-async function readOBFBoard(key: BoardKey): Promise<OBFBoard> {
+): Promise<LoadedBoard> {
   const record = await getBoardRecord(key);
   if (!record) {
     throw new BoardNotFoundError(key);
   }
+  signal?.throwIfAborted();
 
-  return record.obf;
+  const { boardSetId, importedAt, id, obf } = record;
+  const [assetURLByPath, storedBoardIds] = await Promise.all([
+    readAssetURLByPath(boardSetId, obf),
+    listBoardIds(boardSetId),
+  ]);
+  signal?.throwIfAborted();
+
+  return {
+    board: withoutBrokenLinks(
+      obfToBoard(obf, assetURLByPath),
+      new Set(storedBoardIds),
+    ),
+    boardInstanceKey: JSON.stringify([boardSetId, importedAt, id]),
+  };
 }
 
 async function readAssetURLByPath(

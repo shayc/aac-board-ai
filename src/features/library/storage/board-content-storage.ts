@@ -2,13 +2,28 @@ import type { BoardKey } from "../board-types";
 import { type BoardRecord, boardSetRange, getBoardsDB } from "./boards-db";
 import { normalizeAssetPath } from "./normalize-asset-path";
 
+interface ImportedBoardRecord extends BoardRecord {
+  readonly importedAt: number;
+}
+
 export async function getBoardRecord({
   boardSetId,
   boardId,
-}: BoardKey): Promise<BoardRecord | undefined> {
+}: BoardKey): Promise<ImportedBoardRecord | undefined> {
   const db = await getBoardsDB();
+  // A replacement import in another tab can reuse both IDs. Read the
+  // timestamp and board in one transaction so they belong to the same import.
+  const tx = db.transaction(["boards", "boardSets"], "readonly");
+  const [board, boardSet] = await Promise.all([
+    tx.objectStore("boards").get([boardSetId, boardId]),
+    tx.objectStore("boardSets").get(boardSetId),
+    tx.done,
+  ]);
+  if (!board || !boardSet) {
+    return undefined;
+  }
 
-  return db.get("boards", [boardSetId, boardId]);
+  return { ...board, importedAt: boardSet.importedAt };
 }
 
 export async function listBoardIds(boardSetId: string): Promise<string[]> {

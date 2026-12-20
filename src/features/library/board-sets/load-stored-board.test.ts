@@ -1,8 +1,13 @@
 import { assertDefined } from "@shared/testing/assert-defined";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { Board } from "../board-types";
 import { insertBoardSetRecords } from "../storage/board-set-storage";
-import { loadTestImageAsset, makeOBFBoard, resetBoardsDB } from "../testing";
+import {
+  loadTestImageAsset,
+  makeOBFBoard,
+  resetBoardsDB,
+  seedBoardSets,
+} from "../testing";
 import { BoardNotFoundError, loadStoredBoard } from "./load-stored-board";
 
 const SET_ID = "loader-test-set";
@@ -62,13 +67,42 @@ describe("loadStoredBoard", () => {
   test("returns the board with its asset URLs", async () => {
     await seedTestBoard();
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(board.id).toBe(BOARD_ID);
 
     const imageSrc = getImageURL(board);
     expect(imageSrc.startsWith("blob:")).toBe(true);
     expect(await isObjectURLAlive(imageSrc)).toBe(true);
+  });
+
+  test("distinguishes boards and sets even when their import times match", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1);
+    await seedBoardSets([
+      {
+        id: SET_ID,
+        rootBoardId: BOARD_ID,
+        boards: [
+          makeOBFBoard({ id: BOARD_ID }),
+          makeOBFBoard({ id: OTHER_BOARD_ID }),
+        ],
+      },
+      { id: "other-set", rootBoardId: BOARD_ID },
+    ]);
+    now.mockRestore();
+
+    const home = await loadStoredBoard(BOARD_KEY);
+    const otherBoard = await loadStoredBoard({
+      boardSetId: SET_ID,
+      boardId: OTHER_BOARD_ID,
+    });
+    const otherSet = await loadStoredBoard({
+      boardSetId: "other-set",
+      boardId: BOARD_ID,
+    });
+
+    expect(otherBoard.boardInstanceKey).not.toBe(home.boardInstanceKey);
+    expect(otherSet.boardInstanceKey).not.toBe(home.boardInstanceKey);
   });
 
   test("uses the image URL when the stored asset is missing", async () => {
@@ -93,7 +127,7 @@ describe("loadStoredBoard", () => {
       assets: [],
     });
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(getImageURL(board)).toBe("https://example.com/test.png");
   });
@@ -116,7 +150,7 @@ describe("loadStoredBoard", () => {
       assets: [],
     });
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(getImageURL(board)).toBe("https://example.com/test.png");
   });
@@ -124,7 +158,8 @@ describe("loadStoredBoard", () => {
   test("keeps asset URLs usable after another board loads", async () => {
     await seedTestBoard();
 
-    const url = getImageURL(await loadStoredBoard(BOARD_KEY));
+    const { board } = await loadStoredBoard(BOARD_KEY);
+    const url = getImageURL(board);
     await loadStoredBoard({ boardSetId: SET_ID, boardId: OTHER_BOARD_ID });
 
     expect(await isObjectURLAlive(url)).toBe(true);
@@ -136,7 +171,7 @@ describe("loadStoredBoard", () => {
     const first = await loadStoredBoard(BOARD_KEY);
     const second = await loadStoredBoard(BOARD_KEY);
 
-    expect(getImageURL(second)).toBe(getImageURL(first));
+    expect(getImageURL(second.board)).toBe(getImageURL(first.board));
   });
 
   test("rejects a missing board and remains usable for a later load", async () => {
@@ -146,7 +181,7 @@ describe("loadStoredBoard", () => {
       loadStoredBoard({ boardSetId: SET_ID, boardId: "missing-board" }),
     ).rejects.toBeInstanceOf(BoardNotFoundError);
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(await isObjectURLAlive(getImageURL(board))).toBe(true);
   });
@@ -175,7 +210,7 @@ describe("loadStoredBoard", () => {
       assets: [],
     });
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(
       board.buttons.map(({ label, linkedBoardId }) => [label, linkedBoardId]),
@@ -210,7 +245,7 @@ describe("loadStoredBoard", () => {
       assets: [],
     });
 
-    const board = await loadStoredBoard(BOARD_KEY);
+    const { board } = await loadStoredBoard(BOARD_KEY);
 
     expect(board.buttons[0]?.linkedBoardId).toBeUndefined();
   });
@@ -218,7 +253,8 @@ describe("loadStoredBoard", () => {
   test("leaves a loaded board undisturbed when another load is aborted", async () => {
     await seedTestBoard();
 
-    const url = getImageURL(await loadStoredBoard(BOARD_KEY));
+    const { board } = await loadStoredBoard(BOARD_KEY);
+    const url = getImageURL(board);
 
     const aborted = new AbortController();
     aborted.abort();

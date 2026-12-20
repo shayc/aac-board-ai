@@ -465,6 +465,38 @@ describe("app flow", () => {
     await expect.element(firstCell).toHaveTextContent("hello");
   });
 
+  test("returning home after a reimport uses the new import's tile order", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1);
+    await seedRecordedAudioSet();
+    now.mockRestore();
+    const { screen } = await renderAppPastOnboarding(
+      "/sets/recorded-set/boards/home",
+    );
+    const firstCell = screen.getByRole("gridcell").first();
+    const more = screen.getByRole("button", { name: "more" });
+    const home = screen.getByRole("button", { name: "Go home" });
+    const nextBoard = screen.getByRole("grid", { name: "Next" });
+
+    await userEvent.dragAndDrop(
+      screen.getByRole("button", { name: "hello" }),
+      more,
+    );
+    await more.click();
+    await expect.element(nextBoard).toBeVisible();
+    await home.click();
+    await expect.element(firstCell).toHaveTextContent("more");
+
+    await more.click();
+    await expect.element(nextBoard).toBeVisible();
+
+    // Another tab can replace the set without revalidating this tab's routes.
+    await resetBoardsDB();
+    await seedRecordedAudioSet();
+    await home.click();
+
+    await expect.element(firstCell).toHaveTextContent("hello");
+  });
+
   test("reuses the board list when navigating within a board set", async () => {
     await seedTwoBoardSet();
 

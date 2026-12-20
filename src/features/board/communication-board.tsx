@@ -1,8 +1,4 @@
-import {
-  type Board,
-  type BoardButton,
-  useActiveBoardSetId,
-} from "@features/library";
+import type { Board, BoardButton } from "@features/library";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -13,7 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
   HEADER_GAP,
@@ -21,7 +17,6 @@ import {
   SCROLL_CLEARANCE,
 } from "./board-spacing";
 import { Grid, type GridItemProps } from "./grid/grid";
-import type { GridOrder } from "./grid/grid-cells";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
 import { MessageBar } from "./message/message-bar";
@@ -38,20 +33,21 @@ import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
 import { MessageSuggestions } from "./suggestions/message-suggestions";
 import { Tile } from "./tile/tile";
 import { createTileActivator } from "./tile/tile-activation";
+import { useBoardOrder } from "./use-board-order";
 
 interface CommunicationBoardProps {
   board: Board;
+  boardInstanceKey: string;
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
-  boardSetImportedAt?: number;
   initialMessage?: Message;
 }
 
 export function CommunicationBoard({
   board,
+  boardInstanceKey,
   boardLanguage,
   rootBoardId,
-  boardSetImportedAt,
   initialMessage,
 }: CommunicationBoardProps) {
   const t = useTranslate();
@@ -60,11 +56,11 @@ export function CommunicationBoard({
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const isShortLandscape = useMediaQuery(shortLandscape);
 
-  const boardSetId = useActiveBoardSetId();
-  const [orders, setOrders] = useState<ReadonlyMap<string, GridOrder>>(
-    () => new Map(),
-  );
   const boardRef = useRef<HTMLDivElement>(null);
+  const { order, handleOrderChange } = useBoardOrder(
+    boardInstanceKey,
+    board.grid.order,
+  );
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
@@ -72,10 +68,6 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
-  // A replacement import can reuse every ID and the original grid.
-  const boardKey = JSON.stringify([boardSetId, boardSetImportedAt, board.id]);
-  const layoutKey = JSON.stringify([boardKey, board.grid.order]);
-  const order = orders.get(layoutKey) ?? board.grid.order;
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
@@ -85,10 +77,6 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
-
-  function handleOrderChange(next: GridOrder) {
-    setOrders((previous) => new Map(previous).set(layoutKey, next));
-  }
 
   const homeButton = (
     <HomeButton
@@ -196,7 +184,7 @@ export function CommunicationBoard({
               order={order}
               onOrderChange={handleOrderChange}
               rowProps={scanRowProps}
-              getItemKey={(button) => `${boardKey}/${button.id}`}
+              getItemKey={(button) => `${boardInstanceKey}/${button.id}`}
               renderItem={renderTile}
             />
           </Box>

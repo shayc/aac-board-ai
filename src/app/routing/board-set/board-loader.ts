@@ -9,6 +9,7 @@ import { ROUTE_ERROR_CODES, routeErrorResponse } from "../errors/route-error";
 
 export interface BoardRouteData {
   board: Board;
+  boardInstanceKey: string;
   restoredMessage: Message;
 }
 
@@ -22,19 +23,19 @@ export async function boardLoader({
   }
 
   // Restored here so the board opens with the draft and no edit comes first.
-  const [board, restoredMessage] = await Promise.all([
+  const [loadedBoard, restoredMessage] = await Promise.all([
     loadBoard(boardSetId, boardId, request.signal),
     restoreMessageDraft(),
   ]);
 
-  return { board, restoredMessage };
+  return { ...loadedBoard, restoredMessage };
 }
 
 async function loadBoard(
   boardSetId: string,
   boardId: string,
   signal: AbortSignal,
-): Promise<Board> {
+) {
   try {
     return await loadStoredBoard({ boardSetId, boardId }, signal);
   } catch (error) {

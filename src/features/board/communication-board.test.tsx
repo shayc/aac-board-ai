@@ -1346,6 +1346,7 @@ function closableBoardTree({ isOpen, initialMessage }: ClosableBoardTreeProps) {
           {isOpen && (
             <CommunicationBoard
               board={obfToBoard(TWO_BUTTON_BOARD)}
+              boardInstanceKey={TWO_BUTTON_BOARD.id}
               boardLanguage={TWO_BUTTON_BOARD.locale}
               rootBoardId={undefined}
               initialMessage={initialMessage}

@@ -10,7 +10,6 @@ import {
 import { useKeyboard } from "react-aria";
 import {
   findFirstOccupiedPosition,
-  gridArrangementKey,
   type GridCells,
   type GridPosition,
   isSameGridPosition,
@@ -24,13 +23,13 @@ interface UseGridFocusReturn {
   rootRef: RefObject<HTMLDivElement | null>;
   rootProps: DOMAttributes<HTMLElement>;
   tabStopPosition: GridPosition;
-  arrangementKey: string;
   rememberMove: (from: GridPosition, to: GridPosition) => void;
 }
 
 export function useGridFocus<Item extends object>(
   grid: GridCells<Item>,
   getItemKey: (item: Item) => string,
+  arrangementKey: string,
 ): UseGridFocusReturn {
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingMove = useRef<{ itemKey: string; to: GridPosition } | null>(
@@ -86,7 +85,6 @@ export function useGridFocus<Item extends object>(
   });
 
   // Depending on the grid array would restore focus on renders that reuse the cells.
-  const arrangementKey = gridArrangementKey(grid, getItemKey);
   const previousArrangementKeyRef = useRef(arrangementKey);
   useEffect(() => {
     if (previousArrangementKeyRef.current === arrangementKey) {
@@ -111,7 +109,6 @@ export function useGridFocus<Item extends object>(
     rootRef,
     rootProps: { ...keyboardProps, onFocus: handleFocus },
     tabStopPosition,
-    arrangementKey,
     rememberMove,
   };
 }

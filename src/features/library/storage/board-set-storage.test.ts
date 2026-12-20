@@ -133,9 +133,15 @@ describe("insertBoardSetRecords", () => {
 
     await insertBoardSetRecords(makeBoardSetInput({ boards: [obf] }));
 
+    const boardSet = await getBoardSetRecord("set-1");
     expect(
       await getBoardRecord({ boardSetId: "set-1", boardId: "root-1" }),
-    ).toEqual({ boardSetId: "set-1", id: "root-1", obf: source });
+    ).toEqual({
+      boardSetId: "set-1",
+      id: "root-1",
+      obf: source,
+      importedAt: boardSet?.importedAt,
+    });
     expect(obf).toEqual(source);
   });
 

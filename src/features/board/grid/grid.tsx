@@ -4,9 +4,9 @@ import { Fragment, type ReactNode, useState } from "react";
 import { DraggableCell } from "./draggable-cell";
 import {
   buildGrid,
+  gridArrangementKey,
   type GridOrder,
   type GridPosition,
-  isSameGridPosition,
   swapGridCells,
 } from "./grid-cells";
 import {
@@ -42,6 +42,23 @@ interface DragSource {
   arrangementKey: string;
 }
 
+interface GridDrag {
+  source: GridPosition | undefined;
+  onDragStart: (position: GridPosition) => void;
+  onDragEnd: () => void;
+  onMove: (to: GridPosition) => void;
+}
+
+interface GridRowProps<Item> {
+  items: readonly (Item | undefined)[];
+  rowIndex: number;
+  tabStopColumn: number | undefined;
+  rowProps: GridRowDataAttributes | undefined;
+  getItemKey: (item: Item) => string;
+  renderItem: GridProps<Item>["renderItem"];
+  drag: GridDrag | undefined;
+}
+
 export function Grid<Item extends { id: string }>({
   "aria-label": ariaLabel,
   items,
@@ -54,8 +71,12 @@ export function Grid<Item extends { id: string }>({
   const [source, setSource] = useState<DragSource | null>(null);
   const [dragResetKey, setDragResetKey] = useState(0);
   const grid = buildGrid(items, order);
-  const { rootRef, rootProps, tabStopPosition, arrangementKey, rememberMove } =
-    useGridFocus(grid, getItemKey);
+  const arrangementKey = gridArrangementKey(grid, getItemKey);
+  const { rootRef, rootProps, tabStopPosition, rememberMove } = useGridFocus(
+    grid,
+    getItemKey,
+    arrangementKey,
+  );
   const rowCount = grid.length;
   const columnCount = grid[0]?.length ?? 0;
 
@@ -81,53 +102,15 @@ export function Grid<Item extends { id: string }>({
     onOrderChange(next);
   }
 
-  function renderRow(row: (Item | undefined)[], rowIndex: number) {
-    return (
-      <Stack
-        key={rowIndex}
-        {...rowProps}
-        role="row"
-        direction="row"
-        sx={gridRowSx}
-      >
-        {row.map((item, column) => renderCell(item, { row: rowIndex, column }))}
-      </Stack>
-    );
-  }
-
-  function renderCell(item: Item | undefined, position: GridPosition) {
-    const tabIndex = isSameGridPosition(position, tabStopPosition) ? 0 : -1;
-    const content = item && (
-      <Fragment key={getItemKey(item)}>
-        {renderItem(item, { tabIndex })}
-      </Fragment>
-    );
-    if (!onOrderChange) {
-      return (
-        <Stack
-          key={position.column}
-          {...gridCellProps(position)}
-          sx={gridCellSx}
-        >
-          {content}
-        </Stack>
-      );
-    }
-
-    return (
-      <DraggableCell
-        key={position.column}
-        position={position}
-        isEmpty={!item}
-        source={source?.position}
-        onDragStart={() => setSource({ position, arrangementKey })}
-        onDragEnd={() => setSource(null)}
-        onMove={handleMove}
-      >
-        {content}
-      </DraggableCell>
-    );
-  }
+  const drag = onOrderChange
+    ? {
+        source: source?.position,
+        onDragStart: (position: GridPosition) =>
+          setSource({ position, arrangementKey }),
+        onDragEnd: () => setSource(null),
+        onMove: handleMove,
+      }
+    : undefined;
 
   return (
     <Box sx={gridViewportSx}>
@@ -140,7 +123,22 @@ export function Grid<Item extends { id: string }>({
         direction="column"
         sx={(theme) => gridContentSx(theme, { rowCount, columnCount })}
       >
-        {grid.map(renderRow)}
+        {grid.map((row, rowIndex) => (
+          <GridRow
+            key={rowIndex}
+            items={row}
+            rowIndex={rowIndex}
+            tabStopColumn={
+              rowIndex === tabStopPosition.row
+                ? tabStopPosition.column
+                : undefined
+            }
+            rowProps={rowProps}
+            getItemKey={getItemKey}
+            renderItem={renderItem}
+            drag={drag}
+          />
+        ))}
       </Stack>
     </Box>
   );
@@ -148,4 +146,51 @@ export function Grid<Item extends { id: string }>({
 
 function getItemId(item: { id: string }): string {
   return item.id;
+}
+
+function GridRow<Item extends { id: string }>({
+  items,
+  rowIndex,
+  tabStopColumn,
+  rowProps,
+  getItemKey,
+  renderItem,
+  drag,
+}: GridRowProps<Item>) {
+  function renderCell(item: Item | undefined, column: number) {
+    const position = { row: rowIndex, column };
+    const tabIndex = column === tabStopColumn ? 0 : -1;
+    const content = item && (
+      <Fragment key={getItemKey(item)}>
+        {renderItem(item, { tabIndex })}
+      </Fragment>
+    );
+    if (!drag) {
+      return (
+        <Stack key={column} {...gridCellProps(position)} sx={gridCellSx}>
+          {content}
+        </Stack>
+      );
+    }
+
+    return (
+      <DraggableCell
+        key={column}
+        position={position}
+        isEmpty={!item}
+        source={drag.source}
+        onDragStart={() => drag.onDragStart(position)}
+        onDragEnd={drag.onDragEnd}
+        onMove={drag.onMove}
+      >
+        {content}
+      </DraggableCell>
+    );
+  }
+
+  return (
+    <Stack {...rowProps} role="row" direction="row" sx={gridRowSx}>
+      {items.map(renderCell)}
+    </Stack>
+  );
 }
