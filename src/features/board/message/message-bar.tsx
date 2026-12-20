@@ -65,18 +65,23 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
     }
   }, [highlightedPartId]);
 
+  const hasMessage = parts.length > 0;
   const lastPart = parts.at(-1);
   const caretPartId = lastPart?.kind === "text" ? lastPart.id : undefined;
   const caretPosition = isWordOpen ? "word-end" : "next-word";
 
   return (
-    <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
+    <Stack
+      className={hasMessage ? LIGHT_SCHEME_CLASS : undefined}
+      direction="row"
+      sx={[messageBarSx, hasMessage && populatedBarSx]}
+    >
       <Stack
         ref={scrollContainerRef}
         // A live region would repeat the tile's spoken feedback.
         role="list"
         aria-label={t(m.messageLabel)}
-        tabIndex={parts.length > 0 ? 0 : undefined}
+        tabIndex={hasMessage ? 0 : undefined}
         direction="row"
         sx={[
           scrollContainerSx,
@@ -121,12 +126,17 @@ function messageBarSx(theme: Theme) {
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadiusFull,
     bgcolor: "background.paper",
-    // Imported symbols are drawn for a light ground, so the bar stays light.
-    colorScheme: "light",
     userSelect: "text",
     ...theme.applyStyles("light", { boxShadow: theme.vars.shadows[1] }),
-    ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
+  } as const;
+}
+
+// Imported symbols are drawn for a light ground.
+function populatedBarSx(theme: Theme) {
+  return {
+    colorScheme: "light",
+    ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
   } as const;
 }
 

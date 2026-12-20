@@ -56,6 +56,23 @@ test("a stored board opens and remains usable offline", async ({
   expect([...startupErrors, ...offlineErrors]).toEqual([]);
 });
 
+test("a custom quick phrase is available after an offline reload", async ({
+  context,
+  page,
+}) => {
+  await openStarterBoardSetUnderServiceWorker(page);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("textbox", { name: "Phrase 1" }).fill("Good morning");
+  await context.setOffline(true);
+  await page.reload();
+
+  const phrases = page.getByRole("group", { name: "Quick phrases" });
+  await phrases.getByRole("button", { name: "Good morning" }).click();
+  const message = page.getByRole("list", { name: "Message" });
+  await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
+  await expect(phrases).toHaveCount(0);
+});
+
 test("a nested board opened directly offline remains usable", async ({
   context,
   page,

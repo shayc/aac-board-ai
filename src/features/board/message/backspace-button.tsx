@@ -75,9 +75,7 @@ export function BackspaceButton({
   );
 }
 
-// The bar uses the light scheme in both themes. Keep the fill when disabled
-// so the button retains its shape. The grey bar in dark mode needs a darker
-// disabled icon for contrast.
+// Keep the fill when disabled so the button retains its shape.
 function backspaceSx(theme: Theme) {
   const { action } = theme.vars.palette;
 
@@ -102,7 +100,8 @@ function backspaceSx(theme: Theme) {
     },
     ...theme.applyStyles("dark", {
       [`&.${iconButtonClasses.disabled}`]: {
-        color: theme.vars.palette.text.disabled,
+        // Match the light theme's contrast without drawing attention away from Play.
+        color: theme.alpha(theme.vars.palette.text.primary, 0.25),
       },
     }),
   } as const;

@@ -26,11 +26,16 @@ import { HomeButton } from "./navigation/home-button";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import { scanGroupProps, scanRowProps } from "./scanning/scan-targets";
+import {
+  scanGroupProps,
+  scanLastGroupProps,
+  scanRowProps,
+} from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
 import { MessageSuggestions } from "./suggestions/message-suggestions";
+import { QuickPhraseBar } from "./suggestions/suggestion-bar";
 import { Tile } from "./tile/tile";
 import { createTileActivator } from "./tile/tile-activation";
 
@@ -99,6 +104,20 @@ export function CommunicationBoard({
     />
   );
 
+  const phraseBar = hasMessage ? (
+    <ErrorBoundary fallback={null}>
+      <MessageSuggestions
+        messageText={message.labelText}
+        language={communicationLanguage}
+        onPhraseSelect={(phrase) =>
+          message.replaceWithText(phrase, communicationLanguage)
+        }
+      />
+    </ErrorBoundary>
+  ) : (
+    <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
+  );
+
   // Pass individual members so message edits do not re-render every tile.
   const activateTile = createTileActivator({
     message: {
@@ -154,19 +173,11 @@ export function CommunicationBoard({
             </Stack>
 
             <Stack
-              {...scanGroupProps}
+              {...(hasMessage ? scanGroupProps : scanLastGroupProps)}
               direction="row"
-              sx={{ "&:empty": { display: "none" } }}
+              sx={{ minHeight: 48 }}
             >
-              <ErrorBoundary fallback={null}>
-                <MessageSuggestions
-                  messageText={message.labelText}
-                  language={communicationLanguage}
-                  onPhraseSelect={(phrase) =>
-                    message.replaceWithText(phrase, communicationLanguage)
-                  }
-                />
-              </ErrorBoundary>
+              {phraseBar}
             </Stack>
           </Stack>
 

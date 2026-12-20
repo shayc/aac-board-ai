@@ -175,7 +175,11 @@ function measureBoardLayout(
   );
   const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
   const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
-  const edgeAboveBottom = areControlsBelowGrid ? bar.bottom : controls.bottom;
+  const phrases = container
+    .querySelector("[aria-label='Quick phrases']")
+    ?.closest("[data-scan-group]");
+  assertDefined(phrases);
+  const phraseBar = phrases.getBoundingClientRect();
   const edgeBelowTop = areControlsBelowGrid ? controls.top : window.innerHeight;
   const firstRow = rows.at(0);
   const lastRow = rows.at(-1);
@@ -191,10 +195,12 @@ function measureBoardLayout(
     messageBarEnd: window.innerWidth - bar.right,
     messageBarHeight: bar.height,
     firstTileStart: firstColumn.left,
+    phraseBarHeight: phraseBar.height,
+    messageToPhrases: phraseBar.top - bar.bottom,
     controlsToGrid: areControlsBelowGrid
       ? controls.top - viewport.bottom
-      : viewport.top - controls.bottom,
-    edgeAboveToFirstRow: firstRow.top - edgeAboveBottom,
+      : viewport.top - phraseBar.bottom,
+    edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
     lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
     wholeRows: wholeRows.length,
     topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
@@ -228,6 +234,10 @@ describe("CommunicationBoard", () => {
         - /children: deep-equal
         - list "Message"
         - button "Backspace" [disabled]
+        - group "Quick phrases":
+          - button "Hello"
+          - button "I need help"
+          - button "Please wait"
         - grid "Communication board":
           - row:
             - gridcell "hello":
@@ -258,6 +268,52 @@ describe("CommunicationBoard", () => {
       await expect
         .element(screen.getByRole("grid", { name: "Communication board" }))
         .toBeVisible();
+    });
+  });
+
+  describe("quick phrases", () => {
+    test("adds a phrase without speaking, then restores the starters on undo without moving tiles", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const tile = screen.getByRole("button", { name: "world" });
+      const before = tile.element().getBoundingClientRect();
+
+      await phrases.getByRole("button", { name: "I need help" }).click();
+
+      await expect.element(phrases).not.toBeInTheDocument();
+      expect(
+        screen
+          .getByRole("listitem")
+          .all()
+          .map((item) => item.element().textContent),
+      ).toEqual(["I", "need", "help"]);
+      expect(speech.spokenTexts()).toEqual([]);
+      expect(tile.element().getBoundingClientRect().top).toBe(before.top);
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.element(phrases.getByRole("button")).toHaveLength(3);
+      await expect
+        .element(screen.getByRole("listitem"))
+        .not.toBeInTheDocument();
+    });
+
+    test("replaces the starters with suggestions only while composing", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+
+      await screen.getByRole("button", { name: "world" }).click();
+
+      await expect.element(phrases).not.toBeInTheDocument();
+      await expect
+        .element(suggestions.getByRole("button", { name: "Good day" }))
+        .toBeVisible();
+
+      await screen.getByRole("button", { name: "Backspace" }).click();
+
+      await expect.element(phrases).toBeVisible();
+      await expect.element(suggestions).not.toBeInTheDocument();
     });
   });
 
@@ -354,7 +410,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 16,
         clearance: 4,
         overflowHint: 8,
-        wholeRows: 5,
+        wholeRows: 4,
         isPlayBelowGrid: true,
         playEnd: 32,
         playHeight: 56,
@@ -369,7 +425,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 16,
         clearance: 4,
         overflowHint: 8,
-        wholeRows: 2,
+        wholeRows: 1,
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
@@ -399,7 +455,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 24,
         clearance: 8,
         overflowHint: 16,
-        wholeRows: 5,
+        wholeRows: 4,
         isPlayBelowGrid: false,
         playEnd: 24,
         playHeight: 80,
@@ -437,6 +493,8 @@ describe("CommunicationBoard", () => {
         expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
+        expect(atStart.messageToPhrases).toBeCloseTo(pageMargin, 0);
+        expect(atStart.phraseBarHeight).toBeCloseTo(48, 0);
         expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
         expect(atStart.edgeAboveToFirstRow).toBeCloseTo(pageMargin, 0);
         expect(atStart.wholeRows).toBe(wholeRows);
@@ -1111,7 +1169,7 @@ describe("CommunicationBoard", () => {
         images: [{ id: "help-image", data: TEST_IMAGE_SRC }],
       };
       const screen = await renderCommunicationBoard(board);
-      const tile = screen.getByRole("button", {
+      const tile = screen.getByRole("grid").getByRole("button", {
         name: "I need help",
         exact: true,
       });

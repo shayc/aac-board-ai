@@ -1,6 +1,7 @@
 import { AppDrawer } from "@app/shell/app-drawer";
 import {
   MessageSettings,
+  QuickPhraseSettings,
   ScanningSettings,
   SuggestionSettings,
   TileSettings,
@@ -52,6 +53,10 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
 
         <SettingsSection title={t(m.settingsSectionMessage)}>
           <MessageSettings />
+        </SettingsSection>
+
+        <SettingsSection title={t(m.quickPhrases)}>
+          <QuickPhraseSettings />
         </SettingsSection>
 
         <SettingsSection title={t(m.settingsSectionSuggestions)}>

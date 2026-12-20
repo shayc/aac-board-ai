@@ -28,6 +28,7 @@ Suggestions are optional and replace the original message only when accepted.
 
 ## Core features
 
+- Three offline quick phrases for starting a message, customizable per language in Settings
 - Optional on-device AI suggestions and board translation
 - First Words and Quick Core board sets
 - Touch, keyboard navigation, and switch scanning with one or two switches
