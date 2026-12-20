@@ -37,7 +37,7 @@ export function BackspaceButton({
 }: BackspaceButtonProps) {
   const t = useTranslate();
   const [isHolding, setIsHolding] = useState(false);
-  const { pressProps } = usePress({ isDisabled: disabled, onPress });
+  const { pressProps, isPressed } = usePress({ isDisabled: disabled, onPress });
 
   const { longPressProps } = useLongPress({
     accessibilityDescription: t(m.messageBackspaceLongPressHint, {
@@ -57,6 +57,7 @@ export function BackspaceButton({
         {...focusableDisabledProps(disabled)}
         aria-label={t(m.messageBackspace)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
+        data-pressed={isPressed || undefined}
         sx={backspaceSx}
       >
         <BackspaceIcon fontSize="inherit" sx={flipForRTL} />
@@ -79,32 +80,38 @@ export function BackspaceButton({
 // so the button retains its shape. The grey bar in dark mode needs a darker
 // disabled icon for contrast.
 function backspaceSx(theme: Theme) {
-  const { action } = theme.vars.palette;
+  const { action, primary, grey } = theme.vars.palette;
+  const fill = theme.alpha(primary.main, action.activatedOpacity);
 
   return {
     flexShrink: 0,
     width: MESSAGE_CONTROL_SIZE,
     height: MESSAGE_CONTROL_SIZE,
     ...controlIconSx(theme),
-    color: "text.primary",
+    color: grey[800],
     [`&, &.${iconButtonClasses.disabled}`]: {
-      backgroundColor: action.selected,
+      backgroundColor: fill,
     },
-    "&:hover": {
+    // Touch and Space can start a press without matching :active.
+    "&[data-pressed]::before": {
+      opacity: action.activatedOpacity,
+      transitionDuration: "0ms",
+    },
+    [`&:hover:not(.${iconButtonClasses.disabled})`]: {
       backgroundColor: theme.alpha(
-        action.selected,
-        `${action.selectedOpacity} + ${action.hoverOpacity}`,
+        primary.main,
+        `${action.activatedOpacity} + ${action.hoverOpacity}`,
       ),
       // A tap leaves hover stuck on a touch screen, where MUI clears the fill.
       "@media (hover: none)": {
-        backgroundColor: action.selected,
+        backgroundColor: fill,
       },
     },
-    ...theme.applyStyles("dark", {
-      [`&.${iconButtonClasses.disabled}`]: {
-        color: theme.vars.palette.text.disabled,
-      },
-    }),
+    [`&.${iconButtonClasses.disabled}`]: {
+      ...theme.applyStyles("dark", { color: theme.vars.palette.text.disabled }),
+      // aria-disabled keeps focus but doesn't get the native disabled color.
+      "@media (forced-colors: active)": { color: "GrayText" },
+    },
   } as const;
 }
 
