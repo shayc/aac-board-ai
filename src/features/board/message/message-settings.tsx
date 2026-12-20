@@ -1,3 +1,4 @@
+import Stack from "@mui/material/Stack";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
@@ -19,7 +20,7 @@ export function MessageSettings() {
   } = useMessagePreferences();
 
   return (
-    <>
+    <Stack spacing={2}>
       <SettingsSwitch
         label={t(m.messagePlayTiles)}
         checked={shouldPlayTiles}
@@ -43,6 +44,6 @@ export function MessageSettings() {
         checked={shouldClearAfterPlayback}
         onChange={setMessageClearAfterPlayback}
       />
-    </>
+    </Stack>
   );
 }

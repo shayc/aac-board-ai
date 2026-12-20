@@ -1,5 +1,8 @@
 export const PAGE_MARGIN = { xs: 2, sm: 3 } as const;
 
+// The toolbar already leaves space below its controls.
+export const HEADER_GAP = { xs: 1, sm: 2 } as const;
+
 export const SCROLL_CLEARANCE = { xs: 0.5, sm: 1 } as const;
 
 // Twice the phone's page margin pulls the controls under the grid in toward the

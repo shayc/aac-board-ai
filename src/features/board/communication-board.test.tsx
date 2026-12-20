@@ -186,6 +186,7 @@ function measureBoardLayout(
     isPlayBelowGrid,
     playEnd: window.innerWidth - play.right,
     playHeight: play.height,
+    headerGap: bar.top - container.getBoundingClientRect().top,
     messageBarStart: bar.left,
     messageBarEnd: window.innerWidth - bar.right,
     messageBarHeight: bar.height,
@@ -431,6 +432,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.isPlayBelowGrid).toBe(isPlayBelowGrid);
         expect(atStart.playEnd).toBeCloseTo(playEnd, 0);
         expect(atStart.playHeight).toBeCloseTo(playHeight, 0);
+        expect(atStart.headerGap).toBeCloseTo(pageMargin - 8, 0);
         expect(atStart.messageBarStart).toBeCloseTo(messageBarStart, 0);
         expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
