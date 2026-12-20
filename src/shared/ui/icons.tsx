@@ -4,6 +4,11 @@ import { createSvgIcon } from "@mui/material/utils";
 // at the default weight 400, grade 0 and optical size 24.
 // Keep `fill="currentColor"`: MUI leaves the fill to an icon given as a whole <svg>.
 
+export const AddIcon = createSvgIcon(
+  <path d="M11 11V5a1 1 0 0 1 2 0v6h6a1 1 0 0 1 0 2h-6v6a1 1 0 0 1-2 0v-6H5a1 1 0 0 1 0-2Z" />,
+  "Add",
+);
+
 export const ArrowDropDownIcon = createSvgIcon(
   <svg viewBox="0 -960 960 960" fill="currentColor">
     <path d="M459-381 314-526q-3-3-4.5-6.5T308-540q0-8 5.5-14t14.5-6h304q9 0 14.5 6t5.5 14q0 2-6 14L501-381q-5 5-10 7t-11 2q-6 0-11-2t-10-7Z" />
@@ -135,6 +140,14 @@ export const PlayArrowFilledIcon = createSvgIcon(
     <path d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z" />
   </svg>,
   "PlayArrowFilled",
+);
+
+export const RemoveCircleIcon = createSvgIcon(
+  <path
+    fillRule="evenodd"
+    d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 1 0 0-16ZM8 11a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2Z"
+  />,
+  "RemoveCircle",
 );
 
 export const RecordVoiceOverIcon = createSvgIcon(

@@ -1,9 +1,12 @@
 import Stack from "@mui/material/Stack";
+import { m } from "@paraglide/messages.js";
+import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { scanLastGroupProps } from "../scanning/scan-targets";
+import { useQuickPhrases } from "./quick-phrases-store";
 import { areSuggestionsSupported } from "./sources/suggestion-support";
-import { QuickPhraseBar, SuggestionBar } from "./suggestion-bar";
+import { PhraseButtons, SuggestionBar } from "./suggestion-bar";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
@@ -18,20 +21,33 @@ interface SentenceSuggestionsProps extends MessageSuggestionsProps {
   fallback: ReactNode;
 }
 
+interface PhraseRowProps {
+  children?: ReactNode;
+}
+
 export function MessageSuggestions(props: MessageSuggestionsProps) {
   const { shouldSuggestSentences } = useSuggestionPreferences();
-  const quickPhrases = <QuickPhraseBar onPhraseSelect={props.onPhraseSelect} />;
+  const t = useTranslate();
+  const { phrases } = useQuickPhrases();
+  const quickPhrases =
+    phrases.length > 0 ? (
+      <PhraseRow>
+        <PhraseButtons
+          label={t(m.quickPhrases)}
+          phrases={phrases}
+          onPhraseSelect={props.onPhraseSelect}
+        />
+      </PhraseRow>
+    ) : null;
+
+  if (!shouldSuggestSentences || !areSuggestionsSupported()) {
+    return quickPhrases;
+  }
 
   return (
-    <Stack {...scanLastGroupProps} direction="row" sx={{ minHeight: 48 }}>
-      {shouldSuggestSentences && areSuggestionsSupported() ? (
-        <ErrorBoundary fallback={quickPhrases}>
-          <SentenceSuggestions {...props} fallback={quickPhrases} />
-        </ErrorBoundary>
-      ) : (
-        quickPhrases
-      )}
-    </Stack>
+    <ErrorBoundary fallback={quickPhrases}>
+      <SentenceSuggestions {...props} fallback={quickPhrases} />
+    </ErrorBoundary>
   );
 }
 
@@ -43,23 +59,40 @@ function SentenceSuggestions({
   onPhraseSelect,
 }: SentenceSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
+  const [isRowReserved, setIsRowReserved] = useState(suggestions.isAvailable);
+  const hasText = messageText.trim() !== "";
 
-  if (!messageText.trim() || !suggestions.isAvailable) {
-    return fallback;
+  // A late availability check must not move the tiles mid-message.
+  if (!hasText && isRowReserved !== suggestions.isAvailable) {
+    setIsRowReserved(suggestions.isAvailable);
+  }
+
+  if (!hasText || !suggestions.isAvailable) {
+    return fallback ?? (isRowReserved ? <PhraseRow /> : null);
   }
 
   return (
-    <SuggestionBar
-      status={suggestions.status}
-      phrases={suggestions.phrases}
-      language={language}
-      onEnable={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) {
-          onRequestMessageFocus();
-        }
-        suggestions.enable();
-      }}
-      onPhraseSelect={onPhraseSelect}
-    />
+    <PhraseRow>
+      <SuggestionBar
+        status={suggestions.status}
+        phrases={suggestions.phrases}
+        language={language}
+        onEnable={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) {
+            onRequestMessageFocus();
+          }
+          suggestions.enable();
+        }}
+        onPhraseSelect={onPhraseSelect}
+      />
+    </PhraseRow>
+  );
+}
+
+function PhraseRow({ children }: PhraseRowProps) {
+  return (
+    <Stack {...scanLastGroupProps} direction="row" sx={{ minHeight: 48 }}>
+      {children}
+    </Stack>
   );
 }

@@ -8,6 +8,7 @@ import type { OBFBoard } from "@shayc/open-board-format";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
+import { setQuickPhrases } from "../suggestions/quick-phrases-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -167,6 +168,17 @@ describe("switch scanning", () => {
 
       await pressSwitch();
 
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+    });
+
+    test("skips the phrase group when all quick phrases are removed", async () => {
+      setQuickPhrases("en", []);
+      await renderCommunicationBoard(TWO_ROW_BOARD);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
