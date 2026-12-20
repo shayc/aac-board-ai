@@ -56,6 +56,11 @@ export type MessageEdit =
       readonly text: string;
       readonly language: string | undefined;
     }
+  | {
+      readonly kind: "phrase";
+      readonly text: string;
+      readonly language: string;
+    }
   | { readonly kind: "space" }
   | { readonly kind: "backspace" }
   | { readonly kind: "clear" };
@@ -197,6 +202,15 @@ function applyEdit(message: Message, edit: MessageEdit): Message {
       return appendTilePart(message, edit.part);
     case "spell":
       return spell(message, edit.text, edit.language);
+    case "phrase": {
+      const phrase = createMessageFromText(edit.text, edit.language);
+      const { parts } = messageToAddTo(message);
+      return {
+        ...phrase,
+        parts: [...parts, ...phrase.parts],
+        isWordOpen: false,
+      };
+    }
     case "space":
       return closeWord(message);
     case "backspace":

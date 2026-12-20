@@ -21,6 +21,7 @@ import {
 } from "./scanning-preferences-store";
 import { ScanningScope } from "./scanning-scope";
 
+const QUICK_PHRASES = ["Hi!", "One moment", "Thank you!"];
 const SCAN_INTERVAL_MS = 1000;
 // Moving Play between the bottom controls and the message row changes the scan order.
 const PHONE_WIDTH = 375;
@@ -197,10 +198,16 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
 
       await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
+
+      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
 
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
 
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual([]);
@@ -504,6 +511,25 @@ describe("switch scanning", () => {
       });
     });
 
+    test("scans quick phrases after the tiles and inserts the selected phrase without speaking", async () => {
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+
+      await pressSwitch();
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
+
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["Hi!"]);
+      await pressSwitch("Enter");
+
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("Hi!");
+      expect(speech.spokenTexts()).toEqual([]);
+      await expect.poll(highlightedNames).toContain("Backspace");
+    });
+
     test("moves with Space and selects with Enter", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
@@ -639,7 +665,7 @@ describe("switch scanning", () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       const yes = screen.getByRole("button", { name: "yes" }).element();
 
-      await userEvent.keyboard("{Tab}{Tab}");
+      await userEvent.keyboard("{Tab>5/}");
       await expect
         .element(screen.getByRole("button", { name: "yes" }))
         .toHaveFocus();
@@ -658,7 +684,7 @@ describe("switch scanning", () => {
       const message = screen.getByRole("list", { name: "Message" });
       const messageList = message.element();
 
-      await userEvent.keyboard("{Tab}{Tab}{Enter}");
+      await userEvent.keyboard("{Tab>5/}{Enter}");
       await expect.element(message.getByText("yes")).toBeVisible();
       messageList.focus();
 
@@ -681,6 +707,9 @@ describe("switch scanning", () => {
       for (let pass = 0; pass < 2; pass++) {
         await pressSwitch("Space");
         await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+        await pressSwitch("Space");
+        await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
 
         await pressSwitch("Space");
         await expect.poll(highlightedNames).toEqual(["yes", "no"]);

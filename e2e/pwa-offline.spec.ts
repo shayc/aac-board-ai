@@ -137,3 +137,20 @@ test("an offline catalog error leaves tile selection working on the current boar
   await page.getByRole("button", { name: "Close library" }).click();
   await expectBoardUsable(page, "First Words", "want");
 });
+
+test("a custom quick phrase is available after an offline reload", async ({
+  context,
+  page,
+}) => {
+  await openStarterBoardSetUnderServiceWorker(page);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("textbox", { name: "Phrase 1" }).fill("Good morning");
+  await context.setOffline(true);
+  await page.reload();
+
+  const phrases = page.getByRole("group", { name: "Quick phrases" });
+  await phrases.getByRole("button", { name: "Good morning" }).click();
+  const message = page.getByRole("list", { name: "Message" });
+  await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
+  await expect(phrases).toBeVisible();
+});

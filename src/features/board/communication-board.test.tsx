@@ -175,7 +175,11 @@ function measureBoardLayout(
   );
   const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
   const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
-  const edgeAboveBottom = areControlsBelowGrid ? bar.bottom : controls.bottom;
+  const phrases = container
+    .querySelector("[aria-label='Quick phrases']")
+    ?.closest("[data-scan-group]");
+  assertDefined(phrases);
+  const phraseBar = phrases.getBoundingClientRect();
   const edgeBelowTop = areControlsBelowGrid ? controls.top : window.innerHeight;
   const firstRow = rows.at(0);
   const lastRow = rows.at(-1);
@@ -191,10 +195,12 @@ function measureBoardLayout(
     messageBarEnd: window.innerWidth - bar.right,
     messageBarHeight: bar.height,
     firstTileStart: firstColumn.left,
+    phraseBarHeight: phraseBar.height,
+    messageToPhrases: phraseBar.top - bar.bottom,
     controlsToGrid: areControlsBelowGrid
       ? controls.top - viewport.bottom
-      : viewport.top - controls.bottom,
-    edgeAboveToFirstRow: firstRow.top - edgeAboveBottom,
+      : viewport.top - phraseBar.bottom,
+    edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
     lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
     wholeRows: wholeRows.length,
     topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
@@ -228,6 +234,10 @@ describe("CommunicationBoard", () => {
         - /children: deep-equal
         - list "Message"
         - button "Backspace" [disabled]
+        - group "Quick phrases":
+          - button "Hi!"
+          - button "One moment"
+          - button "Thank you!"
         - grid "Communication board":
           - row:
             - gridcell "hello":
@@ -258,6 +268,80 @@ describe("CommunicationBoard", () => {
       await expect
         .element(screen.getByRole("grid", { name: "Communication board" }))
         .toBeVisible();
+    });
+  });
+
+  describe("quick phrases", () => {
+    test("fits all three default phrases on a narrow phone with full-size targets", async () => {
+      await setTestViewport(320, 568);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const row = phrases.element();
+      expect(row.scrollWidth).toBe(row.clientWidth);
+      for (const button of phrases.getByRole("button").all()) {
+        const { width, height } = button.element().getBoundingClientRect();
+        expect(width).toBeGreaterThanOrEqual(48);
+        expect(height).toBeGreaterThanOrEqual(48);
+      }
+    });
+
+    test("appends a phrase without speaking or moving tiles and undoes it as one edit", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const tile = screen.getByRole("button", { name: "world" });
+      const before = tile.element().getBoundingClientRect();
+
+      await tile.click();
+      speech.speak.mockClear();
+      await phrases.getByRole("button", { name: "One moment" }).click();
+
+      await expect.element(phrases).toBeVisible();
+      expect(
+        screen
+          .getByRole("listitem")
+          .all()
+          .map((item) => item.element().textContent),
+      ).toEqual(["world", "One", "moment"]);
+      expect(speech.spokenTexts()).toEqual([]);
+      expect(tile.element().getBoundingClientRect().top).toBe(before.top);
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.element(phrases.getByRole("button")).toHaveLength(3);
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("world");
+    });
+
+    test("starts a new word when spelling after a quick phrase", async () => {
+      const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
+      await screen.getByRole("button", { name: "Hi!" }).click();
+      await screen.getByRole("button", { name: "C", exact: true }).click();
+
+      const words = screen.getByRole("listitem");
+      await expect.element(words).toHaveLength(2);
+      await expect.element(words.nth(1)).toHaveTextContent("c");
+    });
+
+    test("replaces the starters with suggestions only while composing", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+
+      const tile = screen.getByRole("button", { name: "world" }).element();
+      const before = tile.getBoundingClientRect();
+      await phrases.getByRole("button", { name: "Hi!" }).click();
+
+      await expect.element(phrases).not.toBeInTheDocument();
+      await expect
+        .element(suggestions.getByRole("button", { name: "Good day" }))
+        .toBeVisible();
+
+      expect(tile.getBoundingClientRect().top).toBe(before.top);
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+
+      await expect.element(phrases).toBeVisible();
+      await expect.element(suggestions).not.toBeInTheDocument();
     });
   });
 
@@ -354,7 +438,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 16,
         clearance: 4,
         overflowHint: 8,
-        wholeRows: 5,
+        wholeRows: 4,
         isPlayBelowGrid: true,
         playEnd: 32,
         playHeight: 56,
@@ -370,7 +454,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 16,
         clearance: 4,
         overflowHint: 8,
-        wholeRows: 2,
+        wholeRows: 1,
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
@@ -402,7 +486,7 @@ describe("CommunicationBoard", () => {
         pageMargin: 24,
         clearance: 8,
         overflowHint: 16,
-        wholeRows: 5,
+        wholeRows: 4,
         isPlayBelowGrid: false,
         playEnd: 24,
         playHeight: 80,
@@ -441,6 +525,8 @@ describe("CommunicationBoard", () => {
         expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
+        expect(atStart.messageToPhrases).toBeCloseTo(pageMargin, 0);
+        expect(atStart.phraseBarHeight).toBeCloseTo(48, 0);
         expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
         expect(atStart.edgeAboveToFirstRow).toBeCloseTo(pageMargin, 0);
         expect(atStart.wholeRows).toBe(wholeRows);
