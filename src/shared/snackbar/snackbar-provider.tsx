@@ -120,20 +120,26 @@ function snackbarReducer(
 ): SnackbarState {
   switch (action.type) {
     case "show": {
-      if (state.current) {
-        const { queueKey } = action.snackbar;
-        const queue = queueKey
-          ? state.queue.filter((item) => item.queueKey !== queueKey)
-          : state.queue;
-
-        return {
-          ...state,
-          queue: [...queue, action.snackbar],
-          open: false,
-        };
+      if (!state.current) {
+        return { ...state, current: action.snackbar, open: true };
       }
 
-      return { ...state, current: action.snackbar, open: true };
+      const { queueKey } = action.snackbar;
+      // React can batch both messages before the first one mounts. A snackbar
+      // that mounts closed never fires onExited to advance the queue.
+      if (state.open && queueKey && state.current.queueKey === queueKey) {
+        return { ...state, current: action.snackbar };
+      }
+
+      const queue = queueKey
+        ? state.queue.filter((item) => item.queueKey !== queueKey)
+        : state.queue;
+
+      return {
+        ...state,
+        queue: [...queue, action.snackbar],
+        open: false,
+      };
     }
 
     case "close":

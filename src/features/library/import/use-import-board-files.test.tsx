@@ -112,6 +112,27 @@ describe("useImportBoardFiles", () => {
     await expect.element(status).toHaveTextContent("Board set imported");
   });
 
+  test("shows the result and later errors when progress and completion are batched", async () => {
+    const file = await loadFixtureFile(SAMPLE_OBF_FILE);
+    const { result, act } = await renderTimedImport();
+
+    await act(async () => {
+      const pending = result.current.importAndOpen([file]);
+      vi.advanceTimersByTime(500);
+      await pending;
+    });
+
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Board set imported");
+
+    await act(() => result.current.importAndOpen([new File([], "notes.txt")]));
+    await vi.advanceTimersByTimeAsync(500);
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Only board files can be imported");
+  });
+
   test("skips queued progress if the import finishes while an earlier error is closing", async () => {
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const { result, rerender } = await renderTimedImport();
