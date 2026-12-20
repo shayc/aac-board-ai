@@ -39,7 +39,7 @@ describe("parseTilePreferences", () => {
     { areBordersVisible: "no" },
     { areBordersVisible: 0 },
     { labelPlacement: "center" },
-  ])("resets invalid tile settings to their defaults for %j", (stored) => {
+  ])("resets invalid tile settings to their defaults for %o", (stored) => {
     expect(parseTilePreferences(stored)).toEqual(DEFAULTS);
   });
 
