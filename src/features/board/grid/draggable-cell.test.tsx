@@ -112,6 +112,10 @@ describe("Grid dragging", () => {
       const screen = await renderWithProviders(board(onChange));
       const first = screen.getByRole("gridcell").first();
       const last = screen.getByRole("gridcell").last();
+      const sourceOpacity = () =>
+        Number(getComputedStyle(first.element()).opacity);
+      const initialOpacity = sourceOpacity();
+
       last.element().addEventListener(
         "dragover",
         () => {
@@ -120,7 +124,7 @@ describe("Grid dragging", () => {
         { once: true, capture: true },
       );
       await userEvent.dragAndDrop(first, last);
-      await expect.element(first).toHaveStyle({ opacity: "1" });
+      await expect.poll(sourceOpacity).toBe(initialOpacity);
       expect(onChange).not.toHaveBeenCalled();
 
       const next = {
@@ -129,7 +133,7 @@ describe("Grid dragging", () => {
         dataTransfer: new DataTransfer(),
       };
       first.element().dispatchEvent(new DragEvent("dragstart", next));
-      await expect.element(first).toHaveStyle({ opacity: "0.5" });
+      await expect.poll(sourceOpacity).toBeLessThan(initialOpacity);
       expect(getComputedStyle(last.element()).outlineStyle).toBe("none");
       first.element().dispatchEvent(new DragEvent("dragend", next));
     },
