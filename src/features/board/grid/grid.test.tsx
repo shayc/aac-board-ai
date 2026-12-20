@@ -1,17 +1,10 @@
-import CssBaseline from "@mui/material/CssBaseline";
-import {
-  createTheme,
-  ThemeProvider as MUIThemeProvider,
-} from "@mui/material/styles";
 import { assertDefined } from "@shared/testing/assert-defined";
+import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import { describe, expect, test } from "vitest";
-import { render } from "vitest-browser-react";
 import { getCellPosition } from "../testing/get-cell-position";
 import { rowMajorOrder } from "../testing/row-major-order";
 import { Grid } from "./grid";
-
-const cssVariableTheme = createTheme({ cssVariables: true });
 
 const PADDING_PX = { columns: 16, rows: 12 };
 const OVERFLOW_HINT_PX = 8;
@@ -70,31 +63,28 @@ async function renderTracks(
     label: `Item ${index + 1}`,
   }));
 
-  const screen = await render(
-    <MUIThemeProvider theme={cssVariableTheme}>
-      <CssBaseline />
-      <div
-        style={
-          isColumns
-            ? { width: containerSize, height: 400 }
-            : { width: 400, height: containerSize }
-        }
-      >
-        <Grid
-          aria-label="Board"
-          items={items}
-          order={rowMajorOrder(items, isColumns ? tracks : 1)}
-          renderItem={(item, props) => (
-            <button
-              {...props}
-              style={{ flexShrink: 0, [AXES[axis].size]: itemSize }}
-            >
-              {item.label}
-            </button>
-          )}
-        />
-      </div>
-    </MUIThemeProvider>,
+  const screen = await renderWithProviders(
+    <div
+      style={
+        isColumns
+          ? { width: containerSize, height: 400 }
+          : { width: 400, height: containerSize }
+      }
+    >
+      <Grid
+        aria-label="Board"
+        items={items}
+        order={rowMajorOrder(items, isColumns ? tracks : 1)}
+        renderItem={(item, props) => (
+          <button
+            {...props}
+            style={{ flexShrink: 0, [AXES[axis].size]: itemSize }}
+          >
+            {item.label}
+          </button>
+        )}
+      />
+    </div>,
   );
 
   return screen.getByRole("grid").element();
@@ -154,7 +144,7 @@ describe("Grid", () => {
         label: `Item ${i + 1}`,
       }));
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -175,7 +165,7 @@ describe("Grid", () => {
     });
 
     test("renders no items when there are none", async () => {
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={[]}
@@ -206,7 +196,7 @@ describe("Grid", () => {
         ["2", "1"],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -226,7 +216,7 @@ describe("Grid", () => {
       expect(getCellPosition(item1)).toEqual({ row: 1, column: 1 });
     });
 
-    test("treats nulls in the order matrix as empty cells", async () => {
+    test("shades empty cells without adding buttons or moving items", async () => {
       const items = [
         { id: "1", label: "Item 1" },
         { id: "2", label: "Item 2" },
@@ -237,7 +227,7 @@ describe("Grid", () => {
         [null, "2"],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -251,6 +241,11 @@ describe("Grid", () => {
 
       expect(getCellPosition(item1)).toEqual({ row: 0, column: 0 });
       expect(getCellPosition(item2)).toEqual({ row: 1, column: 1 });
+
+      const cells = screen.getByRole("gridcell");
+      const transparent = { backgroundColor: "transparent" };
+      await expect.element(cells.nth(0)).toHaveStyle(transparent);
+      await expect.element(cells.nth(1)).not.toHaveStyle(transparent);
 
       const allButtons = screen.getByRole("button").all();
       expect(allButtons).toHaveLength(2);
@@ -267,7 +262,7 @@ describe("Grid", () => {
         ["2", null],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}

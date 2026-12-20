@@ -1,5 +1,5 @@
+import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
-import { render } from "vitest-browser-react";
 import { type Locator, userEvent } from "vitest/browser";
 import { getCellPosition } from "../testing/get-cell-position";
 import { rowMajorOrder } from "../testing/row-major-order";
@@ -54,7 +54,7 @@ describe("useGridFocus", () => {
     test("makes only the tab stop tabbable", async () => {
       const items = makeItems(1, 2, 3);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           order={rowMajorOrder(items, 3)}
@@ -80,7 +80,7 @@ describe("useGridFocus", () => {
         ["1", null],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -103,7 +103,7 @@ describe("useGridFocus", () => {
       const oldItems = makeItems(1, 2, 3, 4);
       const newItems = makeItems(5);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div>
           <button>Outside</button>
           <Grid
@@ -141,7 +141,7 @@ describe("useGridFocus", () => {
     test("leaves focus outside the grid when it re-renders with the same items", async () => {
       const items = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -173,7 +173,7 @@ describe("useGridFocus", () => {
       const items = makeItems(1, 2, 3, 4);
       const equalItems = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -202,7 +202,7 @@ describe("useGridFocus", () => {
       const oldItems = makeItems(1, 2, 3, 4);
       const newItems = makeItems(5, 6, 7, 8);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={oldItems}
@@ -234,7 +234,7 @@ describe("useGridFocus", () => {
     test("returns lost focus when items with the same IDs remount under new keys", async () => {
       const items = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -282,7 +282,7 @@ describe("useGridFocus", () => {
         24,
       );
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div style={{ width: 375, height: 400 }}>
           <Grid
             aria-label="Board"
@@ -323,7 +323,7 @@ describe("useGridFocus", () => {
     ])("moves focus to the adjacent cell on $key", async ({ key, target }) => {
       const items = makeItems(1, 2, 3, 4, 5, 6, 7, 8, 9);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -351,7 +351,7 @@ describe("useGridFocus", () => {
         [null, "2"],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -376,7 +376,7 @@ describe("useGridFocus", () => {
         [null, "3", null],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -396,7 +396,7 @@ describe("useGridFocus", () => {
     test("stays in place when no focusable cell exists in the arrow's direction", async () => {
       const items = makeItems(1);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           order={rowMajorOrder(items, 2)}
@@ -416,7 +416,7 @@ describe("useGridFocus", () => {
       const items = makeItems(1, 2);
       const handleOuterKeyDown = vi.fn();
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div role="presentation" onKeyDown={handleOuterKeyDown}>
           <Grid
             aria-label="Board"
@@ -441,7 +441,7 @@ describe("useGridFocus", () => {
         const items = makeItems(1, 2, 3, 4, 5, 6, 7, 8, 9);
         const handleOuterKeyDown = vi.fn();
 
-        const screen = await render(
+        const screen = await renderWithProviders(
           <div role="presentation" onKeyDown={handleOuterKeyDown}>
             <Grid
               aria-label="Board"
@@ -472,7 +472,7 @@ describe("useGridFocus", () => {
 
       const order = [[null, "2", "3"]];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -494,7 +494,7 @@ describe("useGridFocus", () => {
 
       const order = [["1", "2", null]];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -519,7 +519,7 @@ describe("useGridFocus", () => {
         ["3", "4"],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -544,7 +544,7 @@ describe("useGridFocus", () => {
         ["3", null],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           items={items}
@@ -564,7 +564,7 @@ describe("useGridFocus", () => {
     test("Meta+Home and Meta+End match the Ctrl behavior on macOS", async () => {
       const items = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           order={rowMajorOrder(items, 2)}
@@ -592,7 +592,7 @@ describe("useGridFocus", () => {
     test("Shift+Home does not move focus", async () => {
       const items = makeItems(1, 2, 3);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <Grid
           aria-label="Board"
           order={rowMajorOrder(items, 3)}
@@ -612,7 +612,7 @@ describe("useGridFocus", () => {
       const items = makeItems(1, 2, 3);
       const handleOuterKeyDown = vi.fn();
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div role="presentation" onKeyDown={handleOuterKeyDown}>
           <Grid
             aria-label="Board"
@@ -636,7 +636,7 @@ describe("useGridFocus", () => {
     test("ArrowRight moves to the previous column", async () => {
       const items = makeItems(1, 2);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -658,7 +658,7 @@ describe("useGridFocus", () => {
     test("ArrowLeft moves to the next column", async () => {
       const items = makeItems(1, 2);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -685,7 +685,7 @@ describe("useGridFocus", () => {
         ["2", null],
       ];
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -709,7 +709,7 @@ describe("useGridFocus", () => {
     test("Home moves to the first cell in document order", async () => {
       const items = makeItems(1, 2, 3);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -731,7 +731,7 @@ describe("useGridFocus", () => {
     test("End moves to the last cell in document order", async () => {
       const items = makeItems(1, 2, 3);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -753,7 +753,7 @@ describe("useGridFocus", () => {
     test("Ctrl+Home moves to the first cell in document order", async () => {
       const items = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
@@ -775,7 +775,7 @@ describe("useGridFocus", () => {
     test("Ctrl+End moves to the last cell in document order", async () => {
       const items = makeItems(1, 2, 3, 4);
 
-      const screen = await render(
+      const screen = await renderWithProviders(
         <div dir="rtl">
           <Grid
             aria-label="Board"
