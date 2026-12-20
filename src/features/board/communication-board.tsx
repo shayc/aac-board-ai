@@ -83,9 +83,7 @@ export function CommunicationBoard({
     }
 
     boardRef.current
-      ?.querySelector<HTMLElement>(
-        '[role="group"] button, [role="grid"] [tabindex="0"]',
-      )
+      ?.querySelector<HTMLElement>('[role="group"] button')
       ?.focus();
   }, [message.parts]);
 

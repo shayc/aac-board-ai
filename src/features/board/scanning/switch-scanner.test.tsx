@@ -8,7 +8,6 @@ import type { OBFBoard } from "@shayc/open-board-format";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { setQuickPhrasesVisible } from "../suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -521,14 +520,14 @@ describe("switch scanning", () => {
       });
     });
 
-    test("wraps to the first row when the sentence row is empty", async () => {
+    test("wraps to the first row after quick phrases when AI is available", async () => {
       stubRewriter();
-      setQuickPhrasesVisible(false);
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });

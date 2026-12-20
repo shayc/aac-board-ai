@@ -3,35 +3,14 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { useRef } from "react";
 import {
   restoreQuickPhrases,
   setQuickPhrase,
   useQuickPhrases,
 } from "./quick-phrases-store";
-import {
-  setQuickPhrasesVisible,
-  useSuggestionPreferences,
-} from "./suggestion-preferences-store";
 
 export function QuickPhraseSettings() {
-  const t = useTranslate();
-  const { areQuickPhrasesVisible } = useSuggestionPreferences();
-
-  return (
-    <Stack spacing={1.5}>
-      <SettingsSwitch
-        label={t(m.showQuickPhrases)}
-        checked={areQuickPhrasesVisible}
-        onChange={setQuickPhrasesVisible}
-      />
-      {areQuickPhrasesVisible && <QuickPhraseFields />}
-    </Stack>
-  );
-}
-
-function QuickPhraseFields() {
   const t = useTranslate();
   const phrases = useQuickPhrases();
   const firstInput = useRef<HTMLInputElement>(null);
