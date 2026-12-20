@@ -60,7 +60,7 @@ describe("SuggestionSettings", () => {
 
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
-      .element(screen.getByText("ההצעות אינן זמינות בשפה הזו."))
+      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
       .toBeVisible();
 
     await expectNoA11yViolations(screen.container);
@@ -133,7 +133,7 @@ describe("SuggestionSettings", () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
-      .element(screen.getByText("ההצעות אינן זמינות בשפה הזו."))
+      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
       .toBeVisible();
     await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link")).not.toBeInTheDocument();
