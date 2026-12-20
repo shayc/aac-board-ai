@@ -20,7 +20,7 @@ export type PlayMessage = (parts: readonly MessagePart[]) => Promise<boolean>;
 export interface UseMessageReturn {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
-  text: string;
+  labelText: string;
   /** Returns whether the edits changed the message. */
   apply: (edits: readonly MessageEdit[]) => boolean;
   play: (editsAfterPlay?: readonly MessageEdit[]) => Promise<void>;
@@ -40,7 +40,7 @@ export function useMessage(
   const [message, setRenderedMessage] = useState(initialMessage);
   const messageRef = useRef(message);
   const undoStackRef = useRef<Message[]>([]);
-  const text = message.parts.map((part) => part.label).join(" ");
+  const labelText = message.parts.map((part) => part.label).join(" ");
 
   function messageToEdit() {
     return shouldClearAfterPlayback
@@ -153,7 +153,7 @@ export function useMessage(
   return {
     parts: message.parts,
     isWordOpen: message.isWordOpen,
-    text,
+    labelText,
     apply,
     play,
     echo,
