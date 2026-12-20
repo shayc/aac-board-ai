@@ -15,7 +15,7 @@ import { userEvent } from "vitest/browser";
 import { SettingsDrawer } from "./settings-drawer";
 
 describe("SettingsDrawer", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for settings drawer", async () => {
     stubProofreader();
     stubRewriter();
     stubTranslator();
@@ -73,7 +73,7 @@ describe("SettingsDrawer", () => {
       .toBeInTheDocument();
   });
 
-  test("leaves the page undimmed and closes on a click outside", async () => {
+  test("keeps the backdrop transparent and calls onClose on outside clicks", async () => {
     const onClose = vi.fn();
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={onClose} />,

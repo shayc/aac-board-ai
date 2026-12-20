@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { parseMessagePreferences } from "./message-preferences-store";
 
 describe("parseMessagePreferences", () => {
-  test("plays symbols, shows images, highlights while playing, and clears after playing when absent", () => {
+  test("enables all four message preferences by default", () => {
     expect(parseMessagePreferences(undefined)).toEqual({
       areImagesVisible: true,
       isHighlightingEnabled: true,

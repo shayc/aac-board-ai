@@ -51,14 +51,14 @@ describe("speak", () => {
       vi.stubGlobal("speechSynthesis", undefined);
     });
 
-    test("rejects because nothing can be spoken", async () => {
+    test("rejects speech requests when the Web Speech API is missing", async () => {
       await expect(speak(hello, parameters)).rejects.toThrow(
         "Speech synthesis is unavailable",
       );
     });
   });
 
-  test("maps the text, its language and the given parameters onto the utterance", async () => {
+  test("sets the utterance language, voice, rate, pitch and volume", async () => {
     stubUtteranceVoiceAccessor();
     const speech = stubSpeech();
     const voice: SpeechSynthesisVoice = {
@@ -110,7 +110,7 @@ describe("speak", () => {
       await expect(playback).resolves.toBeUndefined();
     });
 
-    test("rejects without retaining the utterance when speech synthesis fails", async () => {
+    test("rejects with the speech error code and no cause", async () => {
       const speech = stubSpeech();
       preventSpeechEnd(speech.speak);
       const playback = speak(

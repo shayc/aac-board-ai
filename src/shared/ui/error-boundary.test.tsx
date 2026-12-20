@@ -9,7 +9,7 @@ function BrokenPart(): ReactNode {
 }
 
 describe("ErrorBoundary", () => {
-  test("renders its children when they render", async () => {
+  test("shows the child content without the error fallback", async () => {
     const screen = await renderWithProviders(
       <ErrorBoundary fallback={<p>Fallback</p>}>
         <p>Working part</p>
@@ -20,7 +20,7 @@ describe("ErrorBoundary", () => {
     await expect.element(screen.getByText("Fallback")).not.toBeInTheDocument();
   });
 
-  test("replaces only the failed part, leaving the rest of the screen, and reports the error", async () => {
+  test("reports a render failure and keeps sibling content visible", async () => {
     const reportedErrors = collectReportedErrors();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const screen = await renderWithProviders(

@@ -67,7 +67,7 @@ describe("useBoardFileDrop", () => {
     await resetBoardsDB();
   });
 
-  test("shows the overlay while files are dragged over and hides it on drop", async () => {
+  test("marks a file drag active on entry and idle on drop", async () => {
     const { zone } = await renderDropZone();
     const dataTransfer = dataTransferWithFiles(new File([""], "notes.txt"));
 
@@ -88,7 +88,7 @@ describe("useBoardFileDrop", () => {
     await expect.element(zone).toHaveTextContent("idle");
   });
 
-  test("stays visible while crossing nested elements", async () => {
+  test("keeps the file drag active until the last nested dragleave", async () => {
     const { zone } = await renderDropZone();
     const dataTransfer = dataTransferWithFiles(new File([""], "notes.txt"));
     const insideApp = zone;
@@ -104,7 +104,7 @@ describe("useBoardFileDrop", () => {
     await expect.element(zone).toHaveTextContent("idle");
   });
 
-  test("hides immediately when the drag leaves the window", async () => {
+  test("resets file drag state when the pointer leaves the window", async () => {
     const { zone } = await renderDropZone();
     const dataTransfer = dataTransferWithFiles(new File([""], "notes.txt"));
     const leftWindow = null;

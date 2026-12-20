@@ -18,7 +18,7 @@ describe("boardSetLoader", () => {
     await resetBoardsDB();
   });
 
-  test("throws 404 when params are missing", async () => {
+  test("throws 404 when the board set ID is missing", async () => {
     await expect(callLoader(undefined)).rejects.toMatchObject({
       init: { status: 404 },
     });
@@ -42,7 +42,7 @@ describe("boardSetLoader", () => {
     expect(new Set(names)).toEqual(new Set(["Food", "Home"]));
   });
 
-  test("returns the board set's root board", async () => {
+  test("returns the board set's root board ID", async () => {
     await seedBoardSets([{ id: "set-1", rootBoardId: "home" }]);
 
     const { rootBoardId } = await callLoader("set-1");
@@ -50,7 +50,7 @@ describe("boardSetLoader", () => {
     expect(rootBoardId).toBe("home");
   });
 
-  test("returns no root board for a board set that isn't stored", async () => {
+  test("returns no root ID or boards for an unstored board set", async () => {
     const { rootBoardId, boards } = await callLoader("missing");
 
     expect(rootBoardId).toBeUndefined();

@@ -42,7 +42,7 @@ describe("resolveVoice", () => {
     );
   });
 
-  test("prefers the default voice when multiple voices exist for the language", () => {
+  test("prefers the default voice among voices with the same locale", () => {
     const voices = [
       makeVoice("en-US", "en-non-default"),
       makeVoice("en-US", "en-default", true),
@@ -64,7 +64,7 @@ describe("resolveVoice", () => {
     ).toBe("fr-fr-voice");
   });
 
-  test("prefers the region in the browser's preferred languages over the language's likely region", () => {
+  test("prefers the browser's requested region over the language's likely region", () => {
     const voices = [
       makeVoice("fr-FR", "fr-fr-voice"),
       makeVoice("fr-CA", "fr-ca-voice"),

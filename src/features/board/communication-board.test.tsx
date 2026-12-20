@@ -213,7 +213,7 @@ describe("CommunicationBoard", () => {
   });
 
   describe("rendering", () => {
-    test("has no accessibility violations", async () => {
+    test("axe checks pass for communication board", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
       await expectNoA11yViolations(screen.container, {
@@ -277,7 +277,7 @@ describe("CommunicationBoard", () => {
         .toHaveAttribute("lang", "es");
     });
 
-    test("speaks a board that is not in the communication language in the board's language", async () => {
+    test("prefers the board language for tile speech", async () => {
       setCommunicationLanguage("he");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
@@ -288,7 +288,7 @@ describe("CommunicationBoard", () => {
       });
     });
 
-    test("speaks a board that declares no language in the communication language", async () => {
+    test("uses the communication language for tiles on boards without a language", async () => {
       setCommunicationLanguage("he");
       const screen = await renderCommunicationBoard({
         ...TWO_BUTTON_BOARD,
@@ -328,7 +328,7 @@ describe("CommunicationBoard", () => {
         .not.toHaveAttribute("lang");
     });
 
-    test("lays the board out in the communication language's direction when the UI has no text for it", async () => {
+    test("uses the communication language's direction even when the UI falls back", async () => {
       setCommunicationLanguage("ur");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
@@ -410,7 +410,7 @@ describe("CommunicationBoard", () => {
     ];
 
     test.each(LAYOUT_CASES)(
-      "places play and spaces the bars and the grid by the page margin on $name",
+      "positions Play and spaces the message bar and grid on $name",
       async ({
         width,
         height,
@@ -480,7 +480,7 @@ describe("CommunicationBoard", () => {
 
   describe("phone controls", () => {
     test.each([{ width: 375 }, { width: 320 }])(
-      "makes home and play equally wide and inset toward the thumb, on a $width px wide phone",
+      "gives Home and Play equal widths and outer margins at $width px",
       async ({ width }) => {
         await setTestViewport(width, 755);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
@@ -516,7 +516,7 @@ describe("CommunicationBoard", () => {
       });
     });
 
-    test("speaks a tile's actions instead of its vocalization or sound", async () => {
+    test("speaks the tile's scripted text and skips its recording", async () => {
       const screen = await renderCommunicationBoard(SPEAK_THEN_CLEAR_BOARD);
 
       await screen.getByRole("button", { name: "Say then clear" }).click();
@@ -539,7 +539,7 @@ describe("CommunicationBoard", () => {
       expect(speech.spokenTexts()).toEqual(["the"]);
     });
 
-    test("adds a tile to the message silently when tiles are not played, and plays it with the message", async () => {
+    test("speaks the tile once across selection and playback with tile speech off", async () => {
       setMessagePlayTiles(false);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
@@ -551,7 +551,7 @@ describe("CommunicationBoard", () => {
       });
     });
 
-    test("stops the message when a tile is selected while it plays and tiles are not played", async () => {
+    test("selecting a tile stops message playback even with tile speech off", async () => {
       setMessagePlayTiles(false);
       preventSpeechEnd(speech.speak);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
@@ -680,7 +680,7 @@ describe("CommunicationBoard", () => {
   });
 
   describe("message", () => {
-    test("has no accessibility violations with a composed message", async () => {
+    test("axe checks pass for board with a composed message", async () => {
       const screen = await renderCommunicationBoard(SYMBOL_BOARD);
 
       await screen.getByRole("button", { name: "hello" }).click();
@@ -865,7 +865,7 @@ describe("CommunicationBoard", () => {
       await expect.element(messageItems).toHaveTextContent("world");
     });
 
-    test("keeps spelling on a keyboard that speaks each letter", async () => {
+    test("speaks the growing word after each letter tile", async () => {
       const screen = await renderCommunicationBoard(SPELL_THEN_SPEAK_BOARD);
       const spellButton = screen.getByRole("button", { name: "S" });
 
@@ -913,7 +913,7 @@ describe("CommunicationBoard", () => {
       { width: 1024, height: 800 },
       { width: 844, height: 390 },
     ])(
-      "edits the message with Backspace alongside board navigation on a $width by $height viewport",
+      "Backspace removes the last tile on a $width × $height screen",
       async ({ width, height }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(

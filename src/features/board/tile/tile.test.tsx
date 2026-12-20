@@ -273,7 +273,7 @@ describe("Tile", () => {
       areBordersVisible: false,
     },
   ])(
-    "marks folder tiles with a corner that stands out from a $description tile (borders visible: $areBordersVisible)",
+    "contrasts the folder corner on $description tiles (borders=$areBordersVisible)",
     async ({ backgroundColor, areBordersVisible }) => {
       setTileBordersVisible(areBordersVisible);
       const screen = await renderInTheme(
@@ -354,7 +354,7 @@ describe("Tile", () => {
     },
   );
 
-  test("keeps the border the background's color on hover when the tile has no border color", async () => {
+  test("matches an unspecified border to the tile background on hover", async () => {
     setTileBordersVisible(true);
     const screen = await renderInTheme(
       tileElement({ label: "Bordered", backgroundColor: "#bbedc4" }),

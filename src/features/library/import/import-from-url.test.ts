@@ -64,7 +64,7 @@ describe("importBoardFileFromURL", () => {
     expect(await listBoardSetRecords()).toEqual([]);
   });
 
-  test("derives the board set ID from the last path segment when the URL ends with a slash", async () => {
+  test("uses the last nonempty URL segment as the board set ID after a trailing slash", async () => {
     const fixtureFile = await loadFixtureFile(SAMPLE_OBZ_FILE);
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(fixtureFile));
 

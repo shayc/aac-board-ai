@@ -3,7 +3,7 @@ import { renderHook } from "vitest-browser-react";
 import { useLatestAsync } from "./use-latest-async";
 
 describe("useLatestAsync", () => {
-  test("stands down while run is undefined and starts once it is provided", async () => {
+  test("waits for a run function before starting the request", async () => {
     const run = vi.fn(() => Promise.resolve("value"));
     const { result, rerender } = await renderHook(
       ({ isReady }: { isReady: boolean } = { isReady: false }) =>
@@ -53,7 +53,7 @@ describe("useLatestAsync", () => {
     });
   });
 
-  test("clears the previous value and stays pending until the new deps resolve", async () => {
+  test("clears the previous value while the next request is pending", async () => {
     const resolvers: ((value: string) => void)[] = [];
     const { result, rerender } = await renderHook(
       ({ id }: { id: string } = { id: "a" }) =>
@@ -190,7 +190,7 @@ describe("useLatestAsync", () => {
     });
   });
 
-  test("ignores a stale in-flight result that resolves after deps moved on", async () => {
+  test("ignores a late result after dependencies change", async () => {
     const resolvers = new Map<string, (value: string) => void>();
     const { result, rerender } = await renderHook(
       ({ id }: { id: string } = { id: "a" }) =>
@@ -212,7 +212,7 @@ describe("useLatestAsync", () => {
     await vi.waitFor(() => expect(result.current.value).toBe("value-b"));
   });
 
-  test("ignores a stale in-flight rejection that settles after deps moved on", async () => {
+  test("ignores a late rejection after dependencies change", async () => {
     const requests = new Map<string, PromiseWithResolvers<string>>();
     const { result, rerender } = await renderHook(
       ({ id }: { id: string } = { id: "a" }) =>

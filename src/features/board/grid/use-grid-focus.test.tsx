@@ -51,7 +51,7 @@ async function press(
 
 describe("useGridFocus", () => {
   describe("tab stops", () => {
-    test("makes only the tab stop tabbable", async () => {
+    test("puts only the first grid item in the initial tab order", async () => {
       const items = makeItems(1, 2, 3);
 
       const screen = await renderWithProviders(
@@ -511,7 +511,7 @@ describe("useGridFocus", () => {
       await expect.element(item2).toHaveFocus();
     });
 
-    test("Ctrl+Home focuses the first focusable cell in the grid even when the first cell is empty", async () => {
+    test("Ctrl+Home skips empty cells at the start of the grid", async () => {
       const items = makeItems(2, 3, 4);
 
       const order = [
@@ -536,7 +536,7 @@ describe("useGridFocus", () => {
       await expect.element(item2).toHaveFocus();
     });
 
-    test("Ctrl+End focuses the last focusable cell in the grid even when the last cell is empty", async () => {
+    test("Ctrl+End skips empty cells at the end of the grid", async () => {
       const items = makeItems(1, 2, 3);
 
       const order = [
@@ -561,7 +561,7 @@ describe("useGridFocus", () => {
       await expect.element(item3).toHaveFocus();
     });
 
-    test("Meta+Home and Meta+End match the Ctrl behavior on macOS", async () => {
+    test("Meta+Home and Meta+End focus the first and last grid cells", async () => {
       const items = makeItems(1, 2, 3, 4);
 
       const screen = await renderWithProviders(

@@ -50,7 +50,7 @@ describe("resolveBoardShortcut", () => {
     ).toBe("undo");
   });
 
-  test("⌘/Ctrl with the Z key undoes on a layout without Latin letters", () => {
+  test("Ctrl+KeyZ maps to undo on a non-Latin layout", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "ז", code: "KeyZ", ctrlKey: true }),
@@ -59,7 +59,7 @@ describe("resolveBoardShortcut", () => {
     ).toBe("undo");
   });
 
-  test("⌘/Ctrl+Z goes by the letter on a Latin layout that moves Z", () => {
+  test("Ctrl+Z follows the letter on a remapped Latin keyboard", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "y", code: "KeyZ", ctrlKey: true }),
@@ -74,7 +74,7 @@ describe("resolveBoardShortcut", () => {
     ).toBe("undo");
   });
 
-  test("⌘/Ctrl+Shift+Z, the redo keys, are not claimed", () => {
+  test("leaves ⌘+Shift+Z unhandled", () => {
     expect(
       resolveBoardShortcut(
         keyEvent({ key: "Z", metaKey: true, shiftKey: true }),
@@ -187,7 +187,7 @@ describe("resolveBoardShortcut", () => {
   });
 
   test.each(Object.entries(BOARD_SHORTCUT_ARIA_KEYS))(
-    "every combination aria-keyshortcuts names for %s runs that action",
+    "maps every advertised shortcut for %s to that action",
     (expectedAction, ariaKeyShortcuts) => {
       const playbackStatus = expectedAction === "stop" ? "message" : "idle";
 

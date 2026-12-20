@@ -60,7 +60,7 @@ describe("useScreenWakeLock", () => {
     await vi.waitFor(() => expect(wakeLock.locks[0]?.released).toBe(true));
   });
 
-  test("tries again on the next showing after the browser refuses", async () => {
+  test("retries a denied wake lock when the page becomes visible again", async () => {
     const { request, locks } = stubWakeLock();
     refuseNextWakeLock(request);
     await renderHook(() => useScreenWakeLock());

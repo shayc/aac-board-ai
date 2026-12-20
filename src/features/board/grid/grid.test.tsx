@@ -308,7 +308,7 @@ describe("Grid", () => {
     );
 
     test.each(["columns", "rows"] as const)(
-      "shows the same hint of the %s on both sides of a track scrolled to the start",
+      "shows equal overflow hints at both edges for %s at scroll start",
       async (axis) => {
         const layout = await renderAndMeasureTracks(axis, 375, 20, {
           scrollToTrack: 5,
@@ -323,7 +323,7 @@ describe("Grid", () => {
     );
 
     test.each(["columns", "rows"] as const)(
-      "shows a hint of the %s on the leading side only at the end of the scroll",
+      "shows only the leading overflow hint for %s at scroll end",
       async (axis) => {
         const layout = await renderAndMeasureTracks(axis, 375, 20, {
           scrollToTrack: 19,

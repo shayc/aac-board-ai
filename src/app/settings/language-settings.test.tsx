@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { LanguageSettings } from "./language-settings";
 
 describe("LanguageSettings", () => {
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for language settings", async () => {
     stubVoices([{ voiceURI: "us-1", name: "Samantha", lang: "en-US" }]);
 
     const screen = await renderWithProviders(<LanguageSettings />);

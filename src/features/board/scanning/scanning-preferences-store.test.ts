@@ -8,18 +8,18 @@ const DEFAULTS = {
 };
 
 describe("parseScanningPreferences", () => {
-  test("uses defaults when nothing is stored", () => {
+  test("uses scanning defaults when no preferences are stored", () => {
     expect(parseScanningPreferences(undefined)).toEqual(DEFAULTS);
   });
 
   test.each([null, 800, "step", [true]])(
-    "uses defaults when the stored value %j is not an object",
+    "uses scanning defaults for invalid preferences %j",
     (stored) => {
       expect(parseScanningPreferences(stored)).toEqual(DEFAULTS);
     },
   );
 
-  test("keeps valid stored values", () => {
+  test("preserves valid scanning preferences", () => {
     const stored = { isEnabled: true, method: "step", intervalMs: 800 };
 
     expect(parseScanningPreferences(stored)).toEqual(stored);
@@ -32,7 +32,7 @@ describe("parseScanningPreferences", () => {
     { method: 2 },
     { intervalMs: "fast" },
     { intervalMs: NaN },
-  ])("falls back to the default for an invalid stored value %j", (stored) => {
+  ])("resets invalid scanning settings to their defaults for %j", (stored) => {
     expect(parseScanningPreferences(stored)).toEqual(DEFAULTS);
   });
 
@@ -40,7 +40,7 @@ describe("parseScanningPreferences", () => {
     { intervalMs: 50, expected: 500 },
     { intervalMs: 60_000, expected: 5000 },
   ])(
-    "clamps the scan interval $intervalMs into range",
+    "clamps the scan interval from $intervalMs to $expected ms",
     ({ intervalMs, expected }) => {
       expect(parseScanningPreferences({ intervalMs }).intervalMs).toBe(
         expected,

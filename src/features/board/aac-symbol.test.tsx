@@ -72,7 +72,7 @@ describe("AACSymbol", () => {
     },
   );
 
-  test("renders only phrasing elements so it can sit inside a button", async () => {
+  test("renders a symbol in a span without nested divs", async () => {
     const screen = await render(
       <AACSymbol label="Hello" imageSrc={TEST_IMAGE_SRC} />,
     );
@@ -107,7 +107,7 @@ describe("AACSymbol", () => {
     expect(hidden.image.height).toBeGreaterThan(visible.image.height);
   });
 
-  test("keeps a hidden label visible when there is no image to show instead", async () => {
+  test("shows the label on text-only symbols even when labels are off", async () => {
     const screen = await render(
       <AACSymbol label="Hello" isLabelVisible={false} />,
     );
@@ -130,7 +130,7 @@ describe("AACSymbol", () => {
     expect(screen.container.querySelector("img")).toBeNull();
   });
 
-  test("keeps a hidden image when the symbol has no label to show instead", async () => {
+  test("renders the image on unlabeled symbols even when images are off", async () => {
     const screen = await render(
       <AACSymbol label=" " imageSrc={TEST_IMAGE_SRC} isImageVisible={false} />,
     );

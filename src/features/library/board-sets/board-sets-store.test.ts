@@ -23,7 +23,7 @@ beforeEach(async () => {
 });
 
 describe("addBoardSet", () => {
-  test("asks the browser to keep stored boards only once a board set is stored", async () => {
+  test("requests persistent storage only after saving a board set", async () => {
     const persist = vi
       .spyOn(navigator.storage, "persist")
       .mockResolvedValue(true);

@@ -142,7 +142,7 @@ describe("createTileActivator", () => {
     expect(playback.playMessage).not.toHaveBeenCalled();
   });
 
-  test("appends a button without actions silently, stopping playback, when tiles are not played", async () => {
+  test("adds a plain tile silently and stops playback when tile speech is off", async () => {
     const { activateTile, playback, readLabels } = await setup([], {
       shouldPlayTiles: false,
     });
@@ -154,7 +154,7 @@ describe("createTileActivator", () => {
     expect(playback.stop).toHaveBeenCalledOnce();
   });
 
-  test("spells without echoing, stopping playback, when tiles are not played", async () => {
+  test("stops playback without echoing spell–play–clear when tile speech is off", async () => {
     const { activateTile, playback, readLabels } = await setup([], {
       shouldPlayTiles: false,
     });
@@ -411,7 +411,7 @@ describe("createTileActivator", () => {
       expect(await readLabels()).toEqual(["hello"]);
     });
 
-    test("leaves the played message as it is for a space", async () => {
+    test("a space after playback still lets the next letter start a new message", async () => {
       const { activateTile, readLabels } = await setup(PLAYED_PARTS, {
         hasPlayed: true,
       });

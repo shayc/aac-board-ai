@@ -20,7 +20,7 @@ function renderWithRoute(route: Pick<RouteObject, "loader" | "Component">) {
 }
 
 describe("reportRouteError", () => {
-  test("reports an error a loader did not anticipate", async () => {
+  test("reports unexpected loader errors", async () => {
     const reportedErrors = collectReportedErrors();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const loaderError = new Error("boom");
@@ -38,7 +38,7 @@ describe("reportRouteError", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  test("reports an error a route throws while rendering and logs its component stack", async () => {
+  test("reports route render errors and logs the component stack", async () => {
     const reportedErrors = collectReportedErrors();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const renderError = new Error("boom");

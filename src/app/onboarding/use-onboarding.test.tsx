@@ -13,7 +13,7 @@ function OnboardingProbe() {
 }
 
 describe("useOnboarding", () => {
-  test("shows until dismissed, then stays hidden and persists", async () => {
+  test("keeps onboarding hidden after dismissal and remount", async () => {
     const first = await render(<OnboardingProbe />);
 
     await first.getByRole("button", { name: "dismiss" }).click();

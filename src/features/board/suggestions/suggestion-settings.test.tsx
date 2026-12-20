@@ -24,7 +24,7 @@ describe("SuggestionSettings", () => {
     setCommunicationLanguage(DEFAULT_LANGUAGE);
   });
 
-  test("has no accessibility violations when suggestions are unsupported", async () => {
+  test("axe checks pass for suggestion settings in an unsupported browser", async () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
       .element(
@@ -37,7 +37,7 @@ describe("SuggestionSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("has no accessibility violations with custom instructions", async () => {
+  test("axe checks pass for custom instruction settings", async () => {
     stubProofreader();
     stubRewriter();
     stubTranslator();
@@ -50,7 +50,7 @@ describe("SuggestionSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("has no accessibility violations when no engine supports the language", async () => {
+  test("axe checks pass for suggestion settings for an unsupported language", async () => {
     setCommunicationLanguage("he");
     stubProofreader().availability.mockImplementation(
       availableWithoutLanguages,
@@ -65,7 +65,7 @@ describe("SuggestionSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("shows an unsupported message instead of controls when no suggestion engine is supported", async () => {
+  test("shows setup help and hides custom instructions without suggestion APIs", async () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
@@ -94,7 +94,7 @@ describe("SuggestionSettings", () => {
       .not.toBeInTheDocument();
   });
 
-  test("says only custom instructions are unavailable when the proofreader still suggests", async () => {
+  test("marks only custom instructions unavailable with just the proofreader", async () => {
     stubProofreader();
 
     const screen = await renderWithProviders(<SuggestionSettings />);
@@ -119,7 +119,7 @@ describe("SuggestionSettings", () => {
       .toBeVisible();
   });
 
-  test("says the language is unsupported instead of showing custom instructions when no engine supports it", async () => {
+  test("hides custom instructions and flags an unsupported suggestion language", async () => {
     setCommunicationLanguage("he");
     stubProofreader().availability.mockImplementation(
       availableWithoutLanguages,
@@ -157,7 +157,7 @@ describe("SuggestionSettings", () => {
       .toBeVisible();
   });
 
-  test("keeps custom instructions when the language check fails", async () => {
+  test("keeps the custom instructions field visible if the language check fails", async () => {
     stubRewriter().availability.mockRejectedValue(new Error("Probe failed"));
 
     const screen = await renderWithProviders(<SuggestionSettings />);

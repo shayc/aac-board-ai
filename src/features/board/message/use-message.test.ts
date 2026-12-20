@@ -126,7 +126,7 @@ describe("useMessage", () => {
     ]);
   });
 
-  test("releases a played message when clearing after playing is turned off", async () => {
+  test("turning off automatic clearing after playback lets spelling continue", async () => {
     const { result, rerender } = await renderHook(() =>
       useMessage(playMessage),
     );
@@ -223,7 +223,7 @@ describe("useMessage", () => {
     expect(message.apply([{ kind: "space" }])).toBe(false);
   });
 
-  test("keeps a played message played through an edit that changes nothing", async () => {
+  test("a no-op edit preserves the message's played state", async () => {
     const { result, rerender } = await renderHook(() =>
       useMessage(playMessage),
     );
@@ -331,7 +331,7 @@ describe("useMessage", () => {
       expect(result.current.labelText).toBe("a");
     });
 
-    test("opens a played message it brings back for more", async () => {
+    test("undo restores a played message for continued spelling", async () => {
       const { result, rerender } = await renderHook(() =>
         useMessage(playMessage),
       );
@@ -442,7 +442,7 @@ describe("useMessage", () => {
       expect(result.current.parts).toEqual(saved);
     });
 
-    test("keeps no draft of a played message the next symbol replaces", async () => {
+    test("omits a played message from the draft when the next tile will replace it", async () => {
       const { result } = await renderHook(() => useMessage(playMessage));
       result.current.replaceWithText("I want", "en");
 
@@ -497,7 +497,7 @@ describe("useMessage", () => {
       expect((await fetch(part.imageSrc)).ok).toBe(true);
     });
 
-    test("keeps media that are not stored beside stored ones", async () => {
+    test("restores a remote sound alongside a stored image", async () => {
       await seedMediaBoardSet();
       const imageSrc = await requireAssetURL(IMAGE_PATH);
       await composeAndClose({ imageSrc, soundSrc: REMOTE_SOUND_SRC });

@@ -57,7 +57,7 @@ describe("deriveSuggestionStatus", () => {
     });
   });
 
-  test("returns not-enabled while any engine is in error, so enabling retries it", () => {
+  test("returns not-enabled when one engine fails and another is ready", () => {
     const input = makeInput({
       sources: makeSources("error", "ready"),
       hasText: true,

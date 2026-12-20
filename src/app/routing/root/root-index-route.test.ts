@@ -57,7 +57,7 @@ describe("rootIndexLoader", () => {
     expect(await listBoardSetRecords()).toEqual([]);
   });
 
-  test("throws a localized 400 and reports the cause for a hostless board URL before asking", async () => {
+  test("rejects a data URL with a localized 400 and reports the unsupported scheme", async () => {
     const reportedErrors = collectReportedErrors();
 
     await expect(
@@ -71,7 +71,7 @@ describe("rootIndexLoader", () => {
     ]);
   });
 
-  test("throws a localized 400 and reports the cause for an http: board URL on another host before asking", async () => {
+  test("rejects cross-host HTTP board URLs with a localized 400 and reports the cause", async () => {
     const reportedErrors = collectReportedErrors();
 
     await expect(
@@ -95,7 +95,7 @@ describe("rootIndexLoader", () => {
     expect(await listBoardSetRecords()).toEqual([]);
   });
 
-  test("redirects to the most recently updated board set when no board URL is given", async () => {
+  test("redirects to the last imported board set when ?board is absent", async () => {
     let now = 1000;
     vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
 
@@ -111,7 +111,7 @@ describe("rootIndexLoader", () => {
     expect(response.headers.get("Location")).toBe("/sets/set-2/boards/root-2");
   });
 
-  test("rejects without importing the starter board set when stored board sets cannot be read", async () => {
+  test("skips the starter import and rejects if stored board sets cannot be read", async () => {
     onTestFinished(await makeBoardsDBUnreadable());
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
@@ -166,7 +166,7 @@ describe("rootIndexAction", () => {
     expect(reportedErrors).toHaveLength(1);
   });
 
-  test("throws a localized 400 and reports the cause when the board URL cannot be imported", async () => {
+  test("reports the import error and throws a localized 400", async () => {
     const reportedErrors = collectReportedErrors();
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 404 }),

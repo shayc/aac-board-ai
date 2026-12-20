@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { LoadingState } from "./loading-state";
 
 describe("LoadingState", () => {
-  test("has no accessibility violations once it has faded in", async () => {
+  test("axe checks pass for loading indicator after fade-in", async () => {
     const screen = await renderWithProviders(<LoadingState />);
 
     await vi.waitFor(() => {

@@ -17,7 +17,7 @@ describe("playAudio", () => {
     audio = stubAudio();
   });
 
-  test("plays a url and resolves when the clip ends", async () => {
+  test("plays an audio URL and resolves when the clip ends", async () => {
     await expect(playAudio("bell.mp3")).resolves.toBeUndefined();
     expect(audio.play).toHaveBeenCalledTimes(1);
   });

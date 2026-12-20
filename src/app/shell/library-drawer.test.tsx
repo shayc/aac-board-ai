@@ -21,7 +21,7 @@ describe("LibraryDrawer", () => {
     return renderWithProviders(<RouterProvider router={router} />);
   }
 
-  test("has no accessibility violations", async () => {
+  test("axe checks pass for library drawer", async () => {
     const screen = await renderOpenDrawer();
     await expect
       .element(screen.getByText("Library", { exact: true }))
@@ -38,7 +38,7 @@ describe("LibraryDrawer", () => {
       .toBeInTheDocument();
   });
 
-  test("closes via the close button", async () => {
+  test("calls onClose when Close library is clicked", async () => {
     const onClose = vi.fn();
     const screen = await renderOpenDrawer(onClose);
 
