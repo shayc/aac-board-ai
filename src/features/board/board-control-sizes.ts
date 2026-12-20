@@ -11,9 +11,11 @@ export const CONTROL_SIZES = {
 export const CONTROL_SIZE_PROPERTY = "--control-size";
 export const MESSAGE_CONTROL_SIZE = `var(${CONTROL_SIZE_PROPERTY}, ${CONTROL_SIZES.regularDiameter}px)`;
 
+export const CONTROL_ICON_SIZE_PROPERTY = "--control-icon-size";
+
 export function controlIconSx(theme: Theme) {
   return {
-    fontSize: 40,
+    fontSize: `var(${CONTROL_ICON_SIZE_PROPERTY}, 36px)`,
     [shortLandscape(theme)]: { fontSize: 32 },
   };
 }

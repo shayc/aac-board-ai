@@ -8,6 +8,7 @@ import {
   BoardControlButton,
   type BoardControlShape,
 } from "../board-control-button";
+import { CONTROL_ICON_SIZE_PROPERTY } from "../board-control-sizes";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
@@ -46,6 +47,8 @@ export function PlayButton({
         color="primary"
         onClick={handleClick}
         sx={(theme) => ({
+          // Play and Stop fill less of their viewBox than Home and Backspace.
+          [CONTROL_ICON_SIZE_PROPERTY]: "40px",
           [`&.${buttonClasses.disabled}`]: disabledSx(theme),
         })}
       >
