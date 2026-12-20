@@ -459,6 +459,25 @@ describe("switch scanning", () => {
       setScanMethod("step");
     });
 
+    test("resumes in visual order after a highlighted tile moves to another row", async () => {
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      await pressSwitch();
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["yes"]);
+
+      await userEvent.dragAndDrop(
+        screen.getByRole("button", { name: "yes" }),
+        screen.getByRole("button", { name: "stop" }),
+      );
+      await expect.poll(highlightedNames).toEqual(["stop", "no"]);
+      expect(speech.spokenTexts()).toEqual([]);
+
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["stop"]);
+      await pressSwitch("Enter");
+      await expect.poll(() => speech.spokenTexts()).toEqual(["stop"]);
+    });
+
     test("keeps the full scan outline visible around a suggested phrase", async () => {
       stubRewriter(() => "Yes, please.");
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);

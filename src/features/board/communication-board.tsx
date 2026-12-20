@@ -1,4 +1,8 @@
-import type { Board, BoardButton } from "@features/library";
+import {
+  type Board,
+  type BoardButton,
+  useActiveBoardSetId,
+} from "@features/library";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -9,7 +13,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   BOTTOM_CONTROLS_INSET,
   HEADER_GAP,
@@ -17,6 +21,7 @@ import {
   SCROLL_CLEARANCE,
 } from "./board-spacing";
 import { Grid, type GridItemProps } from "./grid/grid";
+import type { GridOrder } from "./grid/grid-cells";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
 import { MessageBar } from "./message/message-bar";
@@ -53,6 +58,10 @@ export function CommunicationBoard({
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const isShortLandscape = useMediaQuery(shortLandscape);
 
+  const boardSetId = useActiveBoardSetId();
+  const [orders, setOrders] = useState<ReadonlyMap<string, GridOrder>>(
+    () => new Map(),
+  );
   const boardRef = useRef<HTMLDivElement>(null);
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
@@ -61,6 +70,8 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
+  const boardKey = JSON.stringify([boardSetId, board.id]);
+  const order = orders.get(boardKey) ?? board.grid.order;
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
@@ -70,6 +81,10 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
+
+  function handleOrderChange(next: GridOrder) {
+    setOrders((previous) => new Map(previous).set(boardKey, next));
+  }
 
   const homeButton = (
     <HomeButton
@@ -174,9 +189,10 @@ export function CommunicationBoard({
             <Grid<BoardButton>
               aria-label={board.name || t(m.boardGridLabel)}
               items={board.buttons}
-              order={board.grid.order}
+              order={order}
+              onOrderChange={handleOrderChange}
               rowProps={scanRowProps}
-              getItemKey={(button) => `${board.id}/${button.id}`}
+              getItemKey={(button) => `${boardKey}/${button.id}`}
               renderItem={renderTile}
             />
           </Box>

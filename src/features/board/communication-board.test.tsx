@@ -28,6 +28,7 @@ import {
   setMessageImagesVisible,
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
+import { getCellPosition } from "./testing/get-cell-position";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -258,6 +259,135 @@ describe("CommunicationBoard", () => {
       await expect
         .element(screen.getByRole("grid", { name: "Communication board" }))
         .toBeVisible();
+    });
+  });
+
+  describe("dragging tiles", () => {
+    test("dragging folders and action tiles leaves the board and message untouched", async () => {
+      const board: OBFBoard = {
+        ...TWO_BUTTON_BOARD,
+        buttons: [
+          { id: "word", label: "hello" },
+          { id: "folder", label: "Folder", load_board: { id: "child" } },
+          { id: "clear", label: "Clear", actions: [":speak", ":clear"] },
+        ],
+        grid: { rows: 1, columns: 3, order: [["word", "folder", "clear"]] },
+      };
+      const screen = await renderCommunicationBoard(
+        board,
+        [`/sets/set-1/boards/${board.id}`],
+        board.id,
+      );
+      const folder = screen.getByRole("button", { name: "Folder" });
+      const clear = screen.getByRole("button", { name: "Clear", exact: true });
+      await screen.getByRole("button", { name: "hello" }).click();
+      speech.speak.mockClear();
+
+      await userEvent.dragAndDrop(folder, clear);
+      expect(getCellPosition(folder)).toEqual({ row: 0, column: 2 });
+      await userEvent.dragAndDrop(clear, folder);
+      expect(getCellPosition(clear)).toEqual({ row: 0, column: 2 });
+      await expect
+        .element(screen.getByRole("button", { name: "Go home" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect.element(screen.getByRole("list")).toHaveTextContent("hello");
+      expect(speech.speak).not.toHaveBeenCalled();
+    });
+
+    test("scrolling a large board preserves its order until a tile is dropped", async () => {
+      await setTestViewport(390, 844);
+      const screen = await renderCommunicationBoard(LARGE_GRID_BOARD);
+      const scroller = screen.getByRole("grid").element().parentElement;
+      assertDefined(scroller);
+      scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+      expect(scroller.scrollTop).toBeGreaterThan(0);
+
+      const row = LARGE_GRID_SIZE - 1;
+      const first = screen.getByRole("button", {
+        name: `Button ${row * LARGE_GRID_SIZE}`,
+      });
+      const second = screen.getByRole("button", {
+        name: `Button ${row * LARGE_GRID_SIZE + 1}`,
+      });
+      expect(getCellPosition(first)).toEqual({ row, column: 0 });
+      await userEvent.dragAndDrop(first, second);
+      expect(getCellPosition(first)).toEqual({ row, column: 1 });
+      expect(getCellPosition(second)).toEqual({ row, column: 0 });
+      await expect.element(first).toHaveFocus();
+      expect(speech.speak).not.toHaveBeenCalled();
+    });
+
+    test("swaps tiles without speaking and keeps taps and Enter for communication", async () => {
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      const hello = screen.getByRole("button", { name: "hello" });
+      const world = screen.getByRole("button", { name: "world" });
+      await userEvent.dragAndDrop(hello, world);
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 1 });
+      expect(getCellPosition(world)).toEqual({ row: 0, column: 0 });
+      expect(speech.speak).not.toHaveBeenCalled();
+      expect(screen.getByRole("listitem").all()).toHaveLength(0);
+      await expect.element(hello).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await world.click();
+      await expect
+        .element(screen.getByRole("list"))
+        .toHaveTextContent("helloworld");
+    });
+
+    test("dropping outside the grid cancels without activating the tile", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const hello = screen.getByRole("button", { name: "hello" });
+      const message = screen.getByRole("list");
+
+      await userEvent.dragAndDrop(hello, message);
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 0 });
+      expect(speech.speak).not.toHaveBeenCalled();
+      expect(screen.getByRole("listitem").all()).toHaveLength(0);
+
+      await hello.click();
+      await expect.element(message).toHaveTextContent("hello");
+    });
+
+    test("keeps separate layouts when navigating between boards that reuse tile IDs", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const hello = screen.getByRole("button", { name: "hello" });
+      const world = screen.getByRole("button", { name: "world" });
+      await userEvent.dragAndDrop(hello, world);
+
+      await screen.rerender(
+        communicationBoardTree({ ...TWO_BUTTON_BOARD, id: "next-board" }),
+      );
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 0 });
+      await userEvent.dragAndDrop(hello, world);
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 1 });
+
+      await screen.rerender(communicationBoardTree(TWO_BUTTON_BOARD));
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 1 });
+    });
+
+    test("moves into an empty cell without adding a blank control", async () => {
+      const screen = await renderCommunicationBoard({
+        ...TWO_BUTTON_BOARD,
+        grid: { rows: 1, columns: 3, order: [["btn-1", "btn-2", null]] },
+      });
+      const hello = screen.getByRole("button", { name: "hello" });
+      await userEvent.dragAndDrop(hello, screen.getByRole("gridcell").last());
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 2 });
+      expect(screen.getByRole("grid").getByRole("button").all()).toHaveLength(
+        2,
+      );
+      await expect.element(hello).toHaveFocus();
+      await userEvent.keyboard("{Home}");
+      await expect
+        .element(screen.getByRole("button", { name: "world" }))
+        .toHaveFocus();
+
+      const vacated = screen.getByRole("gridcell").first();
+      await expect.element(vacated).toHaveAttribute("draggable", "false");
+      await userEvent.dragAndDrop(hello, vacated);
+      expect(getCellPosition(hello)).toEqual({ row: 0, column: 0 });
+      await expect.element(hello).toHaveFocus();
+      expect(speech.speak).not.toHaveBeenCalled();
     });
   });
 

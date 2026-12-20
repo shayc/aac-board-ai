@@ -1,6 +1,7 @@
 import type { Theme } from "@mui/material/styles";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { GRID_PADDING } from "../board-spacing";
+import type { GridPosition } from "./grid-cells";
 
 // Container-query thresholds require literal lengths for the theme's spacing unit.
 const GRID_SPACING_UNIT_PX = 8;
@@ -57,15 +58,23 @@ export const gridRowSx = {
   scrollSnapAlign: "start none",
 } as const;
 
+export function gridCellProps({ row, column }: GridPosition) {
+  return {
+    role: "gridcell",
+    "aria-rowindex": row + 1,
+    "aria-colindex": column + 1,
+  };
+}
+
 export function gridCellSx(theme: Theme) {
   return {
     flex: 1,
     minWidth: GRID_CELL_WIDTH,
     minHeight: GRID_CELL_HEIGHT,
     scrollSnapAlign: "none start",
+    borderRadius: theme.vars.shape.borderRadiusSm,
     "&:empty": {
       backgroundColor: theme.vars.palette.action.hover,
-      borderRadius: theme.vars.shape.borderRadiusSm,
     },
   };
 }

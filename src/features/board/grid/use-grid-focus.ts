@@ -24,6 +24,8 @@ interface UseGridFocusReturn {
   rootRef: RefObject<HTMLDivElement | null>;
   rootProps: DOMAttributes<HTMLElement>;
   tabStopPosition: GridPosition;
+  arrangementKey: string;
+  rememberMove: (from: GridPosition, to: GridPosition) => void;
 }
 
 export function useGridFocus<Item extends object>(
@@ -31,6 +33,9 @@ export function useGridFocus<Item extends object>(
   getItemKey: (item: Item) => string,
 ): UseGridFocusReturn {
   const rootRef = useRef<HTMLDivElement>(null);
+  const pendingMove = useRef<{ itemKey: string; to: GridPosition } | null>(
+    null,
+  );
   const [rememberedPosition, setRememberedPosition] = useState<GridPosition>(
     () => findFirstOccupiedPosition(grid),
   );
@@ -55,13 +60,28 @@ export function useGridFocus<Item extends object>(
     ? rememberedPosition
     : findFirstOccupiedPosition(grid);
 
+  function itemKeyAt({ row, column }: GridPosition) {
+    const item = grid[row]?.[column];
+    return item && getItemKey(item);
+  }
+
+  // Keep the current tab stop until the parent applies the move.
+  function rememberMove(from: GridPosition, to: GridPosition) {
+    const itemKey = itemKeyAt(from);
+    pendingMove.current = itemKey === undefined ? null : { itemKey, to };
+  }
+
   const restoreLostFocus = useEffectEvent(() => {
+    const move = pendingMove.current;
+    pendingMove.current = null;
     if (document.activeElement !== document.body) {
       return;
     }
 
+    const position =
+      move && itemKeyAt(move.to) === move.itemKey ? move.to : tabStopPosition;
     const root = rootRef.current;
-    const tabStop = root && findGridFocusableAt(root, tabStopPosition);
+    const tabStop = root && findGridFocusableAt(root, position);
     tabStop?.focus();
   });
 
@@ -80,6 +100,7 @@ export function useGridFocus<Item extends object>(
   function handleFocus(event: FocusEvent<HTMLElement>) {
     const position = findGridPosition(event.target);
     if (position) {
+      pendingMove.current = null;
       setRememberedPosition((remembered) =>
         isSameGridPosition(remembered, position) ? remembered : position,
       );
@@ -90,6 +111,8 @@ export function useGridFocus<Item extends object>(
     rootRef,
     rootProps: { ...keyboardProps, onFocus: handleFocus },
     tabStopPosition,
+    arrangementKey,
+    rememberMove,
   };
 }
 

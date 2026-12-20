@@ -54,3 +54,30 @@ export function isSameGridPosition(
 ): boolean {
   return first.row === second.row && first.column === second.column;
 }
+
+export function swapGridCells(
+  order: GridOrder,
+  from: GridPosition,
+  to: GridPosition,
+): GridOrder {
+  const source = order[from.row]?.[from.column];
+  const target = order[to.row]?.[to.column];
+  if (source == null || target === undefined || source === target) {
+    return order;
+  }
+
+  return order.map((row, index) => {
+    if (index !== from.row && index !== to.row) {
+      return row;
+    }
+
+    const next = [...row];
+    if (index === from.row) {
+      next[from.column] = target;
+    }
+    if (index === to.row) {
+      next[to.column] = source;
+    }
+    return next;
+  });
+}
