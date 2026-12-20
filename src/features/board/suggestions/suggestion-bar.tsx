@@ -60,7 +60,6 @@ export function SuggestionBar({
           label={t(m.suggestionsLabel)}
           phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
           onPhraseSelect={(phrase) => onPhraseSelect(phrase)}
-          shouldAnimate
         />
       )}
 
@@ -92,15 +91,9 @@ interface PhraseButtonsProps {
   label: string;
   phrases: readonly { id: string; phrase: string; language: string }[];
   onPhraseSelect: (phrase: string, language: string) => void;
-  shouldAnimate?: boolean;
 }
 
-function PhraseButtons({
-  label,
-  phrases,
-  onPhraseSelect,
-  shouldAnimate = false,
-}: PhraseButtonsProps) {
+function PhraseButtons({ label, phrases, onPhraseSelect }: PhraseButtonsProps) {
   return (
     <Box
       // A live region would interrupt the tile's spoken feedback.
@@ -125,7 +118,7 @@ function PhraseButtons({
           size="large"
           color="inherit"
           onClick={() => onPhraseSelect(phrase, language)}
-          sx={[phraseButtonSx, !shouldAnimate && { animation: "none" }]}
+          sx={phraseButtonSx}
         >
           <Typography
             component="span"
