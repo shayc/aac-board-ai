@@ -358,7 +358,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: true,
         playEnd: 32,
         playHeight: 56,
-        controlIconSize: 40,
+        outlineIconSize: 36,
+        playIconSize: 40,
         messageBarStart: 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
@@ -373,7 +374,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        controlIconSize: 32,
+        outlineIconSize: 32,
+        playIconSize: 32,
         messageBarStart: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
@@ -388,7 +390,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        controlIconSize: 32,
+        outlineIconSize: 32,
+        playIconSize: 32,
         messageBarStart: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
@@ -403,7 +406,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 24,
         playHeight: 80,
-        controlIconSize: 40,
+        outlineIconSize: 36,
+        playIconSize: 40,
         messageBarStart: 24 + 80 + 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
@@ -452,8 +456,14 @@ describe("CommunicationBoard", () => {
     );
 
     test.each(LAYOUT_CASES)(
-      "uses consistent control icons and a full-size backspace on $name",
-      async ({ width, height, isPlayBelowGrid, controlIconSize }) => {
+      "sizes the control icons and keeps a full-size backspace on $name",
+      async ({
+        width,
+        height,
+        isPlayBelowGrid,
+        outlineIconSize,
+        playIconSize,
+      }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         await expect.element(screen.getByRole("grid")).toBeVisible();
@@ -464,9 +474,9 @@ describe("CommunicationBoard", () => {
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
 
-        for (const control of [home, backspace, play]) {
-          expect(iconSize(control)).toBe(controlIconSize);
-        }
+        expect(iconSize(home)).toBe(outlineIconSize);
+        expect(iconSize(backspace)).toBe(outlineIconSize);
+        expect(iconSize(play)).toBe(playIconSize);
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
