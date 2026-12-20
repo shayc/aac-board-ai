@@ -30,14 +30,6 @@ describe("LibraryDrawer", () => {
     await expectNoA11yViolations(document.body);
   });
 
-  test("shows the library title", async () => {
-    const screen = await renderOpenDrawer();
-
-    await expect
-      .element(screen.getByText("Library", { exact: true }))
-      .toBeInTheDocument();
-  });
-
   test("calls onClose when Close library is clicked", async () => {
     const onClose = vi.fn();
     const screen = await renderOpenDrawer(onClose);

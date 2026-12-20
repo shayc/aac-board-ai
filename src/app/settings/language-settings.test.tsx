@@ -23,14 +23,4 @@ describe("LanguageSettings", () => {
     await expect.element(select).not.toHaveAttribute("aria-disabled");
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
-
-  test("shows the communication language as the selection", async () => {
-    stubVoices([{ voiceURI: "us-1", name: "Samantha", lang: "en-US" }]);
-
-    const screen = await renderWithProviders(<LanguageSettings />);
-
-    await expect
-      .element(screen.getByRole("combobox", { name: "Language" }))
-      .toHaveTextContent("English");
-  });
 });

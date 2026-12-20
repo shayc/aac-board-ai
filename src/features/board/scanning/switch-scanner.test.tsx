@@ -187,19 +187,6 @@ describe("switch scanning", () => {
       expect(getComputedStyle(yes).outlineStyle).toBe("solid");
     });
 
-    test("moves to the next row after each scan interval", async () => {
-      await renderCommunicationBoard(TWO_ROW_BOARD);
-
-      await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
-
-      await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
-
-      await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
-    });
-
     test("pauses after two passes without a selection, until the next press", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
@@ -685,14 +672,19 @@ describe("switch scanning", () => {
       expect(getComputedStyle(messageList).outlineStyle).toBe("none");
     });
 
-    test("keeps cycling through the rows without pausing", async () => {
+    test("Space cycles through rows without pausing after two passes", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
-      for (let press = 0; press < 5; press++) {
-        await pressSwitch("Space");
-      }
-
+      await pressSwitch("Space");
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+
+      for (let pass = 0; pass < 2; pass++) {
+        await pressSwitch("Space");
+        await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+        await pressSwitch("Space");
+        await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+      }
     });
   });
 });

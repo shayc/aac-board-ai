@@ -52,14 +52,6 @@ beforeEach(async () => {
 });
 
 describe("BoardSelector", () => {
-  test("shows the current board as the page heading", async () => {
-    const { screen } = await renderSelector("set-1", "root");
-
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
-      .toBeVisible();
-  });
-
   test("axe checks pass for open board selector", async () => {
     const { screen } = await renderSelector("set-1", "root");
 
@@ -132,8 +124,12 @@ describe("BoardSelector", () => {
       .not.toBeInTheDocument();
   });
 
-  test("navigates and closes the popup when a board is clicked", async () => {
+  test("selecting a board navigates, updates the heading and closes the popup", async () => {
     const { router, screen } = await renderSelector("set-1", "root");
+
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Home" }))
+      .toBeVisible();
 
     await screen.getByRole("button", { name: "Home" }).click();
     await screen.getByRole("option", { name: "Animals" }).click();

@@ -99,19 +99,7 @@ describe("useBoardNavigation", () => {
   });
 
   describe("goHome", () => {
-    test("navigates to the root board", async () => {
-      const { result, act } = await setup({
-        pathname: "/sets/set-1/boards/board-2",
-      });
-
-      await act(() => result.current.nav.goHome());
-
-      expect(result.current.location.pathname).toBe(
-        "/sets/set-1/boards/root-1",
-      );
-    });
-
-    test("replaces the current entry so browser back skips it", async () => {
+    test("opens the root board and replaces the current history entry", async () => {
       const { result, act } = await setup({
         pathname: "/sets/set-1/boards/board-2",
       });

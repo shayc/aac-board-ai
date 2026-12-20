@@ -78,6 +78,7 @@ describe("getSpeechParameters", () => {
       { voiceURI: "voice-1", name: "Voice One", lang: "en-US" },
       { voiceURI: "voice-2", name: "Voice Two", lang: "en-US" },
       { voiceURI: "he-voice", name: "Carmit", lang: "he-IL" },
+      { voiceURI: "he-voice-2", name: "Ayelet", lang: "he-IL" },
     ]);
   });
 
@@ -97,10 +98,10 @@ describe("getSpeechParameters", () => {
 
   test("keeps a saved voice for each language", () => {
     setSpeechVoice("en", "voice-2");
-    setSpeechVoice("he", "he-voice");
+    setSpeechVoice("he", "he-voice-2");
 
     expect(getSpeechParameters("en").voice?.voiceURI).toBe("voice-2");
-    expect(getSpeechParameters("he").voice?.voiceURI).toBe("he-voice");
+    expect(getSpeechParameters("he").voice?.voiceURI).toBe("he-voice-2");
   });
 
   test("falls back to a voice of the language when none is saved for it", () => {
