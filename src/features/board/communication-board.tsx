@@ -71,7 +71,9 @@ export function CommunicationBoard({
   const shortcutLabels = useBoardShortcutLabels();
 
   const boardKey = JSON.stringify([boardSetId, board.id]);
-  const order = orders.get(boardKey) ?? board.grid.order;
+  // A replacement import can reuse both IDs with a different grid.
+  const layoutKey = JSON.stringify([boardKey, board.grid.order]);
+  const order = orders.get(layoutKey) ?? board.grid.order;
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
@@ -83,7 +85,7 @@ export function CommunicationBoard({
   const hasMessage = message.parts.length > 0;
 
   function handleOrderChange(next: GridOrder) {
-    setOrders((previous) => new Map(previous).set(boardKey, next));
+    setOrders((previous) => new Map(previous).set(layoutKey, next));
   }
 
   const homeButton = (

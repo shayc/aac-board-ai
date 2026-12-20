@@ -459,6 +459,31 @@ describe("switch scanning", () => {
       setScanMethod("step");
     });
 
+    test("skips a highlighted row as soon as its last tile moves out", async () => {
+      const screen = await renderCommunicationBoard({
+        ...ONE_ROW_BOARD,
+        grid: {
+          rows: 2,
+          columns: 2,
+          order: [
+            ["big", null],
+            ["small", null],
+          ],
+        },
+      });
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["big"]);
+
+      await userEvent.dragAndDrop(
+        screen.getByRole("button", { name: "big" }),
+        screen.getByRole("gridcell").last(),
+      );
+      await expect.poll(highlightedNames).toEqual(["small", "big"]);
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["small"]);
+      expect(speech.spokenTexts()).toEqual([]);
+    });
+
     test("resumes in visual order after a highlighted tile moves to another row", async () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await pressSwitch();

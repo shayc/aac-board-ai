@@ -39,7 +39,7 @@ export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
   return groups;
 }
 
-function listScanItems(container: HTMLElement): HTMLElement[] {
+export function listScanItems(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(ITEM_SELECTOR),
   ).filter((item) => item.checkVisibility({ visibilityProperty: true }));

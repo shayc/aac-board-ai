@@ -10,6 +10,7 @@ import {
 import {
   highlightScanTarget,
   listScanGroups,
+  listScanItems,
   scrollScanTargetIntoView,
 } from "./scan-targets";
 import type { ScanMethod } from "./scanning-preferences-store";
@@ -108,7 +109,9 @@ export function SwitchScanner({
     scrollScanTargetIntoView(target);
 
     const observer = new MutationObserver(() => {
-      if (!target.isConnected) {
+      const isEmptyGroup =
+        position.level !== "items" && listScanItems(target).length === 0;
+      if (!target.isConnected || isEmptyGroup) {
         setPosition(startScan(listScanGroups(scope)));
       }
     });

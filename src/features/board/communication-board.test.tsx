@@ -365,6 +365,27 @@ describe("CommunicationBoard", () => {
       expect(getCellPosition(hello)).toEqual({ row: 0, column: 1 });
     });
 
+    test("uses the replacement layout when a reimport reuses the board ID", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await userEvent.dragAndDrop(
+        screen.getByRole("button", { name: "hello" }),
+        screen.getByRole("button", { name: "world" }),
+      );
+
+      await screen.rerender(
+        communicationBoardTree({
+          ...TWO_BUTTON_BOARD,
+          buttons: [{ id: "new", label: "water" }],
+          grid: { rows: 1, columns: 1, order: [["new"]] },
+        }),
+      );
+
+      const water = screen.getByRole("button", { name: "water" });
+      expect(screen.getByRole("gridcell").all()).toHaveLength(1);
+      await water.click();
+      await expect.element(screen.getByRole("list")).toHaveTextContent("water");
+    });
+
     test("moves into an empty cell without adding a blank control", async () => {
       const screen = await renderCommunicationBoard({
         ...TWO_BUTTON_BOARD,
