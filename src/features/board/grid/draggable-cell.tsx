@@ -11,8 +11,8 @@ interface DraggableCellProps {
   source: GridPosition | undefined;
   isEmpty: boolean;
   children: ReactNode;
-  onStart: () => void;
-  onEnd: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
   onMove: (to: GridPosition) => void;
 }
 
@@ -21,8 +21,8 @@ export function DraggableCell({
   source,
   isEmpty,
   children,
-  onStart,
-  onEnd,
+  onDragStart,
+  onDragEnd,
   onMove,
 }: DraggableCellProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,8 +32,8 @@ export function DraggableCell({
     // Only this grid knows the source. No tile content leaves the app.
     getItems: () => [{ [CELL_TYPE]: "move" }],
     getAllowedDropOperations: () => ["move"],
-    onDragStart: onStart,
-    onDragEnd: onEnd,
+    onDragStart,
+    onDragEnd,
   });
   const isSource = !!source && isSameGridPosition(source, position);
   const { dropProps, isDropTarget } = useDrop({

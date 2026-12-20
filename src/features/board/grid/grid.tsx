@@ -52,7 +52,7 @@ export function Grid<Item extends { id: string }>({
   onOrderChange,
 }: GridProps<Item>) {
   const [source, setSource] = useState<DragSource | null>(null);
-  const [gridKey, setGridKey] = useState(0);
+  const [dragResetKey, setDragResetKey] = useState(0);
   const grid = buildGrid(items, order);
   const { rootRef, rootProps, tabStopPosition, arrangementKey, rememberMove } =
     useGridFocus(grid, getItemKey);
@@ -63,7 +63,7 @@ export function Grid<Item extends { id: string }>({
   // drop targets only in that case, keeping the cells stable on normal moves.
   if (source && (!onOrderChange || source.arrangementKey !== arrangementKey)) {
     setSource(null);
-    setGridKey(gridKey + 1);
+    setDragResetKey(dragResetKey + 1);
   }
 
   function handleMove(to: GridPosition) {
@@ -120,8 +120,8 @@ export function Grid<Item extends { id: string }>({
         position={position}
         isEmpty={!item}
         source={source?.position}
-        onStart={() => setSource({ position, arrangementKey })}
-        onEnd={() => setSource(null)}
+        onDragStart={() => setSource({ position, arrangementKey })}
+        onDragEnd={() => setSource(null)}
         onMove={handleMove}
       >
         {content}
@@ -132,7 +132,7 @@ export function Grid<Item extends { id: string }>({
   return (
     <Box sx={gridViewportSx}>
       <Stack
-        key={gridKey}
+        key={dragResetKey}
         {...rootProps}
         ref={rootRef}
         role="grid"
