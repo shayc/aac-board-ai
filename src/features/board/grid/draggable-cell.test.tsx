@@ -115,26 +115,32 @@ describe("Grid dragging", () => {
       const sourceOpacity = () =>
         Number(getComputedStyle(first.element()).opacity);
       const initialOpacity = sourceOpacity();
+      const isTargetHighlighted = () =>
+        getComputedStyle(last.element()).outlineStyle !== "none";
 
-      last.element().addEventListener(
-        "dragover",
-        () => {
-          void screen.rerender(board(onChange, order, boardId));
-        },
-        { once: true, capture: true },
-      );
-      await userEvent.dragAndDrop(first, last);
+      async function startDrag() {
+        const dataTransfer = new DataTransfer();
+        // Browsers ignore effectAllowed writes on synthetic drags.
+        Object.defineProperty(dataTransfer, "effectAllowed", {
+          writable: true,
+        });
+        const drag = { bubbles: true, cancelable: true, dataTransfer };
+        first.element().dispatchEvent(new DragEvent("dragstart", drag));
+        await expect.poll(sourceOpacity).toBeLessThan(initialOpacity);
+        return drag;
+      }
+
+      const drag = await startDrag();
+      last.element().dispatchEvent(new DragEvent("dragenter", drag));
+      await expect.poll(isTargetHighlighted).toBe(true);
+
+      await screen.rerender(board(onChange, order, boardId));
+      last.element().dispatchEvent(new DragEvent("drop", drag));
       await expect.poll(sourceOpacity).toBe(initialOpacity);
       expect(onChange).not.toHaveBeenCalled();
 
-      const next = {
-        bubbles: true,
-        cancelable: true,
-        dataTransfer: new DataTransfer(),
-      };
-      first.element().dispatchEvent(new DragEvent("dragstart", next));
-      await expect.poll(sourceOpacity).toBeLessThan(initialOpacity);
-      expect(getComputedStyle(last.element()).outlineStyle).toBe("none");
+      const next = await startDrag();
+      expect(isTargetHighlighted()).toBe(false);
       first.element().dispatchEvent(new DragEvent("dragend", next));
     },
   );
