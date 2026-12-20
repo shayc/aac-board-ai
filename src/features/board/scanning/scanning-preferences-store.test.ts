@@ -32,7 +32,7 @@ describe("parseScanningPreferences", () => {
     { method: 2 },
     { intervalMs: "fast" },
     { intervalMs: NaN },
-  ])("resets invalid scanning settings to their defaults for %j", (stored) => {
+  ])("resets invalid scanning settings to their defaults for %o", (stored) => {
     expect(parseScanningPreferences(stored)).toEqual(DEFAULTS);
   });
 
