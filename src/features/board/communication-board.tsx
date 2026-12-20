@@ -70,7 +70,7 @@ export function CommunicationBoard({
   useLayoutEffect(() => {
     const button = focusedHeaderButton.current;
     focusedHeaderButton.current = null;
-    // A keyboard edit can remove the focused button from either phrase row.
+    // A keyboard edit can remove the focused button from the shared phrase row.
     if (
       !button ||
       button.isConnected ||
