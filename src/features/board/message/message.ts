@@ -42,9 +42,9 @@ export interface Message {
    */
   readonly isWordOpen: boolean;
   /**
-   * True once the message finishes playing unchanged. Any edit resets it.
-   * The message stays visible for listeners to read. With clearing enabled,
-   * the next tile or letter starts a new message.
+   * True after the message finishes playing unchanged. Changing the message
+   * resets it. The message stays visible for listeners to read. With clearing
+   * enabled, the next tile or letter starts a new message.
    */
   readonly hasPlayed: boolean;
 }

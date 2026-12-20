@@ -25,52 +25,18 @@ describe("useMessage", () => {
     playMessage.mockReset().mockResolvedValue(true);
   });
 
-  test.each([
-    {
-      description: "builds text from multiple parts joined by spaces",
-      text: "I want water",
-      labels: ["I", "want", "water"],
-    },
-    {
-      description:
-        "keeps trailing punctuation attached to its word for TTS prosody",
-      text: "How are you?",
-      labels: ["How", "are", "you?"],
-    },
-    {
-      description: "attaches commas and periods to the preceding word",
-      text: "Hello, world.",
-      labels: ["Hello,", "world."],
-    },
-    {
-      description: "keeps hyphenated and abbreviated words whole",
-      text: "a well-being U.S.A. day",
-      labels: ["a", "well-being", "U.S.A.", "day"],
-    },
-  ])("$description", async ({ text, labels }) => {
+  test("replaces the message with the selected phrase and its language", async () => {
     const { result, rerender } = await renderHook(() =>
       useMessage(playMessage),
     );
 
-    result.current.replaceWithText(text, "en");
+    result.current.replaceWithText("I want water", "en");
+    await rerender();
+    result.current.replaceWithText("Más agua, por favor.", "es");
     await rerender();
 
-    expect(result.current.parts.map((part) => part.label)).toEqual(labels);
-    expect(result.current.text).toBe(text);
-  });
-
-  test("gives each word of the replacement text its language", async () => {
-    const { result, rerender } = await renderHook(() =>
-      useMessage(playMessage),
-    );
-
-    result.current.replaceWithText("más agua", "es");
-    await rerender();
-
-    expect(result.current.parts).toMatchObject([
-      { label: "más", language: "es" },
-      { label: "agua", language: "es" },
-    ]);
+    expect(result.current.text).toBe("Más agua, por favor.");
+    expect(result.current.parts[0]?.language).toBe("es");
   });
 
   test("clears all existing parts when called with an empty string", async () => {

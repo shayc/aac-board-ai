@@ -4,6 +4,7 @@ import {
   applyBackspace,
   applyEdits,
   closeWord,
+  createMessageFromText,
   createTextPart,
   createTilePart,
   EMPTY_MESSAGE,
@@ -33,6 +34,49 @@ describe("createTilePart", () => {
 
     expect(first.id).toBeTruthy();
     expect(first.id).not.toBe(second.id);
+  });
+});
+
+describe("createMessageFromText", () => {
+  test.each([
+    {
+      description: "splits text into words at whitespace",
+      text: "  I\twant  water\n",
+      labels: ["I", "want", "water"],
+    },
+    {
+      description:
+        "keeps trailing punctuation attached to its word for TTS prosody",
+      text: "How are you?",
+      labels: ["How", "are", "you?"],
+    },
+    {
+      description: "attaches commas and periods to the preceding word",
+      text: "Hello, world.",
+      labels: ["Hello,", "world."],
+    },
+    {
+      description: "keeps hyphenated and abbreviated words whole",
+      text: "a well-being U.S.A. day",
+      labels: ["a", "well-being", "U.S.A.", "day"],
+    },
+  ])("$description", ({ text, labels }) => {
+    const message = createMessageFromText(text, "en");
+
+    expect(labelsOf(message)).toEqual(labels);
+  });
+
+  test("gives each word the language of the text", () => {
+    const message = createMessageFromText("más agua", "es");
+
+    expect(message.parts).toMatchObject([
+      { kind: "text", label: "más", language: "es" },
+      { kind: "text", label: "agua", language: "es" },
+    ]);
+  });
+
+  test("leaves no word open for whitespace alone", () => {
+    expect(createMessageFromText("   ", "en")).toEqual(EMPTY_MESSAGE);
   });
 });
 

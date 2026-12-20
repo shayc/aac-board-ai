@@ -7,7 +7,7 @@ import type { StringTranslations } from "../board-types";
 
 type StringsBySourceLanguage = ReadonlyMap<string, ReadonlySet<string>>;
 
-interface TranslationOptions {
+interface TranslateStringsOptions {
   targetLanguage: string;
   signal: AbortSignal;
   onTranslating: () => void;
@@ -19,16 +19,16 @@ interface TranslationBatch {
   translator: Translator;
 }
 
-export async function translateBySourceLanguage(
+export async function translateStrings(
   stringsBySourceLanguage: StringsBySourceLanguage,
-  options: TranslationOptions,
+  options: TranslateStringsOptions,
 ): Promise<Map<string, StringTranslations> | undefined> {
   if (stringsBySourceLanguage.size === 0) {
     return new Map();
   }
 
   try {
-    return await translateWithModels(stringsBySourceLanguage, options);
+    return await translateBatches(stringsBySourceLanguage, options);
   } catch (error) {
     if (!options.signal.aborted && !isExpectedTranslationFailure(error)) {
       // The error message could include board text.
@@ -43,9 +43,9 @@ export async function translateBySourceLanguage(
   }
 }
 
-async function translateWithModels(
+async function translateBatches(
   stringsBySourceLanguage: StringsBySourceLanguage,
-  { targetLanguage, signal, onTranslating }: TranslationOptions,
+  { targetLanguage, signal, onTranslating }: TranslateStringsOptions,
 ): Promise<Map<string, StringTranslations>> {
   const batches: TranslationBatch[] = [];
 
