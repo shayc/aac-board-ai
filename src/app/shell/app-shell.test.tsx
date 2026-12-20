@@ -26,7 +26,7 @@ function renderAppShellPastOnboarding() {
 }
 
 describe("AppShell", () => {
-  test("shows where to drop board files during a file drag over onboarding", async () => {
+  test("shows board file drop instructions above the onboarding dialog", async () => {
     await setTestViewport(320, 568);
     const screen = await renderAppShell();
     const dialog = screen
@@ -44,6 +44,15 @@ describe("AppShell", () => {
     await expect.element(formats).toBeVisible();
     await expect.element(instruction).toBeInViewport({ ratio: 1 });
     await expect.element(formats).toBeInViewport({ ratio: 1 });
+
+    // The overlay lets drags pass through. Include the prompt in hit testing
+    // just long enough to check which element is in front.
+    const prompt = instruction.element();
+    const { left, top, width, height } = prompt.getBoundingClientRect();
+    prompt.style.pointerEvents = "auto";
+    const front = document.elementFromPoint(left + width / 2, top + height / 2);
+    prompt.style.removeProperty("pointer-events");
+    expect(front).toBe(prompt);
 
     dialog.dispatchEvent(new DragEvent("dragleave", drag));
 

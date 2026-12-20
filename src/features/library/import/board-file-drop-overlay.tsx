@@ -1,6 +1,7 @@
 import Backdrop from "@mui/material/Backdrop";
 import Grow from "@mui/material/Grow";
 import Paper from "@mui/material/Paper";
+import type { Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { isolateLTR } from "@shared/language/bidi-isolate";
@@ -36,7 +37,7 @@ export function BoardFileDropOverlay({ open }: BoardFileDropOverlayProps) {
           position: "absolute",
           inset: { xs: "10px", sm: "16px" },
           border: `2px dashed ${theme.vars.palette.primary.main}`,
-          borderRadius: { xs: "24px", sm: theme.vars.shape.borderRadiusLg },
+          borderRadius: overlayRadius(theme),
         },
       })}
     >
@@ -52,7 +53,7 @@ export function BoardFileDropOverlay({ open }: BoardFileDropOverlayProps) {
             minWidth: 0,
             px: { xs: 2, sm: 5 },
             py: { xs: 3, sm: 4 },
-            borderRadius: { xs: "24px", sm: theme.vars.shape.borderRadiusLg },
+            borderRadius: overlayRadius(theme),
             textAlign: "center",
             textWrap: "balance",
             overflowWrap: "anywhere",
@@ -83,4 +84,8 @@ export function BoardFileDropOverlay({ open }: BoardFileDropOverlayProps) {
       </Grow>
     </Backdrop>
   );
+}
+
+function overlayRadius(theme: Theme) {
+  return { xs: "24px", sm: theme.vars.shape.borderRadiusLg };
 }
