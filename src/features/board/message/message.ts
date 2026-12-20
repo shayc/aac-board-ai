@@ -42,9 +42,9 @@ export interface Message {
    */
   readonly isWordOpen: boolean;
   /**
-   * True once the message has played to its end unchanged. It stays visible so
-   * listeners who missed it can still read it, and the next tile or letter
-   * starts a new message. Any edit, such as a backspace, makes it false again.
+   * True after the message finishes playing unchanged. Changing the message
+   * resets it. The message stays visible for listeners to read. With clearing
+   * enabled, the next tile or letter starts a new message.
    */
   readonly hasPlayed: boolean;
 }
@@ -71,6 +71,19 @@ export function createTextPart(
   language: string | undefined,
 ): TextPart {
   return { kind: "text", id: randomId(), label, language };
+}
+
+export function createMessageFromText(
+  text: string,
+  language: string | undefined,
+): Message {
+  const words = text.match(/\S+/g) ?? [];
+
+  return {
+    parts: words.map((word) => createTextPart(word, language)),
+    isWordOpen: words.length > 0,
+    hasPlayed: false,
+  };
 }
 
 export function appendTilePart(message: Message, part: TilePart): Message {

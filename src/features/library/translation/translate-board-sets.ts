@@ -1,9 +1,4 @@
 import {
-  createTranslator,
-  UnavailableError,
-  UnsupportedError,
-} from "@shayc/react-built-in-ai";
-import {
   findStringTranslations,
   getSourceLanguage,
 } from "../board-sets/board-in-language";
@@ -11,8 +6,12 @@ import { saveBoardSetTranslations } from "../board-sets/board-sets-store";
 import type { Board, StringTranslations } from "../board-types";
 import { obfToBoard } from "../obf/obf-to-board";
 import { listBoardRecords } from "../storage/board-content-storage";
-import type { BoardSetRecord } from "../storage/board-set-storage";
+import type {
+  BoardSetRecord,
+  BoardSetTranslations,
+} from "../storage/board-set-storage";
 import { collectBoardStrings } from "./collect-board-strings";
+import { translateStrings } from "./translate-strings";
 
 export interface TranslationPassOptions {
   signal: AbortSignal;
@@ -23,28 +22,27 @@ interface TranslateBoardSetsOptions extends TranslationPassOptions {
   onBoardsTranslated: (boardSetId: string) => void;
 }
 
-type OpenTranslator = Awaited<ReturnType<typeof createTranslator>>;
-
 /** Translator failures skip a set. Storage and other errors reject. */
 export async function translateBoardSets(
   boardSets: readonly BoardSetRecord[],
-  language: string,
-  { signal, onTranslating, onBoardsTranslated }: TranslateBoardSetsOptions,
+  targetLanguage: string,
+  { onBoardsTranslated, ...passOptions }: TranslateBoardSetsOptions,
 ): Promise<void> {
   for (const boardSet of boardSets) {
-    if (signal.aborted) {
+    if (passOptions.signal.aborted) {
       return;
     }
 
-    if (isBoardSetInLanguage(boardSet, language)) {
+    if (isBoardSetInLanguage(boardSet, targetLanguage)) {
       continue;
     }
 
-    const hasTranslatedBoards = await translateBoardSet(boardSet, language, {
-      signal,
-      onTranslating,
-    });
-    if (hasTranslatedBoards) {
+    const didTranslateBoards = await translateBoardSet(
+      boardSet,
+      targetLanguage,
+      passOptions,
+    );
+    if (didTranslateBoards) {
       onBoardsTranslated(boardSet.id);
     }
   }
@@ -54,67 +52,53 @@ export async function translateBoardSets(
 // The set's locale describes only its root board.
 function isBoardSetInLanguage(
   boardSet: BoardSetRecord,
-  language: string,
+  targetLanguage: string,
 ): boolean {
-  return boardSet.translatedNames?.[language] !== undefined;
+  return boardSet.translatedNames?.[targetLanguage] !== undefined;
 }
 
 /** Resolves to whether the set's boards gained translations. */
 async function translateBoardSet(
   boardSet: BoardSetRecord,
-  language: string,
+  targetLanguage: string,
   { signal, onTranslating }: TranslationPassOptions,
 ): Promise<boolean> {
   const boards = await listBoards(boardSet.id);
-  const nameInLanguage = findNameInLanguage(boardSet, boards, language);
-  const boardsMissingLanguage = boards.filter(
-    (board) => !isBoardInLanguage(board, language),
+  const existingSetName = findSetNameInLanguage(
+    boardSet,
+    boards,
+    targetLanguage,
+  );
+  const boardsToTranslate = boards.filter(
+    (board) => !isBoardInLanguage(board, targetLanguage),
   );
 
-  const stringsBySourceLanguage = collectStringsBySourceLanguage(
-    boardsMissingLanguage,
-  );
-  if (nameInLanguage === undefined) {
+  const stringsBySourceLanguage =
+    collectBoardStringsByLanguage(boardsToTranslate);
+  if (existingSetName === undefined) {
     addStrings(stringsBySourceLanguage, getSourceLanguage(boardSet), [
       boardSet.name,
     ]);
   }
 
-  const translationsBySourceLanguage = await translateBySourceLanguage(
-    stringsBySourceLanguage,
-    language,
-    { signal, onTranslating },
-  ).catch((error: unknown) => {
-    if (!signal.aborted && !isExpectedTranslationFailure(error)) {
-      // Log only the error's name: its message could include board text.
-      console.warn("Board translation failed", {
-        sourceLanguages: [...stringsBySourceLanguage.keys()],
-        targetLanguage: language,
-        errorName: error instanceof Error ? error.name : "UnknownError",
-      });
-    }
-
-    return undefined;
+  const translations = await translateStrings(stringsBySourceLanguage, {
+    targetLanguage,
+    signal,
+    onTranslating,
   });
-  if (!translationsBySourceLanguage || signal.aborted) {
+  if (!translations || signal.aborted) {
     return false;
   }
 
-  const findTranslation = (source: { locale?: string }, text: string) =>
-    translationsBySourceLanguage.get(getSourceLanguage(source))?.get(text) ??
-    text;
+  const setTranslations = buildBoardSetTranslations(
+    boardSet,
+    existingSetName,
+    boardsToTranslate,
+    translations,
+  );
+  await saveBoardSetTranslations(boardSet.id, targetLanguage, setTranslations);
 
-  await saveBoardSetTranslations(boardSet.id, language, {
-    name: nameInLanguage ?? findTranslation(boardSet, boardSet.name),
-    translationsByBoardId: new Map(
-      boardsMissingLanguage.map((board) => [
-        board.id,
-        pickBoardTranslations(board, findTranslation),
-      ]),
-    ),
-  });
-
-  return boardsMissingLanguage.length > 0;
+  return boardsToTranslate.length > 0;
 }
 
 async function listBoards(boardSetId: string): Promise<Board[]> {
@@ -123,12 +107,12 @@ async function listBoards(boardSetId: string): Promise<Board[]> {
   return records.map(({ obf }) => obfToBoard(obf));
 }
 
-function findNameInLanguage(
+function findSetNameInLanguage(
   boardSet: BoardSetRecord,
   boards: readonly Board[],
-  language: string,
+  targetLanguage: string,
 ): string | undefined {
-  if (getSourceLanguage(boardSet) === language) {
+  if (getSourceLanguage(boardSet) === targetLanguage) {
     return boardSet.name;
   }
 
@@ -137,19 +121,21 @@ function findNameInLanguage(
     return undefined;
   }
 
-  return findStringTranslations(rootBoard.translationsByLocale, language)?.get(
-    boardSet.name,
-  );
+  return findStringTranslations(
+    rootBoard.translationsByLocale,
+    targetLanguage,
+  )?.get(boardSet.name);
 }
 
-function isBoardInLanguage(board: Board, language: string): boolean {
+function isBoardInLanguage(board: Board, targetLanguage: string): boolean {
   return (
-    getSourceLanguage(board) === language ||
-    findStringTranslations(board.translationsByLocale, language) !== undefined
+    getSourceLanguage(board) === targetLanguage ||
+    findStringTranslations(board.translationsByLocale, targetLanguage) !==
+      undefined
   );
 }
 
-function collectStringsBySourceLanguage(
+function collectBoardStringsByLanguage(
   boards: readonly Board[],
 ): Map<string, Set<string>> {
   const stringsBySourceLanguage = new Map<string, Set<string>>();
@@ -179,84 +165,37 @@ function addStrings(
   stringsBySourceLanguage.set(sourceLanguage, collected);
 }
 
-async function translateBySourceLanguage(
-  stringsBySourceLanguage: ReadonlyMap<string, Set<string>>,
-  targetLanguage: string,
-  { signal, onTranslating }: TranslationPassOptions,
-): Promise<Map<string, StringTranslations>> {
-  if (stringsBySourceLanguage.size === 0) {
-    return new Map();
-  }
+function buildBoardSetTranslations(
+  boardSet: Pick<BoardSetRecord, "name" | "locale">,
+  existingSetName: string | undefined,
+  boardsToTranslate: readonly Board[],
+  translations: ReadonlyMap<string, StringTranslations>,
+): BoardSetTranslations {
+  const name =
+    existingSetName ??
+    translations.get(getSourceLanguage(boardSet))?.get(boardSet.name) ??
+    boardSet.name;
+  const translationsByBoardId = new Map<string, StringTranslations>();
 
-  const translators = new Map<string, OpenTranslator>();
-
-  try {
-    for (const sourceLanguage of stringsBySourceLanguage.keys()) {
-      const translator = await createTranslator({
-        sourceLanguage,
-        targetLanguage,
-        signal,
-        // Waiting for the model would leave a gap in the status notice.
-        onDownloadProgress: onTranslating,
-      });
-      translators.set(sourceLanguage, translator);
-    }
-
-    onTranslating();
-
-    const entries = await Promise.all(
-      Array.from(translators, async ([sourceLanguage, translator]) => {
-        const strings = stringsBySourceLanguage.get(sourceLanguage) ?? [];
-        const translations = await translateStrings(
-          strings,
-          translator,
-          signal,
-        );
-
-        return [sourceLanguage, translations] as const;
-      }),
+  for (const board of boardsToTranslate) {
+    const sourceLanguage = getSourceLanguage(board);
+    translationsByBoardId.set(
+      board.id,
+      pickBoardTranslations(board, translations.get(sourceLanguage)),
     );
-
-    return new Map(entries);
-  } finally {
-    for (const translator of translators.values()) {
-      translator.destroy();
-    }
   }
-}
 
-async function translateStrings(
-  strings: Iterable<string>,
-  translator: OpenTranslator,
-  signal: AbortSignal,
-): Promise<StringTranslations> {
-  const entries = await Promise.all(
-    Array.from(strings, async (text) => {
-      const translated = await translator.translate(text, { signal });
-
-      return [text, translated] as const;
-    }),
-  );
-
-  return new Map(entries);
-}
-
-function isExpectedTranslationFailure(error: unknown): boolean {
-  return (
-    error instanceof UnsupportedError ||
-    error instanceof UnavailableError ||
-    (error instanceof Error && error.name === "AbortError")
-  );
+  return { name, translationsByBoardId };
 }
 
 function pickBoardTranslations(
   board: Board,
-  findTranslation: (board: Board, text: string) => string,
+  translations: StringTranslations | undefined,
 ): StringTranslations {
   return new Map(
     Array.from(collectBoardStrings(board), (text) => [
       text,
-      findTranslation(board, text),
+      translations?.get(text) ?? text,
     ]),
   );
 }

@@ -15,7 +15,7 @@ import {
 } from "../storage/board-set-storage";
 import { requestPersistentStorage } from "../storage/request-persistent-storage";
 
-export interface BoardSetsSnapshot {
+interface BoardSetsSnapshot {
   boardSets: readonly BoardSetRecord[];
   isLoading: boolean;
   error: Error | undefined;

@@ -12,7 +12,7 @@ import {
 } from "./translate-board-sets";
 
 interface UseTranslateBoardSetsOptions {
-  /** The set on screen is translated first, so it never waits behind the rest. */
+  /** Prioritize the active set when a translation pass starts. */
   activeBoardSetId: string | undefined;
   onBoardsTranslated: (boardSetId: string) => void;
 }
@@ -26,8 +26,7 @@ export function useTranslateBoardSets({
 
   const boardSetIdsKey = JSON.stringify(boardSets.map(({ id }) => id));
 
-  // Nested useEffectEvent lets async translation callbacks read the latest
-  // onBoardsTranslated prop after a pass starts.
+  // The callback can change mid-pass, so notify the latest one.
   const notifyBoardsTranslated = useEffectEvent((boardSetId: string) => {
     onBoardsTranslated(boardSetId);
   });

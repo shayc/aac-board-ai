@@ -12,7 +12,7 @@ export interface Board {
   readonly translationsByLocale: TranslationsByLocale;
 }
 
-export interface BoardGrid {
+interface BoardGrid {
   readonly order: readonly (readonly (string | null)[])[];
 }
 

@@ -22,15 +22,9 @@ export type BoardPlaybackStatus = "idle" | "tile" | "message";
 
 export interface UseBoardPlaybackReturn {
   isMessagePlaying: boolean;
-  /**
-   * Read when a key is pressed: nothing renders differently while a tile
-   * plays, so its playback is not subscribed to.
-   */
+  /** Shortcuts read tile playback on demand because it has no visible state. */
   getStatus: () => BoardPlaybackStatus;
-  /**
-   * Only plays: `useMessage`'s `play` runs it and decides whether the message
-   * counts as played.
-   */
+  /** `useMessage` decides whether to mark the message as played. */
   playMessage: PlayMessage;
   playTile: (part: TilePart) => Promise<void>;
   stop: () => void;
@@ -42,8 +36,7 @@ export function useBoardPlayback(): UseBoardPlaybackReturn {
   const { showSnackbar } = useSnackbar();
   const isMessagePlaying = useIsPlaying(MESSAGE_OWNER);
 
-  // Playback outlives the board, so a closing board stops its own; a message
-  // it finished later would be saved as played over the next board's draft.
+  // Playback that finishes after unmount could overwrite the next board's draft.
   useEffect(
     () => () => {
       if (getBoardPlaybackStatus(playback.getSnapshot()) !== "idle") {

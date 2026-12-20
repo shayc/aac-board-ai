@@ -55,10 +55,8 @@ function ensureAssetURL(
 }
 
 /**
- * Never rejects: a board or message stays usable without a picture or sound
- * that can't be read, so those keys map to undefined. The failures are
- * reported as one error, because one fault that fails every read would
- * otherwise be reported once per asset.
+ * Never rejects. Missing or unreadable assets map to undefined so boards and
+ * messages stay usable. Report failures once per batch to avoid duplicate errors.
  */
 export async function readAssetURLs<Key extends AssetKey>(
   keys: readonly Key[],

@@ -11,7 +11,7 @@ const SUGGESTION_CONTEXT_LANGUAGE = "en";
 
 type SuggestionEngine = (typeof SUGGESTION_ENGINES)[number];
 
-export type SuggestionLanguageSupport =
+type SuggestionLanguageSupport =
   | "custom-instructions"
   | "suggestions-only"
   | "language-unavailable"
