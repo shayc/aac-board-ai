@@ -67,6 +67,10 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
 
+  function focusMessage() {
+    boardRef.current?.querySelector<HTMLElement>('[role="list"]')?.focus();
+  }
+
   useLayoutEffect(() => {
     const button = focusedHeaderButton.current;
     focusedHeaderButton.current = null;
@@ -79,10 +83,14 @@ export function CommunicationBoard({
       return;
     }
 
-    const target = message.parts.length
-      ? '[role="list"]'
-      : '[role="group"] button';
-    boardRef.current?.querySelector<HTMLElement>(target)?.focus();
+    if (message.parts.length) {
+      focusMessage();
+      return;
+    }
+
+    boardRef.current
+      ?.querySelector<HTMLElement>('[role="group"] button')
+      ?.focus();
   }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
@@ -197,6 +205,7 @@ export function CommunicationBoard({
                   fallback={quickPhrases}
                   messageText={message.labelText}
                   language={communicationLanguage}
+                  onFocusMessage={focusMessage}
                   onPhraseSelect={message.replaceWithText}
                 />
               </ErrorBoundary>

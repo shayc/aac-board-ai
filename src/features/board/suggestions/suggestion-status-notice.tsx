@@ -5,12 +5,12 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { StarShineFilledIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import type { SuggestionStatus } from "./suggestion-status";
 
 interface SuggestionStatusNoticeProps {
   status: SuggestionStatus;
-  onEnable: () => void;
+  onEnable: MouseEventHandler<HTMLButtonElement>;
 }
 
 export function SuggestionStatusNotice({

@@ -375,6 +375,26 @@ describe("CommunicationBoard", () => {
       await expect.element(suggestions).not.toBeInTheDocument();
     });
 
+    test.each(["Enter", "Space"])(
+      "focuses the message after enabling suggestions with %s",
+      async (key) => {
+        const { enable, suggestion, message } =
+          await renderDownloadableSuggestions();
+        enable.element().focus();
+        await userEvent.keyboard(`{${key}}`);
+        await expect.element(suggestion).toBeVisible();
+        await expect.element(message).toHaveFocus();
+      },
+    );
+
+    test("enabling suggestions by click leaves the message unfocused", async () => {
+      const { enable, suggestion, message } =
+        await renderDownloadableSuggestions();
+      await enable.click();
+      await expect.element(suggestion).toBeVisible();
+      await expect.element(message).not.toHaveFocus();
+    });
+
     test("returns focus to the message after accepting a suggestion with the keyboard", async () => {
       stubRewriter(() => "Good day");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
@@ -1301,6 +1321,19 @@ function iconSize(button: Locator): number {
   assertDefined(icon);
 
   return icon.getBoundingClientRect().width;
+}
+
+async function renderDownloadableSuggestions() {
+  stubRewriter(() => "Good day").availability.mockResolvedValue("downloadable");
+  const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+  await screen.getByRole("button", { name: "hello" }).click();
+  const enable = screen.getByRole("button", { name: "Enable suggestions" });
+  await expect.element(enable).toBeVisible();
+  return {
+    enable,
+    suggestion: screen.getByRole("button", { name: "Good day" }),
+    message: screen.getByRole("list", { name: "Message" }),
+  };
 }
 
 function getMessageItems(
