@@ -13,7 +13,7 @@ test("shows Restore defaults only for custom phrases and keeps keyboard focus af
   await expect.element(restore).not.toBeInTheDocument();
   await last.fill("Thanks");
   await expect.element(restore).toBeVisible();
-  await last.fill("Thank you!");
+  await last.fill("Thank you");
   await expect.element(restore).not.toBeInTheDocument();
 
   await last.fill("Thanks again");
@@ -21,7 +21,7 @@ test("shows Restore defaults only for custom phrases and keeps keyboard focus af
   await expect.element(restore).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(restore).not.toBeInTheDocument();
-  await expect.element(last).toHaveValue("Thank you!");
+  await expect.element(last).toHaveValue("Thank you");
   await expect
     .element(screen.getByRole("textbox", { name: "Phrase 1" }))
     .toHaveFocus();
@@ -36,26 +36,26 @@ test("saves edits by language and restores only the current language’s default
     </>,
   );
   const first = screen.getByRole("textbox", { name: "Phrase 1" });
-  const greeting = screen.getByRole("button", { name: "Good morning" });
+  const greeting = screen.getByRole("button", { name: "Good morning!" });
 
-  await first.fill(" Good morning ");
+  await first.fill(" Good morning! ");
   reloadPersistedStores();
   await greeting.click();
-  expect(onPhraseSelect).toHaveBeenCalledExactlyOnceWith("Good morning", "en");
+  expect(onPhraseSelect).toHaveBeenCalledExactlyOnceWith("Good morning!", "en");
 
   setCommunicationLanguage("es");
   await expect.element(greeting).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("button", { name: "¡Hola!" }))
+    .element(screen.getByRole("button", { name: "Hola" }))
     .toHaveAttribute("lang", "es");
 
   await screen.getByRole("textbox", { name: "Frase 1" }).fill("Buenos días");
   setCommunicationLanguage("en");
   await expect.element(greeting).toBeVisible();
   await screen.getByRole("button", { name: "Restore defaults" }).click();
-  await expect.element(first).toHaveValue("Hi!");
+  await expect.element(first).toHaveValue("Hi");
   await expect
-    .element(screen.getByRole("button", { name: "Hi!" }))
+    .element(screen.getByRole("button", { name: "Hi" }))
     .toBeVisible();
   setCommunicationLanguage("es");
   await expect

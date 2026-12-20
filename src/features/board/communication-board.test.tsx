@@ -235,9 +235,9 @@ describe("CommunicationBoard", () => {
         - list "Message"
         - button "Backspace" [disabled]
         - group "Quick phrases":
-          - button "Hi!"
+          - button "Hi"
           - button "One moment"
-          - button "Thank you!"
+          - button "Thank you"
         - grid "Communication board":
           - row:
             - gridcell "hello":
@@ -337,12 +337,12 @@ describe("CommunicationBoard", () => {
 
     test("keeps keyboard focus on a quick phrase while it remains available", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const greeting = screen.getByRole("button", { name: "Hi!" });
+      const greeting = screen.getByRole("button", { name: "Hi" });
       greeting.element().focus();
       await userEvent.keyboard("{Enter}");
       await expect
         .element(screen.getByRole("listitem"))
-        .toHaveTextContent("Hi!");
+        .toHaveTextContent("Hi");
       await expect.element(greeting).toHaveFocus();
     });
 
@@ -354,7 +354,7 @@ describe("CommunicationBoard", () => {
 
       const tile = screen.getByRole("button", { name: "world" }).element();
       const before = tile.getBoundingClientRect();
-      phrases.getByRole("button", { name: "Hi!" }).element().focus();
+      phrases.getByRole("button", { name: "Hi" }).element().focus();
       await userEvent.keyboard("{Enter}");
 
       await expect.element(phrases).not.toBeInTheDocument();
@@ -370,7 +370,7 @@ describe("CommunicationBoard", () => {
       await userEvent.keyboard("{Control>}{Backspace}{/Control}");
 
       await expect
-        .element(phrases.getByRole("button", { name: "Hi!" }))
+        .element(phrases.getByRole("button", { name: "Hi" }))
         .toHaveFocus();
       await expect.element(suggestions).not.toBeInTheDocument();
     });

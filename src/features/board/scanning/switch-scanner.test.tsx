@@ -21,7 +21,7 @@ import {
 } from "./scanning-preferences-store";
 import { ScanningScope } from "./scanning-scope";
 
-const QUICK_PHRASES = ["Hi!", "One moment", "Thank you!"];
+const QUICK_PHRASES = ["Hi", "One moment", "Thank you"];
 const SCAN_INTERVAL_MS = 1000;
 // Moving Play between the bottom controls and the message row changes the scan order.
 const PHONE_WIDTH = 375;
@@ -520,12 +520,12 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
 
       await pressSwitch("Enter");
-      await expect.poll(highlightedNames).toEqual(["Hi!"]);
+      await expect.poll(highlightedNames).toEqual(["Hi"]);
       await pressSwitch("Enter");
 
       await expect
         .element(screen.getByRole("listitem"))
-        .toHaveTextContent("Hi!");
+        .toHaveTextContent("Hi");
       expect(speech.spokenTexts()).toEqual([]);
       await expect.poll(highlightedNames).toContain("Backspace");
     });
