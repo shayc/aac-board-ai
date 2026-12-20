@@ -59,13 +59,16 @@ function PhraseEditor({
       : null;
   const fields = pending ? [...rows, pending] : rows;
 
-  // A reset replaces the entire list. A deletion can safely be undone after
-  // other edits unless another tab has already restored the same row.
-  const canUndo =
+  // Discard a conflicting undo permanently, even if another tab later
+  // deletes the restored phrase again.
+  const isUndoStale =
     undo &&
     ("deleted" in undo
-      ? !rows.some(({ id }) => id === undo.deleted.id)
-      : rows === defaultRows);
+      ? rows.some(({ id }) => id === undo.deleted.id)
+      : rows !== defaultRows);
+  if (isUndoStale) {
+    setUndo(null);
+  }
 
   function handleAdd() {
     focusTarget.current = rows.length;
@@ -126,6 +129,64 @@ function PhraseEditor({
     setQuickPhrases(language, action.previous);
   }
 
+  const controls = fields.map((row, index) => (
+    <Stack
+      key={row.id}
+      direction="row"
+      spacing={0.5}
+      sx={{ alignItems: "center" }}
+    >
+      <TextField
+        size="small"
+        value={
+          draft?.id === row.id ? draft.text : (phrases[index]?.phrase ?? "")
+        }
+        onChange={(event) => handleChange(row, index, event.target.value)}
+        onBlur={() => {
+          if (row !== pending) {
+            setDraft(null);
+          }
+        }}
+        slotProps={{
+          htmlInput: {
+            "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
+            lang: phrases[index]?.language ?? language,
+            dir: "auto",
+          },
+        }}
+        fullWidth
+      />
+      <IconButton
+        aria-label={t(m.quickPhraseDelete, { number: index + 1 })}
+        onClick={() => handleDelete(row, index)}
+        sx={{
+          p: 1.25,
+          color: "text.secondary",
+          "&:focus-visible": { color: "error.main" },
+          "@media (hover: hover)": { "&:hover": { color: "error.main" } },
+        }}
+      >
+        <RemoveCircleIcon />
+      </IconButton>
+    </Stack>
+  ));
+
+  const undoControl = undo && (
+    <Button
+      key="undo"
+      ref={undoButton}
+      onClick={() => handleUndo(undo)}
+      sx={{ alignSelf: "flex-start" }}
+    >
+      {"deleted" in undo ? t(m.quickPhraseUndo) : t(m.quickPhrasesUndoRestore)}
+    </Button>
+  );
+
+  // Put Undo where the phrase was so focusing it keeps nearby phrases in view.
+  if (undo && "deleted" in undo && undoControl) {
+    controls.splice(undo.index, 0, undoControl);
+  }
+
   return (
     <Stack spacing={1.5} ref={section}>
       {fields.length === 0 && (
@@ -133,47 +194,7 @@ function PhraseEditor({
           {t(m.quickPhrasesEmpty)}
         </Typography>
       )}
-      {fields.map((row, index) => (
-        <Stack
-          key={row.id}
-          direction="row"
-          spacing={0.5}
-          sx={{ alignItems: "center" }}
-        >
-          <TextField
-            size="small"
-            value={
-              draft?.id === row.id ? draft.text : (phrases[index]?.phrase ?? "")
-            }
-            onChange={(event) => handleChange(row, index, event.target.value)}
-            onBlur={() => {
-              if (row !== pending) {
-                setDraft(null);
-              }
-            }}
-            slotProps={{
-              htmlInput: {
-                "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
-                lang: phrases[index]?.language ?? language,
-                dir: "auto",
-              },
-            }}
-            fullWidth
-          />
-          <IconButton
-            aria-label={t(m.quickPhraseDelete, { number: index + 1 })}
-            onClick={() => handleDelete(row, index)}
-            sx={{
-              p: 1.25,
-              color: "text.secondary",
-              "&:focus-visible": { color: "error.main" },
-              "@media (hover: hover)": { "&:hover": { color: "error.main" } },
-            }}
-          >
-            <RemoveCircleIcon />
-          </IconButton>
-        </Stack>
-      ))}
+      {controls}
       <Stack
         direction="row"
         sx={{ flexWrap: "wrap", justifyContent: "space-between" }}
@@ -187,17 +208,7 @@ function PhraseEditor({
           </Button>
         )}
       </Stack>
-      {canUndo && (
-        <Button
-          ref={undoButton}
-          onClick={() => handleUndo(undo)}
-          sx={{ alignSelf: "flex-start" }}
-        >
-          {"deleted" in undo
-            ? t(m.quickPhraseUndo)
-            : t(m.quickPhrasesUndoRestore)}
-        </Button>
-      )}
+      {undo && "previous" in undo && undoControl}
     </Stack>
   );
 }

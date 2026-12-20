@@ -1,9 +1,11 @@
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { reloadPersistedStores } from "@shared/stores/persisted-store";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { setTestViewport } from "@shared/testing/viewport";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { QuickPhraseSettings } from "./quick-phrase-settings";
+import { setQuickPhrases } from "./quick-phrases-store";
 import { QuickPhraseBar } from "./suggestion-bar";
 
 test("shows Restore defaults only for custom phrases and keeps keyboard focus after reset", async () => {
@@ -100,7 +102,7 @@ test("clearing an added phrase never saves a leftover character", async () => {
   await expect.element(buttons.last()).toHaveTextContent("Yes");
 });
 
-test("a row restored in another tab invalidates the old deletion undo", async () => {
+test("a row restored and deleted again in another tab permanently invalidates the old undo", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
   await screen.getByRole("button", { name: "Delete phrase 1" }).click();
   const undo = screen.getByRole("button", { name: "Undo deletion" });
@@ -112,6 +114,41 @@ test("a row restored in another tab invalidates the old deletion undo", async ()
   reloadPersistedStores();
   await expect.element(undo).not.toBeInTheDocument();
   await expect.element(screen.getByRole("textbox")).toHaveValue("Howdy");
+
+  localStorage.setItem("quick-phrases", JSON.stringify({ en: [] }));
+  reloadPersistedStores();
+  await expect
+    .element(screen.getByText("No quick phrases added."))
+    .toBeVisible();
+  await expect.element(undo).not.toBeInTheDocument();
+});
+
+test("deleting near the top of a long list keeps Undo and the next phrase in view", async () => {
+  await setTestViewport(320, 568);
+  setQuickPhrases(
+    "en",
+    Array.from({ length: 12 }, (_, index) => ({
+      id: `custom-${index}`,
+      text: `Greeting ${index + 1}`,
+    })),
+  );
+  const screen = await renderWithProviders(<QuickPhraseSettings />);
+  const first = screen.getByRole("textbox", { name: "Phrase 1", exact: true });
+  const remove = screen.getByRole("button", {
+    name: "Delete phrase 1",
+    exact: true,
+  });
+  remove.element().focus();
+  await userEvent.keyboard("{Enter}");
+
+  const undo = screen.getByRole("button", { name: "Undo deletion" });
+  await expect.element(undo).toHaveFocus();
+  await expect.element(undo).toBeInViewport({ ratio: 1 });
+  await expect.element(first).toHaveValue("Greeting 2");
+  await expect.element(first).toBeInViewport({ ratio: 1 });
+  await userEvent.keyboard("{Enter}");
+  await expect.element(first).toHaveValue("Greeting 1");
+  await expect.element(first).toHaveFocus();
 });
 
 test("undoing a reset restores an empty list and cannot overwrite newer edits", async () => {
