@@ -15,6 +15,9 @@ test("deleting the last row with the keyboard moves focus to Add phrase", async 
   await expect
     .element(screen.getByRole("button", { name: "Delete phrase 3" }))
     .toHaveFocus();
+  await expect
+    .element(screen.getByRole("tooltip"))
+    .toHaveTextContent("Delete phrase 3");
   await userEvent.keyboard("{Enter}");
   await expect.element(screen.getByRole("textbox")).toHaveLength(2);
   await expect

@@ -2,9 +2,11 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
+import { useStartSide } from "@shared/theme/rtl";
 import { AddIcon, RemoveCircleIcon } from "@shared/ui/icons";
 import { randomId } from "@shared/utils/random-id";
 import { type MouseEvent, useLayoutEffect, useRef, useState } from "react";
@@ -29,6 +31,7 @@ function PhraseEditor({
   phrases,
 }: ReturnType<typeof useQuickPhrases>) {
   const t = useTranslate();
+  const startSide = useStartSide();
   const [draft, setDraft] = useState<Draft | null>(null);
   const section = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -88,47 +91,46 @@ function PhraseEditor({
     }
   }
 
-  const controls = fields.map((row, index) => (
-    <Stack
-      key={row.id}
-      direction="row"
-      spacing={0.5}
-      sx={{ alignItems: "center" }}
-    >
-      <TextField
-        size="small"
-        value={
-          draft?.id === row.id ? draft.text : (phrases[index]?.phrase ?? "")
-        }
-        onChange={(event) => handleChange(row, index, event.target.value)}
-        onBlur={() => {
-          if (row !== pending) {
-            setDraft(null);
+  const controls = fields.map((row, index) => {
+    const deleteLabel = t(m.quickPhraseDelete, { number: index + 1 });
+    return (
+      <Stack key={row.id} direction="row" sx={{ alignItems: "center", gap: 1 }}>
+        <TextField
+          size="small"
+          value={
+            draft?.id === row.id ? draft.text : (phrases[index]?.phrase ?? "")
           }
-        }}
-        slotProps={{
-          htmlInput: {
-            "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
-            lang: phrases[index]?.language ?? language,
-            dir: "auto",
-          },
-        }}
-        fullWidth
-      />
-      <IconButton
-        aria-label={t(m.quickPhraseDelete, { number: index + 1 })}
-        onClick={(event) => handleDelete(event, index)}
-        sx={{
-          p: 1.25,
-          color: "text.secondary",
-          "&:focus-visible": { color: "error.main" },
-          "@media (hover: hover)": { "&:hover": { color: "error.main" } },
-        }}
-      >
-        <RemoveCircleIcon />
-      </IconButton>
-    </Stack>
-  ));
+          onChange={(event) => handleChange(row, index, event.target.value)}
+          onBlur={() => {
+            if (row !== pending) {
+              setDraft(null);
+            }
+          }}
+          slotProps={{
+            htmlInput: {
+              "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
+              lang: phrases[index]?.language ?? language,
+              dir: "auto",
+            },
+          }}
+          fullWidth
+        />
+        <Tooltip title={deleteLabel} placement={startSide}>
+          <IconButton
+            aria-label={deleteLabel}
+            onClick={(event) => handleDelete(event, index)}
+            sx={{
+              color: "text.secondary",
+              "&:focus-visible": { color: "error.main" },
+              "@media (hover: hover)": { "&:hover": { color: "error.main" } },
+            }}
+          >
+            <RemoveCircleIcon />
+          </IconButton>
+        </Tooltip>
+      </Stack>
+    );
+  });
 
   return (
     <Stack spacing={1.5} ref={section}>
