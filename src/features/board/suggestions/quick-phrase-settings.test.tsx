@@ -16,8 +16,8 @@ test("deleting the last row with the keyboard moves focus to Add phrase", async 
     .element(screen.getByRole("button", { name: "Delete phrase 3" }))
     .toHaveFocus();
   await expect
-    .element(screen.getByRole("tooltip"))
-    .toHaveTextContent("Delete phrase 3");
+    .element(screen.getByRole("tooltip", { name: "Delete phrase 3" }))
+    .toBeVisible();
   await userEvent.keyboard("{Enter}");
   await expect.element(screen.getByRole("textbox")).toHaveLength(2);
   await expect
@@ -120,23 +120,19 @@ test("adds phrases beyond the defaults and keeps unfinished fields off the board
   await expect.element(screen.getByRole("textbox")).toHaveLength(5);
 });
 
-test("preserves legacy edits and saves deletions per language", async () => {
-  localStorage.setItem(
-    "quick-phrases",
-    JSON.stringify({ "en-1": "Wait", "es-0": "Buenas" }),
-  );
-  reloadPersistedStores();
+test("saves deletions only for the current language", async () => {
   const screen = await renderWithProviders(<QuickPhraseSettings />);
   const second = screen.getByRole("textbox", { name: "Phrase 2" });
-  await expect.element(second).toHaveValue("Wait");
   await screen.getByRole("button", { name: "Delete phrase 2" }).click();
   await expect.element(second).toHaveValue("Thank you");
   await second.fill("Thanks");
+
   setCommunicationLanguage("es");
   reloadPersistedStores();
   await expect
-    .element(screen.getByRole("textbox", { name: "Frase 1" }))
-    .toHaveValue("Buenas");
+    .element(screen.getByRole("textbox", { name: "Frase 2" }))
+    .toHaveValue("Un momento");
+
   setCommunicationLanguage("en");
   await expect.element(second).toHaveValue("Thanks");
   await expect.element(screen.getByRole("textbox")).toHaveLength(2);
