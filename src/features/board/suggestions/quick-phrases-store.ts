@@ -88,10 +88,5 @@ export function useQuickPhrases() {
     };
   }
 
-  const phrases = rows.map(resolvePhrase);
-  const hasCustomPhrases =
-    phrases.length !== defaults.length ||
-    phrases.some(({ phrase }, index) => phrase !== defaults[index]);
-
-  return { language, rows, phrases, defaultRows, hasCustomPhrases };
+  return { language, rows, phrases: rows.map(resolvePhrase) };
 }
