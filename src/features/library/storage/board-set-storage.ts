@@ -1,6 +1,6 @@
 import { randomId } from "@shared/utils/random-id";
 import type { OBFBoard } from "@shayc/open-board-format";
-import type { BoardSetRef, StringTranslations } from "../board-types";
+import type { BoardSetIdentity, StringTranslations } from "../board-types";
 import { withOBFStrings } from "../obf/obf-strings";
 import type { BoardSetMetadata } from "../obf/obf-to-board-set-metadata";
 import {
@@ -106,7 +106,7 @@ export async function updateBoardSetTranslations(
 
 export async function insertBoardSetRecords(
   input: BoardSetInput,
-): Promise<BoardSetRef> {
+): Promise<BoardSetIdentity> {
   validateBoardSetInput(input);
 
   const boardSetRecord = buildBoardSetRecord(input);

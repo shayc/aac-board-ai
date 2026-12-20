@@ -3,7 +3,7 @@ import {
   patchState,
   useExternalStore,
 } from "@shared/stores/external-store";
-import type { BoardSetRef } from "../board-types";
+import type { BoardSetIdentity } from "../board-types";
 import { revokeAssetURLsExcept } from "../storage/asset-urls";
 import {
   type BoardSetInput,
@@ -60,12 +60,14 @@ export function useBoardSets(): BoardSetsSnapshot {
   return useExternalStore(boardSetsStore);
 }
 
-export async function addBoardSet(input: BoardSetInput): Promise<BoardSetRef> {
-  const boardSet = await insertBoardSetRecords(input);
+export async function addBoardSet(
+  input: BoardSetInput,
+): Promise<BoardSetIdentity> {
+  const identity = await insertBoardSetRecords(input);
   requestPersistentStorage();
   await syncBoardSets();
 
-  return boardSet;
+  return identity;
 }
 
 export async function deleteBoardSet(boardSetId: string): Promise<void> {

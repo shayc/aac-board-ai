@@ -246,15 +246,15 @@ describe("insertBoardSetRecords", () => {
 
 describe("getBoardSetRecord", () => {
   test("keeps the import ID across translation updates and database reopens", async () => {
-    const boardSet = await insertBoardSetRecords(makeBoardSetInput());
-    await updateBoardSetTranslations(boardSet.id, "es", {
+    const identity = await insertBoardSetRecords(makeBoardSetInput());
+    await updateBoardSetTranslations(identity.id, "es", {
       name: "Conjunto",
       translationsByBoardId: new Map(),
     });
     await closeBoardsDB();
 
-    expect(await getBoardSetRecord(boardSet.id)).toMatchObject({
-      ...boardSet,
+    expect(await getBoardSetRecord(identity.id)).toMatchObject({
+      ...identity,
       translatedNames: { es: "Conjunto" },
     });
   });

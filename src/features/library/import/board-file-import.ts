@@ -5,7 +5,7 @@ import {
 } from "@shayc/open-board-format";
 import { lookup } from "mrmime";
 import { addBoardSet } from "../board-sets/board-sets-store";
-import type { BoardSetRef } from "../board-types";
+import type { BoardSetIdentity } from "../board-types";
 import { obfToBoardSetMetadata } from "../obf/obf-to-board-set-metadata";
 import {
   type AssetInput,
@@ -15,7 +15,7 @@ import {
 } from "../storage/board-set-storage";
 import { stripBoardFileExtension } from "./board-file-formats";
 
-export interface ImportedBoardSet extends BoardSetRef {
+export interface ImportedBoardSet extends BoardSetIdentity {
   readonly rootBoardId: string;
 }
 
@@ -65,9 +65,9 @@ export async function importBoardFile(file: File): Promise<ImportedBoardSet> {
   const baseId = deriveBoardSetId(file.name);
   const fallbackName = stripBoardFileExtension(file.name) || baseId;
   const content = buildBoardSetContent(loadedBoard, fallbackName);
-  const boardSet = await addBoardSetWithFreeId(baseId, content);
+  const identity = await addBoardSetWithFreeId(baseId, content);
 
-  return { ...boardSet, rootBoardId: content.rootBoardId };
+  return { ...identity, rootBoardId: content.rootBoardId };
 }
 
 function buildBoardSetContent(
@@ -120,7 +120,7 @@ export function deriveBoardSetId(fileName: string): string {
 async function addBoardSetWithFreeId(
   baseId: string,
   content: BoardSetContent,
-): Promise<BoardSetRef> {
+): Promise<BoardSetIdentity> {
   for (let candidateNumber = 1; ; candidateNumber += 1) {
     const id = buildBoardSetIdCandidate(baseId, candidateNumber);
 
