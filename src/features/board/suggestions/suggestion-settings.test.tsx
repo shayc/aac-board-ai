@@ -82,7 +82,7 @@ describe("SuggestionSettings", () => {
     });
 
     await expect
-      .element(screen.getByRole("switch", { name: "Suggest sentences" }))
+      .element(screen.getByRole("switch", { name: "Show AI suggestions" }))
       .not.toBeInTheDocument();
     await expect.element(helpLink).toBeVisible();
     await expect

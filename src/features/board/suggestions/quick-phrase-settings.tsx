@@ -6,7 +6,6 @@ import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { AddIcon, RemoveCircleIcon } from "@shared/ui/icons";
-import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { randomId } from "@shared/utils/random-id";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -14,10 +13,6 @@ import {
   setQuickPhrases,
   useQuickPhrases,
 } from "./quick-phrases-store";
-import {
-  setQuickPhrasesVisible,
-  useSuggestionPreferences,
-} from "./suggestion-preferences-store";
 
 interface Draft extends QuickPhrase {
   originalText?: string;
@@ -28,22 +23,8 @@ type Undo =
   | { previous: QuickPhrase[] };
 
 export function QuickPhraseSettings() {
-  const t = useTranslate();
-  const { areQuickPhrasesVisible } = useSuggestionPreferences();
   const phrases = useQuickPhrases();
-
-  return (
-    <Stack spacing={1.5}>
-      <SettingsSwitch
-        label={t(m.showQuickPhrases)}
-        checked={areQuickPhrasesVisible}
-        onChange={setQuickPhrasesVisible}
-      />
-      {areQuickPhrasesVisible && (
-        <PhraseEditor key={phrases.language} {...phrases} />
-      )}
-    </Stack>
-  );
+  return <PhraseEditor key={phrases.language} {...phrases} />;
 }
 
 function PhraseEditor({

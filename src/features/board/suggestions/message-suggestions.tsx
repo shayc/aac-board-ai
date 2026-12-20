@@ -26,12 +26,11 @@ interface PhraseRowProps {
 }
 
 export function MessageSuggestions(props: MessageSuggestionsProps) {
-  const { areQuickPhrasesVisible, shouldSuggestSentences } =
-    useSuggestionPreferences();
+  const { shouldSuggestSentences } = useSuggestionPreferences();
   const t = useTranslate();
   const { phrases } = useQuickPhrases();
   const quickPhrases =
-    areQuickPhrasesVisible && phrases.length > 0 ? (
+    phrases.length > 0 ? (
       <PhraseRow>
         <PhraseButtons
           label={t(m.quickPhrases)}

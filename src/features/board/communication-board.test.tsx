@@ -32,10 +32,7 @@ import {
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
 import { setQuickPhrases } from "./suggestions/quick-phrases-store";
-import {
-  setQuickPhrasesVisible,
-  setSuggestSentences,
-} from "./suggestions/suggestion-preferences-store";
+import { setSuggestSentences } from "./suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -294,13 +291,25 @@ describe("CommunicationBoard", () => {
       expect(proofreader.create).not.toHaveBeenCalled();
     });
 
-    describe.each([
-      ["hidden", () => setQuickPhrasesVisible(false)],
-      ["removed", () => setQuickPhrases("en", [])],
-    ] as const)("with quick phrases %s", (_, removePhrases) => {
-      test("keeps tiles stationary and returns focus to the grid with only sentences enabled", async () => {
+    test("keeps tiles in place when AI becomes unavailable mid-message", async () => {
+      const availability = Promise.withResolvers<Availability>();
+      stubRewriter().availability.mockReturnValue(availability.promise);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "hello" });
+      const top = tile.element().getBoundingClientRect().top;
+
+      await tile.click();
+      availability.resolve("unavailable");
+      await expect
+        .element(screen.getByRole("button", { name: "Hi" }))
+        .toBeVisible();
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+    });
+
+    describe("with all quick phrases removed", () => {
+      test("keeps tiles stationary and returns focus to the grid with AI suggestions", async () => {
         stubRewriter(() => "Good day");
-        removePhrases();
+        setQuickPhrases("en", []);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         const tile = screen.getByRole("button", { name: "world" });
         const before = tile.element().getBoundingClientRect();
@@ -319,10 +328,10 @@ describe("CommunicationBoard", () => {
         expect(tile.element().getBoundingClientRect().top).toBe(before.top);
       });
 
-      test("keeps tiles in place until the message clears when sentence support resolves late", async () => {
+      test("keeps tiles in place until the message clears when AI support resolves late", async () => {
         const availability = Promise.withResolvers<Availability>();
         stubRewriter().availability.mockReturnValue(availability.promise);
-        removePhrases();
+        setQuickPhrases("en", []);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         const tile = screen.getByRole("button", { name: "hello" });
         const top = tile.element().getBoundingClientRect().top;
@@ -337,7 +346,7 @@ describe("CommunicationBoard", () => {
       });
 
       test.each(["disabled", "unsupported"])(
-        "reclaims the row with %s sentences",
+        "reclaims the row with %s AI suggestions",
         async (status) => {
           if (status === "disabled") {
             stubRewriter();
@@ -346,7 +355,7 @@ describe("CommunicationBoard", () => {
           const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
           const tile = screen.getByRole("button", { name: "world" });
           const before = tile.element().getBoundingClientRect();
-          removePhrases();
+          setQuickPhrases("en", []);
           await expect
             .element(screen.getByRole("group", { name: "Quick phrases" }))
             .not.toBeInTheDocument();
