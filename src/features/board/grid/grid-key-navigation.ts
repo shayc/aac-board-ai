@@ -5,7 +5,7 @@ import {
   listOccupiedPositions,
 } from "./grid-cells";
 
-export type GridDirection = "ltr" | "rtl";
+type GridDirection = "ltr" | "rtl";
 
 export interface GridKeyEvent {
   key: string;

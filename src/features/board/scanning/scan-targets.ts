@@ -18,9 +18,7 @@ export const SCAN_HIGHLIGHTED_ROW_SELECTOR = `[${GROUP_ATTRIBUTE}='row'][${HIGHL
 
 export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
 
-// The highlight is an outline, so it reaches past the edge of what it marks.
-// Whatever clips a scanned control, such as a scroll container, has to leave
-// that much room around it.
+// Clipping containers must leave room for the scan outline.
 export const SCAN_OUTLINE_WIDTH_PX = 4;
 export const SCAN_OUTLINE_OFFSET_PX = 2;
 export const SCAN_OUTLINE_REACH_PX =

@@ -14,7 +14,7 @@ export type ScanPosition<Target> =
   | (LevelPosition<Target> & { level: "items"; item: Target })
   | (LevelPosition<Target> & { level: "exit" });
 
-export type ScanSelectOutcome<Target> =
+type ScanSelectOutcome<Target> =
   | { kind: "moved"; position: ScanPosition<Target> | null }
   | { kind: "activated"; target: Target };
 

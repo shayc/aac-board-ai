@@ -3,10 +3,7 @@ import { assertNever } from "@shared/utils/assert-never";
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import type { UseMessageReturn } from "../message/use-message";
 import type { UseBoardPlaybackReturn } from "../playback/use-board-playback";
-import {
-  hasUnsupportedModifiers,
-  resolveBoardShortcut,
-} from "./resolve-board-shortcut";
+import { isPlayShortcut, resolveBoardShortcut } from "./resolve-board-shortcut";
 
 interface UseBoardShortcutsOptions {
   scopeRef: RefObject<HTMLElement | null>;
@@ -100,13 +97,5 @@ function isActivationEnter(event: KeyboardEvent): boolean {
   // Shift+Enter also activates a native button on every repeated keydown.
   return (
     event.key === "Enter" && !event.altKey && !event.ctrlKey && !event.metaKey
-  );
-}
-
-function isPlayShortcut(event: KeyboardEvent): boolean {
-  return (
-    event.key === "Enter" &&
-    (event.ctrlKey || event.metaKey) &&
-    !hasUnsupportedModifiers(event)
   );
 }

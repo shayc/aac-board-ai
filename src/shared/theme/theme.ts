@@ -82,11 +82,8 @@ function softShadow(elevation: number) {
 // Sticky touch hover must preserve focused, error, and disabled outlines.
 const IDLE_TOUCH_HOVER_OUTLINE = `&:hover:not(.${outlinedInputClasses.focused}, .${outlinedInputClasses.error}, .${outlinedInputClasses.disabled}) .${outlinedInputClasses.notchedOutline}`;
 
-// The theme selects a scheme by class (`colorSchemeSelector` below), and MUI
-// names each class after its scheme. An element with this class gives itself
-// and its subtree the light scheme's `theme.vars`, whatever the theme mode.
-// `applyStyles("dark")` still applies there in dark mode: it matches the class
-// on the root.
+// MUI's light class sets light theme variables for the subtree.
+// `applyStyles("dark")` still matches the dark class on the root.
 export const LIGHT_SCHEME_CLASS = "light";
 
 const themeOptions = {

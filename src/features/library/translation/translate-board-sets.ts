@@ -1,9 +1,4 @@
 import {
-  createTranslator,
-  UnavailableError,
-  UnsupportedError,
-} from "@shayc/react-built-in-ai";
-import {
   findStringTranslations,
   getSourceLanguage,
 } from "../board-sets/board-in-language";
@@ -13,6 +8,7 @@ import { obfToBoard } from "../obf/obf-to-board";
 import { listBoardRecords } from "../storage/board-content-storage";
 import type { BoardSetRecord } from "../storage/board-set-storage";
 import { collectBoardStrings } from "./collect-board-strings";
+import { translateBySourceLanguage } from "./translate-by-source-language";
 
 export interface TranslationPassOptions {
   signal: AbortSignal;
@@ -22,8 +18,6 @@ export interface TranslationPassOptions {
 interface TranslateBoardSetsOptions extends TranslationPassOptions {
   onBoardsTranslated: (boardSetId: string) => void;
 }
-
-type OpenTranslator = Awaited<ReturnType<typeof createTranslator>>;
 
 /** Translator failures skip a set. Storage and other errors reject. */
 export async function translateBoardSets(
@@ -82,20 +76,8 @@ async function translateBoardSet(
 
   const translationsBySourceLanguage = await translateBySourceLanguage(
     stringsBySourceLanguage,
-    language,
-    { signal, onTranslating },
-  ).catch((error: unknown) => {
-    if (!signal.aborted && !isExpectedTranslationFailure(error)) {
-      // Log only the error's name: its message could include board text.
-      console.warn("Board translation failed", {
-        sourceLanguages: [...stringsBySourceLanguage.keys()],
-        targetLanguage: language,
-        errorName: error instanceof Error ? error.name : "UnknownError",
-      });
-    }
-
-    return undefined;
-  });
+    { targetLanguage: language, signal, onTranslating },
+  );
   if (!translationsBySourceLanguage || signal.aborted) {
     return false;
   }
@@ -177,76 +159,6 @@ function addStrings(
   }
 
   stringsBySourceLanguage.set(sourceLanguage, collected);
-}
-
-async function translateBySourceLanguage(
-  stringsBySourceLanguage: ReadonlyMap<string, Set<string>>,
-  targetLanguage: string,
-  { signal, onTranslating }: TranslationPassOptions,
-): Promise<Map<string, StringTranslations>> {
-  if (stringsBySourceLanguage.size === 0) {
-    return new Map();
-  }
-
-  const translators = new Map<string, OpenTranslator>();
-
-  try {
-    for (const sourceLanguage of stringsBySourceLanguage.keys()) {
-      const translator = await createTranslator({
-        sourceLanguage,
-        targetLanguage,
-        signal,
-        // Waiting for the model would leave a gap in the status notice.
-        onDownloadProgress: onTranslating,
-      });
-      translators.set(sourceLanguage, translator);
-    }
-
-    onTranslating();
-
-    const entries = await Promise.all(
-      Array.from(translators, async ([sourceLanguage, translator]) => {
-        const strings = stringsBySourceLanguage.get(sourceLanguage) ?? [];
-        const translations = await translateStrings(
-          strings,
-          translator,
-          signal,
-        );
-
-        return [sourceLanguage, translations] as const;
-      }),
-    );
-
-    return new Map(entries);
-  } finally {
-    for (const translator of translators.values()) {
-      translator.destroy();
-    }
-  }
-}
-
-async function translateStrings(
-  strings: Iterable<string>,
-  translator: OpenTranslator,
-  signal: AbortSignal,
-): Promise<StringTranslations> {
-  const entries = await Promise.all(
-    Array.from(strings, async (text) => {
-      const translated = await translator.translate(text, { signal });
-
-      return [text, translated] as const;
-    }),
-  );
-
-  return new Map(entries);
-}
-
-function isExpectedTranslationFailure(error: unknown): boolean {
-  return (
-    error instanceof UnsupportedError ||
-    error instanceof UnavailableError ||
-    (error instanceof Error && error.name === "AbortError")
-  );
 }
 
 function pickBoardTranslations(

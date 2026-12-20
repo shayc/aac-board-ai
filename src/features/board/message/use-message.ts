@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import {
   applyEdits,
-  createTextPart,
+  createMessageFromText,
   EMPTY_MESSAGE,
   hasSameContent,
   markPlayed,
@@ -130,12 +130,7 @@ export function useMessage(
   }
 
   function replaceWithText(input: string, language: string | undefined) {
-    const words = input.match(/\S+/g) ?? [];
-    commitUndoable({
-      parts: words.map((word) => createTextPart(word, language)),
-      isWordOpen: words.length > 0,
-      hasPlayed: false,
-    });
+    commitUndoable(createMessageFromText(input, language));
   }
 
   function backspace() {

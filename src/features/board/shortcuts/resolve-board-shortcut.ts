@@ -26,15 +26,15 @@ export function resolveBoardShortcut(
   event: BoardShortcutKeyEvent,
   playbackStatus: BoardPlaybackStatus,
 ): BoardShortcutAction | null {
+  if (isPlayShortcut(event)) {
+    return "play";
+  }
+
   if (hasUnsupportedModifiers(event)) {
     return null;
   }
 
   if (event.metaKey || event.ctrlKey) {
-    if (event.key === "Enter") {
-      return "play";
-    }
-
     if (event.key === "Backspace") {
       return "clear";
     }
@@ -57,7 +57,15 @@ export function resolveBoardShortcut(
   return null;
 }
 
-export function hasUnsupportedModifiers(event: BoardShortcutKeyEvent): boolean {
+export function isPlayShortcut(event: BoardShortcutKeyEvent): boolean {
+  return (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey) &&
+    !hasUnsupportedModifiers(event)
+  );
+}
+
+function hasUnsupportedModifiers(event: BoardShortcutKeyEvent): boolean {
   // Windows reports AltGr as Ctrl+Alt and macOS VoiceOver uses Ctrl+Option.
   return event.altKey || event.shiftKey || (event.ctrlKey && event.metaKey);
 }
