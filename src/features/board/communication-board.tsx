@@ -124,9 +124,7 @@ export function CommunicationBoard({
   );
 
   const quickPhrases = (
-    <Stack {...scanLastGroupProps} direction="row">
-      <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
-    </Stack>
+    <QuickPhraseBar onPhraseSelect={message.replaceWithText} />
   );
 
   // Pass individual members so message edits do not re-render every tile.
@@ -193,14 +191,16 @@ export function CommunicationBoard({
               {!areControlsBelowGrid && playButton}
             </Stack>
 
-            <ErrorBoundary fallback={quickPhrases}>
-              <MessageSuggestions
-                fallback={quickPhrases}
-                messageText={message.labelText}
-                language={communicationLanguage}
-                onPhraseSelect={message.replaceWithText}
-              />
-            </ErrorBoundary>
+            <Stack {...scanLastGroupProps} direction="row">
+              <ErrorBoundary fallback={quickPhrases}>
+                <MessageSuggestions
+                  fallback={quickPhrases}
+                  messageText={message.labelText}
+                  language={communicationLanguage}
+                  onPhraseSelect={message.replaceWithText}
+                />
+              </ErrorBoundary>
+            </Stack>
           </Stack>
 
           <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>

@@ -466,7 +466,8 @@ describe("switch scanning", () => {
       setScanMethod("step");
     });
 
-    test("keeps the full scan outline visible around a suggested phrase", async () => {
+    test("scans AI suggestions last and keeps the full scan outline visible", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       stubRewriter(() => "Yes, please.");
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await screen.getByRole("button", { name: "yes" }).click();
@@ -474,7 +475,15 @@ describe("switch scanning", () => {
       await expect.element(phrase).toBeVisible();
 
       await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
       await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Yes, please."]);
 
       await expect.element(phrase).toHaveStyle({ outlineStyle: "solid" });
       const { outlineWidth, outlineOffset } = getComputedStyle(

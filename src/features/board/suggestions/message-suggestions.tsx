@@ -1,6 +1,4 @@
-import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
-import { scanGroupProps } from "../scanning/scan-targets";
 import { SuggestionBar } from "./suggestion-bar";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
@@ -24,14 +22,12 @@ export function MessageSuggestions({
   }
 
   return (
-    <Stack {...scanGroupProps} direction="row">
-      <SuggestionBar
-        status={suggestions.status}
-        phrases={suggestions.phrases}
-        language={language}
-        onEnable={suggestions.enable}
-        onPhraseSelect={onPhraseSelect}
-      />
-    </Stack>
+    <SuggestionBar
+      status={suggestions.status}
+      phrases={suggestions.phrases}
+      language={language}
+      onEnable={suggestions.enable}
+      onPhraseSelect={onPhraseSelect}
+    />
   );
 }

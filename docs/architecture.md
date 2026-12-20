@@ -312,8 +312,8 @@ One line per flow, each linked to where it starts in the code.
   it unless a message setting keeps tiles silent, or runs the tile's actions.
 - **[Quick phrases](../src/features/board/suggestions/quick-phrases-store.ts)**
   replace the message as one undoable edit. They appear when the message
-  is empty or AI suggestions are unavailable. Switch scanning reaches them
-  after the tiles to preserve the starting position.
+  is empty or AI suggestions are unavailable. Switch scanning always reaches
+  the shared row for quick phrases and AI suggestions last.
 - **[Suggest a message](../src/features/board/suggestions/use-message-suggestions.ts):**
   the Proofreader and Rewriter offer phrasings of the message, and selecting
   one replaces it.

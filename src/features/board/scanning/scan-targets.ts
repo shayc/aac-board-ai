@@ -8,7 +8,7 @@ const ITEM_SELECTOR =
 /** Spread on an element to scan the enabled buttons inside it as one group. */
 export const scanGroupProps = { [GROUP_ATTRIBUTE]: "" } as const;
 
-// Keep the first tile row as the starting point when quick phrases appear.
+// Keep the scan order stable when the phrase row changes.
 export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
 
 /** A scan group of alike controls, such as a row of tiles, highlighted as one outline. */
