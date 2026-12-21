@@ -12,7 +12,6 @@ import {
   DEFAULT_LANGUAGE,
   setCommunicationLanguage,
 } from "@shared/language/language-store";
-import { nextFrame } from "@shared/testing/next-frame";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { stubTranslator } from "@shared/testing/stub-built-in-ai";
@@ -20,6 +19,7 @@ import { stubSpeech } from "@shared/testing/stub-speech";
 import { stubWakeLock } from "@shared/testing/stub-wake-lock";
 import { textLeft } from "@shared/testing/text-position";
 import { setTestViewport } from "@shared/testing/viewport";
+import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
 import { LoadingState } from "@shared/ui/loading-state";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -67,19 +67,41 @@ async function enableScanning(
   await expect.element(screen.getByRole("grid")).toBeVisible();
 }
 
-async function expectScanHighlightInView(grid: Locator) {
+async function scanToFoodBoard(screen: RenderResult) {
+  await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
+  await expect
+    .element(screen.getByRole("button", { name: "food" }))
+    .toHaveStyle({ outlineStyle: "solid" });
+  await userEvent.keyboard("{Enter}");
+  const food = screen.getByRole("grid", { name: "Food" });
+  await expect
+    .element(food.getByRole("row").last())
+    .toHaveStyle({ outlineStyle: "solid" });
+  return food;
+}
+
+async function scanHome(screen: RenderResult) {
+  await userEvent.keyboard("{Space}{Enter}{Space}");
+  await expect
+    .element(screen.getByRole("button", { name: "Go home" }))
+    .toHaveStyle({ outlineStyle: "solid" });
+  await userEvent.keyboard("{Enter}");
+  const firstWords = screen.getByRole("grid", { name: "First Words" });
+  await expect.element(firstWords).toBeVisible();
+  return firstWords;
+}
+
+async function expectScanGroupInView(grid: Locator, member: Locator) {
   await expect
     .poll(() => grid.element().contains(document.activeElement))
     .toBe(true);
-  // WebKit scrolls to a focused element after focus() returns.
-  await nextFrame();
-  await nextFrame();
+  await waitForFocusScroll();
 
-  const highlight = document.querySelector("[data-scan-highlighted]");
-  assert(highlight);
-  await expect
-    .element(page.elementLocator(highlight))
-    .toBeInViewport({ ratio: 1 });
+  const group = member.element().closest("[data-scan-group]");
+  assert(group);
+  const highlight = page.elementLocator(group);
+  await expect.element(highlight).toHaveStyle({ outlineStyle: "solid" });
+  await expect.element(highlight).toBeInViewport({ ratio: 1 });
 }
 
 async function renderWithDelayedBoardNavigation() {
@@ -599,6 +621,27 @@ describe("app flow", () => {
     }
   });
 
+  test("keeps the message row outline below the header on a narrow landscape screen", async () => {
+    await setTestViewport(320, 256);
+    const { screen } = await renderAppPastOnboarding();
+    await enableScanning(screen);
+    await userEvent.keyboard("{Space}{Enter}{Enter}{Space}{Space}{Space}");
+
+    const backspace = screen.getByRole("button", { name: "Backspace" });
+    const row = backspace.element().closest("[data-scan-group]");
+    assert(row);
+    await expect
+      .element(page.elementLocator(row))
+      .toHaveStyle({ outlineStyle: "solid" });
+    const style = getComputedStyle(row);
+    const reach =
+      parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const main = screen.getByRole("main").element();
+    expect(row.getBoundingClientRect().top - reach).toBeGreaterThanOrEqual(
+      main.getBoundingClientRect().top,
+    );
+  });
+
   test("keeps the scan highlight in view when focus returns to the grid on another board", async () => {
     await setTestViewport(667, 320);
     const { screen } = await renderAppPastOnboarding();
@@ -608,25 +651,13 @@ describe("app flow", () => {
     assert(document.activeElement instanceof HTMLElement);
     document.activeElement.blur();
 
-    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
-    await expect
-      .element(screen.getByRole("button", { name: "food" }))
-      .toHaveStyle({ outlineStyle: "solid" });
-    await userEvent.keyboard("{Enter}");
-    const food = screen.getByRole("grid", { name: "Food" });
-    await expect
-      .element(food.getByRole("row").last())
-      .toHaveStyle({ outlineStyle: "solid" });
-    await expectScanHighlightInView(food);
-
-    await userEvent.keyboard("{Space}{Enter}{Space}");
-    await expect
-      .element(screen.getByRole("button", { name: "Go home" }))
-      .toHaveStyle({ outlineStyle: "solid" });
-    await userEvent.keyboard("{Enter}");
-    const firstWords = screen.getByRole("grid", { name: "First Words" });
-    await expect.element(firstWords).toBeVisible();
-    await expectScanHighlightInView(firstWords);
+    const food = await scanToFoodBoard(screen);
+    await expectScanGroupInView(food, food.getByRole("row").last());
+    const firstWords = await scanHome(screen);
+    await expectScanGroupInView(
+      firstWords,
+      screen.getByRole("button", { name: "Backspace" }),
+    );
   });
 
   test("step scanning keeps the folder row across boards and the phone controls after Home", async () => {
@@ -635,24 +666,8 @@ describe("app flow", () => {
     await screen.getByRole("button", { name: "want" }).click();
     await enableScanning(screen);
 
-    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
-    await expect
-      .element(screen.getByRole("button", { name: "food" }))
-      .toHaveStyle({ outlineStyle: "solid" });
-    await userEvent.keyboard("{Enter}");
-    const food = screen.getByRole("grid", { name: "Food" });
-    await expect
-      .element(food.getByRole("row").last())
-      .toHaveStyle({ outlineStyle: "solid" });
-
-    await userEvent.keyboard("{Space}{Enter}{Space}");
-    await expect
-      .element(screen.getByRole("button", { name: "Go home" }))
-      .toHaveStyle({ outlineStyle: "solid" });
-    await userEvent.keyboard("{Enter}");
-    await expect
-      .element(screen.getByRole("grid", { name: "First Words" }))
-      .toBeVisible();
+    await scanToFoodBoard(screen);
+    await scanHome(screen);
     await expect
       .element(screen.getByRole("button", { name: "Speak message" }))
       .toHaveStyle({ outlineStyle: "solid" });

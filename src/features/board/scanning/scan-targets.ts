@@ -1,5 +1,7 @@
+import { MESSAGE_FOCUS_SELECTOR } from "../board-focus-targets";
 import type { ScanGroup, ScanPosition } from "./scan-sequence";
 
+export const SCAN_ACTIVE_ATTRIBUTE = "data-scan-active";
 const GROUP_ATTRIBUTE = "data-scan-group";
 const HIGHLIGHT_ATTRIBUTE = "data-scan-highlighted";
 const SINGLE_ITEM_ATTRIBUTE = "data-scan-single-item";
@@ -87,6 +89,10 @@ export function highlightScanTarget(
 }
 
 export function scrollScanTargetIntoView(target: HTMLElement): void {
-  const firstItem = target.querySelector(ITEM_SELECTOR) ?? target;
-  firstItem.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // The message row can be taller than its buttons. In horizontally scrollable
+  // rows the first enabled item can be offscreen even when the row is visible.
+  const scrollTarget = target.querySelector(MESSAGE_FOCUS_SELECTOR)
+    ? target
+    : (target.querySelector(ITEM_SELECTOR) ?? target);
+  scrollTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
 }

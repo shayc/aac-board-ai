@@ -10,6 +10,7 @@ import {
   highlightScanTarget,
   isScanTargetAvailable,
   listScanGroups,
+  SCAN_ACTIVE_ATTRIBUTE,
   scrollScanTargetIntoView,
 } from "./scan-targets";
 import type { ScanMethod } from "./scanning-preferences-store";
@@ -53,6 +54,7 @@ export function SwitchScanner({
     useState<ScanPosition<HTMLElement> | null>(null);
   // Back can be the only control in its group and is locked while its board loads.
   const position = isNavigating ? null : savedPosition;
+  const isActive = savedPosition !== null;
 
   function restartAtGroup(scope: HTMLElement, container: HTMLElement) {
     setSavedPosition(startScan(listScanGroups(scope, container)));
@@ -87,6 +89,17 @@ export function SwitchScanner({
   useSwitchKeys(scopeRef, SWITCH_KEY_ACTIONS[method], performAction);
 
   const handleInterval = useEffectEvent(() => performAction("advance"));
+
+  // The grid can regain focus while the scanner is finding a replacement for an empty row.
+  useEffect(() => {
+    const scope = scopeRef.current;
+    if (!scope || !isActive) {
+      return;
+    }
+
+    scope.setAttribute(SCAN_ACTIVE_ATTRIBUTE, "");
+    return () => scope.removeAttribute(SCAN_ACTIVE_ATTRIBUTE);
+  }, [scopeRef, isActive]);
 
   useEffect(() => {
     if (method !== "auto" || !position) {

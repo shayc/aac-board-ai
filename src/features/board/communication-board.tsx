@@ -32,6 +32,7 @@ import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
 import {
+  SCAN_ACTIVE_ATTRIBUTE,
   SCAN_HIGHLIGHTED_SELECTOR,
   scanGroupProps,
   scanItemCountProps,
@@ -81,8 +82,8 @@ export function CommunicationBoard({
       ?.focus();
   }
 
-  function hasScanHighlight() {
-    return Boolean(boardRef.current?.querySelector(SCAN_HIGHLIGHTED_SELECTOR));
+  function isScanActive() {
+    return Boolean(boardRef.current?.closest(`[${SCAN_ACTIVE_ATTRIBUTE}]`));
   }
 
   function handlePhraseSelect(phrase: string, language: string) {
@@ -270,8 +271,7 @@ export function CommunicationBoard({
                 ...scanItemCountProps(row.filter(Boolean).length),
               })}
               getItemKey={(button) => `${board.id}/${button.id}`}
-              // The scanner has already scrolled to the highlight.
-              shouldKeepScroll={hasScanHighlight}
+              shouldKeepScroll={isScanActive}
               renderItem={renderTile}
             />
           </Box>

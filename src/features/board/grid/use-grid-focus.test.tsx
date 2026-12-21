@@ -1,6 +1,6 @@
 import { assertDefined } from "@shared/testing/assert-defined";
-import { nextFrame } from "@shared/testing/next-frame";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, userEvent } from "vitest/browser";
 import { getCellPosition } from "../testing/get-cell-position";
@@ -79,9 +79,7 @@ async function returnLostFocusAfterScrolling(shouldKeepScroll?: () => boolean) {
   await expect
     .element(screen.getByRole("button", { name: "Item 7" }))
     .toHaveFocus();
-  // WebKit scrolls to a focused element after focus() returns.
-  await nextFrame();
-  await nextFrame();
+  await waitForFocusScroll();
 
   return { screen, scroller, scrollTop };
 }

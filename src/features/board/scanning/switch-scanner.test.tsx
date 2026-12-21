@@ -9,6 +9,7 @@ import {
 } from "@shared/testing/stub-built-in-ai";
 import { stubSpeech } from "@shared/testing/stub-speech";
 import { setTestViewport } from "@shared/testing/viewport";
+import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
 import type { OBFBoard } from "@shayc/open-board-format";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
@@ -950,6 +951,38 @@ describe("switch scanning", () => {
       await expect.element(play).toHaveStyle({ outlineStyle: "solid" });
       await expect.element(play).toBeInViewport({ ratio: 1 });
       expect(outsideButton).toHaveFocus();
+    });
+
+    test("keeps the next row visible when the matching row is empty on the new board", async () => {
+      await setTestViewport(667, 320);
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+      await screen.rerender(
+        communicationBoardTree({
+          ...OTHER_TWO_ROW_BOARD,
+          grid: {
+            rows: 3,
+            columns: 2,
+            order: [
+              ["eat", "drink"],
+              [null, null],
+              ["play", "sleep"],
+            ],
+          },
+        }),
+      );
+
+      await expect
+        .element(screen.getByRole("button", { name: "eat" }))
+        .toHaveFocus();
+      await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
+      await waitForFocusScroll();
+      await expect
+        .element(screen.getByRole("row").last())
+        .toBeInViewport({ ratio: 1 });
     });
 
     test("restarts at the first row when the highlighted row is gone from the next board", async () => {
