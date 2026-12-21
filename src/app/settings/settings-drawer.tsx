@@ -238,10 +238,6 @@ function SectionContent({ section }: SectionContentProps) {
         pb: 3,
         overflowWrap: "anywhere",
         hyphens: "auto",
-        "@media (prefers-reduced-motion: no-preference)": {
-          transition: "opacity 150ms ease-out",
-          "@starting-style": { opacity: 0 },
-        },
       }}
     >
       <Controls />
