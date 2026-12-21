@@ -108,8 +108,12 @@ test("deleting the last board set offline restores the starter board set", async
     .getByRole("button", { name: "More options for First Words" })
     .click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
+  const starterDownload = page.waitForResponse("**/boards/first-words.obz");
   await page.getByRole("button", { name: "Delete" }).click();
 
+  const response = await starterDownload;
+  expect(response.ok()).toBe(true);
+  expect(response.fromServiceWorker()).toBe(true);
   await expect(page.getByRole("link", { name: "First Words" })).toBeVisible();
 
   await page.getByRole("button", { name: "Close library" }).click();

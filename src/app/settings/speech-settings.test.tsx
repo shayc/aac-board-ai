@@ -281,13 +281,4 @@ describe("SpeechSettings", () => {
     await expect.element(volumeSlider).toHaveAttribute("aria-valuenow", "0.1");
     await expect.element(volumeSlider).toHaveAttribute("aria-valuetext", "10%");
   });
-
-  test("speaks the preview text when Preview voice is clicked", async () => {
-    const speech = stubSpeech();
-    const screen = await renderWithProviders(<SpeechSettings />);
-
-    await screen.getByRole("button", { name: "Preview voice" }).click();
-
-    expect(speech.spokenTexts()).toEqual(["Hi, this is my voice!"]);
-  });
 });

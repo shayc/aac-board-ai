@@ -468,9 +468,12 @@ describe("useGridFocus", () => {
 
   describe("Home and End", () => {
     test("Home skips empty cells and lands on the first focusable cell in the row", async () => {
-      const items = makeItems(2, 3);
+      const items = makeItems(1, 2, 3);
 
-      const order = [[null, "2", "3"]];
+      const order = [
+        ["1", null, null],
+        [null, "2", "3"],
+      ];
 
       const screen = await renderWithProviders(
         <Grid
@@ -490,9 +493,12 @@ describe("useGridFocus", () => {
     });
 
     test("End skips empty cells and lands on the last focusable cell in the row", async () => {
-      const items = makeItems(1, 2);
+      const items = makeItems(1, 2, 3);
 
-      const order = [["1", "2", null]];
+      const order = [
+        ["1", "2", null],
+        [null, null, "3"],
+      ];
 
       const screen = await renderWithProviders(
         <Grid
@@ -706,8 +712,8 @@ describe("useGridFocus", () => {
       await expect.element(item1).toHaveFocus();
     });
 
-    test("Home moves to the first cell in document order", async () => {
-      const items = makeItems(1, 2, 3);
+    test("Home moves to the first cell of the row in document order", async () => {
+      const items = makeItems(1, 2, 3, 4, 5, 6);
 
       const screen = await renderWithProviders(
         <div dir="rtl">
@@ -720,16 +726,16 @@ describe("useGridFocus", () => {
         </div>,
       );
 
-      const item1 = screen.getByRole("button", { name: "Item 1", exact: true });
-      const item3 = screen.getByRole("button", { name: "Item 3", exact: true });
+      const item4 = screen.getByRole("button", { name: "Item 4", exact: true });
+      const item6 = screen.getByRole("button", { name: "Item 6", exact: true });
 
-      await press(item3, "Home");
+      await press(item6, "Home");
 
-      await expect.element(item1).toHaveFocus();
+      await expect.element(item4).toHaveFocus();
     });
 
-    test("End moves to the last cell in document order", async () => {
-      const items = makeItems(1, 2, 3);
+    test("End moves to the last cell of the row in document order", async () => {
+      const items = makeItems(1, 2, 3, 4, 5, 6);
 
       const screen = await renderWithProviders(
         <div dir="rtl">

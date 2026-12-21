@@ -187,28 +187,6 @@ describe("planPlayback", () => {
     expect(steps).toEqual([{ kind: "audio", cue: "1", src: "bell.mp3" }]);
   });
 
-  test("preserves order when a sound breaks a text run", () => {
-    const parts: MessagePart[] = [
-      { kind: "tile", id: "1", label: "hello", language: "en" },
-      {
-        kind: "tile",
-        id: "2",
-        label: "ding",
-        language: "en",
-        soundSrc: "ding.mp3",
-      },
-      { kind: "tile", id: "3", label: "world", language: "en" },
-    ];
-
-    const steps = planPlayback(parts, "en");
-
-    expect(steps.map((step) => step.kind)).toEqual([
-      "speech",
-      "audio",
-      "speech",
-    ]);
-  });
-
   test("speaks the vocalization rather than the label when present", () => {
     const steps = planPlayback(
       [

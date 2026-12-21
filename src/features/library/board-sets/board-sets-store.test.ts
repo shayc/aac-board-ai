@@ -1,17 +1,30 @@
 import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
-import { getBoardSetRecord } from "../storage/board-set-storage";
+import { renderHook } from "vitest-browser-react";
+import {
+  getBoardSetRecord,
+  insertBoardSetRecords,
+} from "../storage/board-set-storage";
 import {
   makeBoardSetInput,
   makeOBFBoard,
   resetBoardsDB,
   seedBoardSets,
 } from "../testing";
-import { addBoardSet, saveBoardSetTranslations } from "./board-sets-store";
+import {
+  addBoardSet,
+  saveBoardSetTranslations,
+  useBoardSets,
+} from "./board-sets-store";
 
-function listenForSync(): Promise<void> {
+function openSyncChannel() {
   const channel = new BroadcastChannel("board-sets-sync");
   onTestFinished(() => channel.close());
 
+  return channel;
+}
+
+function listenForSync(): Promise<void> {
+  const channel = openSyncChannel();
   const { promise, resolve } = Promise.withResolvers<void>();
   channel.addEventListener("message", () => resolve(), { once: true });
 
@@ -20,6 +33,21 @@ function listenForSync(): Promise<void> {
 
 beforeEach(async () => {
   await resetBoardsDB();
+});
+
+describe("useBoardSets", () => {
+  test("shows a board set when another tab announces its import", async () => {
+    const channel = openSyncChannel();
+    const { result } = await renderHook(useBoardSets);
+    await insertBoardSetRecords(makeBoardSetInput({ id: "food" }));
+    expect(result.current.boardSets).toEqual([]);
+
+    channel.postMessage(undefined);
+
+    await expect
+      .poll(() => result.current.boardSets)
+      .toMatchObject([{ id: "food" }]);
+  });
 });
 
 describe("addBoardSet", () => {

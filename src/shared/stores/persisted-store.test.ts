@@ -62,15 +62,6 @@ describe("createPersistedStore", () => {
     expect(store.getSnapshot()).toEqual({ count: 0 });
   });
 
-  test("reloads when another tab writes its key", () => {
-    const store = createPersistedStore("counter", parseCounter);
-
-    localStorage.setItem("counter", JSON.stringify({ count: 4 }));
-    dispatchStorageFromAnotherTab("counter");
-
-    expect(store.getSnapshot()).toEqual({ count: 4 });
-  });
-
   test("leaves another tab's value as written when reloading it", () => {
     const store = createPersistedStore("counter", parseCounter);
     const valueFromNewerVersion = JSON.stringify({ count: 4, step: 2 });

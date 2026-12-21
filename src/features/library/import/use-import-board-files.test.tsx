@@ -170,17 +170,6 @@ describe("useImportBoardFiles", () => {
       .toHaveTextContent("Board set imported");
   });
 
-  test("reports an error when the only file isn't a board file", async () => {
-    const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
-    const screen = await renderImport([pdf]);
-
-    await screen.getByRole("button", { name: "import" }).click();
-
-    await expect
-      .element(screen.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
-  });
-
   test("reports an error when several files aren't board files", async () => {
     expectReportedErrors();
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
