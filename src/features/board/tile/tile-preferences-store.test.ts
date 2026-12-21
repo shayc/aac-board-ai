@@ -20,16 +20,19 @@ describe("parseTilePreferences", () => {
     },
   );
 
-  test("preserves valid tile preferences", () => {
-    const stored = {
-      saturation: 0.4,
-      brightness: 0.8,
-      areBordersVisible: true,
-      labelPlacement: "hidden",
-    };
+  test.each(["bottom", "hidden"])(
+    "preserves valid tile preferences with label placement %s",
+    (labelPlacement) => {
+      const stored = {
+        saturation: 0.4,
+        brightness: 0.8,
+        areBordersVisible: true,
+        labelPlacement,
+      };
 
-    expect(parseTilePreferences(stored)).toEqual(stored);
-  });
+      expect(parseTilePreferences(stored)).toEqual(stored);
+    },
+  );
 
   test.each([
     { saturation: "high" },

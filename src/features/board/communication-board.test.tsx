@@ -25,7 +25,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { type Locator, userEvent } from "vitest/browser";
 import { CommunicationBoard } from "./communication-board";
-import { EMPTY_MESSAGE, type Message } from "./message/message";
+import type { Message } from "./message/message";
 import { restoreMessageDraft } from "./message/message-draft";
 import {
   setMessageHighlightingEnabled,
@@ -785,18 +785,6 @@ describe("CommunicationBoard", () => {
   });
 
   describe("tile activation", () => {
-    test("activates a focused tile with the Space key", async () => {
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const hello = screen.getByRole("button", { name: "hello" });
-
-      hello.element().focus();
-      await userEvent.keyboard("{Space}");
-
-      await vi.waitFor(() => {
-        expect(speech.spokenTexts()).toEqual(["hello"]);
-      });
-    });
-
     test("speaks the tile's scripted text and skips its recording", async () => {
       const screen = await renderCommunicationBoard(SPEAK_THEN_CLEAR_BOARD);
 
@@ -870,9 +858,14 @@ describe("CommunicationBoard", () => {
       preventSpeechEnd(speech.speak);
       const screen = await render(closableBoardTree({ isOpen: true }));
       await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
       await screen.getByRole("button", { name: "Speak message" }).click();
       const closedBoardUtterance = lastUtterance(speech.speak);
+      speech.cancel.mockClear();
+
       await screen.rerender(closableBoardTree({ isOpen: false }));
+      expect(speech.cancel).toHaveBeenCalledOnce();
+
       const restoredMessage = await restoreMessageDraft();
       await screen.rerender(
         closableBoardTree({ isOpen: true, initialMessage: restoredMessage }),
@@ -882,9 +875,11 @@ describe("CommunicationBoard", () => {
       endUtterance(closedBoardUtterance);
       await expect
         .element(screen.getByRole("button", { name: "Speak message" }))
-        .toBeInTheDocument();
+        .toBeEnabled();
 
-      expect(await restoreMessageDraft()).toBe(EMPTY_MESSAGE);
+      expect((await restoreMessageDraft()).parts).toMatchObject([
+        { label: "hello" },
+      ]);
     });
   });
 

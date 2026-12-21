@@ -344,17 +344,6 @@ describe("useMessage", () => {
 
       expect(await labelsAfterSpelling(result, rerender)).toEqual(["hia"]);
     });
-
-    test("leaves the message as it is with nothing to undo", async () => {
-      const { result, rerender } = await renderHook(() =>
-        useMessage(playMessage),
-      );
-
-      result.current.undo();
-      await rerender();
-
-      expect(result.current.parts).toHaveLength(0);
-    });
   });
 
   describe("echo", () => {

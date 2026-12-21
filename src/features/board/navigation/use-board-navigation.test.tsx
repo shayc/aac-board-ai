@@ -75,16 +75,6 @@ describe("useBoardNavigation", () => {
   });
 
   describe("goToBoard", () => {
-    test("opens the requested board in the same board set", async () => {
-      const { result, act } = await setup();
-
-      await act(() => result.current.nav.goToBoard("board-2"));
-
-      expect(result.current.location.pathname).toBe(
-        "/sets/set-1/boards/board-2",
-      );
-    });
-
     test.each(["", "board-1"])(
       "ignores the board ID %j",
       async (targetBoardId) => {

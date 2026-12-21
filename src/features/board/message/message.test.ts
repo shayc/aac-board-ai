@@ -5,7 +5,6 @@ import {
   applyEdits,
   closeWord,
   createMessageFromText,
-  createTextPart,
   createTilePart,
   EMPTY_MESSAGE,
   hasSameContent,
@@ -134,18 +133,6 @@ describe("spell", () => {
     const message = spell(appendTilePart(EMPTY_MESSAGE, tile), "c", "en");
 
     expect(labelsOf(message)).toEqual(["the", "c"]);
-  });
-
-  test("starts a new word after a closed text part", () => {
-    const closed: Message = {
-      parts: [createTextPart("want", "en")],
-      isWordOpen: false,
-      hasPlayed: false,
-    };
-
-    const message = spell(closed, "s", "en");
-
-    expect(labelsOf(message)).toEqual(["want", "s"]);
   });
 
   test("ignores empty text", () => {

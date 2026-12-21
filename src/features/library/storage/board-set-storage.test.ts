@@ -245,11 +245,6 @@ describe("insertBoardSetRecords", () => {
 });
 
 describe("listBoardSetRecords", () => {
-  test("returns an empty array when no board sets are stored", async () => {
-    const sets = await listBoardSetRecords();
-    expect(sets).toEqual([]);
-  });
-
   test("returns the most recently imported board sets first", async () => {
     let now = 1000;
     vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));

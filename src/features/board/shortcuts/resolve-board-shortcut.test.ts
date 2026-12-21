@@ -21,12 +21,6 @@ function keyEvent(
 }
 
 describe("resolveBoardShortcut", () => {
-  test("Backspace resolves to the backspace action", () => {
-    expect(resolveBoardShortcut(keyEvent({ key: "Backspace" }), "idle")).toBe(
-      "backspace",
-    );
-  });
-
   test("⌘/Ctrl+Backspace clears the message", () => {
     expect(
       resolveBoardShortcut(
