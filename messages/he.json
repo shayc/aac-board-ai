@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "הצעות של בינה מלאכותית לא זמינות בשפה הזו.",
   "suggestionsFailed": "לא הצלחנו לקבל הצעות",
   "suggestionsLabel": "הצעות",
+  "navBack": "חזרה ללוח הקודם",
   "navHome": "חזרה לעמוד הבית",
   "messageBackspace": "מחיקה לאחור",
   "messageBackspaceLongPressHint": "לחיצה ארוכה או הקשה על {shortcut} מנקה את המסר.",

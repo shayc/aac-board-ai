@@ -9,6 +9,11 @@ export const CONTROL_SIZES = {
 
 export const SUGGESTION_ROW_HEIGHT_PX = 48;
 
+// Keep room for a symbol when all four controls share the message row.
+export const NARROW_LANDSCAPE =
+  "@media (orientation: landscape) and (width < 440px)";
+export const narrowControlSx = { width: 48, height: 48, minWidth: 48 };
+
 // Set by the message bar, so its largest control cannot outgrow it.
 export const CONTROL_SIZE_PROPERTY = "--control-size";
 export const MESSAGE_CONTROL_SIZE = `var(${CONTROL_SIZE_PROPERTY}, ${CONTROL_SIZES.regularDiameter}px)`;

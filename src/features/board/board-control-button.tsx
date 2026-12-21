@@ -4,7 +4,12 @@ import { svgIconClasses } from "@mui/material/SvgIcon";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { focusableDisabledProps } from "@shared/ui/focusable-disabled";
 import { mergeSx } from "@shared/ui/merge-sx";
-import { CONTROL_SIZES, controlIconSx } from "./board-control-sizes";
+import {
+  CONTROL_SIZES,
+  controlIconSx,
+  NARROW_LANDSCAPE,
+  narrowControlSx,
+} from "./board-control-sizes";
 import { MIN_CELL_WIDTH_PX } from "./grid/grid-layout";
 
 const SHAPE_SX = {
@@ -25,6 +30,7 @@ const SHAPE_SX = {
       width: CONTROL_SIZES.compactDiameter,
       height: CONTROL_SIZES.compactDiameter,
     },
+    [NARROW_LANDSCAPE]: narrowControlSx,
   }),
 };
 

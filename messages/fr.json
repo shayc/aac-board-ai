@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Les suggestions de l’IA ne sont pas disponibles dans cette langue.",
   "suggestionsFailed": "Impossible d’obtenir des suggestions",
   "suggestionsLabel": "Suggestions",
+  "navBack": "Revenir au tableau précédent",
   "navHome": "Aller à l’accueil",
   "messageBackspace": "Effacer",
   "messageBackspaceLongPressHint": "Maintenez appuyé ou appuyez sur {shortcut} pour effacer le message.",

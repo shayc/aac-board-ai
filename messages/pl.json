@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Sugestie AI są niedostępne w tym języku.",
   "suggestionsFailed": "Nie udało się pobrać sugestii",
   "suggestionsLabel": "Sugestie",
+  "navBack": "Wróć do poprzedniej tablicy",
   "navHome": "Przejdź do strony głównej",
   "messageBackspace": "Usuń",
   "messageBackspaceLongPressHint": "Naciśnij i przytrzymaj albo naciśnij {shortcut}, aby wyczyścić wiadomość.",

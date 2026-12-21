@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "ภาษานี้ไม่รองรับคำแนะนำจาก AI",
   "suggestionsFailed": "ไม่สามารถรับคำแนะนำได้",
   "suggestionsLabel": "คำแนะนำ",
+  "navBack": "กลับไปที่บอร์ดก่อนหน้า",
   "navHome": "ไปที่หน้าแรก",
   "messageBackspace": "ลบ",
   "messageBackspaceLongPressHint": "กดค้าง หรือกด {shortcut} เพื่อล้างข้อความ",

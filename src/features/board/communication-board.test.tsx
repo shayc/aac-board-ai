@@ -20,7 +20,6 @@ import {
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { OBFBoard } from "@shayc/open-board-format";
-import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { type Locator, userEvent } from "vitest/browser";
@@ -33,6 +32,7 @@ import {
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
 import { setSuggestionsVisible } from "./suggestions/suggestion-preferences-store";
+import { withBoardRouter } from "./testing/board-router";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -143,7 +143,9 @@ describe("CommunicationBoard", () => {
               - button "hello"
             - gridcell "world":
               - button "world"
-        - button "Go home" [disabled]
+        - group:
+          - button "Go back to the previous board" [disabled]
+          - button "Go home" [disabled]
         - button "Speak message" [disabled]
       `);
     });
@@ -529,9 +531,11 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: true,
         playEnd: 32,
         playHeight: 56,
-        outlineIconSize: 36,
+        navigationIconSize: 30,
+        backspaceIconSize: 36,
         playIconSize: 40,
         messageBarStart: 16,
+        messageBarEnd: 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
       {
@@ -545,9 +549,11 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        outlineIconSize: 32,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 64 + 16,
+        messageBarStart: 16 + 2 * 64 + 16,
+        messageBarEnd: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
       {
@@ -561,9 +567,11 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        outlineIconSize: 32,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 64 + 16,
+        messageBarStart: 16 + 2 * 64 + 16,
+        messageBarEnd: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
       {
@@ -577,9 +585,11 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 24,
         playHeight: 80,
-        outlineIconSize: 36,
+        navigationIconSize: 32,
+        backspaceIconSize: 36,
         playIconSize: 40,
-        messageBarStart: 24 + 80 + 16,
+        messageBarStart: 24 + 2 * 80 + 16,
+        messageBarEnd: 24 + 80 + 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
     ];
@@ -597,6 +607,7 @@ describe("CommunicationBoard", () => {
         playEnd,
         playHeight,
         messageBarStart,
+        messageBarEnd,
         messageBarHeight,
       }) => {
         await setTestViewport(width, height);
@@ -609,7 +620,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.playHeight).toBeCloseTo(playHeight, 0);
         expect(atStart.headerGap).toBeCloseTo(pageMargin - 8, 0);
         expect(atStart.messageBarStart).toBeCloseTo(messageBarStart, 0);
-        expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
+        expect(atStart.messageBarEnd).toBeCloseTo(messageBarEnd, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
         expect(atStart.messageToPhrases).toBeCloseTo(pageMargin, 0);
@@ -634,22 +645,30 @@ describe("CommunicationBoard", () => {
         width,
         height,
         isPlayBelowGrid,
-        outlineIconSize,
+        navigationIconSize,
+        backspaceIconSize,
         playIconSize,
       }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         await expect.element(screen.getByRole("grid")).toBeVisible();
 
+        const back = screen.getByRole("button", {
+          name: "Go back to the previous board",
+        });
         const home = screen.getByRole("button", { name: "Go home" });
         const backspace = screen.getByRole("button", { name: "Backspace" });
         const play = screen.getByRole("button", { name: "Speak message" });
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
 
-        expect(iconSize(home)).toBe(outlineIconSize);
-        expect(iconSize(backspace)).toBe(outlineIconSize);
+        expect(iconSize(back)).toBe(navigationIconSize);
+        expect(iconSize(home)).toBe(navigationIconSize);
+        expect(iconSize(backspace)).toBe(backspaceIconSize);
         expect(iconSize(play)).toBe(playIconSize);
+        expect(back.element().getBoundingClientRect().height).toBe(
+          playSize.height,
+        );
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
@@ -760,12 +779,43 @@ describe("CommunicationBoard", () => {
   });
 
   describe("phone controls", () => {
+    test("keeps the latest symbol and Backspace in view in narrow landscape", async () => {
+      await setTestViewport(320, 300);
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
+
+      await expect
+        .element(getMessageItems(screen).last())
+        .toBeInViewport({ ratio: 1 });
+      await expect
+        .element(screen.getByRole("button", { name: "Backspace" }))
+        .toBeInViewport({ ratio: 1 });
+    });
+
+    test("keeps the latest symbol visible when landscape controls grow", async () => {
+      await setTestViewport(439, 320);
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
+
+      await setTestViewport(440, 320);
+
+      await expect
+        .element(getMessageItems(screen).last())
+        .toBeInViewport({ ratio: 1 });
+    });
+
     test.each([{ width: 375 }, { width: 320 }])(
-      "gives Home and Play equal widths and outer margins at $width px",
+      "pairs Back and Home and keeps Play separate at $width px",
       async ({ width }) => {
         await setTestViewport(width, 755);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
+        const back = screen
+          .getByRole("button", { name: "Go back to the previous board" })
+          .element()
+          .getBoundingClientRect();
         const home = screen
           .getByRole("button", { name: "Go home" })
           .element()
@@ -775,9 +825,11 @@ describe("CommunicationBoard", () => {
           .element()
           .getBoundingClientRect();
 
-        expect(home.width).toBeCloseTo(88, 0);
+        expect(back.width).toBeCloseTo(72, 0);
+        expect(home.width).toBeCloseTo(72, 0);
         expect(play.width).toBeCloseTo(88, 0);
-        expect(home.left).toBeCloseTo(32, 0);
+        expect(back.left).toBeCloseTo(32, 0);
+        expect(home.left).toBeCloseTo(back.right, 0);
         expect(play.right).toBeCloseTo(width - 32, 0);
         expect(play.left - home.right).toBeGreaterThanOrEqual(16 - 0.5);
       },
@@ -1266,22 +1318,32 @@ describe("CommunicationBoard", () => {
         .toBeEnabled();
       expect(speech.speak).not.toHaveBeenCalled();
       expect(audio.play).not.toHaveBeenCalled();
+
+      await screen
+        .getByRole("button", { name: "Go back to the previous board" })
+        .click();
+      await expect.element(home).toHaveAttribute("aria-disabled", "true");
+      await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
     });
 
-    test("keeps keyboard focus on Go home when it reaches the home board", async () => {
+    test("keeps focus on Home and drops the shadow when navigation becomes unavailable", async () => {
       const screen = await renderCommunicationBoard(
         TWO_BUTTON_BOARD,
         ["/sets/set-1/boards/child-board"],
         "test-board",
       );
       const home = screen.getByRole("button", { name: "Go home" });
+      const group = home.element().parentElement;
+      assertDefined(group);
 
       await expect.element(home).not.toHaveAttribute("aria-disabled");
+      expect(getComputedStyle(group).boxShadow).not.toBe("none");
       home.element().focus();
       await userEvent.keyboard("{Enter}");
 
       await expect.element(home).toHaveAttribute("aria-disabled", "true");
       await expect.element(home).toHaveFocus();
+      expect(getComputedStyle(group).boxShadow).toBe("none");
     });
 
     test("keeps keyboard focus in the same cell when the next board reuses its button IDs", async () => {
@@ -1480,20 +1542,18 @@ interface ClosableBoardTreeProps {
 
 // Keeps the providers mounted while the board closes, as the error page does.
 function closableBoardTree({ isOpen, initialMessage }: ClosableBoardTreeProps) {
-  return (
-    <MemoryRouter>
-      <AppProviders>
-        <div style={{ height: "100vh" }}>
-          {isOpen && (
-            <CommunicationBoard
-              board={obfToBoard(TWO_BUTTON_BOARD)}
-              boardLanguage={TWO_BUTTON_BOARD.locale}
-              rootBoardId={undefined}
-              initialMessage={initialMessage}
-            />
-          )}
-        </div>
-      </AppProviders>
-    </MemoryRouter>
+  return withBoardRouter(
+    <AppProviders>
+      <div style={{ height: "100vh" }}>
+        {isOpen && (
+          <CommunicationBoard
+            board={obfToBoard(TWO_BUTTON_BOARD)}
+            boardLanguage={TWO_BUTTON_BOARD.locale}
+            rootBoardId={undefined}
+            initialMessage={initialMessage}
+          />
+        )}
+      </div>
+    </AppProviders>,
   );
 }

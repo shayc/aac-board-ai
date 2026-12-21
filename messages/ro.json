@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Sugestiile AI nu sunt disponibile în această limbă.",
   "suggestionsFailed": "Sugestiile nu au putut fi obținute",
   "suggestionsLabel": "Sugestii",
+  "navBack": "Înapoi la tabla anterioară",
   "navHome": "Mergi la pagina principală",
   "messageBackspace": "Șterge",
   "messageBackspaceLongPressHint": "Ține apăsat sau apasă {shortcut} pentru a șterge mesajul.",

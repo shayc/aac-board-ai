@@ -19,9 +19,18 @@ import { stubSpeech } from "@shared/testing/stub-speech";
 import { stubWakeLock } from "@shared/testing/stub-wake-lock";
 import { textLeft } from "@shared/testing/text-position";
 import { setTestViewport } from "@shared/testing/viewport";
+import { LoadingState } from "@shared/ui/loading-state";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { assert, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
@@ -40,6 +49,42 @@ function renderAppPastOnboarding(initialEntry = "/") {
   dismissOnboarding();
 
   return renderApp(initialEntry);
+}
+
+async function renderWithDelayedBoardNavigation() {
+  await seedFoodSet();
+  dismissOnboarding();
+
+  // Keep the current board interactive while the next one loads.
+  let loading: PromiseWithResolvers<void> | undefined;
+  const router = createMemoryRouter(
+    [
+      {
+        shouldRevalidate: () => true,
+        HydrateFallback: LoadingState,
+        loader: () => loading?.promise ?? null,
+        children: appRoutes,
+      },
+    ],
+    { initialEntries: ["/sets/animals/boards/home", "/sets/food/boards/home"] },
+  );
+  onTestFinished(() => {
+    router.dispose();
+    loading?.resolve();
+  });
+  const screen = await renderWithProviders(<RouterProvider router={router} />);
+  const back = screen.getByRole("button", {
+    name: "Go back to the previous board",
+  });
+  const fruit = screen.getByRole("button", { name: "fruit" });
+  await expect.element(fruit).toBeVisible();
+
+  function pauseNavigation() {
+    loading = Promise.withResolvers<void>();
+    return loading.resolve;
+  }
+
+  return { router, screen, back, fruit, pauseNavigation };
 }
 
 function seedRecordedAudioSet() {
@@ -69,7 +114,7 @@ function seedRecordedAudioSet() {
   ]);
 }
 
-function seedTwoBoardSet() {
+function seedFoodSet() {
   return seedBoardSets([
     {
       id: "food",
@@ -81,10 +126,12 @@ function seedTwoBoardSet() {
           name: "Home",
           buttons: [
             { id: "fruit", label: "fruit", load_board: { id: "fruit" } },
+            { id: "drinks", label: "drinks", load_board: { id: "drinks" } },
           ],
-          grid: { rows: 1, columns: 1, order: [["fruit"]] },
+          grid: { rows: 1, columns: 2, order: [["fruit", "drinks"]] },
         }),
         makeOBFBoard({ id: "fruit", name: "Fruit" }),
+        makeOBFBoard({ id: "drinks", name: "Drinks" }),
       ],
     },
   ]);
@@ -443,7 +490,7 @@ describe("app flow", () => {
   });
 
   test("reuses the board list when navigating within a board set", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
 
     const { router, screen } = await renderAppPastOnboarding(
       "/sets/food/boards/home",
@@ -461,8 +508,8 @@ describe("app flow", () => {
     expect(router.state.loaderData[BOARD_SET_ROUTE_ID]).toBe(boardSetData);
   });
 
-  test("choosing a board in the header's board list opens it", async () => {
-    await seedTwoBoardSet();
+  test("opens a board from the header and returns with keyboard focus on Back", async () => {
+    await seedFoodSet();
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
@@ -478,10 +525,126 @@ describe("app flow", () => {
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "Fruit" }))
       .toBeVisible();
+
+    const back = screen.getByRole("button", {
+      name: "Go back to the previous board",
+    });
+    back.element().focus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .element(screen.getByRole("grid", { name: "Home" }))
+      .toBeVisible();
+    await expect.element(back).toHaveAttribute("aria-disabled", "true");
+    await expect.element(back).toHaveFocus();
   });
 
+  test("step scanning returns to the first row after Back with an empty message", async () => {
+    await setTestViewport(1024, 768);
+    await seedFoodSet();
+    const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
+    await screen.getByRole("button", { name: "fruit" }).click();
+    await screen.getByRole("button", { name: "Open settings" }).click();
+    await screen.getByRole("button", { name: "Switch access" }).click();
+    await screen
+      .getByRole("switch", { name: "Enable switch scanning" })
+      .click();
+    await screen.getByRole("radio", { name: "Step scanning" }).click();
+    await screen.getByRole("button", { name: "Close settings" }).click();
+    await expect
+      .element(screen.getByRole("grid", { name: "Fruit" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Space}{Enter}");
+    await expect
+      .element(
+        screen.getByRole("button", { name: "Go back to the previous board" }),
+      )
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+
+    const home = screen.getByRole("grid", { name: "Home" });
+    await expect.element(home).toBeVisible();
+    await expect
+      .element(home.getByRole("row").first())
+      .toHaveStyle({ outlineStyle: "solid" });
+  });
+
+  test.each(["Fruit", "Drinks"])(
+    "selecting %s while Fruit loads preserves the way back",
+    async (destination) => {
+      const { screen, back, fruit, pauseNavigation } =
+        await renderWithDelayedBoardNavigation();
+      const resume = pauseNavigation();
+      await fruit.click();
+      await screen
+        .getByRole("button", { name: destination.toLowerCase() })
+        .click();
+      resume();
+
+      await expect
+        .element(screen.getByRole("grid", { name: destination }))
+        .toBeVisible();
+      await expect.element(back).toBeEnabled();
+      await back.click();
+      await expect
+        .element(screen.getByRole("grid", { name: "Home" }))
+        .toBeVisible();
+      await expect.element(back).toBeDisabled();
+    },
+  );
+
+  test("changing destinations during browser Back cannot lead back to another set", async () => {
+    await seedAnimalsSet();
+    const { router, screen, back, fruit, pauseNavigation } =
+      await renderWithDelayedBoardNavigation();
+    const resume = pauseNavigation();
+    void router.navigate(-1);
+    await expect
+      .poll(() => router.state.navigation.location?.pathname)
+      .toBe("/sets/animals/boards/home");
+    await fruit.click();
+    await screen.getByRole("button", { name: "drinks" }).click();
+    resume();
+
+    await expect
+      .element(screen.getByRole("grid", { name: "Drinks" }))
+      .toBeVisible();
+    await expect.element(back).toBeDisabled();
+  });
+
+  test.each(["browser Back", "a double tap on Back", "Back then Home"])(
+    "keeps Back disabled while the entry board loads after %s",
+    async (action) => {
+      const { router, screen, back, fruit, pauseNavigation } =
+        await renderWithDelayedBoardNavigation();
+      await fruit.click();
+      await expect.element(back).toBeEnabled();
+
+      const resume = pauseNavigation();
+      if (action === "browser Back") {
+        void router.navigate(-1);
+      } else if (action === "a double tap on Back") {
+        await back.dblClick();
+      } else {
+        await back.click();
+        await screen.getByRole("button", { name: "Go home" }).click();
+      }
+      await expect
+        .poll(() => router.state.navigation.location?.pathname)
+        .toBe("/sets/food/boards/home");
+      await expect.element(back).toBeDisabled();
+      resume();
+
+      await expect
+        .element(screen.getByRole("grid", { name: "Home" }))
+        .toBeVisible();
+      await expect.element(back).toBeDisabled();
+    },
+  );
+
   test("changing the language translates the board, board list, and library in place", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
     stubTranslator((input) => `[es] ${input}`);
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
@@ -571,7 +734,7 @@ describe("app flow", () => {
   });
 
   test("board links stay usable while a translation model downloads", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
     const translator = stubTranslator((input) => `[es] ${input}`);
     const download = Promise.withResolvers<void>();
     const createInstance = translator.create.getMockImplementation();
@@ -599,7 +762,7 @@ describe("app flow", () => {
   });
 
   test("translates a board set added during a model download", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
     const translator = stubTranslator((input) => `[es] ${input}`);
     const download = Promise.withResolvers<void>();
     const createInstance = translator.create.getMockImplementation();
@@ -638,7 +801,7 @@ describe("app flow", () => {
   });
 
   test("the language settings report the model download, then the board translation", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
     const translator = stubTranslator();
     const download = Promise.withResolvers<void>();
     const translation = Promise.withResolvers<void>();
@@ -676,7 +839,7 @@ describe("app flow", () => {
   });
 
   test("changing language mid-translation clears the board translation status", async () => {
-    await seedTwoBoardSet();
+    await seedFoodSet();
     const translator = stubTranslator(() => new Promise(() => {}));
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");

@@ -9,6 +9,7 @@ import {
 } from "./scan-sequence";
 import {
   highlightScanTarget,
+  isScanTargetAvailable,
   listScanGroups,
   scrollScanTargetIntoView,
 } from "./scan-targets";
@@ -107,12 +108,17 @@ export function SwitchScanner({
     const removeHighlight = highlightScanTarget(target, position.level);
     scrollScanTargetIntoView(target);
 
+    // Returning home can disable every control in a group without removing it.
     const observer = new MutationObserver(() => {
-      if (!target.isConnected) {
+      if (!isScanTargetAvailable(target)) {
         setPosition(startScan(listScanGroups(scope)));
       }
     });
-    observer.observe(scope, { childList: true, subtree: true });
+    observer.observe(scope, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["disabled", "aria-disabled"],
+    });
 
     return () => {
       observer.disconnect();

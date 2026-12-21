@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Predlogi UI v tem jeziku niso na voljo.",
   "suggestionsFailed": "Predlogov ni bilo mogoče pridobiti",
   "suggestionsLabel": "Predlogi",
+  "navBack": "Nazaj na prejšnjo tablo",
   "navHome": "Pojdi domov",
   "messageBackspace": "Briši",
   "messageBackspaceLongPressHint": "Pridržite ali pritisnite {shortcut} za izbris sporočila.",

@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "AI-forslag er ikke tilgængelige på dette sprog.",
   "suggestionsFailed": "Forslag kunne ikke hentes",
   "suggestionsLabel": "Forslag",
+  "navBack": "Tilbage til den forrige tavle",
   "navHome": "Gå til start",
   "messageBackspace": "Slet",
   "messageBackspaceLongPressHint": "Hold nede, eller tryk på {shortcut}, for at rydde beskeden.",

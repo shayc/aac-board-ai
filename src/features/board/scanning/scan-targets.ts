@@ -53,6 +53,14 @@ function listScanItems(container: HTMLElement): HTMLElement[] {
   ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
 }
 
+export function isScanTargetAvailable(target: HTMLElement): boolean {
+  return (
+    target.isConnected &&
+    (target.matches(ITEM_SELECTOR) ||
+      target.querySelector(ITEM_SELECTOR) !== null)
+  );
+}
+
 export function highlightScanTarget(
   target: HTMLElement,
   level: ScanPosition<HTMLElement>["level"],

@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Пропозиції ШІ недоступні для цієї мови.",
   "suggestionsFailed": "Не вдалося отримати пропозиції",
   "suggestionsLabel": "Пропозиції",
+  "navBack": "Повернутися до попередньої дошки",
   "navHome": "На головну",
   "messageBackspace": "Стерти",
   "messageBackspaceLongPressHint": "Натисніть і утримуйте або натисніть {shortcut}, щоб очистити повідомлення.",
