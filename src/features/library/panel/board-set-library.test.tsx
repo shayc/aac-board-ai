@@ -34,61 +34,6 @@ function renderBoardSetLibrary() {
   );
 }
 
-function stubStreamingDownload(headers?: HeadersInit) {
-  let stream!: ReadableStreamDefaultController<Uint8Array>;
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      stream = controller;
-    },
-  });
-
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
-    const signal = init?.signal;
-    signal?.addEventListener("abort", () => stream.error(signal.reason));
-
-    return new Response(body, { headers });
-  });
-
-  return {
-    send: (bytes: number | Uint8Array) =>
-      stream.enqueue(typeof bytes === "number" ? new Uint8Array(bytes) : bytes),
-    finish: () => stream.close(),
-  };
-}
-
-function recordUnavailableButtons() {
-  const buttons: { name: string | null; description?: string }[] = [];
-
-  const observer = new MutationObserver(() => {
-    const button = document.querySelector('button[aria-disabled="true"]');
-    if (!button) {
-      return;
-    }
-
-    const descriptionId = button.getAttribute("aria-describedby");
-    buttons.push({
-      name: button.getAttribute("aria-label"),
-      description: descriptionId
-        ? document.getElementById(descriptionId)?.textContent
-        : undefined,
-    });
-  });
-  observer.observe(document.body, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    characterData: true,
-  });
-
-  return {
-    stop: () => {
-      observer.disconnect();
-
-      return buttons;
-    },
-  };
-}
-
 function listedBoardSetNames(screen: RenderResult) {
   return screen
     .getByRole("navigation", { name: "Board sets" })
@@ -192,6 +137,58 @@ describe("BoardSetLibrary", () => {
   });
 
   describe("downloading", () => {
+    function stubStreamingDownload(headers?: HeadersInit) {
+      let stream!: ReadableStreamDefaultController<Uint8Array>;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          stream = controller;
+        },
+      });
+
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+        const signal = init?.signal;
+        signal?.addEventListener("abort", () => stream.error(signal.reason));
+
+        return new Response(body, { headers });
+      });
+
+      return {
+        send: (bytes: number | Uint8Array) =>
+          stream.enqueue(
+            typeof bytes === "number" ? new Uint8Array(bytes) : bytes,
+          ),
+        finish: () => stream.close(),
+      };
+    }
+
+    function recordUnavailableButtons() {
+      const buttons: { name: string | null; description?: string }[] = [];
+
+      const observer = new MutationObserver(() => {
+        const button = document.querySelector('button[aria-disabled="true"]');
+        if (!button) {
+          return;
+        }
+
+        const descriptionId = button.getAttribute("aria-describedby");
+        buttons.push({
+          name: button.getAttribute("aria-label"),
+          description: descriptionId
+            ? document.getElementById(descriptionId)?.textContent
+            : undefined,
+        });
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+      onTestFinished(() => observer.disconnect());
+
+      return buttons;
+    }
+
     // Pending downloads survive unmount and can block later tests.
     afterEach(() => {
       cancelBoardSetDownload(starterBoardSet.url);
@@ -378,7 +375,7 @@ describe("BoardSetLibrary", () => {
       await expect
         .element(screen.getByRole("link", { name: "First Words" }))
         .toHaveFocus();
-      expect(unavailableButtons.stop()).toContainEqual({
+      expect(unavailableButtons).toContainEqual({
         name: "Download First Words",
         description: "Importing…",
       });

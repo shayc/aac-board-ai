@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { renderHook } from "vitest-browser-react";
 import { useDebouncedValue } from "./use-debounced-value";
 
@@ -18,17 +18,26 @@ describe("useDebouncedValue", () => {
     await expect.poll(() => result.current).toBe("b");
   });
 
-  test("collapses a burst of changes into the final value", async () => {
-    const { result, rerender } = await renderHook(
+  test("restarts the delay when the value changes again", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    const { result, rerender, act } = await renderHook(
       ({ value }: { value: string } = { value: "a" }) =>
         useDebouncedValue(value, DELAY),
       { initialProps: { value: "a" } },
     );
 
     await rerender({ value: "b" });
+    await act(() => vi.advanceTimersByTime(DELAY / 2));
+
     await rerender({ value: "c" });
+    await act(() => vi.advanceTimersByTime(DELAY / 2));
     expect(result.current).toBe("a");
 
-    await expect.poll(() => result.current).toBe("c");
+    await act(() => vi.advanceTimersByTime(DELAY / 2));
+    expect(result.current).toBe("c");
   });
 });
