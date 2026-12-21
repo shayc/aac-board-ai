@@ -53,7 +53,9 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
-  const focusedHeaderButton = useRef<HTMLButtonElement | null>(null);
+  const keyboardEditSource = useRef<HTMLButtonElement | "suggestion" | null>(
+    null,
+  );
   const playback = useBoardPlayback();
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
@@ -65,13 +67,26 @@ export function CommunicationBoard({
     boardRef.current?.querySelector<HTMLElement>('[role="list"]')?.focus();
   }
 
+  function handlePhraseSelect(phrase: string, language: string) {
+    if (keyboardEditSource.current === document.activeElement) {
+      keyboardEditSource.current = "suggestion";
+    }
+    message.replaceWithText(phrase, language);
+  }
+
   useLayoutEffect(() => {
-    const button = focusedHeaderButton.current;
-    focusedHeaderButton.current = null;
+    const source = keyboardEditSource.current;
+    keyboardEditSource.current = null;
+    // A default can stay focused, and the message only becomes focusable after the edit.
+    if (source === "suggestion") {
+      focusMessage();
+      return;
+    }
+
     // A keyboard edit can remove the focused button from the suggestions row.
     if (
-      !button ||
-      button.isConnected ||
+      !source ||
+      source.isConnected ||
       document.activeElement !== document.body
     ) {
       return;
@@ -155,7 +170,7 @@ export function CommunicationBoard({
         <Stack
           ref={boardRef}
           onPointerDownCapture={() => {
-            focusedHeaderButton.current = null;
+            keyboardEditSource.current = null;
           }}
           // The document's dir follows the UI locale, not the board's language.
           dir={direction}
@@ -170,7 +185,7 @@ export function CommunicationBoard({
             spacing={pageMargin}
             sx={{ pt: headerGap, px: pageMargin }}
             onKeyDownCapture={({ target }) => {
-              focusedHeaderButton.current =
+              keyboardEditSource.current =
                 target instanceof HTMLButtonElement ? target : null;
             }}
           >
@@ -196,7 +211,7 @@ export function CommunicationBoard({
               messageText={message.labelText}
               language={communicationLanguage}
               onRequestMessageFocus={focusMessage}
-              onPhraseSelect={message.replaceWithText}
+              onPhraseSelect={handlePhraseSelect}
             />
           </Stack>
 

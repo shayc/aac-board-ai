@@ -22,6 +22,22 @@ import {
 
 export function SuggestionSettings() {
   const t = useTranslate();
+  const { shouldSuggestSentences } = useSuggestionPreferences();
+
+  return (
+    <Stack spacing={2}>
+      <SettingsSwitch
+        label={t(m.showSuggestions)}
+        checked={shouldSuggestSentences}
+        onChange={setSuggestSentences}
+      />
+      {shouldSuggestSentences && <AISuggestionSettings />}
+    </Stack>
+  );
+}
+
+function AISuggestionSettings() {
+  const t = useTranslate();
   const { language } = useCommunicationLanguage();
   const isSupported = areSuggestionsSupported();
   const languageSupport = useLatestAsync({
@@ -46,11 +62,9 @@ export function SuggestionSettings() {
   switch (languageSupport.value) {
     case "suggestions-only":
       return (
-        <SentenceSettings>
-          <UnavailableNotice hasEnableHelp>
-            {t(m.suggestionsCustomInstructionsUnsupported)}
-          </UnavailableNotice>
-        </SentenceSettings>
+        <UnavailableNotice hasEnableHelp>
+          {t(m.suggestionsCustomInstructionsUnsupported)}
+        </UnavailableNotice>
       );
     case "language-unavailable":
       return (
@@ -66,34 +80,10 @@ export function SuggestionSettings() {
       );
     case "custom-instructions":
     case undefined:
-      return (
-        <SentenceSettings>
-          <CustomInstructionsField />
-        </SentenceSettings>
-      );
+      return <CustomInstructionsField />;
     default:
       return assertNever(languageSupport.value);
   }
-}
-
-interface SentenceSettingsProps {
-  children: ReactNode;
-}
-
-function SentenceSettings({ children }: SentenceSettingsProps) {
-  const t = useTranslate();
-  const { shouldSuggestSentences } = useSuggestionPreferences();
-
-  return (
-    <Stack spacing={2}>
-      <SettingsSwitch
-        label={t(m.showAISuggestions)}
-        checked={shouldSuggestSentences}
-        onChange={setSuggestSentences}
-      />
-      {shouldSuggestSentences && children}
-    </Stack>
-  );
 }
 
 interface UnavailableNoticeProps {

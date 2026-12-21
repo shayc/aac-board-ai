@@ -22,7 +22,11 @@ export function areSuggestionsSupported(): boolean {
 }
 
 export function isAvailableEngineStatus(status: Status): boolean {
-  return status !== "unsupported" && status !== "unavailable";
+  return (
+    status !== "unsupported" &&
+    status !== "unavailable" &&
+    status !== "checking"
+  );
 }
 
 export function proofreaderLanguageOptions(

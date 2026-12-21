@@ -8,6 +8,7 @@ import type { OBFBoard } from "@shayc/open-board-format";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
+import { setSuggestSentences } from "../suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -170,8 +171,9 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("skips the empty suggestions row while composing", async () => {
+    test("skips suggestions while composing when they are turned off", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      setSuggestSentences(false);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await screen.getByRole("button", { name: "yes" }).click();
       await pressSwitch();
@@ -548,7 +550,8 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("scans default suggestions after the tiles and inserts the selected phrase without speaking", async () => {
+    test("scans defaults last before and after selecting a phrase without speaking", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
@@ -564,7 +567,16 @@ describe("switch scanning", () => {
         .element(screen.getByRole("listitem"))
         .toHaveTextContent("Hi");
       expect(speech.spokenTexts()).toEqual([]);
-      await expect.poll(highlightedNames).toContain("Backspace");
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+
+      await pressSwitch();
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
     });
 
     test("moves with Space and selects with Enter", async () => {
