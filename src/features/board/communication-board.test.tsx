@@ -531,7 +531,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: true,
         playEnd: 32,
         playHeight: 56,
-        outlineIconSize: 36,
+        navigationIconSize: 30,
+        backspaceIconSize: 36,
         playIconSize: 40,
         messageBarStart: 16,
         messageBarEnd: 16,
@@ -548,7 +549,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        outlineIconSize: 32,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
         playIconSize: 32,
         messageBarStart: 16 + 2 * 64 + 16,
         messageBarEnd: 16 + 64 + 16,
@@ -565,7 +567,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 16,
         playHeight: 64,
-        outlineIconSize: 32,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
         playIconSize: 32,
         messageBarStart: 16 + 2 * 64 + 16,
         messageBarEnd: 16 + 64 + 16,
@@ -582,7 +585,8 @@ describe("CommunicationBoard", () => {
         isPlayBelowGrid: false,
         playEnd: 24,
         playHeight: 80,
-        outlineIconSize: 36,
+        navigationIconSize: 32,
+        backspaceIconSize: 36,
         playIconSize: 40,
         messageBarStart: 24 + 2 * 80 + 16,
         messageBarEnd: 24 + 80 + 16,
@@ -641,7 +645,8 @@ describe("CommunicationBoard", () => {
         width,
         height,
         isPlayBelowGrid,
-        outlineIconSize,
+        navigationIconSize,
+        backspaceIconSize,
         playIconSize,
       }) => {
         await setTestViewport(width, height);
@@ -657,9 +662,9 @@ describe("CommunicationBoard", () => {
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
 
-        expect(iconSize(back)).toBe(outlineIconSize);
-        expect(iconSize(home)).toBe(outlineIconSize);
-        expect(iconSize(backspace)).toBe(outlineIconSize);
+        expect(iconSize(back)).toBe(navigationIconSize);
+        expect(iconSize(home)).toBe(navigationIconSize);
+        expect(iconSize(backspace)).toBe(backspaceIconSize);
         expect(iconSize(play)).toBe(playIconSize);
         expect(back.element().getBoundingClientRect().height).toBe(
           playSize.height,
@@ -807,8 +812,8 @@ describe("CommunicationBoard", () => {
           .element()
           .getBoundingClientRect();
 
-        expect(back.width).toBeCloseTo(64, 0);
-        expect(home.width).toBeCloseTo(64, 0);
+        expect(back.width).toBeCloseTo(72, 0);
+        expect(home.width).toBeCloseTo(72, 0);
         expect(play.width).toBeCloseTo(88, 0);
         expect(back.left).toBeCloseTo(32, 0);
         expect(home.left).toBeCloseTo(back.right, 0);

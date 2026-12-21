@@ -7,6 +7,7 @@ import {
   BoardControlButton,
   type BoardControlShape,
 } from "../board-control-button";
+import { CONTROL_ICON_SIZE_PROPERTY } from "../board-control-sizes";
 
 interface BoardNavigationProps {
   shape: BoardControlShape;
@@ -31,11 +32,12 @@ export function BoardNavigation({
       color="inherit"
       disableRipple
       sx={(theme) => ({
+        [CONTROL_ICON_SIZE_PROPERTY]: shape === "pill" ? "30px" : "32px",
         flexShrink: 0,
         borderRadius: theme.vars.shape.borderRadiusFull,
         [`& .${buttonGroupClasses.grouped}`]: {
           px: 0,
-          width: shape === "pill" ? 64 : undefined,
+          width: shape === "pill" ? 72 : undefined,
         },
         [`&& .${buttonGroupClasses.firstButton}`]: {
           border: 0,
