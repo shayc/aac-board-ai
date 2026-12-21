@@ -11,18 +11,22 @@ import {
   SYMBOL_IMAGE_SIZE_PROPERTY,
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
 } from "../aac-symbol";
-import { CONTROL_SIZE_PROPERTY, CONTROL_SIZES } from "../board-control-sizes";
+import {
+  BACKSPACE_INSET_PX,
+  CONTROL_SIZES,
+  MESSAGE_BAR_HEIGHT_PROPERTY,
+} from "../board-control-sizes";
 import { messageFocusProps } from "../board-focus-targets";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
 
 const BAR_SIZES = {
-  regular: { control: CONTROL_SIZES.regularDiameter, symbol: 64, label: 16 },
-  compact: { control: CONTROL_SIZES.compactDiameter, symbol: 48, label: 14 },
+  regular: { height: CONTROL_SIZES.regularDiameter, symbol: 54, label: 16 },
+  compact: { height: CONTROL_SIZES.compactDiameter, symbol: 48, label: 14 },
 } as const;
 
-const BAR_INSET = 1;
+const BAR_BORDER_PX = 1;
 const MESSAGE_START_PADDING = 3;
 const PART_INLINE_PADDING = 1;
 
@@ -130,10 +134,10 @@ function messageBarSx(theme: Theme) {
     flexGrow: 1,
     alignItems: "center",
     gap: 2,
-    paddingInlineEnd: BAR_INSET,
+    paddingInlineEnd: `${BACKSPACE_INSET_PX - BAR_BORDER_PX}px`,
     overflow: "hidden",
     color: "text.primary",
-    border: 1,
+    border: BAR_BORDER_PX,
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadiusFull,
     bgcolor: "background.paper",
@@ -148,9 +152,10 @@ function messageBarSx(theme: Theme) {
 
 type BarSize = (typeof BAR_SIZES)[keyof typeof BAR_SIZES];
 
-function barSizeProperties(theme: Theme, { control, symbol, label }: BarSize) {
+function barSizeProperties(theme: Theme, { height, symbol, label }: BarSize) {
   return {
-    [CONTROL_SIZE_PROPERTY]: `${control}px`,
+    height,
+    [MESSAGE_BAR_HEIGHT_PROPERTY]: `${height}px`,
     [SYMBOL_IMAGE_SIZE_PROPERTY]: `${symbol}px`,
     [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: theme.typography.pxToRem(label),
   };
@@ -162,7 +167,6 @@ function scrollContainerSx(theme: Theme) {
     isolation: "isolate",
     flexGrow: 1,
     alignSelf: "stretch",
-    height: `calc(var(${CONTROL_SIZE_PROPERTY}) + ${theme.spacing(BAR_INSET * 2)})`,
     paddingInlineStart: MESSAGE_START_PADDING,
     overflow: "auto",
     borderStartStartRadius: theme.vars.shape.borderRadiusFull,

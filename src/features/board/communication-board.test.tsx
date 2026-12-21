@@ -536,7 +536,7 @@ describe("CommunicationBoard", () => {
         playIconSize: 40,
         messageBarStart: 16,
         messageBarEnd: 16,
-        messageBarHeight: 80 + 2 * 8 + 2 * 1,
+        messageBarHeight: 88,
       },
       {
         name: "a phone on its side",
@@ -548,13 +548,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 1,
         isPlayBelowGrid: false,
         playEnd: 16,
-        playHeight: 64,
+        playHeight: 80,
         navigationIconSize: 32,
         backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 2 * 64 + 16,
-        messageBarEnd: 16 + 64 + 16,
-        messageBarHeight: 64 + 2 * 8 + 2 * 1,
+        messageBarStart: 16 + 2 * 80 + 16,
+        messageBarEnd: 16 + 80 + 16,
+        messageBarHeight: 80,
       },
       {
         name: "a wide, short desktop window",
@@ -566,13 +566,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 3,
         isPlayBelowGrid: false,
         playEnd: 16,
-        playHeight: 64,
+        playHeight: 80,
         navigationIconSize: 32,
         backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 2 * 64 + 16,
-        messageBarEnd: 16 + 64 + 16,
-        messageBarHeight: 64 + 2 * 8 + 2 * 1,
+        messageBarStart: 16 + 2 * 80 + 16,
+        messageBarEnd: 16 + 80 + 16,
+        messageBarHeight: 80,
       },
       {
         name: "a tablet",
@@ -584,13 +584,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 4,
         isPlayBelowGrid: false,
         playEnd: 24,
-        playHeight: 80,
+        playHeight: 88,
         navigationIconSize: 32,
         backspaceIconSize: 36,
         playIconSize: 40,
-        messageBarStart: 24 + 2 * 80 + 16,
-        messageBarEnd: 24 + 80 + 16,
-        messageBarHeight: 80 + 2 * 8 + 2 * 1,
+        messageBarStart: 24 + 2 * 88 + 16,
+        messageBarEnd: 24 + 88 + 16,
+        messageBarHeight: 88,
       },
     ];
 
@@ -640,11 +640,11 @@ describe("CommunicationBoard", () => {
     );
 
     test.each(LAYOUT_CASES)(
-      "sizes the control icons and keeps a full-size backspace on $name",
+      "sizes the control icons and insets Backspace on $name",
       async ({
         width,
         height,
-        isPlayBelowGrid,
+        messageBarHeight,
         navigationIconSize,
         backspaceIconSize,
         playIconSize,
@@ -672,10 +672,8 @@ describe("CommunicationBoard", () => {
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
-        expect(backspaceSize.width).toBe(isPlayBelowGrid ? 80 : playSize.width);
-        expect(backspaceSize.height).toBe(
-          isPlayBelowGrid ? 80 : playSize.height,
-        );
+        expect(backspaceSize.width).toBe(messageBarHeight - 16);
+        expect(backspaceSize.height).toBe(backspaceSize.width);
       },
     );
 

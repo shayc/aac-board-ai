@@ -12,8 +12,8 @@ import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { useState } from "react";
 import { mergeProps, useLongPress, usePress } from "react-aria";
 import {
+  BACKSPACE_SIZE,
   controlIconSx,
-  MESSAGE_CONTROL_SIZE,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "../board-control-sizes";
@@ -23,8 +23,7 @@ import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels
 const RING_DELAY_MS = 300;
 const RING_FILL_MS = 300;
 const LONG_PRESS_THRESHOLD_MS = RING_DELAY_MS + RING_FILL_MS;
-// MUI draws the ring in a 44-unit box, so on the 80px button this is a 4px
-// stroke; MUI's default would outweigh the icon's lines.
+// MUI's default stroke would outweigh the icon's lines.
 const RING_THICKNESS = 2.2;
 
 interface BackspaceButtonProps {
@@ -90,8 +89,8 @@ function backspaceSx(theme: Theme) {
 
   return {
     flexShrink: 0,
-    width: MESSAGE_CONTROL_SIZE,
-    height: MESSAGE_CONTROL_SIZE,
+    width: BACKSPACE_SIZE,
+    height: BACKSPACE_SIZE,
     [NARROW_LANDSCAPE]: narrowControlSx,
     ...controlIconSx(theme),
     color: grey[800],

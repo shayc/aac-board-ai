@@ -530,6 +530,43 @@ describe("switch scanning", () => {
       setScanMethod("step");
     });
 
+    test.each([
+      { width: 1024, height: 768, isPortrait: false },
+      { width: 390, height: 844, isPortrait: true },
+      { width: 844, height: 390, isPortrait: false },
+      { width: 320, height: 256, isPortrait: false },
+    ])(
+      "keeps the Backspace scan outline inside the bar at $width × $height",
+      async ({ width, height, isPortrait }) => {
+        await setTestViewport(width, height);
+        const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+        await screen.getByRole("button", { name: "big" }).click();
+        const backspace = screen
+          .getByRole("button", { name: "Backspace" })
+          .element();
+        const bar = backspace.parentElement;
+        assertDefined(bar);
+
+        // On portrait phones Play scans below the grid, leaving Backspace alone.
+        await userEvent.keyboard(
+          isPortrait ? "{Space}{Space}{Space}" : "{Space}{Space}{Enter}",
+        );
+        await expectOnlyOutline(backspace);
+        const style = getComputedStyle(backspace);
+        const reach =
+          parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        const bounds = backspace.getBoundingClientRect();
+        const edges = bar.getBoundingClientRect();
+        const clearance = Math.min(
+          bounds.top - edges.top,
+          bounds.left - edges.left,
+          edges.right - bounds.right,
+          edges.bottom - bounds.bottom,
+        );
+        expect(clearance).toBeGreaterThan(reach);
+      },
+    );
+
     test("scans AI suggestions last and keeps the full scan outline visible", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const rewrite = Promise.withResolvers<string>();

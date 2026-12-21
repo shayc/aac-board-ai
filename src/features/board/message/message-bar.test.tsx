@@ -186,7 +186,7 @@ describe("MessageBar", () => {
       screen: "a phone",
       width: 375,
       height: 667,
-      symbolSize: 64,
+      symbolSize: 54,
       labelSize: 16,
     },
     {
@@ -200,7 +200,7 @@ describe("MessageBar", () => {
       screen: "a tablet",
       width: 1024,
       height: 768,
-      symbolSize: 64,
+      symbolSize: 54,
       labelSize: 16,
     },
   ])("on $screen", ({ width, height, symbolSize, labelSize }) => {
