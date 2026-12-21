@@ -758,6 +758,29 @@ describe("switch scanning", () => {
       }
     });
 
+    test("outlines the only tile in a row, which one press activates", async () => {
+      const screen = await renderCommunicationBoard({
+        ...TWO_ROW_BOARD,
+        grid: {
+          ...TWO_ROW_BOARD.grid,
+          order: [
+            ["yes", null],
+            ["more", "stop"],
+          ],
+        },
+      });
+      const yes = screen.getByRole("button", { name: "yes" }).element();
+
+      await pressSwitch("Space");
+      await expect.poll(highlightedNames).toEqual(["yes"]);
+      await expectOnlyOutline(yes);
+
+      await pressSwitch("Enter");
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["yes"]);
+      });
+    });
+
     test("expands the Home outline to the row while message controls are available", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(

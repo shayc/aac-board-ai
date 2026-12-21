@@ -10,7 +10,7 @@ import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import { suggestionFocusProps } from "../board-focus-targets";
 import {
   SCAN_OUTLINE_REACH_PX,
-  scanActionCountProps,
+  scanItemCountProps,
 } from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
@@ -49,7 +49,7 @@ export function SuggestionBar({
 
   return (
     <Stack
-      {...scanActionCountProps(phrases.length + Number(hasEnableButton))}
+      {...scanItemCountProps(phrases.length + Number(hasEnableButton))}
       direction="row"
       sx={{
         flex: 1,

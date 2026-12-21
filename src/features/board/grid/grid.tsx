@@ -15,13 +15,13 @@ export interface GridItemProps {
   tabIndex: number;
 }
 
-type GridRowDataAttributes = Record<`data-${string}`, string>;
+type GridRowDataAttributes = Record<`data-${string}`, string | undefined>;
 
 interface GridProps<Item extends { id: string }> {
   "aria-label": string;
   items: readonly Item[];
   order: GridOrder;
-  rowProps?: GridRowDataAttributes;
+  getRowProps?: (row: readonly (Item | undefined)[]) => GridRowDataAttributes;
   /** For IDs that can name different items across renders, so each remounts. */
   getItemKey?: (item: Item) => string;
   renderItem: (item: Item, props: GridItemProps) => ReactNode;
@@ -31,7 +31,7 @@ export function Grid<Item extends { id: string }>({
   "aria-label": ariaLabel,
   items,
   order,
-  rowProps,
+  getRowProps,
   getItemKey = getItemId,
   renderItem,
 }: GridProps<Item>) {
@@ -63,7 +63,7 @@ export function Grid<Item extends { id: string }>({
                 ? tabStopPosition.column
                 : undefined
             }
-            rowProps={rowProps}
+            rowProps={getRowProps?.(row)}
             getItemKey={getItemKey}
             renderItem={renderItem}
           />

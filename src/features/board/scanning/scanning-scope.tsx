@@ -5,8 +5,8 @@ import type { Theme } from "@mui/material/styles";
 import { type ReactNode, useRef } from "react";
 import {
   SCAN_GROUP_SELECTOR,
-  SCAN_HIGHLIGHT_SELECTOR,
   SCAN_HIGHLIGHTED_EXIT_SELECTOR,
+  SCAN_HIGHLIGHTED_SELECTOR,
   SCAN_OUTLINE_OFFSET_PX,
   SCAN_OUTLINE_WIDTH_PX,
   SCAN_OUTLINED_SELECTOR,
@@ -49,12 +49,12 @@ function scopeSx(theme: Theme) {
       // MUI raises a keyboard-focused sibling to 1, covering the shared edge.
       [`&.${buttonGroupClasses.grouped}`]: { zIndex: 2 },
     },
-    [`& ${SCAN_GROUP_SELECTOR}${SCAN_HIGHLIGHT_SELECTOR}`]: {
+    [`& ${SCAN_GROUP_SELECTOR}${SCAN_HIGHLIGHTED_SELECTOR}`]: {
       borderRadius: theme.vars.shape.borderRadiusFull,
       "&[role='row']": { borderRadius: theme.vars.shape.borderRadiusSm },
     },
     // Two outlined controls would leave it unclear which one a switch selects.
-    [`&:has(${SCAN_HIGHLIGHT_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_OUTLINED_SELECTOR})`]:
+    [`&:has(${SCAN_HIGHLIGHTED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_OUTLINED_SELECTOR})`]:
       {
         outline: "none",
       },
