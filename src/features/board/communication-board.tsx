@@ -81,6 +81,10 @@ export function CommunicationBoard({
       ?.focus();
   }
 
+  function hasScanHighlight() {
+    return Boolean(boardRef.current?.querySelector(SCAN_HIGHLIGHTED_SELECTOR));
+  }
+
   function handlePhraseSelect(phrase: string, language: string) {
     if (keyboardEditSource.current === document.activeElement) {
       keyboardEditSource.current = "suggestion";
@@ -266,6 +270,8 @@ export function CommunicationBoard({
                 ...scanItemCountProps(row.filter(Boolean).length),
               })}
               getItemKey={(button) => `${board.id}/${button.id}`}
+              // The scanner has already scrolled to the highlight.
+              shouldKeepScroll={hasScanHighlight}
               renderItem={renderTile}
             />
           </Box>

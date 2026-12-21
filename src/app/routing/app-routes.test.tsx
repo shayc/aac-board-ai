@@ -12,6 +12,7 @@ import {
   DEFAULT_LANGUAGE,
   setCommunicationLanguage,
 } from "@shared/language/language-store";
+import { nextFrame } from "@shared/testing/next-frame";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubAudio } from "@shared/testing/stub-audio";
 import { stubTranslator } from "@shared/testing/stub-built-in-ai";
@@ -32,7 +33,7 @@ import {
   vi,
 } from "vitest";
 import type { RenderResult } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
 
@@ -64,6 +65,21 @@ async function enableScanning(
   }
   await screen.getByRole("button", { name: "Close settings" }).click();
   await expect.element(screen.getByRole("grid")).toBeVisible();
+}
+
+async function expectScanHighlightInView(grid: Locator) {
+  await expect
+    .poll(() => grid.element().contains(document.activeElement))
+    .toBe(true);
+  // WebKit scrolls to a focused element after focus() returns.
+  await nextFrame();
+  await nextFrame();
+
+  const highlight = document.querySelector("[data-scan-highlighted]");
+  assert(highlight);
+  await expect
+    .element(page.elementLocator(highlight))
+    .toBeInViewport({ ratio: 1 });
 }
 
 async function renderWithDelayedBoardNavigation() {
@@ -581,6 +597,36 @@ describe("app flow", () => {
         element.getBoundingClientRect().bottom + reach,
       ).toBeLessThanOrEqual(window.innerHeight);
     }
+  });
+
+  test("keeps the scan highlight in view when focus returns to the grid on another board", async () => {
+    await setTestViewport(667, 320);
+    const { screen } = await renderAppPastOnboarding();
+    await screen.getByRole("button", { name: "want" }).click();
+    await enableScanning(screen);
+    // The grid takes focus only when nothing has it, as after a fresh load.
+    assert(document.activeElement instanceof HTMLElement);
+    document.activeElement.blur();
+
+    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
+    await expect
+      .element(screen.getByRole("button", { name: "food" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    const food = screen.getByRole("grid", { name: "Food" });
+    await expect
+      .element(food.getByRole("row").last())
+      .toHaveStyle({ outlineStyle: "solid" });
+    await expectScanHighlightInView(food);
+
+    await userEvent.keyboard("{Space}{Enter}{Space}");
+    await expect
+      .element(screen.getByRole("button", { name: "Go home" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    const firstWords = screen.getByRole("grid", { name: "First Words" });
+    await expect.element(firstWords).toBeVisible();
+    await expectScanHighlightInView(firstWords);
   });
 
   test("step scanning keeps the folder row across boards and the phone controls after Home", async () => {
