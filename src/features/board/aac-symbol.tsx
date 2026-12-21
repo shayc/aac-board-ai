@@ -5,13 +5,12 @@ import visuallyHidden from "@mui/utils/visuallyHidden";
 export const SYMBOL_LABEL_FONT_SIZE_PROPERTY = "--symbol-label-font-size";
 export const SYMBOL_IMAGE_SIZE_PROPERTY = "--symbol-image-size";
 
-export type SymbolLabelPlacement = "top" | "bottom";
+export type SymbolLabelPlacement = "top" | "bottom" | "hidden";
 
 interface AACSymbolProps {
   label: string;
   imageSrc?: string;
   labelPlacement?: SymbolLabelPlacement;
-  isLabelVisible?: boolean;
   isImageVisible?: boolean;
 }
 
@@ -19,12 +18,11 @@ export function AACSymbol({
   label,
   imageSrc,
   labelPlacement = "bottom",
-  isLabelVisible = true,
   isImageVisible = true,
 }: AACSymbolProps) {
   const hasLabel = label.trim() !== "";
   const isImageDisplayed = Boolean(imageSrc) && (isImageVisible || !hasLabel);
-  const isLabelDisplayed = isLabelVisible || !isImageDisplayed;
+  const isLabelDisplayed = labelPlacement !== "hidden" || !isImageDisplayed;
 
   return (
     <Box

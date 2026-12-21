@@ -8,19 +8,11 @@ import {
 } from "@shared/utils/parse-clamped-number";
 import type { SymbolLabelPlacement } from "../aac-symbol";
 
-const TILE_LABEL_PLACEMENTS = [
-  "top",
-  "bottom",
-  "hidden",
-] as const satisfies readonly (SymbolLabelPlacement | "hidden")[];
-
-export type TileLabelPlacement = (typeof TILE_LABEL_PLACEMENTS)[number];
-
 interface TilePreferences {
   saturation: number;
   brightness: number;
   areBordersVisible: boolean;
-  labelPlacement: TileLabelPlacement;
+  labelPlacement: SymbolLabelPlacement;
 }
 
 export const TILE_SATURATION: ClampedNumberOptions = {
@@ -35,20 +27,18 @@ export const TILE_BRIGHTNESS: ClampedNumberOptions = {
   defaultValue: 1,
 };
 
-function isTileLabelPlacement(value: unknown): value is TileLabelPlacement {
-  return TILE_LABEL_PLACEMENTS.some((placement) => placement === value);
-}
-
 export function parseTilePreferences(raw: unknown): TilePreferences {
   const stored: Record<string, unknown> = isRecord(raw) ? raw : {};
+  const { labelPlacement } = stored;
 
   return {
     saturation: parseClampedNumber(stored.saturation, TILE_SATURATION),
     brightness: parseClampedNumber(stored.brightness, TILE_BRIGHTNESS),
     areBordersVisible: parseBoolean(stored.areBordersVisible, false),
-    labelPlacement: isTileLabelPlacement(stored.labelPlacement)
-      ? stored.labelPlacement
-      : "top",
+    labelPlacement:
+      labelPlacement === "bottom" || labelPlacement === "hidden"
+        ? labelPlacement
+        : "top",
   };
 }
 
@@ -70,7 +60,7 @@ export function setTileBordersVisible(areBordersVisible: boolean): void {
 }
 
 export function setTileLabelPlacement(
-  labelPlacement: TileLabelPlacement,
+  labelPlacement: SymbolLabelPlacement,
 ): void {
   patchState(tilePreferencesStore, { labelPlacement });
 }
