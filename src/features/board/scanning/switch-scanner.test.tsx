@@ -8,7 +8,7 @@ import type { OBFBoard } from "@shayc/open-board-format";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { setSuggestSentences } from "../suggestions/suggestion-preferences-store";
+import { setSuggestionsVisible } from "../suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -173,7 +173,7 @@ describe("switch scanning", () => {
 
     test("skips suggestions while composing when they are turned off", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
-      setSuggestSentences(false);
+      setSuggestionsVisible(false);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await screen.getByRole("button", { name: "yes" }).click();
       await pressSwitch();

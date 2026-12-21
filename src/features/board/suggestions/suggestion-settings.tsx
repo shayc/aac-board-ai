@@ -11,27 +11,27 @@ import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
 import {
-  areSuggestionsSupported,
+  areAISuggestionsSupported,
   checkSuggestionLanguageSupport,
 } from "./sources/suggestion-support";
 import {
   setSuggestionCustomInstructions,
-  setSuggestSentences,
+  setSuggestionsVisible,
   useSuggestionPreferences,
 } from "./suggestion-preferences-store";
 
 export function SuggestionSettings() {
   const t = useTranslate();
-  const { shouldSuggestSentences } = useSuggestionPreferences();
+  const { areSuggestionsVisible } = useSuggestionPreferences();
 
   return (
     <Stack spacing={2}>
       <SettingsSwitch
         label={t(m.showSuggestions)}
-        checked={shouldSuggestSentences}
-        onChange={setSuggestSentences}
+        checked={areSuggestionsVisible}
+        onChange={setSuggestionsVisible}
       />
-      {shouldSuggestSentences && <AISuggestionSettings />}
+      {areSuggestionsVisible && <AISuggestionSettings />}
     </Stack>
   );
 }
@@ -39,27 +39,20 @@ export function SuggestionSettings() {
 function AISuggestionSettings() {
   const t = useTranslate();
   const { language } = useCommunicationLanguage();
-  const isSupported = areSuggestionsSupported();
-  const languageSupport = useLatestAsync({
+  const isSupported = areAISuggestionsSupported();
+  const languageCheck = useLatestAsync({
     deps: [language],
     run: isSupported
       ? () => checkSuggestionLanguageSupport(language)
       : undefined,
   });
 
-  if (!isSupported) {
-    return (
-      <UnavailableNotice hasEnableHelp>
-        {t(m.suggestionsUnsupported)}
-      </UnavailableNotice>
-    );
-  }
-
-  if (languageSupport.isPending) {
+  if (languageCheck.isPending) {
     return null;
   }
 
-  switch (languageSupport.value) {
+  const support = isSupported ? languageCheck.value : "device-unavailable";
+  switch (support) {
     case "suggestions-only":
       return (
         <UnavailableNotice hasEnableHelp>
@@ -82,7 +75,7 @@ function AISuggestionSettings() {
     case undefined:
       return <CustomInstructionsField />;
     default:
-      return assertNever(languageSupport.value);
+      return assertNever(support);
   }
 }
 

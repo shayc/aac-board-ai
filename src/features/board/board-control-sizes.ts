@@ -7,6 +7,8 @@ export const CONTROL_SIZES = {
   regularDiameter: 80,
 } as const;
 
+export const SUGGESTION_ROW_HEIGHT_PX = 48;
+
 // Set by the message bar, so its largest control cannot outgrow it.
 export const CONTROL_SIZE_PROPERTY = "--control-size";
 export const MESSAGE_CONTROL_SIZE = `var(${CONTROL_SIZE_PROPERTY}, ${CONTROL_SIZES.regularDiameter}px)`;

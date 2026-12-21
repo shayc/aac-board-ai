@@ -9,7 +9,6 @@ import { readStoredPreferences } from "@shared/testing/stored-preferences";
 import {
   stubProofreader,
   stubRewriter,
-  stubTranslator,
 } from "@shared/testing/stub-built-in-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { SuggestionSettings } from "./suggestion-settings";
@@ -41,7 +40,6 @@ describe("SuggestionSettings", () => {
   test("axe checks pass for custom instruction settings", async () => {
     stubProofreader();
     stubRewriter();
-    stubTranslator();
 
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
@@ -98,6 +96,9 @@ describe("SuggestionSettings", () => {
 
     await toggle.click();
     await expect.element(toggle).not.toBeChecked();
+    expect(readStoredPreferences("suggestion-preferences")).toMatchObject({
+      areSuggestionsVisible: false,
+    });
     await expect.element(screen.getByRole("note")).not.toBeInTheDocument();
     await toggle.click();
     await expect.element(helpLink).toBeVisible();

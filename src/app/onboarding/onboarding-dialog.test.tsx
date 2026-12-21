@@ -37,7 +37,7 @@ describe("OnboardingDialog", () => {
     }
   });
 
-  test("shows the UI language count when suggestions are unavailable", async () => {
+  test("shows the UI language count without AI suggestion support", async () => {
     const screen = await renderDialog(vi.fn());
 
     await expect
@@ -50,7 +50,7 @@ describe("OnboardingDialog", () => {
       .not.toBeInTheDocument();
   });
 
-  test("introduces suggestions when an engine is available", async () => {
+  test("introduces AI suggestions when the browser supports an engine", async () => {
     stubRewriter();
     const screen = await renderDialog(vi.fn());
 
