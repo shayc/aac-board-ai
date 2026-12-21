@@ -138,7 +138,7 @@ test("an offline catalog error leaves tile selection working on the current boar
   await expectBoardUsable(page, "First Words", "want");
 });
 
-test("default suggestions work offline and stay hidden for a restored draft", async ({
+test("default suggestions can replace a restored draft offline", async ({
   context,
   page,
 }) => {
@@ -155,8 +155,9 @@ test("default suggestions work offline and stay hidden for a restored draft", as
   await suggestions.getByRole("button", { name: "One moment" }).click();
   const message = page.getByRole("list", { name: "Message" });
   await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
-  await expect(suggestions).toBeHidden();
+  await expect(suggestions).toBeVisible();
   await page.reload();
   await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
-  await expect(suggestions).toBeHidden();
+  await suggestions.getByRole("button", { name: "Hi" }).click();
+  await expect(message.getByRole("listitem")).toHaveText(["Hi"]);
 });

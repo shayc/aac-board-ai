@@ -30,7 +30,7 @@ describe("SuggestionSettings", () => {
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();
@@ -60,30 +60,29 @@ describe("SuggestionSettings", () => {
 
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
-      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
       .toBeVisible();
 
     await expectNoA11yViolations(screen.container);
   });
 
-  test("shows setup help and hides custom instructions without suggestion APIs", async () => {
+  test("lets users turn suggestions off and on without AI support", async () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
       .element(
-        screen.getByText("Suggestions are unavailable in this browser.", {
+        screen.getByText("AI suggestions are unavailable in this browser.", {
           exact: false,
         }),
       )
       .toBeVisible();
 
     const helpLink = screen.getByRole("link", {
-      name: "How to enable suggestions (opens in new tab)",
+      name: "How to enable AI suggestions (opens in new tab)",
     });
 
-    await expect
-      .element(screen.getByRole("switch", { name: "Show AI suggestions" }))
-      .not.toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "Show suggestions" });
+    await expect.element(toggle).toBeChecked();
     await expect.element(helpLink).toBeVisible();
     await expect
       .element(helpLink)
@@ -96,6 +95,12 @@ describe("SuggestionSettings", () => {
     await expect
       .element(screen.getByRole("textbox", { name: "Custom instructions" }))
       .not.toBeInTheDocument();
+
+    await toggle.click();
+    await expect.element(toggle).not.toBeChecked();
+    await expect.element(screen.getByRole("note")).not.toBeInTheDocument();
+    await toggle.click();
+    await expect.element(helpLink).toBeVisible();
   });
 
   test("marks only custom instructions unavailable with just the proofreader", async () => {
@@ -112,12 +117,12 @@ describe("SuggestionSettings", () => {
       )
       .toBeVisible();
     await expect
-      .element(screen.getByText(/Suggestions are unavailable/))
+      .element(screen.getByText(/AI suggestions are unavailable/))
       .not.toBeInTheDocument();
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();
@@ -133,8 +138,9 @@ describe("SuggestionSettings", () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
-      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
       .toBeVisible();
+    await expect.element(screen.getByRole("switch")).toBeChecked();
     await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link")).not.toBeInTheDocument();
   });
@@ -147,7 +153,7 @@ describe("SuggestionSettings", () => {
 
     await expect
       .element(
-        screen.getByText("Suggestions are unavailable in this browser.", {
+        screen.getByText("AI suggestions are unavailable in this browser.", {
           exact: false,
         }),
       )
@@ -155,7 +161,7 @@ describe("SuggestionSettings", () => {
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();

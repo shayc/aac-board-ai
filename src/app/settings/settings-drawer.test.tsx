@@ -215,14 +215,14 @@ describe("SettingsDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  test("remembers the AI setting without losing instructions", async () => {
+  test("remembers the suggestions setting without losing instructions", async () => {
     stubRewriter();
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
     const group = screen.getByRole("group", { name: "Suggestions" });
     const suggestions = group.getByRole("switch", {
-      name: "Show AI suggestions",
+      name: "Show suggestions",
     });
     const instructions = group.getByRole("textbox", {
       name: "Custom instructions",
