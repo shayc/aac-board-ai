@@ -120,6 +120,7 @@ interface GridCellProps<Item extends { id: string }> {
   renderItem: (item: Item, props: GridItemProps) => ReactNode;
 }
 
+// A separate component lets React Compiler reuse unchanged cells as focus moves.
 function GridCell<Item extends { id: string }>({
   item,
   rowIndex,
