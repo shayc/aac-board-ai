@@ -13,6 +13,7 @@ import {
   vi,
 } from "vitest";
 import type { RenderResult } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { refreshBoardSets } from "../board-sets/board-sets-store";
 import { starterBoardSet } from "../catalog/board-set-catalog";
 import { cancelBoardSetDownload } from "../catalog/board-set-downloads";
@@ -555,7 +556,7 @@ describe("BoardSetLibrary", () => {
         .toBeInTheDocument();
     });
 
-    test("keeps the board set when the delete dialog is cancelled", async () => {
+    test("focuses Cancel so pressing Space keeps the board set", async () => {
       await seedBoardSets([
         { id: "animals", rootBoardId: "root", name: "Animals" },
       ]);
@@ -566,7 +567,10 @@ describe("BoardSetLibrary", () => {
         .getByRole("button", { name: "More options for Animals" })
         .click();
       await screen.getByRole("menuitem", { name: "Delete" }).click();
-      await screen.getByRole("button", { name: "Cancel" }).click();
+      await expect
+        .element(screen.getByRole("button", { name: "Cancel" }))
+        .toHaveFocus();
+      await userEvent.keyboard(" ");
 
       await expect.element(screen.getByText("Animals")).toBeInTheDocument();
       await expect
