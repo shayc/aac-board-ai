@@ -25,10 +25,12 @@ declare module "@mui/material/styles" {
 
   interface Palette {
     outline: string;
+    unlocked: string;
   }
 
   interface PaletteOptions {
     outline?: string;
+    unlocked?: string;
   }
 
   interface Shape {
@@ -115,6 +117,7 @@ const themeOptions = {
           inheritContainedHoverBg: grey[100],
         },
         outline: OUTLINE.light,
+        unlocked: "#a34a08",
         SnackbarContent: { bg: grey[900], color: grey[50] },
         action: { active: "rgba(0, 0, 0, 0.6)" },
       },
@@ -127,6 +130,7 @@ const themeOptions = {
         background: { default: BACKGROUND_DARK, paper: "#262930" },
         error: { main: red.A100 },
         outline: OUTLINE.dark,
+        unlocked: "#b65713",
         SnackbarContent: { bg: grey[100], color: grey[900] },
         action: {
           active: "rgba(255, 255, 255, 0.7)",
