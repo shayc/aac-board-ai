@@ -78,19 +78,21 @@ function buildSpeechStep(
     };
   }
 
-  const chunks: string[] = [];
+  let text = "";
   const spans: PartSpan[] = [];
-  let offset = 0;
 
   for (const part of parts) {
-    chunks.push(part.text);
-    spans.push({ id: part.id, end: offset + part.text.length });
-    offset += part.text.length + 1;
+    if (text) {
+      text += " ";
+    }
+
+    text += part.text;
+    spans.push({ id: part.id, end: text.length });
   }
 
   return {
     kind: "speech",
-    text: chunks.join(" "),
+    text,
     language,
     // A boundary on the space between parts belongs to the word after it.
     cueAt: (charIndex) =>
