@@ -1,3 +1,5 @@
+import { assertNever } from "@shared/utils/assert-never";
+
 export interface ScanGroup<Target> {
   container: Target;
   items: readonly [Target, ...Target[]];
@@ -37,25 +39,23 @@ export function advanceScan<Target>(
     return startScan(groups);
   }
 
-  if (position.level === "groups") {
-    return nextGroupPosition(
-      groups,
-      groupIndex,
-      position.completedPasses,
-      maxPasses,
-    );
-  }
+  const previousPasses = position.completedPasses;
+  switch (position.level) {
+    case "groups":
+      return nextGroupPosition(groups, groupIndex, previousPasses, maxPasses);
+    case "items":
+      return nextItemPosition(group, position.item, previousPasses);
+    case "exit": {
+      const completedPasses = previousPasses + 1;
+      if (completedPasses < maxPasses) {
+        return itemPosition(group, group.items[0], completedPasses);
+      }
 
-  if (position.level === "items") {
-    return nextItemPosition(group, position.item, position.completedPasses);
+      return nextGroupPosition(groups, groupIndex, 0, maxPasses);
+    }
+    default:
+      return assertNever(position);
   }
-
-  const completedPasses = position.completedPasses + 1;
-  if (completedPasses < maxPasses) {
-    return itemPosition(group, group.items[0], completedPasses);
-  }
-
-  return nextGroupPosition(groups, groupIndex, 0, maxPasses);
 }
 
 export function selectScan<Target>(
