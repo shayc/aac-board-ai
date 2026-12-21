@@ -29,6 +29,7 @@ export function ScanningSettings() {
     <>
       <SettingsSwitch
         label={t(m.scanningEnabled)}
+        helperText={isEnabled ? undefined : t(m.scanningHint)}
         checked={isEnabled}
         onChange={setScanningEnabled}
       />

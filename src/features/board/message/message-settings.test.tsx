@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { MessageSettings } from "./message-settings";
 
 describe("MessageSettings", () => {
-  test("keeps 16px between the clickable switch rows", async () => {
+  test("keeps 16px between switch rows with 48px tap targets", async () => {
     const screen = await renderWithProviders(<MessageSettings />);
     const rows = screen
       .getByRole("switch")
@@ -21,6 +21,9 @@ describe("MessageSettings", () => {
       return row.top - previous.bottom;
     });
 
+    for (const row of rows) {
+      expect(row.height).toBeGreaterThanOrEqual(48);
+    }
     expect(gaps).toEqual([16, 16, 16]);
   });
 

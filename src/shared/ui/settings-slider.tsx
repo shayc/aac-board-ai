@@ -27,7 +27,7 @@ export function SettingsSlider({
   const labelId = useId();
 
   return (
-    <Stack spacing={0.5}>
+    <Stack>
       <Stack
         direction="row"
         sx={{

@@ -1,7 +1,10 @@
-import Select from "@mui/material/Select";
+import { menuItemClasses } from "@mui/material/MenuItem";
+import Select, { selectClasses } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { type ReactNode, useId } from "react";
+
+const WRAP_LABEL = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 
 interface SettingsSelectProps {
   label: string;
@@ -9,6 +12,7 @@ interface SettingsSelectProps {
   onChange: (value: string) => void;
   children: ReactNode;
   action?: ReactNode;
+  disabled?: boolean;
 }
 
 export function SettingsSelect({
@@ -17,6 +21,7 @@ export function SettingsSelect({
   onChange,
   children,
   action,
+  disabled,
 }: SettingsSelectProps) {
   const labelId = useId();
 
@@ -27,10 +32,35 @@ export function SettingsSelect({
         <Select
           labelId={labelId}
           value={value}
+          disabled={disabled}
+          displayEmpty
           onChange={(event) => onChange(event.target.value)}
           size="small"
           fullWidth
-          sx={{ minWidth: 0 }}
+          SelectDisplayProps={{
+            style: {
+              ...WRAP_LABEL,
+              paddingBlock: "12.5px",
+              // The dropdown icon scales with text, but its default inset is fixed.
+              paddingInlineEnd: "calc(1.5em + 8px)",
+            },
+          }}
+          MenuProps={{
+            slotProps: {
+              list: { sx: { [`& .${menuItemClasses.root}`]: WRAP_LABEL } },
+            },
+          }}
+          sx={(theme) => ({
+            minWidth: 0,
+            // Keep the current value legible even when there are no alternatives.
+            [`& .${selectClasses.select}.${selectClasses.disabled}`]: {
+              color: "text.secondary",
+              WebkitTextFillColor: "currentColor",
+            },
+            "@container (width < 15rem)": {
+              borderRadius: theme.vars.shape.borderRadius,
+            },
+          })}
         >
           {children}
         </Select>

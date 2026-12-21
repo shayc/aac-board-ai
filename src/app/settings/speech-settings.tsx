@@ -41,7 +41,7 @@ export function SpeechSettings() {
   const percentFormat = new Intl.NumberFormat(uiLocale, { style: "percent" });
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       <VoiceSelect />
 
       <SettingsSlider
@@ -94,6 +94,7 @@ function VoiceSelect() {
   ].sort(([a], [b]) => a.localeCompare(b));
 
   const hasMultipleLocales = voiceGroups.length > 1;
+  const numberFormat = new Intl.NumberFormat(uiLocale);
 
   function renderLocaleOptions([voiceLocale, localeVoices]: VoiceGroup) {
     const header = hasMultipleLocales && (
@@ -101,11 +102,23 @@ function VoiceSelect() {
         {getLocaleName(voiceLocale, uiLocale)}
       </ListSubheader>
     );
-    const items = localeVoices.map((voice) => (
-      <MenuItem key={voice.voiceURI} value={voice.voiceURI}>
-        {voice.name}
-      </MenuItem>
-    ));
+    // Some devices expose several voice variants under the same name and locale.
+    const variants = Map.groupBy(localeVoices, (voice) => voice.name);
+    const items = localeVoices.map((voice) => {
+      const matches = variants.get(voice.name);
+      const name =
+        matches && matches.length > 1
+          ? t(m.speechVoiceVariant, {
+              name: voice.name,
+              number: numberFormat.format(matches.indexOf(voice) + 1),
+            })
+          : voice.name;
+      return (
+        <MenuItem key={voice.voiceURI} value={voice.voiceURI}>
+          {name}
+        </MenuItem>
+      );
+    });
 
     return [header, ...items];
   }
@@ -120,12 +133,15 @@ function VoiceSelect() {
   return (
     <SettingsSelect
       label={t(m.speechVoice)}
+      disabled={voices.length === 0}
       value={selectedVoiceURI}
       onChange={(value) => setSpeechVoice(language, value)}
       action={
         <Tooltip title={t(m.speechPreviewVoice)} placement="top">
           <IconButton
             aria-label={t(m.speechPreviewVoice)}
+            edge="end"
+            size="large"
             onClick={handlePreviewVoice}
           >
             <PlayArrowFilledIcon />
@@ -133,7 +149,11 @@ function VoiceSelect() {
         </Tooltip>
       }
     >
-      {voiceGroups.map(renderLocaleOptions)}
+      {voices.length === 0 ? (
+        <MenuItem value="">{t(m.speechDeviceDefault)}</MenuItem>
+      ) : (
+        voiceGroups.map(renderLocaleOptions)
+      )}
     </SettingsSelect>
   );
 }

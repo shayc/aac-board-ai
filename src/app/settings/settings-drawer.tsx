@@ -8,6 +8,8 @@ import {
 } from "@features/board";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
@@ -18,7 +20,6 @@ import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
-  AccessibilityIcon,
   BoltIcon,
   ChatIcon,
   ChevronRightIcon,
@@ -26,6 +27,7 @@ import {
   OpenInNewIcon,
   RecordVoiceOverIcon,
   StarShineIcon,
+  SwitchAccessIcon,
 } from "@shared/ui/icons";
 import { useLayoutEffect, useRef, useState } from "react";
 import { version } from "../../../package.json";
@@ -34,17 +36,17 @@ import { SpeechSettings } from "./speech-settings";
 import { ThemeSettings } from "./theme-settings";
 
 const SECTIONS = {
-  voice: {
+  languageAndVoice: {
     title: m.settingsSectionLanguageVoice,
     Icon: RecordVoiceOverIcon,
     Controls: LanguageAndVoice,
   },
-  access: {
+  switchAccess: {
     title: m.settingsSectionSwitchAccess,
-    Icon: AccessibilityIcon,
+    Icon: SwitchAccessIcon,
     Controls: ScanningSettings,
   },
-  board: {
+  boardAppearance: {
     title: m.settingsSectionBoard,
     Icon: GridViewIcon,
     Controls: TileSettings,
@@ -54,7 +56,7 @@ const SECTIONS = {
     Icon: ChatIcon,
     Controls: MessageSettings,
   },
-  phrases: {
+  quickPhrases: {
     title: m.quickPhrases,
     Icon: BoltIcon,
     Controls: QuickPhraseSettings,
@@ -79,8 +81,18 @@ interface SettingsDrawerProps {
 export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   const t = useTranslate();
   const [view, setView] = useState<SettingsView>({ section: null });
+  const [wasOpen, setWasOpen] = useState(open);
 
-  const section = view.section;
+  // Keep the outgoing section visible during exit. A quick reopen can cancel
+  // the exit callback, so reset before rendering the next open drawer.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setView({ section: null });
+    }
+  }
+
+  const { section } = view;
   const title = section ? SECTIONS[section].title : m.settingsTitle;
   const back = section
     ? {
@@ -97,17 +109,16 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       back={back}
       open={open}
       onClose={onClose}
-      onExited={() => setView({ section: null })}
       anchor="right"
       hasInvisibleBackdrop
     >
-      {view.section === null ? (
+      {section === null ? (
         <SettingsMenu
           returnTo={view.returnTo}
-          onSelect={(section) => setView({ section })}
+          onSelect={(nextSection) => setView({ section: nextSection })}
         />
       ) : (
-        <SectionContent section={view.section} />
+        <SectionContent section={section} />
       )}
     </AppDrawer>
   );
@@ -120,41 +131,48 @@ interface SettingsMenuProps {
 
 function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
   const t = useTranslate();
-  const returnButton = useRef<HTMLButtonElement>(null);
+  const returnButtonRef = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
-    returnButton.current?.focus();
+    returnButtonRef.current?.focus();
   }, []);
 
   function renderRow(section: Section) {
     const { title, Icon } = SECTIONS[section];
 
     return (
-      <ListItemButton
-        key={section}
-        component="button"
-        ref={returnTo === section ? returnButton : undefined}
-        onClick={() => onSelect(section)}
-        sx={{ width: "100%" }}
+      <ListItem
+        disablePadding
+        sx={{ flexDirection: "column", alignItems: "stretch" }}
       >
-        <ListItemIcon>
-          <Icon />
-        </ListItemIcon>
-        <ListItemText primary={t(title)} />
-        <ChevronRightIcon color="action" fontSize="small" sx={flipForRTL} />
-      </ListItemButton>
+        <ListItemButton
+          component="button"
+          ref={returnTo === section ? returnButtonRef : undefined}
+          onClick={() => onSelect(section)}
+        >
+          <ListItemIcon>
+            <Icon />
+          </ListItemIcon>
+          <ListItemText primary={t(title)} />
+          <ChevronRightIcon color="action" fontSize="small" sx={flipForRTL} />
+        </ListItemButton>
+        {section === "boardAppearance" && (
+          <Divider aria-hidden sx={{ mx: 2, my: 1 }} />
+        )}
+      </ListItem>
     );
   }
 
   return (
-    <Box sx={{ px: 1, pt: 1, pb: 1.5, overflowWrap: "anywhere" }}>
-      {renderRow("voice")}
-      {renderRow("access")}
-      {renderRow("board")}
-      <Divider sx={{ mx: 2, my: 1 }} />
-      {renderRow("message")}
-      {renderRow("phrases")}
-      {renderRow("suggestions")}
+    <Box sx={{ p: 1, overflowWrap: "anywhere" }}>
+      <List disablePadding sx={{ hyphens: "auto", textWrap: "balance" }}>
+        {renderRow("languageAndVoice")}
+        {renderRow("switchAccess")}
+        {renderRow("boardAppearance")}
+        {renderRow("message")}
+        {renderRow("quickPhrases")}
+        {renderRow("suggestions")}
+      </List>
 
       <Stack spacing={2} sx={{ mx: 2, mt: 1 }}>
         <Divider />
@@ -174,7 +192,7 @@ function About() {
       <Typography
         component="h3"
         variant="subtitle2"
-        sx={{ color: "text.secondary", mb: 1.5 }}
+        sx={{ color: "text.secondary" }}
       >
         {t(m.settingsSectionAbout)}
       </Typography>
@@ -193,6 +211,7 @@ function About() {
           sx={{
             display: "inline-flex",
             alignItems: "center",
+            minHeight: 48,
             gap: 0.5,
             whiteSpace: "normal",
           }}
@@ -220,7 +239,7 @@ function SectionContent({ section }: SectionContentProps) {
     <Stack
       role="group"
       aria-label={t(title)}
-      spacing={3}
+      spacing={2}
       sx={{
         px: 3,
         pt: 1,

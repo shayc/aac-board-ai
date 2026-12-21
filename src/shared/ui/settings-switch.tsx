@@ -1,28 +1,48 @@
+import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
 import Switch from "@mui/material/Switch";
+import { useId } from "react";
 
 interface SettingsSwitchProps {
   label: string;
+  helperText?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }
 
 export function SettingsSwitch({
   label,
+  helperText,
   checked,
   onChange,
 }: SettingsSwitchProps) {
+  const helperTextId = useId();
+
   return (
-    <FormControlLabel
-      label={label}
-      control={
-        <Switch
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-      }
-      labelPlacement="start"
-      sx={{ justifyContent: "space-between", m: 0 }}
-    />
+    <FormControl>
+      <FormControlLabel
+        label={label}
+        control={
+          <Switch
+            edge="end"
+            slotProps={{
+              input: {
+                "aria-describedby": helperText ? helperTextId : undefined,
+              },
+            }}
+            checked={checked}
+            onChange={(event) => onChange(event.target.checked)}
+          />
+        }
+        labelPlacement="start"
+        sx={{ justifyContent: "space-between", minHeight: 48, m: 0 }}
+      />
+      {helperText && (
+        <FormHelperText id={helperTextId} sx={{ mx: 0, typography: "body2" }}>
+          {helperText}
+        </FormHelperText>
+      )}
+    </FormControl>
   );
 }

@@ -18,6 +18,8 @@ import {
 } from "react";
 
 const DRAWER_BASE_WIDTH = "320px";
+// Below 15rem, Back and Close leave too little space for a readable title.
+const NARROW_HEADER = "@container (width < 15rem)";
 
 interface DrawerBackAction {
   label: string;
@@ -31,7 +33,6 @@ interface AppDrawerProps {
   open: boolean;
   onClose: () => void;
   back?: DrawerBackAction;
-  onExited?: () => void;
   anchor: "left" | "right";
   hasInvisibleBackdrop?: boolean;
   children: ReactNode;
@@ -44,7 +45,6 @@ export function AppDrawer({
   open,
   onClose,
   back,
-  onExited,
   anchor,
   hasInvisibleBackdrop = false,
   children,
@@ -59,7 +59,6 @@ export function AppDrawer({
         }
         onClose();
       }}
-      onTransitionExited={onExited}
       anchor={anchor}
       slotProps={{
         backdrop: { invisible: hasInvisibleBackdrop },
@@ -69,6 +68,7 @@ export function AppDrawer({
             {
               width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
               maxWidth: "100%",
+              // Only a two-action header needs the stacked layout.
               containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
@@ -76,6 +76,8 @@ export function AppDrawer({
         },
       }}
     >
+      {/* Remount on navigation so each view starts with fresh scroll state
+          and can focus Back or the row that opened the section. */}
       <AppDrawerContent
         key={back ? "detail" : "root"}
         back={back}
@@ -127,10 +129,10 @@ function AppDrawerContent({
   const endSide = useEndSide();
   const headingId = useId();
   const [isScrolled, setIsScrolled] = useState(false);
-  const backButton = useRef<HTMLButtonElement>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
-    backButton.current?.focus();
+    backButtonRef.current?.focus();
   }, []);
 
   // MUI treats the left drawer anchor as inline start in RTL.
@@ -144,17 +146,22 @@ function AppDrawerContent({
           flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
-          "@container (width < 15rem)": {
+          [NARROW_HEADER]: {
             flexWrap: "wrap",
             justifyContent: "space-between",
-            "& h2": { order: 1, flexBasis: "100%", lineHeight: 1.2 },
           },
         }}
       >
+        {/* Keyboard focus lands here on entry. A tooltip would hide the heading
+            or the first setting until the user moves again. */}
         {back && (
-          <Tooltip title={back.label}>
+          <Tooltip
+            title={back.label}
+            placement={startSide}
+            disableFocusListener
+          >
             <IconButton
-              ref={backButton}
+              ref={backButtonRef}
               aria-label={back.label}
               aria-describedby={headingId}
               size="large"
@@ -170,12 +177,22 @@ function AppDrawerContent({
           id={headingId}
           component="h2"
           variant="h6"
-          sx={{ flexGrow: 1, overflowWrap: "anywhere" }}
+          sx={{
+            flexGrow: 1,
+            overflowWrap: "anywhere",
+            hyphens: "auto",
+            textWrap: "balance",
+            [NARROW_HEADER]: { order: 1, flexBasis: "100%", lineHeight: 1.2 },
+          }}
         >
           {title}
         </Typography>
 
-        <Tooltip title={closeLabel} placement={closeTooltipPlacement}>
+        <Tooltip
+          title={closeLabel}
+          placement={closeTooltipPlacement}
+          disableFocusListener
+        >
           <IconButton
             aria-label={closeLabel}
             size="large"

@@ -11,7 +11,7 @@ import {
   DesktopWindowsIcon,
   LightModeIcon,
 } from "@shared/ui/icons";
-import { type MouseEvent, useId } from "react";
+import { type MouseEvent, useId, useState } from "react";
 
 const THEME_OPTIONS = [
   { value: "system", message: m.themeSystem, Icon: DesktopWindowsIcon },
@@ -19,23 +19,28 @@ const THEME_OPTIONS = [
   { value: "dark", message: m.themeDark, Icon: DarkModeIcon },
 ] as const;
 
-// Side by side, icon and name overflow a phone's drawer in most languages.
-const optionSx = {
-  flex: "1 1 0",
-  flexDirection: "column",
-  gap: 0.5,
-  minWidth: 0,
-  px: 0.5,
-  lineHeight: 1.2,
-  hyphens: "auto",
-} as const;
-
 type ThemeMode = (typeof THEME_OPTIONS)[number]["value"];
 
 export function ThemeSettings() {
   const t = useTranslate();
   const labelId = useId();
   const { mode, setMode } = useColorScheme();
+  const [isStacked, setIsStacked] = useState(false);
+
+  // MUI uses orientation for arrow keys as well as layout. Measure the label,
+  // whose size is independent of the direction of the buttons below it.
+  function measureLabel(label: HTMLLabelElement | null) {
+    if (!label) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      const fontSize = parseFloat(getComputedStyle(label).fontSize);
+      setIsStacked(label.clientWidth < 13 * fontSize);
+    });
+    observer.observe(label);
+    return () => observer.disconnect();
+  }
 
   if (!mode) {
     return null;
@@ -50,12 +55,13 @@ export function ThemeSettings() {
 
   return (
     <FormControl fullWidth>
-      <FormLabel id={labelId} sx={{ color: "text.primary" }}>
+      <FormLabel ref={measureLabel} id={labelId} sx={{ color: "text.primary" }}>
         {t(m.themeLabel)}
       </FormLabel>
 
       <ToggleButtonGroup
         aria-labelledby={labelId}
+        orientation={isStacked ? "vertical" : "horizontal"}
         value={mode}
         exclusive
         fullWidth
@@ -63,7 +69,18 @@ export function ThemeSettings() {
         sx={{ mt: 1 }}
       >
         {THEME_OPTIONS.map(({ value, message, Icon }) => (
-          <ToggleButton key={value} value={value} sx={optionSx}>
+          <ToggleButton
+            key={value}
+            value={value}
+            sx={{
+              minWidth: 0,
+              lineHeight: 1.2,
+              hyphens: "auto",
+              ...(isStacked
+                ? { justifyContent: "flex-start", textAlign: "start", gap: 1.5 }
+                : { flex: 1, flexDirection: "column", gap: 0.5, px: 0.5 }),
+            }}
+          >
             {mode === value ? <CheckIcon /> : <Icon />}
             {t(message)}
           </ToggleButton>

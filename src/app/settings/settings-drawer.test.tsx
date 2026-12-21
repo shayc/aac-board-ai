@@ -25,8 +25,10 @@ describe("SettingsDrawer", () => {
     await expect
       .element(screen.getByRole("heading", { name: "Settings" }))
       .toBeVisible();
-    const buttons = screen.getByRole("button").elements();
-    expect(buttons.slice(1, 7).map((button) => button.textContent)).toEqual([
+    const list = screen.getByRole("list");
+    expect(list.getByRole("listitem").elements()).toHaveLength(6);
+    const buttons = list.getByRole("button").elements();
+    expect(buttons.map((button) => button.textContent)).toEqual([
       "Language & voice",
       "Switch access",
       "Board appearance",
@@ -34,7 +36,8 @@ describe("SettingsDrawer", () => {
       "Quick phrases",
       "Suggestions",
     ]);
-    for (const button of buttons.slice(0, 7)) {
+    const close = screen.getByRole("button", { name: "Close settings" });
+    for (const button of [close.element(), ...buttons]) {
       expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
     }
     await expect
@@ -98,14 +101,11 @@ describe("SettingsDrawer", () => {
     }
   });
 
-  test("keeps a large heading clear of the controls on a landscape phone", async () => {
+  test("fits the heading and long voice names on a landscape phone with enlarged text", async () => {
     await setTestViewport(568, 320);
-    const { style } = document.documentElement;
-    const originalSize = style.fontSize;
-    onTestFinished(() => {
-      style.fontSize = originalSize;
-    });
-    style.fontSize = "200%";
+    enlargeText();
+    const name = "Samantha (English, United States)";
+    stubVoices([{ voiceURI: "us", name, lang: "en-US" }]);
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
@@ -119,9 +119,47 @@ describe("SettingsDrawer", () => {
       controls.element().getBoundingClientRect().top,
     );
 
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await expect.element(voice).toHaveTextContent(name);
+    expect(voice.element().scrollWidth).toBeLessThanOrEqual(
+      voice.element().clientWidth,
+    );
+    await voice.click();
+    const option = screen.getByRole("option", { name }).element();
+    expect(option.scrollWidth).toBeLessThanOrEqual(option.clientWidth);
+    await userEvent.keyboard("{Escape}");
+
     const preview = screen.getByRole("button", { name: "Preview voice" });
     preview.element().focus();
     await expect.element(preview).toBeInViewport();
+  });
+
+  test("stacks enlarged theme and label choices and follows their direction with arrow keys", async () => {
+    await setTestViewport(390, 844);
+    enlargeText();
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    const system = screen.getByRole("button", { name: "System" });
+    const light = screen.getByRole("button", { name: "Light" });
+    await vi.waitFor(() => {
+      expect(light.element().getBoundingClientRect().top).toBeGreaterThan(
+        system.element().getBoundingClientRect().top,
+      );
+    });
+    system.element().focus();
+    await userEvent.keyboard("{ArrowDown} ");
+    await expect.element(light).toHaveAttribute("aria-pressed", "true");
+
+    await screen.getByRole("button", { name: "Board appearance" }).click();
+    const top = screen.getByRole("radio", { name: "Top" });
+    const bottom = screen.getByRole("radio", { name: "Bottom" });
+    expect(bottom.element().getBoundingClientRect().top).toBeGreaterThan(
+      top.element().getBoundingClientRect().bottom,
+    );
+    top.element().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(bottom).toBeChecked();
   });
 
   test("reaches switch scanning by keyboard and backs out one level at a time", async () => {
@@ -158,6 +196,25 @@ describe("SettingsDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("Escape closes the language menu before leaving the section", async () => {
+    const onClose = vi.fn();
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={onClose} />,
+    );
+    const section = screen.getByRole("button", { name: "Language & voice" });
+    await section.click();
+    const language = screen.getByRole("combobox", { name: "Language" });
+    await language.click();
+    await expect.element(screen.getByRole("listbox")).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+    await expect.element(language).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(section).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   test("remembers the AI setting without losing instructions or hiding quick phrases", async () => {
@@ -322,6 +379,15 @@ describe("SettingsDrawer", () => {
       .toBeInViewport();
   });
 });
+
+function enlargeText() {
+  const { style } = document.documentElement;
+  const originalSize = style.fontSize;
+  onTestFinished(() => {
+    style.fontSize = originalSize;
+  });
+  style.fontSize = "200%";
+}
 
 async function selectOption(
   screen: RenderResult,

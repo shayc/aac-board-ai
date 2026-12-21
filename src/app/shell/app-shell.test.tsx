@@ -144,6 +144,23 @@ describe("AppShell", () => {
       .toBeVisible();
   });
 
+  test("reopens Settings at the menu when Enter interrupts the exit animation", async () => {
+    const screen = await renderAppShellPastOnboarding();
+    await screen.getByRole("button", { name: "Open settings" }).click();
+    await screen.getByRole("button", { name: "Message" }).click();
+    screen.getByRole("button", { name: "Close settings" }).element().focus();
+
+    // The first Enter restores focus to the opener. The second activates it.
+    await userEvent.keyboard("{Enter}{Enter}");
+
+    await expect
+      .element(screen.getByRole("dialog", { name: "Settings" }))
+      .toHaveFocus();
+    await expect
+      .element(screen.getByRole("button", { name: "Message" }))
+      .toBeVisible();
+  });
+
   test("returns focus from the library to its opener on Escape", async () => {
     const screen = await renderAppShellPastOnboarding();
     const openButton = screen.getByRole("button", { name: "Open library" });

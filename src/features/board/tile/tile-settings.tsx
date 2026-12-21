@@ -35,7 +35,7 @@ export function TileSettings() {
   const percentFormat = new Intl.NumberFormat(uiLocale, { style: "percent" });
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       <SettingsRadioGroup
         label={t(m.tileLabelPlacement)}
         value={labelPlacement}
@@ -48,7 +48,13 @@ export function TileSettings() {
         renderOption={({ value, label }) => (
           <LabelPlacementOption label={label} placement={value} />
         )}
-        optionsSx={{ flexWrap: "nowrap", gap: 1, mt: 0.5 }}
+        optionsSx={{
+          flexDirection: "row",
+          flexWrap: "nowrap",
+          gap: 1,
+          mt: 0.5,
+          "@container (width < 15rem)": { flexDirection: "column" },
+        }}
       />
 
       <SettingsSwitch
@@ -100,7 +106,17 @@ function LabelPlacementOption({ label, placement }: LabelPlacementOptionProps) {
       }
       label={label}
       labelPlacement="bottom"
-      sx={{ flex: 1, gap: 0.25, m: 0, textAlign: "center" }}
+      sx={{
+        flex: 1,
+        gap: 0.25,
+        m: 0,
+        textAlign: "center",
+        "@container (width < 15rem)": {
+          flexDirection: "row",
+          gap: 1,
+          textAlign: "start",
+        },
+      }}
     />
   );
 }

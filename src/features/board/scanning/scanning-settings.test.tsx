@@ -19,12 +19,17 @@ describe("ScanningSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("shows only the scanning switch while scanning is off", async () => {
+  test("explains switch scanning before it is enabled", async () => {
     const screen = await renderWithProviders(<ScanningSettings />);
 
     await expect
       .element(screen.getByRole("switch", { name: "Enable switch scanning" }))
       .not.toBeChecked();
+    await expect
+      .element(screen.getByRole("switch", { name: "Enable switch scanning" }))
+      .toHaveAccessibleDescription(
+        "Use one or two switches to select items on the board.",
+      );
     await expect
       .element(screen.getByRole("radiogroup", { name: "Scan method" }))
       .not.toBeInTheDocument();
