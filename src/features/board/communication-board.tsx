@@ -117,6 +117,9 @@ export function CommunicationBoard({
     fallback?.focus();
   }, [message.parts]);
 
+  // Reloading the same order creates a new array but should preserve manual scrolling.
+  const gridOrderKey = JSON.stringify(board.grid.order);
+
   // A reused row can keep its scan highlight while its only tile moves offscreen.
   useEffect(() => {
     const row = boardRef.current?.querySelector<HTMLElement>(
@@ -125,7 +128,7 @@ export function CommunicationBoard({
     if (row) {
       scrollScanTargetIntoView(row);
     }
-  }, [board.grid.order]);
+  }, [board.id, gridOrderKey]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
