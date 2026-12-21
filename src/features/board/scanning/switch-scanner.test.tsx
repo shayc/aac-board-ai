@@ -139,8 +139,8 @@ async function expectOnlyOutline(target: Element, style = "solid") {
   expect(outlined).toEqual([target]);
 }
 
-function stackingOrder(button: Element) {
-  const { zIndex } = getComputedStyle(button);
+function stackingOrder(element: Element) {
+  const { zIndex } = getComputedStyle(element);
   return zIndex === "auto" ? 0 : Number(zIndex);
 }
 
@@ -617,6 +617,7 @@ describe("switch scanning", () => {
       const row = scanGroupOf(greeting);
       await expectOnlyOutline(row);
       expect(getComputedStyle(row).overflow).toBe("clip");
+      expect(stackingOrder(row)).toBeGreaterThan(0);
 
       await pressSwitch("Enter");
       await expect.poll(highlightedNames).toEqual(["Hi"]);
@@ -825,6 +826,35 @@ describe("switch scanning", () => {
 
       await pressSwitch("Space");
       await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
+    });
+
+    test("scrolls the highlighted row's only tile into view on board change without moving focus", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const outsideButton = appendToBody("button");
+      outsideButton.focus();
+
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+      const wideBoard: OBFBoard = {
+        ...OTHER_TWO_ROW_BOARD,
+        grid: {
+          rows: 2,
+          columns: 5,
+          order: [
+            ["eat", "drink", null, null, null],
+            [null, null, null, null, "play"],
+          ],
+        },
+      };
+      await screen.rerender(communicationBoardTree(wideBoard));
+
+      const play = screen.getByRole("button", { name: "play" });
+      await expect.element(play).toHaveStyle({ outlineStyle: "solid" });
+      await expect.element(play).toBeInViewport({ ratio: 1 });
+      expect(outsideButton).toHaveFocus();
     });
 
     test("restarts at the first row when the highlighted row is gone from the next board", async () => {
