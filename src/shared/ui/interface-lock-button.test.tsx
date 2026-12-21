@@ -17,7 +17,7 @@ describe("InterfaceLockButton", () => {
     vi.useRealTimers();
   });
 
-  test("fills one segment per press, unlocks on the third and locks on the next", async () => {
+  test("fills one segment per press and unlocks on the third", async () => {
     const screen = await renderWithProviders(<ControlledLock />);
     const button = screen.getByRole("button");
     const status = screen.getByRole("status");
@@ -42,10 +42,6 @@ describe("InterfaceLockButton", () => {
       backgroundColor: "#a34a08",
       color: "#fff",
     });
-    expectFilledSegments(button.element(), 0);
-
-    await button.click();
-    await expect.element(button).toHaveAccessibleName("Unlock interface");
     expectFilledSegments(button.element(), 0);
   });
 
@@ -82,25 +78,41 @@ describe("InterfaceLockButton", () => {
       .toHaveAccessibleDescription("2 more presses to unlock");
   });
 
-  test("holds the last arc and ignores a fourth press until it finishes", async () => {
+  test("shows the last arc before the button looks open", async () => {
     vi.useFakeTimers();
     const screen = await renderWithProviders(<ControlledLock />);
     const button = screen.container.querySelector("button");
     assertDefined(button);
     await unlock(button);
-    expectFilledSegments(button, 3);
-
-    button.click();
     await vi.advanceTimersByTimeAsync(199);
-    await expect.element(button).toHaveAccessibleName("Lock interface");
     expectFilledSegments(button, 3);
 
     await vi.advanceTimersByTimeAsync(1);
     await expect.poll(() => button.querySelector("circle")).toBeNull();
-    await expect.element(button).toHaveAccessibleName("Lock interface");
+  });
+
+  test("ignores extra presses for half a second after unlocking, then locks", async () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const screen = await renderWithProviders(
+      <ControlledLock onChange={onChange} />,
+    );
+    const button = screen.container.querySelector("button");
+    assertDefined(button);
+    await unlock(button);
 
     button.click();
-    await expect.element(button).toHaveAccessibleName("Unlock interface");
+    await vi.advanceTimersByTimeAsync(499);
+    button.click();
+    expect(onChange.mock.calls).toEqual([[false]]);
+
+    await vi.advanceTimersByTimeAsync(1);
+    button.click();
+    expect(onChange.mock.calls).toEqual([[false], [true]]);
+    await expect
+      .element(button)
+      .toHaveAccessibleDescription("Press 3 times to unlock");
+    expectFilledSegments(button, 0);
   });
 
   test("shows the presses left once an attempt starts", async () => {
@@ -213,9 +225,19 @@ describe("InterfaceLockButton", () => {
   });
 });
 
-function ControlledLock() {
+function ControlledLock({
+  onChange,
+}: {
+  onChange?: (isLocked: boolean) => void;
+}) {
   const [isLocked, setIsLocked] = useState(true);
-  return <InterfaceLockButton isLocked={isLocked} onChange={setIsLocked} />;
+
+  function handleChange(nextIsLocked: boolean) {
+    setIsLocked(nextIsLocked);
+    onChange?.(nextIsLocked);
+  }
+
+  return <InterfaceLockButton isLocked={isLocked} onChange={handleChange} />;
 }
 
 async function unlock(button: HTMLButtonElement) {

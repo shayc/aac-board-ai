@@ -8,11 +8,16 @@ import { useTranslate } from "@shared/language/use-translate";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
 import { useStartSide } from "@shared/theme/rtl";
 import { LockIcon, LockOpenIcon } from "@shared/ui/icons";
-import { useEffect, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
+const PRESSES_TO_UNLOCK = 3;
 const RESET_DELAY_MS = 5000;
+const RELOCK_DELAY_MS = 500;
 const SEGMENT_DURATION_MS = 200;
-const SEGMENT_ANGLES = [0, 120, 240];
+const segmentAngles = Array.from(
+  { length: PRESSES_TO_UNLOCK },
+  (_, index) => (index * 360) / PRESSES_TO_UNLOCK,
+);
 const arcGeometry = { cx: 24, cy: 24, r: 17.4, pathLength: 360 };
 
 const drawSegment = keyframes`
@@ -38,6 +43,7 @@ export function InterfaceLockButton({
   const hintId = useId();
   const [attempt, setAttempt] = useState<UnlockAttempt | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
+  const relockableAtRef = useRef(0);
 
   useEffect(() => {
     if (!attempt) {
@@ -51,8 +57,7 @@ export function InterfaceLockButton({
     return () => clearTimeout(timeoutId);
   }, [attempt]);
 
-  // The parent unlocks immediately. The open look and relocking wait for the last
-  // arc, so a quick extra press can't lock a button that still looks locked.
+  // The parent unlocks immediately. Only the visual change waits for the last arc.
   useEffect(() => {
     if (!isFinishing) {
       return;
@@ -72,23 +77,25 @@ export function InterfaceLockButton({
   const label = isLocked ? t(m.interfaceUnlock) : t(m.interfaceLock);
   const isOpen = !isLocked && !isFinishing;
   const Icon = isOpen ? LockOpenIcon : LockIcon;
-  const filled = isLocked ? (attempt?.count ?? 0) : SEGMENT_ANGLES.length;
+  const filled = isLocked ? (attempt?.count ?? 0) : PRESSES_TO_UNLOCK;
   const hint = isLocked
-    ? t(unlockHint(SEGMENT_ANGLES.length - filled))
+    ? t(unlockHint(PRESSES_TO_UNLOCK - filled))
     : t(m.interfaceLockHint);
 
   function handleClick() {
+    const now = Date.now();
     if (!isLocked) {
-      if (!isFinishing) {
+      // Someone pressing until it opens often presses once more.
+      if (now >= relockableAtRef.current) {
         onChange(true);
       }
       return;
     }
 
     // Background tabs can delay the reset timer past the next press.
-    const now = Date.now();
     const count = attempt && now < attempt.expiresAt ? attempt.count + 1 : 1;
-    if (count === SEGMENT_ANGLES.length) {
+    if (count === PRESSES_TO_UNLOCK) {
+      relockableAtRef.current = now + RELOCK_DELAY_MS;
       setAttempt(null);
       setIsFinishing(true);
       onChange(false);
@@ -96,6 +103,12 @@ export function InterfaceLockButton({
     }
 
     setAttempt({ count, expiresAt: now + RESET_DELAY_MS });
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.repeat && event.key === "Enter") {
+      event.preventDefault();
+    }
   }
 
   return (
@@ -106,11 +119,7 @@ export function InterfaceLockButton({
           aria-label={label}
           aria-describedby={hintId}
           onClick={handleClick}
-          onKeyDown={(event) => {
-            if (event.repeat && event.key === "Enter") {
-              event.preventDefault();
-            }
-          }}
+          onKeyDown={handleKeyDown}
           sx={(theme) => ({
             touchAction: "manipulation",
             // Swapping icons under a stationary pointer can reopen a dismissed tooltip.
@@ -189,7 +198,7 @@ function UnlockProgressRing({ filled }: { filled: number }) {
           strokeWidth="1.5"
           strokeDasharray="94 26"
         />
-        {SEGMENT_ANGLES.map((angle, index) => (
+        {segmentAngles.map((angle, index) => (
           <circle
             key={angle}
             {...arcGeometry}
