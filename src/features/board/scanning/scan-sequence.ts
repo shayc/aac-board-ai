@@ -5,20 +5,14 @@ export interface ScanGroup<Target> {
   items: readonly [Target, ...Target[]];
 }
 
-interface ScanPasses<Target> {
-  /** The group where counting began. Groups must be listed from here. */
-  start: Target;
-  completed: number;
-}
-
 interface LevelPosition<Target> {
   container: Target;
-  passes: ScanPasses<Target>;
+  completedPasses: number;
 }
 
 // The exit step lets users leave an accidentally selected group.
 export type ScanPosition<Target> =
-  | (LevelPosition<Target> & { level: "groups" })
+  | (LevelPosition<Target> & { level: "groups"; passStart: Target })
   | (LevelPosition<Target> & { level: "items"; item: Target })
   | (LevelPosition<Target> & { level: "exit" });
 
@@ -28,10 +22,11 @@ type ScanSelectOutcome<Target> =
 
 export function startScan<Target>(
   groups: readonly ScanGroup<Target>[],
+  preferredContainer?: Target,
 ): ScanPosition<Target> | null {
-  const firstGroup = groups[0];
+  const group = findStartGroup(groups, preferredContainer);
 
-  return firstGroup ? startPassesAt(firstGroup) : null;
+  return group ? groupPosition(group) : null;
 }
 
 export function advanceScan<Target>(
@@ -39,31 +34,39 @@ export function advanceScan<Target>(
   position: ScanPosition<Target> | null,
   maxPasses: number,
 ): ScanPosition<Target> | null {
-  const groupIndex = findGroupIndex(groups, position);
-  const group = groups[groupIndex];
-  if (!position || !group) {
+  const index = groups.findIndex(
+    (group) => group.container === position?.container,
+  );
+  const group = groups[index];
+  const nextGroup = groups[index + 1] ?? groups[0];
+  if (!position || !group || !nextGroup) {
     return startScan(groups);
   }
 
-  const { passes } = position;
+  const { completedPasses } = position;
   switch (position.level) {
-    case "groups":
-      return nextGroupPosition(groups, groupIndex, passes, maxPasses);
-    case "items":
-      return nextItemPosition(group, position.item, passes);
-    case "exit": {
-      const completed = passes.completed + 1;
-      if (completed < maxPasses) {
-        return itemPosition(group, group.items[0], { ...passes, completed });
-      }
-
-      return nextGroupPosition(
-        groups,
-        groupIndex,
-        { ...passes, completed: 0 },
-        maxPasses,
-      );
+    case "groups": {
+      // Count a full pass from the selected group, even when it is the last row.
+      const start = findStartGroup(groups, position.passStart);
+      const completed = completedPasses + (nextGroup === start ? 1 : 0);
+      return completed >= maxPasses
+        ? null
+        : groupPosition(nextGroup, completed, start?.container);
     }
+    case "items": {
+      const itemIndex = group.items.indexOf(position.item);
+      if (itemIndex === -1) {
+        return groupPosition(group);
+      }
+      const item = group.items[itemIndex + 1];
+      return item === undefined
+        ? { level: "exit", container: group.container, completedPasses }
+        : { ...position, item };
+    }
+    case "exit":
+      return completedPasses + 1 >= maxPasses
+        ? groupPosition(nextGroup)
+        : itemPosition(group, completedPasses + 1);
     default:
       return assertNever(position);
   }
@@ -73,97 +76,58 @@ export function selectScan<Target>(
   groups: readonly ScanGroup<Target>[],
   position: ScanPosition<Target> | null,
 ): ScanSelectOutcome<Target> {
-  const group = groups[findGroupIndex(groups, position)];
+  const group = groups.find((group) => group.container === position?.container);
   if (!position || !group) {
     return { kind: "moved", position: startScan(groups) };
   }
 
-  const firstItem = group.items[0];
-  const passes = { ...position.passes, completed: 0 };
+  const resume = groupPosition(group);
   switch (position.level) {
     case "groups":
-      if (group.items.length === 1) {
-        return activate(group, firstItem);
-      }
-      break;
+      return group.items.length === 1
+        ? { kind: "activated", target: group.items[0], position: resume }
+        : { kind: "moved", position: itemPosition(group) };
     case "items":
-      if (group.items.includes(position.item)) {
-        return activate(group, position.item);
-      }
-      break;
+      return group.items.includes(position.item)
+        ? { kind: "activated", target: position.item, position: resume }
+        : { kind: "moved", position: resume };
     case "exit":
-      return { kind: "moved", position: groupPosition(group, passes) };
+      return { kind: "moved", position: resume };
     default:
       return assertNever(position);
   }
-
-  return { kind: "moved", position: itemPosition(group, firstItem, passes) };
 }
 
-/** Stays at the group so its items can be selected again. */
-function activate<Target>(
-  group: ScanGroup<Target>,
-  target: Target,
-): ScanSelectOutcome<Target> {
-  return { kind: "activated", target, position: startPassesAt(group) };
-}
-
-function startPassesAt<Target>(group: ScanGroup<Target>): ScanPosition<Target> {
-  return groupPosition(group, { start: group.container, completed: 0 });
-}
-
-function nextGroupPosition<Target>(
+function findStartGroup<Target>(
   groups: readonly ScanGroup<Target>[],
-  groupIndex: number,
-  passes: ScanPasses<Target>,
-  maxPasses: number,
-): ScanPosition<Target> | null {
-  const nextIndex = (groupIndex + 1) % groups.length;
-  const hasCompletedPass = nextIndex === 0;
-  const completed = passes.completed + (hasCompletedPass ? 1 : 0);
-
-  const nextGroup = groups[nextIndex];
-  if (!nextGroup || completed >= maxPasses) {
-    return null;
-  }
-
-  return groupPosition(nextGroup, { ...passes, completed });
-}
-
-function nextItemPosition<Target>(
-  group: ScanGroup<Target>,
-  item: Target,
-  passes: ScanPasses<Target>,
-): ScanPosition<Target> {
-  // An item that is gone has index -1, so the scan continues at the first item.
-  const nextItem = group.items[group.items.indexOf(item) + 1];
-  if (nextItem === undefined) {
-    return { level: "exit", container: group.container, passes };
-  }
-
-  return itemPosition(group, nextItem, passes);
-}
-
-function findGroupIndex<Target>(
-  groups: readonly ScanGroup<Target>[],
-  position: ScanPosition<Target> | null,
-): number {
-  return position
-    ? groups.findIndex((group) => group.container === position.container)
-    : -1;
+  preferredContainer?: Target,
+): ScanGroup<Target> | undefined {
+  return (
+    groups.find((group) => group.container === preferredContainer) ?? groups[0]
+  );
 }
 
 function groupPosition<Target>(
   group: ScanGroup<Target>,
-  passes: ScanPasses<Target>,
+  completedPasses = 0,
+  passStart = group.container,
 ): ScanPosition<Target> {
-  return { level: "groups", container: group.container, passes };
+  return {
+    level: "groups",
+    container: group.container,
+    completedPasses,
+    passStart,
+  };
 }
 
 function itemPosition<Target>(
   group: ScanGroup<Target>,
-  item: Target,
-  passes: ScanPasses<Target>,
+  completedPasses = 0,
 ): ScanPosition<Target> {
-  return { level: "items", container: group.container, item, passes };
+  return {
+    level: "items",
+    container: group.container,
+    item: group.items[0],
+    completedPasses,
+  };
 }

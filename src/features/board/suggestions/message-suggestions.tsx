@@ -6,7 +6,7 @@ import { ErrorBoundary } from "@shared/ui/error-boundary";
 import type { MouseEvent, ReactNode } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import {
-  SCAN_OUTLINED_SELECTOR,
+  SCAN_HIGHLIGHTED_SELECTOR,
   scanLastGroupProps,
 } from "../scanning/scan-targets";
 import { areAISuggestionsSupported } from "./sources/suggestion-support";
@@ -54,7 +54,7 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
       sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
         // The scroller extends past both ends to leave room for item outlines.
-        [`&${SCAN_OUTLINED_SELECTOR}`]: { overflow: "clip" },
+        [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: { overflow: "clip" },
       }}
     >
       {areAISuggestionsSupported() ? (

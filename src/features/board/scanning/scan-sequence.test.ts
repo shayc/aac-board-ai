@@ -17,27 +17,27 @@ const NO_PAUSE = Infinity;
 
 function atGroup(
   container: string,
-  completed = 0,
-  start = "row 1",
+  completedPasses = 0,
+  passStart = "row 1",
 ): ScanPosition<string> {
-  return { level: "groups", container, passes: { start, completed } };
+  return { level: "groups", container, passStart, completedPasses };
 }
 
 function atItem(
   container: string,
   item: string,
-  completed = 0,
+  completedPasses = 0,
 ): ScanPosition<string> {
   return {
     level: "items",
     container,
     item,
-    passes: { start: "row 1", completed },
+    completedPasses,
   };
 }
 
-function atExit(container: string, completed = 0): ScanPosition<string> {
-  return { level: "exit", container, passes: { start: "row 1", completed } };
+function atExit(container: string, completedPasses = 0): ScanPosition<string> {
+  return { level: "exit", container, completedPasses };
 }
 
 function advanceTimes(
@@ -57,6 +57,11 @@ function advanceTimes(
 describe("startScan", () => {
   test("starts at the first group", () => {
     expect(startScan(GROUPS)).toEqual(atGroup("row 1"));
+  });
+
+  test("resumes at the preferred group or starts over when it is gone", () => {
+    expect(startScan(GROUPS, "play")).toEqual(atGroup("play", 0, "play"));
+    expect(startScan(GROUPS, "removed row")).toEqual(atGroup("row 1"));
   });
 
   test("starts paused when there are no scan groups", () => {
@@ -90,6 +95,16 @@ describe("advanceScan", () => {
     ).toBeNull();
   });
 
+  test("counts two full passes from the last group", () => {
+    const last = atGroup("row 2", 0, "row 2");
+    expect(advanceTimes(last, 5, 2)).toEqual(atGroup("play", 1, "row 2"));
+    expect(advanceTimes(last, 6, 2)).toBeNull();
+  });
+
+  test("still pauses when the group that started a pass disappears", () => {
+    expect(advanceTimes(atGroup("row 2", 1, "removed row"), 1, 2)).toBeNull();
+  });
+
   test("moves through the items of an entered group", () => {
     expect(advanceTimes(atItem("row 2", "more"), 1)).toEqual(
       atItem("row 2", "stop"),
@@ -116,7 +131,7 @@ describe("advanceScan", () => {
       atItem("row 1", "yes", 1),
     );
     expect(advanceTimes(atExit("row 1", 1), 1, maxPasses)).toEqual(
-      atGroup("play"),
+      atGroup("play", 0, "play"),
     );
   });
 
@@ -130,9 +145,9 @@ describe("advanceScan", () => {
     expect(advanceTimes(atExit("removed row"), 1)).toEqual(atGroup("row 1"));
   });
 
-  test("continues at the first item when the current item is gone", () => {
+  test("returns to the group when the current item is gone", () => {
     expect(advanceTimes(atItem("row 2", "removed tile"), 1)).toEqual(
-      atItem("row 2", "more"),
+      atGroup("row 2", 0, "row 2"),
     );
   });
 
@@ -176,7 +191,7 @@ describe("selectScan", () => {
   test("returns to the groups when the exit step is selected", () => {
     expect(selectScan(GROUPS, atExit("row 2", 1))).toEqual({
       kind: "moved",
-      position: atGroup("row 2"),
+      position: atGroup("row 2", 0, "row 2"),
     });
   });
 
@@ -187,10 +202,10 @@ describe("selectScan", () => {
     });
   });
 
-  test("returns to the first item instead of activating an item that is gone", () => {
+  test("returns to the group instead of activating an item that is gone", () => {
     expect(selectScan(GROUPS, atItem("row 2", "removed tile", 1))).toEqual({
       kind: "moved",
-      position: atItem("row 2", "more"),
+      position: atGroup("row 2", 0, "row 2"),
     });
   });
 });

@@ -8,7 +8,7 @@ import { useTranslate } from "@shared/language/use-translate";
 import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provider";
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { NARROW_LANDSCAPE } from "./board-control-sizes";
 import {
   GRID_TAB_STOP_SELECTOR,
@@ -31,14 +31,7 @@ import { BoardNavigation } from "./navigation/board-navigation";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import {
-  SCAN_ACTIVE_ATTRIBUTE,
-  SCAN_HIGHLIGHTED_SELECTOR,
-  scanGroupProps,
-  scanItemCountProps,
-  scanLastGroupProps,
-  scrollScanTargetIntoView,
-} from "./scanning/scan-targets";
+import { scanGroupProps, scanLastGroupProps } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
@@ -82,10 +75,6 @@ export function CommunicationBoard({
       ?.focus();
   }
 
-  function isScanActive() {
-    return Boolean(boardRef.current?.closest(`[${SCAN_ACTIVE_ATTRIBUTE}]`));
-  }
-
   function handlePhraseSelect(phrase: string, language: string) {
     if (keyboardEditSource.current === document.activeElement) {
       keyboardEditSource.current = "suggestion";
@@ -123,19 +112,6 @@ export function CommunicationBoard({
     fallback?.focus();
   }, [message.parts]);
 
-  // Reloading the same order creates a new array but should preserve manual scrolling.
-  const gridOrderKey = JSON.stringify(board.grid.order);
-
-  // A reused row can keep its scan highlight while its only tile moves offscreen.
-  useEffect(() => {
-    const row = boardRef.current?.querySelector<HTMLElement>(
-      `[role='row']${SCAN_HIGHLIGHTED_SELECTOR}`,
-    );
-    if (row) {
-      scrollScanTargetIntoView(row);
-    }
-  }, [board.id, gridOrderKey]);
-
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
@@ -147,13 +123,6 @@ export function CommunicationBoard({
   const hasMessage = message.parts.length > 0;
   const canBackspace = hasMessage;
   const canPlayOrStop = hasMessage || playback.isMessagePlaying;
-  const enabledControlCount = [
-    navigation.canGoBack,
-    navigation.canGoHome,
-    canPlayOrStop,
-  ].filter(Boolean).length;
-  const messageRowItemCount =
-    Number(canBackspace) + (areControlsBelowGrid ? 0 : enabledControlCount);
 
   const navigationButtons = (
     <BoardNavigation
@@ -233,7 +202,6 @@ export function CommunicationBoard({
           >
             <Stack
               {...scanLastGroupProps}
-              {...scanItemCountProps(messageRowItemCount)}
               direction="row"
               sx={{
                 alignItems: "center",
@@ -266,12 +234,8 @@ export function CommunicationBoard({
               aria-label={board.name || t(m.boardGridLabel)}
               items={board.buttons}
               order={board.grid.order}
-              getRowProps={(row) => ({
-                ...scanGroupProps,
-                ...scanItemCountProps(row.filter(Boolean).length),
-              })}
+              rowProps={scanGroupProps}
               getItemKey={(button) => `${board.id}/${button.id}`}
-              shouldKeepScroll={isScanActive}
               renderItem={renderTile}
             />
           </Box>
@@ -279,7 +243,6 @@ export function CommunicationBoard({
           {areControlsBelowGrid && (
             <Stack
               {...scanGroupProps}
-              {...scanItemCountProps(enabledControlCount)}
               direction="row"
               spacing={2}
               sx={(theme) => ({

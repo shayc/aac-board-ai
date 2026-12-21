@@ -736,7 +736,7 @@ describe("app flow", () => {
     },
   );
 
-  test("step scanning skips the empty controls after Back and wraps from suggestions to the grid", async () => {
+  test("step scanning starts over at the grid when Back leaves no controls to scan", async () => {
     await setTestViewport(1024, 768);
     await seedFoodSet();
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
@@ -756,14 +756,6 @@ describe("app flow", () => {
 
     const home = screen.getByRole("grid", { name: "Home" });
     await expect.element(home).toBeVisible();
-    const hello = screen.getByRole("button", { name: "Hi" });
-    // The board can appear before the scan leaves the empty controls.
-    await expect
-      .poll(() => hello.element().closest("[data-scan-highlighted]"))
-      .not.toBeNull();
-    await userEvent.keyboard("{Enter}");
-    await expect.element(hello).toHaveStyle({ outlineStyle: "solid" });
-    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}");
     await expect
       .element(home.getByRole("row").first())
       .toHaveStyle({ outlineStyle: "solid" });

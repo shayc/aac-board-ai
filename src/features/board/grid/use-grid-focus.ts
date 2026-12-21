@@ -2,8 +2,8 @@ import {
   type DOMAttributes,
   type FocusEvent,
   type RefObject,
-  useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -29,7 +29,6 @@ interface UseGridFocusReturn {
 export function useGridFocus<Item extends object>(
   grid: GridCells<Item>,
   getItemKey: (item: Item) => string,
-  shouldKeepScroll?: () => boolean,
 ): UseGridFocusReturn {
   const rootRef = useRef<HTMLDivElement>(null);
   const [rememberedPosition, setRememberedPosition] = useState<GridPosition>(
@@ -63,13 +62,16 @@ export function useGridFocus<Item extends object>(
 
     const root = rootRef.current;
     const tabStop = root && findGridFocusableAt(root, tabStopPosition);
-    tabStop?.focus({ preventScroll: shouldKeepScroll?.() });
+    // WebKit scrolls after focus() returns, which would override a later scroll.
+    tabStop?.focus({ preventScroll: true });
+    tabStop?.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
 
   // Depending on the grid array would restore focus on renders that reuse the cells.
   const arrangementKey = gridArrangementKey(grid, getItemKey);
   const previousArrangementKeyRef = useRef(arrangementKey);
-  useEffect(() => {
+  // A layout effect, so anything observing the new content scrolls after it.
+  useLayoutEffect(() => {
     if (previousArrangementKeyRef.current === arrangementKey) {
       return;
     }

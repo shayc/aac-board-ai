@@ -21,11 +21,9 @@ interface GridProps<Item extends { id: string }> {
   "aria-label": string;
   items: readonly Item[];
   order: GridOrder;
-  getRowProps?: (row: readonly (Item | undefined)[]) => GridRowDataAttributes;
+  rowProps?: GridRowDataAttributes;
   /** For IDs that can name different items across renders, so each remounts. */
   getItemKey?: (item: Item) => string;
-  /** Asked when lost focus returns to the grid, which otherwise scrolls to the focused item. */
-  shouldKeepScroll?: () => boolean;
   renderItem: (item: Item, props: GridItemProps) => ReactNode;
 }
 
@@ -33,16 +31,14 @@ export function Grid<Item extends { id: string }>({
   "aria-label": ariaLabel,
   items,
   order,
-  getRowProps,
+  rowProps,
   getItemKey = getItemId,
-  shouldKeepScroll,
   renderItem,
 }: GridProps<Item>) {
   const grid = buildGrid(items, order);
   const { rootRef, rootProps, tabStopPosition } = useGridFocus(
     grid,
     getItemKey,
-    shouldKeepScroll,
   );
   const rowCount = grid.length;
   const columnCount = grid[0]?.length ?? 0;
@@ -67,7 +63,7 @@ export function Grid<Item extends { id: string }>({
                 ? tabStopPosition.column
                 : undefined
             }
-            rowProps={getRowProps?.(row)}
+            rowProps={rowProps}
             getItemKey={getItemKey}
             renderItem={renderItem}
           />

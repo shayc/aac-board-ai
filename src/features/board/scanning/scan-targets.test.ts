@@ -1,4 +1,3 @@
-import { assertDefined } from "@shared/testing/assert-defined";
 import { afterEach, describe, expect, test } from "vitest";
 import { listScanGroups } from "./scan-targets";
 
@@ -10,17 +9,10 @@ function mountScope(html: string): HTMLElement {
   return scope;
 }
 
-function readItemNames(scope: HTMLElement, startAt?: HTMLElement): string[][] {
-  return listScanGroups(scope, startAt).map((group) =>
+function readItemNames(scope: HTMLElement): string[][] {
+  return listScanGroups(scope).map((group) =>
     group.items.map((item) => item.textContent),
   );
-}
-
-function findStart(scope: HTMLElement): HTMLElement {
-  const start = scope.querySelector<HTMLElement>("#start");
-  assertDefined(start);
-
-  return start;
 }
 
 describe("listScanGroups", () => {
@@ -56,41 +48,6 @@ describe("listScanGroups", () => {
       ["backspace"],
       ["hello"],
     ]);
-  });
-
-  test("starts at the given group and wraps around to the ones before it", () => {
-    scope = mountScope(`
-      <div data-scan-group="last"><button>backspace</button></div>
-      <div data-scan-group><button>yes</button></div>
-      <div data-scan-group id="start"><button>more</button></div>
-    `);
-
-    expect(readItemNames(scope, findStart(scope))).toEqual([
-      ["more"],
-      ["backspace"],
-      ["yes"],
-    ]);
-  });
-
-  test("starts at the next available group when the given one is empty", () => {
-    scope = mountScope(`
-      <div data-scan-group><button>yes</button></div>
-      <div data-scan-group id="start"><button disabled>back</button></div>
-      <div data-scan-group><button>more</button></div>
-    `);
-
-    expect(readItemNames(scope, findStart(scope))).toEqual([["more"], ["yes"]]);
-  });
-
-  test("starts at the first group when the given one is gone", () => {
-    scope = mountScope(`
-      <div data-scan-group><button>yes</button></div>
-      <div data-scan-group id="start"><button>more</button></div>
-    `);
-    const removed = findStart(scope);
-    removed.remove();
-
-    expect(readItemNames(scope, removed)).toEqual([["yes"]]);
   });
 
   test("ignores buttons outside a group", () => {

@@ -1,10 +1,8 @@
-import { MESSAGE_FOCUS_SELECTOR } from "../board-focus-targets";
+import { assertNever } from "@shared/utils/assert-never";
 import type { ScanGroup, ScanPosition } from "./scan-sequence";
 
-export const SCAN_ACTIVE_ATTRIBUTE = "data-scan-active";
 const GROUP_ATTRIBUTE = "data-scan-group";
 const HIGHLIGHT_ATTRIBUTE = "data-scan-highlighted";
-const SINGLE_ITEM_ATTRIBUTE = "data-scan-single-item";
 const ITEM_SELECTOR =
   ":is(button, [role='button']):not(:disabled, [aria-disabled='true'])";
 
@@ -19,40 +17,17 @@ export const SCAN_HIGHLIGHTED_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}]`;
 export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
 export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is(${SCAN_HIGHLIGHTED_SELECTOR}, ${SCAN_HIGHLIGHTED_SELECTOR} *)`;
 
-// Outlines the highlighted target, except a highlighted group with one item:
-// one press activates that item, so the item is outlined instead. Suggestions
-// mark their count inside a stable scan group, hence the :has().
-const SINGLE_ITEM_SELECTOR = `[${SINGLE_ITEM_ATTRIBUTE}]`;
-const SINGLE_ITEM_GROUP_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='groups']:is(${SINGLE_ITEM_SELECTOR}, :has(${SINGLE_ITEM_SELECTOR}))`;
-export const SCAN_OUTLINED_SELECTOR = `:is(${SCAN_HIGHLIGHTED_SELECTOR}:not(${SINGLE_ITEM_GROUP_SELECTOR}), ${SINGLE_ITEM_GROUP_SELECTOR} ${ITEM_SELECTOR})`;
-
 // Clipping containers must leave room for the scan outline.
 export const SCAN_OUTLINE_WIDTH_PX = 4;
 export const SCAN_OUTLINE_OFFSET_PX = 2;
 export const SCAN_OUTLINE_REACH_PX =
   SCAN_OUTLINE_WIDTH_PX + SCAN_OUTLINE_OFFSET_PX;
 
-// The count must match the enabled buttons listScanItems finds in the group,
-// or the outline and the scanner disagree about what one press activates.
-export function scanItemCountProps(itemCount: number) {
-  return { [SINGLE_ITEM_ATTRIBUTE]: itemCount === 1 ? "" : undefined };
-}
-
-export function listScanGroups(
-  root: HTMLElement,
-  startAt?: HTMLElement,
-): ScanGroup<HTMLElement>[] {
+export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
   const containers = [
     ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='']`),
     ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='last']`),
   ];
-
-  // Rotate before filtering so an empty group yields to the next available one.
-  const startIndex = startAt ? containers.indexOf(startAt) : 0;
-  if (startIndex > 0) {
-    const beforeStart = containers.splice(0, startIndex);
-    containers.push(...beforeStart);
-  }
 
   const groups: ScanGroup<HTMLElement>[] = [];
   for (const container of containers) {
@@ -71,28 +46,57 @@ function listScanItems(container: HTMLElement): HTMLElement[] {
   ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
 }
 
-export function isScanTargetAvailable(target: HTMLElement): boolean {
-  return (
-    target.isConnected &&
-    (target.matches(ITEM_SELECTOR) ||
-      target.querySelector(ITEM_SELECTOR) !== null)
-  );
-}
-
 export function highlightScanTarget(
-  target: HTMLElement,
-  level: ScanPosition<HTMLElement>["level"],
+  scope: HTMLElement,
+  position: ScanPosition<HTMLElement>,
+  onUnavailable: () => void,
 ): () => void {
-  target.setAttribute(HIGHLIGHT_ATTRIBUTE, level);
+  let highlighted: HTMLElement | undefined;
 
-  return () => target.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  function refresh() {
+    const items = listScanItems(position.container);
+    highlighted?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+    highlighted = findScanTarget(position, items);
+    if (!highlighted) {
+      onUnavailable();
+      return;
+    }
+
+    highlighted.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
+    highlighted.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // A wide group can be in view while its first enabled item is scrolled out.
+    if (highlighted === position.container) {
+      items[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
+
+  refresh();
+  // A selection, a new board or new suggestions can change the available items.
+  const observer = new MutationObserver(refresh);
+  observer.observe(scope, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ["disabled", "aria-disabled"],
+  });
+
+  return () => {
+    observer.disconnect();
+    highlighted?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  };
 }
 
-export function scrollScanTargetIntoView(target: HTMLElement): void {
-  // The message row can be taller than its buttons. In horizontally scrollable
-  // rows the first enabled item can be offscreen even when the row is visible.
-  const scrollTarget = target.querySelector(MESSAGE_FOCUS_SELECTOR)
-    ? target
-    : (target.querySelector(ITEM_SELECTOR) ?? target);
-  scrollTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+function findScanTarget(
+  position: ScanPosition<HTMLElement>,
+  items: readonly HTMLElement[],
+): HTMLElement | undefined {
+  switch (position.level) {
+    case "groups":
+      return items.length > 1 ? position.container : items[0];
+    case "items":
+      return items.find((item) => item === position.item);
+    case "exit":
+      return items.length > 0 ? position.container : undefined;
+    default:
+      return assertNever(position);
+  }
 }
