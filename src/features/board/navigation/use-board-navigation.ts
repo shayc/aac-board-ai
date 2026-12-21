@@ -1,8 +1,4 @@
-import {
-  BOARD_ROUTE_PATTERN,
-  boardPath,
-  boardSetIdFromPath,
-} from "@features/library";
+import { BOARD_ROUTE_PATTERN, boardPath } from "@features/library";
 import { isRecord } from "@shared/utils/is-record";
 import { useTransition } from "react";
 import {
@@ -26,8 +22,8 @@ export function useBoardNavigation(
 ): UseBoardNavigationReturn {
   const navigate = useNavigate();
   const match = useMatch(BOARD_ROUTE_PATTERN);
-  const state: unknown = useLocation().state;
-  const pendingPathname = useNavigation().location?.pathname;
+  const location = useLocation();
+  const pending = useNavigation().location;
   const [isGoingBack, startTransition] = useTransition();
 
   const { boardSetId, boardId } = match?.params ?? {};
@@ -39,11 +35,7 @@ export function useBoardNavigation(
 
   // Browser history can move before the destination board has finished loading.
   const canGoBack =
-    !isGoingBack &&
-    !pendingPathname &&
-    Boolean(boardSetId) &&
-    isRecord(state) &&
-    state.fromBoardSetId === boardSetId;
+    !isGoingBack && !pending && cameFromBoardSet(location.state, boardSetId);
 
   function goBack() {
     if (canGoBack) {
@@ -58,15 +50,15 @@ export function useBoardNavigation(
     }
 
     const path = boardPath({ boardSetId, boardId: targetBoardId });
-    if (pendingPathname === path) {
+    if (pending?.pathname === path) {
       return;
     }
 
-    // During browser Back, the visible board can belong to the set we just left.
-    const fromBoardSetId = pendingPathname
-      ? boardSetIdFromPath(pendingPathname)
-      : boardSetId;
-    void navigate(path, { state: { fromBoardSetId } });
+    // Changing destinations mid-load must preserve the original return boundary.
+    const canReturn = !pending || cameFromBoardSet(pending.state, boardSetId);
+    void navigate(path, {
+      state: canReturn ? { fromBoardSetId: boardSetId } : null,
+    });
   }
 
   function goHome() {
@@ -76,4 +68,12 @@ export function useBoardNavigation(
   }
 
   return { boardId, canGoBack, canGoHome, goBack, goToBoard, goHome };
+}
+
+function cameFromBoardSet(state: unknown, boardSetId: string | undefined) {
+  return (
+    Boolean(boardSetId) &&
+    isRecord(state) &&
+    state.fromBoardSetId === boardSetId
+  );
 }

@@ -594,7 +594,7 @@ describe("app flow", () => {
     },
   );
 
-  test("following a link during browser Back cannot lead back to another set", async () => {
+  test("changing destinations during browser Back cannot lead back to another set", async () => {
     await seedAnimalsSet();
     const { router, screen, back, fruit, pauseNavigation } =
       await renderWithDelayedBoardNavigation();
@@ -604,10 +604,11 @@ describe("app flow", () => {
       .poll(() => router.state.navigation.location?.pathname)
       .toBe("/sets/animals/boards/home");
     await fruit.click();
+    await screen.getByRole("button", { name: "drinks" }).click();
     resume();
 
     await expect
-      .element(screen.getByRole("grid", { name: "Fruit" }))
+      .element(screen.getByRole("grid", { name: "Drinks" }))
       .toBeVisible();
     await expect.element(back).toBeDisabled();
   });
