@@ -30,6 +30,7 @@ export function BoardNavigation({
     <ButtonGroup
       variant="contained"
       color="inherit"
+      disableElevation={!canGoBack && !canGoHome}
       disableRipple
       sx={(theme) => ({
         [CONTROL_ICON_SIZE_PROPERTY]: shape === "pill" ? "30px" : "32px",

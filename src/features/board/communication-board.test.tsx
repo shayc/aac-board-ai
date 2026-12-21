@@ -1326,20 +1326,24 @@ describe("CommunicationBoard", () => {
       await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
     });
 
-    test("keeps keyboard focus on Go home when it reaches the home board", async () => {
+    test("keeps focus on Home and drops the shadow when navigation becomes unavailable", async () => {
       const screen = await renderCommunicationBoard(
         TWO_BUTTON_BOARD,
         ["/sets/set-1/boards/child-board"],
         "test-board",
       );
       const home = screen.getByRole("button", { name: "Go home" });
+      const group = home.element().parentElement;
+      assertDefined(group);
 
       await expect.element(home).not.toHaveAttribute("aria-disabled");
+      expect(getComputedStyle(group).boxShadow).not.toBe("none");
       home.element().focus();
       await userEvent.keyboard("{Enter}");
 
       await expect.element(home).toHaveAttribute("aria-disabled", "true");
       await expect.element(home).toHaveFocus();
+      expect(getComputedStyle(group).boxShadow).toBe("none");
     });
 
     test("keeps keyboard focus in the same cell when the next board reuses its button IDs", async () => {

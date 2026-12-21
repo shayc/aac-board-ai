@@ -247,7 +247,7 @@ const themeOptions = {
             "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             ...instantFeedbackOnTouch,
           },
-          "&:active::before": {
+          "&:active:not([aria-disabled='true'])::before": {
             opacity: theme.vars.palette.action.activatedOpacity,
             transitionDuration: "0ms",
           },

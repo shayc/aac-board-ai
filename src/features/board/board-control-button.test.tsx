@@ -3,6 +3,7 @@ import {
   type ColorMode,
   renderInColorMode,
 } from "@shared/testing/render-in-color-mode";
+import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
@@ -80,7 +81,7 @@ describe("BoardControlButton", () => {
 
   test("stays focusable but inert while disabled", async () => {
     const onClick = vi.fn();
-    const screen = await render(
+    const screen = await renderWithProviders(
       <BoardControlButton disabled onClick={onClick}>
         Go home
       </BoardControlButton>,
@@ -92,7 +93,11 @@ describe("BoardControlButton", () => {
     await userEvent.tab();
     await expect.element(button).toHaveFocus();
     await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("[Space>]");
+    const opacity = getComputedStyle(button.element(), "::before").opacity;
+    await userEvent.keyboard("[/Space]");
 
+    expect(opacity).toBe("0");
     expect(onClick).not.toHaveBeenCalled();
   });
 });
