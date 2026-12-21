@@ -51,7 +51,7 @@ async function renderPlaybackBar(
 
   function PlaybackExample() {
     const [parts, setParts] = useState(initialParts);
-    const playback = useBoardPlayback();
+    const playback = useBoardPlayback("en");
     const highlightedPart = parts[highlightedIndex];
     assertDefined(highlightedPart);
 

@@ -77,12 +77,11 @@ export function BoardSetList({
     return (
       <BoardSetListItem
         key={boardSet.id}
-        menuId={menuId}
         name={boardSet.name}
         to={rootBoardPath(boardSet)}
         isActive={boardSet.id === activeBoardSetId}
         isFocusRequested={boardSet.id === boardSetIdToFocus}
-        isMenuOpen={boardSet.id === openMenuBoardSetId}
+        openMenuId={boardSet.id === openMenuBoardSetId ? menuId : undefined}
         onMenuOpen={(element) => setMenuAnchor({ element, boardSet })}
       />
     );

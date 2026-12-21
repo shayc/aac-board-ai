@@ -20,7 +20,7 @@ import {
 function renderPlayback() {
   return renderHook(
     () => ({
-      ...useBoardPlayback(),
+      ...useBoardPlayback("en"),
       playingPartId: usePlayingMessagePartId(),
     }),
     { wrapper: AppProviders },

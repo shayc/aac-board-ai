@@ -61,7 +61,7 @@ export function CommunicationBoard({
   const keyboardEditSource = useRef<HTMLButtonElement | "suggestion" | null>(
     null,
   );
-  const playback = useBoardPlayback();
+  const playback = useBoardPlayback(communicationLanguage);
   const message = useMessage(playback.playMessage, initialMessage);
   const { shouldPlayTiles } = useMessagePreferences();
   const navigation = useBoardNavigation(rootBoardId);

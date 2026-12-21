@@ -78,4 +78,18 @@ describe("RouteErrorBoundary", () => {
       .element(screen.getByText("Board not found"))
       .not.toBeInTheDocument();
   });
+
+  test("explains when a board file could not be imported from a link", async () => {
+    const screen = await renderWithLoader(() => {
+      throw routeErrorResponse(ROUTE_ERROR_CODES.boardFileURLImportFailed);
+    });
+
+    await expect
+      .element(
+        screen.getByRole("heading", {
+          name: "Couldn't import board file from link",
+        }),
+      )
+      .toBeVisible();
+  });
 });

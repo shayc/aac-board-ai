@@ -107,6 +107,7 @@ describe("BoardSetList", () => {
       const button = trigger.element();
       await trigger.click();
 
+      expect(button).toHaveAttribute("aria-expanded", "true");
       const menuId = button.getAttribute("aria-controls") ?? "";
       expect(
         document
@@ -116,6 +117,8 @@ describe("BoardSetList", () => {
       menuIds.push(menuId);
 
       await screen.getByRole("menuitem", { name: "Info" }).click();
+      expect(button).not.toHaveAttribute("aria-expanded");
+      expect(button).not.toHaveAttribute("aria-controls");
       expect(onShowInfo).toHaveBeenNthCalledWith(index + 1, boardSet);
     }
 

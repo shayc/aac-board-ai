@@ -131,9 +131,17 @@ export function getSpeechParameters(language: string): SpeechParameters {
   };
 }
 
-export function useSpeechVoice(language: string): SpeechSynthesisVoice | null {
+interface UseVoiceSelectionReturn {
+  voices: readonly SpeechSynthesisVoice[];
+  selectedVoice: SpeechSynthesisVoice | null;
+}
+
+export function useVoiceSelection(language: string): UseVoiceSelectionReturn {
   const voicesByLanguage = useVoicesByLanguage();
   const { voiceIds } = useSpeechPreferences();
 
-  return resolveVoice(voicesByLanguage, language, voiceIds[language]);
+  return {
+    voices: voicesByLanguage[language] ?? [],
+    selectedVoice: resolveVoice(voicesByLanguage, language, voiceIds[language]),
+  };
 }

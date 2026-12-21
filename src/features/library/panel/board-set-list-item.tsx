@@ -12,22 +12,20 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 
 interface BoardSetListItemProps {
-  menuId: string;
   name: string;
   to: string;
   isActive: boolean;
   isFocusRequested: boolean;
-  isMenuOpen: boolean;
+  openMenuId: string | undefined;
   onMenuOpen: (element: HTMLElement) => void;
 }
 
 export function BoardSetListItem({
-  menuId,
   name,
   to,
   isActive,
   isFocusRequested,
-  isMenuOpen,
+  openMenuId,
   onMenuOpen,
 }: BoardSetListItemProps) {
   const t = useTranslate();
@@ -46,9 +44,9 @@ export function BoardSetListItem({
         <Tooltip title={t(m.libraryMoreOptions)} placement={endSide}>
           <IconButton
             aria-label={t(m.libraryMoreOptionsFor, { name })}
-            aria-controls={isMenuOpen ? menuId : undefined}
+            aria-controls={openMenuId}
             aria-haspopup="menu"
-            aria-expanded={isMenuOpen ? "true" : undefined}
+            aria-expanded={openMenuId !== undefined ? "true" : undefined}
             edge="end"
             onClick={(event) => onMenuOpen(event.currentTarget)}
           >
