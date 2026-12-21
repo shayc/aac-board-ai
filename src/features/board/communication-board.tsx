@@ -31,7 +31,7 @@ import { BoardNavigation } from "./navigation/board-navigation";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import { scanGroupProps, scanRowProps } from "./scanning/scan-targets";
+import { scanActionCountProps, scanGroupProps } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
@@ -121,6 +121,14 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
+  const canPlayOrStop = hasMessage || playback.isMessagePlaying;
+  const enabledControlCount = [
+    navigation.canGoBack,
+    navigation.canGoHome,
+    canPlayOrStop,
+  ].filter(Boolean).length;
+  const messageRowActionCount =
+    Number(hasMessage) + (areControlsBelowGrid ? 0 : enabledControlCount);
 
   const navigationButtons = (
     <BoardNavigation
@@ -143,7 +151,7 @@ export function CommunicationBoard({
 
   const playButton = (
     <PlayButton
-      disabled={!playback.isMessagePlaying && !hasMessage}
+      disabled={!canPlayOrStop}
       isPlaying={playback.isMessagePlaying}
       shape={controlShape}
       shortcutLabels={shortcutLabels}
@@ -200,6 +208,7 @@ export function CommunicationBoard({
           >
             <Stack
               {...scanGroupProps}
+              {...scanActionCountProps(messageRowActionCount)}
               direction="row"
               sx={{
                 alignItems: "center",
@@ -232,7 +241,7 @@ export function CommunicationBoard({
               aria-label={board.name || t(m.boardGridLabel)}
               items={board.buttons}
               order={board.grid.order}
-              rowProps={scanRowProps}
+              rowProps={scanGroupProps}
               getItemKey={(button) => `${board.id}/${button.id}`}
               renderItem={renderTile}
             />
@@ -241,12 +250,15 @@ export function CommunicationBoard({
           {areControlsBelowGrid && (
             <Stack
               {...scanGroupProps}
+              {...scanActionCountProps(enabledControlCount)}
               direction="row"
               spacing={2}
               sx={(theme) => ({
                 justifyContent: "space-between",
-                px: BOTTOM_CONTROLS_INSET,
-                pb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
+                // Align the scan outline with the grid while keeping the thumb inset.
+                mx: PAGE_MARGIN.xs,
+                px: BOTTOM_CONTROLS_INSET - PAGE_MARGIN.xs,
+                mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
               })}
             >
               {navigationButtons}
