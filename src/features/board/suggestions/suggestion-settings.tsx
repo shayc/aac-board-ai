@@ -7,7 +7,6 @@ import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ExternalLink } from "@shared/ui/external-link";
-import { LoadingState } from "@shared/ui/loading-state";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
@@ -41,7 +40,7 @@ export function SuggestionSettings() {
   }
 
   if (languageSupport.isPending) {
-    return <LoadingState />;
+    return null;
   }
 
   switch (languageSupport.value) {
