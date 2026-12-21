@@ -9,7 +9,6 @@ import {
   SCAN_HIGHLIGHTED_SELECTOR,
   SCAN_OUTLINE_OFFSET_PX,
   SCAN_OUTLINE_WIDTH_PX,
-  SCAN_OUTLINED_SELECTOR,
 } from "./scan-targets";
 import { useScanningPreferences } from "./scanning-preferences-store";
 import { SwitchScanner } from "./switch-scanner";
@@ -25,6 +24,9 @@ export function ScanningScope({ children, isNavigating }: ScanningScopeProps) {
 
   return (
     <Box ref={scopeRef} sx={scopeSx}>
+      {children}
+
+      {/* Reveal the scan target after the grid restores keyboard focus. */}
       {isEnabled && (
         <SwitchScanner
           key={method}
@@ -34,8 +36,6 @@ export function ScanningScope({ children, isNavigating }: ScanningScopeProps) {
           intervalMs={intervalMs}
         />
       )}
-
-      {children}
     </Box>
   );
 }
@@ -44,7 +44,7 @@ function scopeSx(theme: Theme) {
   return {
     display: "contents",
     // Doubled so the highlight also wins on a control that has keyboard focus.
-    [`&& ${SCAN_OUTLINED_SELECTOR}`]: {
+    [`&& ${SCAN_HIGHLIGHTED_SELECTOR}`]: {
       outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
       // On phones the outlines above and below the grid extend into its scroll area.
@@ -58,7 +58,7 @@ function scopeSx(theme: Theme) {
       "&[role='row']": { borderRadius: theme.vars.shape.borderRadiusSm },
     },
     // Two outlined controls would leave it unclear which one a switch selects.
-    [`&:has(${SCAN_HIGHLIGHTED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_OUTLINED_SELECTOR})`]:
+    [`&:has(${SCAN_HIGHLIGHTED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_HIGHLIGHTED_SELECTOR})`]:
       {
         outline: "none",
       },

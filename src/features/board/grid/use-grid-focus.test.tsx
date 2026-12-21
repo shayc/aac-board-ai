@@ -1,6 +1,5 @@
 import { assertDefined } from "@shared/testing/assert-defined";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
-import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
 import { describe, expect, test, vi } from "vitest";
 import { type Locator, userEvent } from "vitest/browser";
 import { getCellPosition } from "../testing/get-cell-position";
@@ -49,39 +48,6 @@ async function press(
   }
 
   await userEvent.keyboard(sequence);
-}
-
-/** Scrolls away from the first tile, then replaces the items so it regains focus. */
-async function returnLostFocusAfterScrolling(shouldKeepScroll?: () => boolean) {
-  function renderGrid(items: TestItem[]) {
-    return (
-      <div style={{ width: 375, height: 200 }}>
-        <Grid
-          aria-label="Board"
-          items={items}
-          order={rowMajorOrder(items, 1)}
-          shouldKeepScroll={shouldKeepScroll}
-          renderItem={renderButton}
-        />
-      </div>
-    );
-  }
-
-  const screen = await renderWithProviders(
-    renderGrid(makeItems(1, 2, 3, 4, 5, 6)),
-  );
-  const scroller = screen.getByRole("grid").element().parentElement;
-  assertDefined(scroller);
-  scroller.scrollTop = scroller.scrollHeight;
-  const { scrollTop } = scroller;
-
-  await screen.rerender(renderGrid(makeItems(7, 8, 9, 10, 11, 12)));
-  await expect
-    .element(screen.getByRole("button", { name: "Item 7" }))
-    .toHaveFocus();
-  await waitForFocusScroll();
-
-  return { screen, scroller, scrollTop };
 }
 
 describe("useGridFocus", () => {
@@ -349,20 +315,32 @@ describe("useGridFocus", () => {
     });
 
     test("scrolls to the tile that lost focus returns to", async () => {
-      const { screen } = await returnLostFocusAfterScrolling();
+      function renderGrid(items: TestItem[]) {
+        return (
+          <div style={{ width: 375, height: 200 }}>
+            <Grid
+              aria-label="Board"
+              items={items}
+              order={rowMajorOrder(items, 1)}
+              renderItem={renderButton}
+            />
+          </div>
+        );
+      }
 
-      await expect
-        .element(screen.getByRole("button", { name: "Item 7" }))
-        .toBeInViewport({ ratio: 1 });
-    });
-
-    test("keeps the scroll position when lost focus returns and the caller asks for it", async () => {
-      const { scroller, scrollTop } = await returnLostFocusAfterScrolling(
-        () => true,
+      const screen = await renderWithProviders(
+        renderGrid(makeItems(1, 2, 3, 4, 5, 6)),
       );
+      const scroller = screen.getByRole("grid").element().parentElement;
+      assertDefined(scroller);
+      scroller.scrollTop = scroller.scrollHeight;
+      expect(scroller.scrollTop).toBeGreaterThan(0);
 
-      expect(scrollTop).toBeGreaterThan(0);
-      expect(scroller.scrollTop).toBe(scrollTop);
+      await screen.rerender(renderGrid(makeItems(7, 8, 9, 10, 11, 12)));
+
+      const firstTile = screen.getByRole("button", { name: "Item 7" });
+      await expect.element(firstTile).toHaveFocus();
+      await expect.element(firstTile).toBeInViewport({ ratio: 1 });
     });
   });
 

@@ -24,8 +24,8 @@ export function useBoardNavigation(
   const navigate = useNavigate();
   const match = useMatch(BOARD_ROUTE_PATTERN);
   const location = useLocation();
-  const pending = useNavigation().location;
-  const [isGoingBack, startTransition] = useTransition();
+  const pendingLocation = useNavigation().location;
+  const [isTransitionPending, startTransition] = useTransition();
 
   const { boardSetId, boardId } = match?.params ?? {};
   const homePath =
@@ -34,8 +34,8 @@ export function useBoardNavigation(
       : undefined;
   const canGoHome = Boolean(homePath);
 
-  // Browser history can move before the destination board has finished loading.
-  const isNavigating = isGoingBack || Boolean(pending);
+  // Pause scanning on activation, before the router reports the pending location.
+  const isNavigating = isTransitionPending || Boolean(pendingLocation);
   const canGoBack =
     !isNavigating && cameFromBoardSet(location.state, boardSetId);
 
@@ -52,20 +52,23 @@ export function useBoardNavigation(
     }
 
     const path = boardPath({ boardSetId, boardId: targetBoardId });
-    if (pending?.pathname === path) {
+    if (pendingLocation?.pathname === path) {
       return;
     }
 
     // Changing destinations mid-load must preserve the original return boundary.
-    const canReturn = !pending || cameFromBoardSet(pending.state, boardSetId);
-    void navigate(path, {
-      state: canReturn ? { fromBoardSetId: boardSetId } : null,
-    });
+    const canReturn =
+      !pendingLocation || cameFromBoardSet(pendingLocation.state, boardSetId);
+    startTransition(() =>
+      navigate(path, {
+        state: canReturn ? { fromBoardSetId: boardSetId } : null,
+      }),
+    );
   }
 
   function goHome() {
     if (homePath) {
-      void navigate(homePath, { replace: true });
+      startTransition(() => navigate(homePath, { replace: true }));
     }
   }
 

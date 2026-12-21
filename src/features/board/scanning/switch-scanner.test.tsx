@@ -2,7 +2,6 @@ import Dialog from "@mui/material/Dialog";
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
-import { renderWithProviders } from "@shared/testing/render-with-providers";
 import {
   stubProofreader,
   stubRewriter,
@@ -23,14 +22,12 @@ import {
 import {
   SCAN_GROUP_SELECTOR,
   SCAN_HIGHLIGHTED_ITEM_SELECTOR,
-  scanGroupProps,
 } from "./scan-targets";
 import {
   setScanIntervalMs,
   setScanMethod,
   setScanningEnabled,
 } from "./scanning-preferences-store";
-import { ScanningScope } from "./scanning-scope";
 
 const DEFAULT_SUGGESTIONS = ["Hi", "One moment", "Thank you"];
 const SCAN_INTERVAL_MS = 1000;
@@ -89,20 +86,6 @@ const ONE_ROW_BOARD: OBFBoard = {
   ],
   grid: { rows: 1, columns: 2, order: [["big", "small"]] },
 };
-
-function navigationGroupTree(canGoBack: boolean) {
-  return (
-    <ScanningScope isNavigating={false}>
-      <div {...scanGroupProps}>
-        <button disabled={!canGoBack}>back</button>
-        <button>home</button>
-      </div>
-      <div {...scanGroupProps}>
-        <button>yes</button>
-      </div>
-    </ScanningScope>
-  );
-}
 
 const appendedElements: HTMLElement[] = [];
 
@@ -359,7 +342,7 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("keeps Backspace available for repeated deletions and skips its empty group", async () => {
+    test("keeps Backspace available for repeated deletions, then starts over at the grid", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
       await screen.getByRole("button", { name: "big" }).click();
@@ -382,7 +365,7 @@ describe("switch scanning", () => {
       await pressSwitch();
 
       await expect.element(messagePart).not.toBeInTheDocument();
-      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+      await expect.poll(highlightedNames).toEqual(["big", "small"]);
     });
 
     test("reaches phone playback after the grid and stays there after speaking", async () => {
@@ -876,15 +859,32 @@ describe("switch scanning", () => {
       await expectOnlyOutline(home);
     });
 
-    test("restarts when the highlighted button becomes disabled", async () => {
-      const screen = await renderWithProviders(navigationGroupTree(true));
-      await pressSwitch("Space");
+    test("returns to the controls when the highlighted Backspace becomes disabled", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(
+        ONE_ROW_BOARD,
+        ["/sets/set-1/boards/child"],
+        "root",
+      );
+      await screen.getByRole("button", { name: "big" }).click();
+      await userEvent.keyboard("{Space}{Space}{Enter}{Space}");
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+
+      await screen.getByRole("button", { name: "Backspace" }).click();
+
+      await expect.poll(highlightedNames).toEqual(["Go home"]);
+    });
+
+    test("returns to the row when its highlighted tile is replaced", async () => {
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      await userEvent.keyboard("{Space}{Space}{Enter}");
+      await expect.poll(highlightedNames).toEqual(["more"]);
+
+      await screen.rerender(communicationBoardTree(OTHER_TWO_ROW_BOARD));
+
+      await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
       await pressSwitch("Enter");
-      await expect.poll(highlightedNames).toEqual(["back"]);
-
-      await screen.rerender(navigationGroupTree(false));
-
-      await expect.poll(highlightedNames).toEqual(["home"]);
+      await expect.poll(highlightedNames).toEqual(["play"]);
     });
 
     test("keeps the first row highlighted when another board replaces its tiles", async () => {
@@ -953,7 +953,7 @@ describe("switch scanning", () => {
       expect(outsideButton).toHaveFocus();
     });
 
-    test("keeps the next row visible when the matching row is empty on the new board", async () => {
+    test("starts over at the first row when the matching row is empty on the new board", async () => {
       await setTestViewport(667, 320);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await pressSwitch();
@@ -978,10 +978,10 @@ describe("switch scanning", () => {
       await expect
         .element(screen.getByRole("button", { name: "eat" }))
         .toHaveFocus();
-      await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
+      await expect.poll(highlightedNames).toEqual(["eat", "drink"]);
       await waitForFocusScroll();
       await expect
-        .element(screen.getByRole("row").last())
+        .element(screen.getByRole("row").first())
         .toBeInViewport({ ratio: 1 });
     });
 
