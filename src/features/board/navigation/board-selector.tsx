@@ -12,7 +12,7 @@ import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ArrowDropDownIcon, CheckIcon, SearchIcon } from "@shared/ui/icons";
 import { type ReactNode, type Ref, useRef, useState } from "react";
-import { useBoardRoute } from "./use-board-route";
+import { useBoardNavigation } from "./use-board-navigation";
 
 interface BoardOption {
   id: string;
@@ -26,7 +26,7 @@ interface BoardSelectorProps {
 export function BoardSelector({ boards }: BoardSelectorProps) {
   const t = useTranslate();
   const { language } = useCommunicationLanguage();
-  const { boardId, goToBoard } = useBoardRoute();
+  const { boardId, goToBoard } = useBoardNavigation();
   const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null);
   const searchFieldRef = useRef<HTMLInputElement>(null);
   const hasFinePointer = useMediaQuery("(pointer: fine)");
