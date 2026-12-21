@@ -15,9 +15,9 @@ import { flipForLTR, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { SettingsIcon, ViewSidebarIcon } from "@shared/ui/icons";
-import { InterfaceLockButton } from "@shared/ui/interface-lock-button";
 import { useRouteLoaderData } from "react-router";
 import type { AppMode } from "./app-mode";
+import { InterfaceLockButton } from "./interface-lock-button";
 
 interface AppHeaderProps {
   mode: AppMode;
@@ -47,7 +47,7 @@ export function AppHeader({
           display: "grid",
           gridTemplateColumns: "1fr minmax(0, auto) 1fr",
           alignItems: "center",
-          gap: theme.spacing(2),
+          gap: theme.spacing(1),
           ...toolbarGutters(theme, 3),
           [theme.breakpoints.down("sm")]: toolbarGutters(theme, 2),
           [shortLandscape(theme)]: toolbarGutters(theme, 2),
@@ -71,7 +71,7 @@ export function AppHeader({
           {boards && <BoardSelector boards={boards} />}
         </Box>
 
-        <Box sx={{ display: "flex", justifySelf: "end" }}>
+        <Box sx={{ display: "flex", justifySelf: "end", gap: 1 }}>
           {isEditing && (
             <Tooltip title={t(m.settingsOpen)} placement={startSide}>
               <IconButton

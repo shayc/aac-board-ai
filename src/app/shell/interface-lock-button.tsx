@@ -108,7 +108,8 @@ export function InterfaceLockButton({
 
   return (
     <>
-      <Tooltip title={isLocked ? hint : label} describeChild>
+      {/* Beside the lock, the tooltip would cover Settings and block its clicks. */}
+      <Tooltip title={isLocked ? hint : label} describeChild placement="bottom">
         <IconButton
           size="large"
           aria-label={label}
