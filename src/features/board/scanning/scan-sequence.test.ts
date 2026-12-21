@@ -15,20 +15,29 @@ const GROUPS: ScanGroup<string>[] = [
 
 const NO_PAUSE = Infinity;
 
-function atGroup(container: string, completedPasses = 0): ScanPosition<string> {
-  return { level: "groups", container, completedPasses };
+function atGroup(
+  container: string,
+  completed = 0,
+  start = "row 1",
+): ScanPosition<string> {
+  return { level: "groups", container, passes: { start, completed } };
 }
 
 function atItem(
   container: string,
   item: string,
-  completedPasses = 0,
+  completed = 0,
 ): ScanPosition<string> {
-  return { level: "items", container, item, completedPasses };
+  return {
+    level: "items",
+    container,
+    item,
+    passes: { start: "row 1", completed },
+  };
 }
 
-function atExit(container: string, completedPasses = 0): ScanPosition<string> {
-  return { level: "exit", container, completedPasses };
+function atExit(container: string, completed = 0): ScanPosition<string> {
+  return { level: "exit", container, passes: { start: "row 1", completed } };
 }
 
 function advanceTimes(
@@ -148,17 +157,19 @@ describe("selectScan", () => {
     });
   });
 
-  test("activates the only item of a single-item group", () => {
-    expect(selectScan(GROUPS, atGroup("play"))).toEqual({
+  test("activates the only item of a single-item group and counts passes from there", () => {
+    expect(selectScan(GROUPS, atGroup("play", 1))).toEqual({
       kind: "activated",
       target: "play button",
+      position: atGroup("play", 0, "play"),
     });
   });
 
-  test("activates the current item", () => {
-    expect(selectScan(GROUPS, atItem("row 2", "stop"))).toEqual({
+  test("activates the current item and counts passes from its group", () => {
+    expect(selectScan(GROUPS, atItem("row 2", "stop", 1))).toEqual({
       kind: "activated",
       target: "stop",
+      position: atGroup("row 2", 0, "row 2"),
     });
   });
 

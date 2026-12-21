@@ -1,11 +1,5 @@
 import { isCovered } from "@shared/ui/dom-guards";
-import {
-  type RefObject,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 import {
   advanceScan,
   type ScanPosition,
@@ -57,15 +51,11 @@ export function SwitchScanner({
 }: SwitchScannerProps) {
   const [savedPosition, setSavedPosition] =
     useState<ScanPosition<HTMLElement> | null>(null);
-  // Count full automatic passes from the group where the user resumed.
-  const passStart = useRef<HTMLElement | undefined>(undefined);
   // Back can be the only control in its group and is locked while its board loads.
   const position = isNavigating ? null : savedPosition;
 
-  function restartAtGroup(scope: HTMLElement, container?: HTMLElement) {
-    const next = startScan(listScanGroups(scope, container));
-    passStart.current = next?.container;
-    setSavedPosition(next);
+  function restartAtGroup(scope: HTMLElement, container: HTMLElement) {
+    setSavedPosition(startScan(listScanGroups(scope, container)));
   }
 
   function performAction(action: ScanAction) {
@@ -80,12 +70,7 @@ export function SwitchScanner({
       return;
     }
 
-    if (!position) {
-      restartAtGroup(scope);
-      return;
-    }
-
-    const groups = listScanGroups(scope, passStart.current);
+    const groups = listScanGroups(scope, position?.passes.start);
     if (action === "advance") {
       setSavedPosition(advanceScan(groups, position, MAX_PASSES[method]));
 
@@ -93,19 +78,10 @@ export function SwitchScanner({
     }
 
     const outcome = selectScan(groups, position);
-    if (outcome.kind === "moved") {
-      setSavedPosition(outcome.position);
-
-      return;
+    setSavedPosition(outcome.position);
+    if (outcome.kind === "activated") {
+      outcome.target.click();
     }
-
-    passStart.current = position.container;
-    setSavedPosition({
-      level: "groups",
-      container: position.container,
-      completedPasses: 0,
-    });
-    outcome.target.click();
   }
 
   useSwitchKeys(scopeRef, SWITCH_KEY_ACTIONS[method], performAction);

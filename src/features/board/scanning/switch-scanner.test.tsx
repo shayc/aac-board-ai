@@ -91,7 +91,7 @@ const ONE_ROW_BOARD: OBFBoard = {
 
 function navigationGroupTree(canGoBack: boolean) {
   return (
-    <ScanningScope>
+    <ScanningScope isNavigating={false}>
       <div {...scanGroupProps}>
         <button disabled={!canGoBack}>back</button>
         <button>home</button>
