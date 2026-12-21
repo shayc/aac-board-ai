@@ -11,11 +11,6 @@ import { LockIcon, LockOpenIcon } from "@shared/ui/icons";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 const PRESSES_TO_UNLOCK = 3;
-const UNLOCK_HINTS = [
-  m.interfaceUnlockHint,
-  m.interfaceUnlockTwoMore,
-  m.interfaceUnlockOneMore,
-];
 const RESET_DELAY_MS = 5000;
 const RELOCK_DELAY_MS = 500;
 const SEGMENT_DURATION_MS = 200;
@@ -80,7 +75,9 @@ export function InterfaceLockButton({
   const isOpen = !isLocked && !isFinishing;
   const Icon = isOpen ? LockOpenIcon : LockIcon;
   const filled = isLocked ? (attempt?.count ?? 0) : PRESSES_TO_UNLOCK;
-  const hint = t(UNLOCK_HINTS[filled] ?? m.interfaceLockHint);
+  const hint = isLocked
+    ? t(getUnlockHint(PRESSES_TO_UNLOCK - filled))
+    : t(m.interfaceLockHint);
 
   function handleClick() {
     const now = performance.now();
@@ -152,6 +149,17 @@ export function InterfaceLockButton({
       </span>
     </>
   );
+}
+
+function getUnlockHint(pressesLeft: number) {
+  switch (pressesLeft) {
+    case 2:
+      return m.interfaceUnlockTwoMore;
+    case 1:
+      return m.interfaceUnlockOneMore;
+    default:
+      return m.interfaceUnlockHint;
+  }
 }
 
 function UnlockProgressRing({ filled }: { filled: number }) {

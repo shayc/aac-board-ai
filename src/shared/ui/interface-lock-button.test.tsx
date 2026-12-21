@@ -20,20 +20,23 @@ describe("InterfaceLockButton", () => {
   test("fills one segment per press and unlocks on the third", async () => {
     const screen = await renderWithProviders(<ControlledLock />);
     const button = screen.getByRole("button");
+    const element = button.element();
     const status = screen.getByRole("status");
     await expect.element(button).toHaveAccessibleName("Unlock interface");
     await expect
       .element(button)
       .toHaveAccessibleDescription("Press 3 times to unlock");
-    expectFilledSegments(button.element(), 0);
+    expectFilledSegments(element, 0);
+    expect(isTrackVisible(element)).toBe(false);
 
     await button.click();
     await expect.element(status).toHaveTextContent("2 more to unlock");
-    expectFilledSegments(button.element(), 1);
+    await expect.poll(() => isTrackVisible(element)).toBe(true);
+    expectFilledSegments(element, 1);
 
     await button.click();
     await expect.element(status).toHaveTextContent("1 more to unlock");
-    expectFilledSegments(button.element(), 2);
+    expectFilledSegments(element, 2);
 
     await button.click();
     await expect.element(button).toHaveAccessibleName("Lock interface");
@@ -42,7 +45,7 @@ describe("InterfaceLockButton", () => {
       backgroundColor: "#a34a08",
       color: "#fff",
     });
-    expectFilledSegments(button.element(), 0);
+    expectFilledSegments(element, 0);
   });
 
   test("clears partial progress five seconds after the most recent press", async () => {
@@ -106,16 +109,6 @@ describe("InterfaceLockButton", () => {
       expectFilledSegments(button, 0);
     },
   );
-
-  test("shows the presses left once an attempt starts", async () => {
-    const screen = await renderWithProviders(<ControlledLock />);
-    const button = screen.getByRole("button");
-    expect(isTrackVisible(button.element())).toBe(false);
-
-    await button.click();
-    await expect.poll(() => isTrackVisible(button.element())).toBe(true);
-    expectFilledSegments(button.element(), 1);
-  });
 
   test("keeps the ring around the lock at 200% text size", async () => {
     const screen = await renderWithProviders(
