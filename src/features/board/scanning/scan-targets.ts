@@ -46,22 +46,26 @@ function listScanItems(container: HTMLElement): HTMLElement[] {
   ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
 }
 
+export function clearScanHighlight(scope: HTMLElement) {
+  scope
+    .querySelector(SCAN_HIGHLIGHTED_SELECTOR)
+    ?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+}
+
 export function highlightScanTarget(
   scope: HTMLElement,
   position: ScanPosition<HTMLElement>,
   onUnavailable: () => void,
 ): () => void {
-  let highlighted: HTMLElement | undefined;
-
   function refresh() {
     const items = listScanItems(position.container);
-    highlighted?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
-    highlighted = findScanTarget(position, items);
+    const highlighted = findScanTarget(position, items);
     if (!highlighted) {
       onUnavailable();
       return;
     }
 
+    clearScanHighlight(scope);
     highlighted.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
     highlighted.scrollIntoView({ block: "nearest", inline: "nearest" });
     // A wide group can be in view while its first enabled item is scrolled out.
@@ -79,10 +83,7 @@ export function highlightScanTarget(
     attributeFilter: ["disabled", "aria-disabled"],
   });
 
-  return () => {
-    observer.disconnect();
-    highlighted?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
-  };
+  return () => observer.disconnect();
 }
 
 function findScanTarget(

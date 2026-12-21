@@ -1,12 +1,22 @@
 import { isCovered } from "@shared/ui/dom-guards";
-import { type RefObject, useEffect, useEffectEvent, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+} from "react";
 import {
   advanceScan,
   type ScanPosition,
   selectScan,
   startScan,
 } from "./scan-sequence";
-import { highlightScanTarget, listScanGroups } from "./scan-targets";
+import {
+  clearScanHighlight,
+  highlightScanTarget,
+  listScanGroups,
+} from "./scan-targets";
 import type { ScanMethod } from "./scanning-preferences-store";
 import { useSwitchKeys } from "./use-switch-keys";
 
@@ -44,10 +54,10 @@ export function SwitchScanner({
   method,
   intervalMs,
 }: SwitchScannerProps) {
-  const [savedPosition, setSavedPosition] =
-    useState<ScanPosition<HTMLElement> | null>(null);
-  // Back can be the only control in its group and is locked while its board loads.
-  const position = isNavigating ? null : savedPosition;
+  const [position, setPosition] = useState<ScanPosition<HTMLElement> | null>(
+    null,
+  );
+  const isScanning = position !== null;
 
   function performAction(action: ScanAction) {
     const scope = scopeRef.current;
@@ -56,20 +66,20 @@ export function SwitchScanner({
     }
 
     if (isCovered(scope)) {
-      setSavedPosition(null);
+      setPosition(null);
 
       return;
     }
 
     const groups = listScanGroups(scope);
     if (action === "advance") {
-      setSavedPosition(advanceScan(groups, position, MAX_PASSES[method]));
+      setPosition(advanceScan(groups, position, MAX_PASSES[method]));
 
       return;
     }
 
     const outcome = selectScan(groups, position);
-    setSavedPosition(outcome.position);
+    setPosition(outcome.position);
     if (outcome.kind === "activated") {
       outcome.target.click();
     }
@@ -80,25 +90,34 @@ export function SwitchScanner({
   const handleInterval = useEffectEvent(() => performAction("advance"));
 
   useEffect(() => {
-    if (method !== "auto" || !position) {
+    if (method !== "auto" || !position || isNavigating) {
       return;
     }
 
     const timeoutId = setTimeout(handleInterval, intervalMs);
 
     return () => clearTimeout(timeoutId);
-  }, [method, position, intervalMs]);
+  }, [method, position, intervalMs, isNavigating]);
 
-  useEffect(() => {
+  // Pause updates while a board loads, but keep the selection outlined until it arrives.
+  useLayoutEffect(() => {
     const scope = scopeRef.current;
-    if (!scope || !position) {
+    if (!scope || !isScanning) {
+      return;
+    }
+    return () => clearScanHighlight(scope);
+  }, [scopeRef, isScanning]);
+
+  useLayoutEffect(() => {
+    const scope = scopeRef.current;
+    if (!scope || !position || isNavigating) {
       return;
     }
 
     return highlightScanTarget(scope, position, () => {
-      setSavedPosition(startScan(listScanGroups(scope), position.container));
+      setPosition(startScan(listScanGroups(scope), position.container));
     });
-  }, [scopeRef, position]);
+  }, [scopeRef, position, isNavigating]);
 
   return null;
 }

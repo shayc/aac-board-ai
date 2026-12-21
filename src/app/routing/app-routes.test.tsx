@@ -677,6 +677,43 @@ describe("app flow", () => {
       .toHaveStyle({ outlineStyle: "solid" });
   });
 
+  test("keeps the selected folder and Home outlined until their boards arrive", async () => {
+    await setTestViewport(375, 667);
+    const { router, screen, pauseNavigation } =
+      await renderWithDelayedBoardNavigation();
+    await enableScanning(screen);
+
+    async function selectAndWait(button: Locator, destination: string) {
+      await expect.element(button).toHaveStyle({ outlineStyle: "solid" });
+      const resume = pauseNavigation();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .poll(() => router.state.navigation.location?.pathname)
+        .toBe(`/sets/food/boards/${destination}`);
+      await waitForFocusScroll();
+      await expect.element(button).toHaveStyle({ outlineStyle: "solid" });
+      resume();
+    }
+
+    await userEvent.keyboard("{Space}{Enter}{Space}");
+    await selectAndWait(
+      screen.getByRole("button", { name: "drinks" }),
+      "drinks",
+    );
+    await expect
+      .element(screen.getByRole("grid", { name: "Drinks" }))
+      .toBeVisible();
+    await userEvent.keyboard("{Space}{Enter}{Space}");
+    await selectAndWait(
+      screen.getByRole("button", { name: "Go home" }),
+      "home",
+    );
+    const home = screen.getByRole("grid", { name: "Home" });
+    await expect
+      .element(home.getByRole("row").first())
+      .toHaveStyle({ outlineStyle: "solid" });
+  });
+
   test.each([
     { width: 375, height: 667, method: "step" },
     { width: 1024, height: 768, method: "step" },
@@ -721,6 +758,7 @@ describe("app flow", () => {
         .toBe("/sets/food/boards/drinks");
       await expect.element(back).toBeDisabled();
       await advance();
+      await expect.element(back).toHaveStyle({ outlineStyle: "solid" });
       resume();
 
       await expect

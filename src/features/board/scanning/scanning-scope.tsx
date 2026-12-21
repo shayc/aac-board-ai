@@ -24,6 +24,9 @@ export function ScanningScope({ children, isNavigating }: ScanningScopeProps) {
 
   return (
     <Box ref={scopeRef} sx={scopeSx}>
+      {children}
+
+      {/* Reveal the scan target after the grid restores keyboard focus. */}
       {isEnabled && (
         <SwitchScanner
           key={method}
@@ -33,8 +36,6 @@ export function ScanningScope({ children, isNavigating }: ScanningScopeProps) {
           intervalMs={intervalMs}
         />
       )}
-
-      {children}
     </Box>
   );
 }
