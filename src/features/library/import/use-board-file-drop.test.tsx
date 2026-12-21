@@ -1,4 +1,4 @@
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { MemoryRouter, useLocation } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -168,7 +168,7 @@ describe("useBoardFileDrop", () => {
   });
 
   test("opens the board set that imported when another dropped file fails", async () => {
-    const reportedErrors = collectReportedErrors({ name: "OBFError" });
+    expectReportedErrors({ name: "OBFError" });
     const { zone, screen } = await renderDropZone();
     const boardFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
@@ -188,6 +188,5 @@ describe("useBoardFileDrop", () => {
         rootBoardId: "lots_of_stuff",
       }),
     );
-    expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
   });
 });

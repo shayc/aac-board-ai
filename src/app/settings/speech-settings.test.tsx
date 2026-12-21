@@ -97,6 +97,8 @@ describe("SpeechSettings", () => {
       expect(getSpeechParameters("en").voice?.name).toBe("Alex");
 
       reloadPersistedStores();
+      expect(getSpeechParameters("en").voice?.name).toBe("Alex");
+
       stubVoices([second, first]);
       await voice.click();
       await expect

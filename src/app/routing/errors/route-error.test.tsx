@@ -1,5 +1,5 @@
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
@@ -27,7 +27,7 @@ function renderWithRoute(
 describe("reportRouteError", () => {
   test("reports unexpected loader errors", async () => {
     const loaderError = new Error("boom");
-    const reportedErrors = collectReportedErrors(loaderError);
+    expectReportedErrors(loaderError);
     const warn = vi.spyOn(console, "warn");
 
     const screen = await renderWithRoute({
@@ -39,13 +39,12 @@ describe("reportRouteError", () => {
     await expect
       .element(screen.getByText("Couldn't load this page"))
       .toBeVisible();
-    expect(reportedErrors).toEqual([loaderError]);
     expect(warn).not.toHaveBeenCalled();
   });
 
   test("reports route render errors and logs the component stack", async () => {
     const renderError = new Error("boom");
-    const reportedErrors = collectReportedErrors(renderError);
+    expectReportedErrors(renderError);
     expectConsoleWarning(
       'Route "/" caught a render error',
       expect.stringContaining("BrokenRoute"),
@@ -63,11 +62,10 @@ describe("reportRouteError", () => {
     await expect
       .element(screen.getByText("Couldn't load this page"))
       .toBeVisible();
-    expect(reportedErrors).toEqual([renderError]);
   });
 
   test("does not report an error the page explains", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
 
     const screen = await renderWithRoute({
       loader: () => {
@@ -76,6 +74,5 @@ describe("reportRouteError", () => {
     });
 
     await expect.element(screen.getByText("Board not found")).toBeVisible();
-    expect(reportedErrors).toEqual([]);
   });
 });

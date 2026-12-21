@@ -1,4 +1,4 @@
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { afterEach, describe, expect, test } from "vitest";
 import { renderHook } from "vitest-browser-react";
 import {
@@ -111,14 +111,13 @@ describe("board translation coordinator", () => {
 
   test("reports a failed pass and still runs the pass queued behind it", async () => {
     const failure = new Error("storage failure");
-    const reportedErrors = collectReportedErrors(failure);
+    expectReportedErrors(failure);
     const next = holdPass();
 
     queueBoardTranslationPass("es", () => Promise.reject(failure));
     queueBoardTranslationPass("es", next.pass);
 
     await expect.poll(next.hasStarted).toBe(true);
-    expect(reportedErrors).toEqual([failure]);
   });
 
   test("aborts the pass in progress and clears the status when stopped", async () => {

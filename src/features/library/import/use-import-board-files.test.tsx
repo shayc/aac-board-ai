@@ -1,5 +1,5 @@
 import { AppProviders } from "@shared/providers/app-providers";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -81,7 +81,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("keeps the success message past the progress delay", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     const file = await loadFixtureFile(SAMPLE_OBF_FILE);
     const { result } = await renderTimedImport();
     const status = page.getByRole("status");
@@ -91,7 +91,6 @@ describe("useImportBoardFiles", () => {
     await expect.element(status).toHaveTextContent("Board set imported");
     await vi.advanceTimersByTimeAsync(1000);
     await expect.element(status).toHaveTextContent("Board set imported");
-    expect(reportedErrors).toEqual([]);
   });
 
   test("shows progress at 500 ms and replaces it on completion", async () => {
@@ -183,7 +182,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("reports an error when several files aren't board files", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
     const folder = new File([], "Boards");
     const screen = await renderImport([pdf, folder]);
@@ -193,11 +192,10 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Only board files can be imported");
-    expect(reportedErrors).toEqual([]);
   });
 
   test("shows an error and reports the cause when a single import fails", async () => {
-    const reportedErrors = collectReportedErrors({ name: "OBFError" });
+    expectReportedErrors({ name: "OBFError" });
     const screen = await renderImport([makeCorruptBoardFile("corrupt.obf")]);
 
     await screen.getByRole("button", { name: "import" }).click();
@@ -209,11 +207,10 @@ describe("useImportBoardFiles", () => {
           .getByText("Couldn't import board file", { exact: true }),
       )
       .toBeVisible();
-    expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
   });
 
   test("reports a single failure while keeping the board sets that imported", async () => {
-    const reportedErrors = collectReportedErrors({ name: "OBFError" });
+    expectReportedErrors({ name: "OBFError" });
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
     const screen = await renderImport([goodFile, corruptFile]);
@@ -228,11 +225,10 @@ describe("useImportBoardFiles", () => {
       )
       .toBeVisible();
     expect(await listBoardSetRecords()).toHaveLength(1);
-    expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
   });
 
   test("leaves skipped files out of the failures it reports", async () => {
-    const reportedErrors = collectReportedErrors({ name: "OBFError" });
+    expectReportedErrors({ name: "OBFError" });
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
@@ -247,14 +243,10 @@ describe("useImportBoardFiles", () => {
           .getByText("Couldn't import board file", { exact: true }),
       )
       .toBeVisible();
-    expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
   });
 
   test("shows the failure count for a partial board file import", async () => {
-    const reportedErrors = collectReportedErrors(
-      { name: "OBFError" },
-      { name: "OBFError" },
-    );
+    expectReportedErrors({ name: "OBFError" }, { name: "OBFError" });
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([
       goodFile,
@@ -267,17 +259,10 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Couldn't import some board files (2 of 3)");
-    expect(reportedErrors).toMatchObject([
-      { name: "OBFError" },
-      { name: "OBFError" },
-    ]);
   });
 
   test("shows the failed message when every file fails", async () => {
-    const reportedErrors = collectReportedErrors(
-      { name: "OBFError" },
-      { name: "OBFError" },
-    );
+    expectReportedErrors({ name: "OBFError" }, { name: "OBFError" });
     const screen = await renderImport([
       makeCorruptBoardFile("first.obf"),
       makeCorruptBoardFile("second.obf"),
@@ -288,14 +273,10 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Couldn't import board files");
-    expect(reportedErrors).toMatchObject([
-      { name: "OBFError" },
-      { name: "OBFError" },
-    ]);
   });
 
   test("shows the size limit error without reporting an exception for one oversized file", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     const screen = await renderImport([await makeOversizedOBZ("zip-bomb.obz")]);
 
     await screen.getByRole("button", { name: "import" }).click();
@@ -303,11 +284,10 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Board file is too large to import");
-    expect(reportedErrors).toEqual([]);
   });
 
   test("keeps the size warning when another board file imports successfully", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([
       goodFile,
@@ -320,11 +300,10 @@ describe("useImportBoardFiles", () => {
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Board file is too large to import");
     expect(await listBoardSetRecords()).toHaveLength(1);
-    expect(reportedErrors).toEqual([]);
   });
 
   test("shows the too-large message when every file exceeds the decompression limit", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     const screen = await renderImport([
       await makeOversizedOBZ("first.obz"),
       await makeOversizedOBZ("second.obz"),
@@ -335,13 +314,12 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Board files are too large to import");
-    expect(reportedErrors).toEqual([]);
   });
 
   test("reports both oversized archives when the alert only gives the failure count", async () => {
-    const reportedErrors = collectReportedErrors(
-      { name: "OBFError" },
-      { name: "OBFError" },
+    const reportedErrors = expectReportedErrors(
+      { name: "OBFError", info: { code: "archive-too-large" } },
+      { name: "OBFError", info: { code: "archive-too-large" } },
     );
     const screen = await renderImport([
       await loadFixtureFile(SAMPLE_OBF_FILE),
@@ -354,10 +332,6 @@ describe("useImportBoardFiles", () => {
     await expect
       .element(screen.getByRole("alert"))
       .toHaveTextContent("Couldn't import some board files (2 of 3)");
-    expect(reportedErrors).toMatchObject([
-      { info: { code: "archive-too-large" } },
-      { info: { code: "archive-too-large" } },
-    ]);
     expect(reportedErrors[0]).not.toBe(reportedErrors[1]);
   });
 
@@ -370,9 +344,9 @@ describe("useImportBoardFiles", () => {
   ])(
     "reports both causes for mixed failures with '$message'",
     async ({ hasSuccessfulImport, message }) => {
-      const reportedErrors = collectReportedErrors(
-        { name: "OBFError" },
-        { name: "OBFError" },
+      expectReportedErrors(
+        { name: "OBFError", info: { code: "archive-too-large" } },
+        { name: "OBFError", info: { code: "not-json" } },
       );
       const files = [
         await makeOversizedOBZ("large.obz"),
@@ -388,10 +362,6 @@ describe("useImportBoardFiles", () => {
       await expect
         .element(screen.getByRole("alert"))
         .toHaveTextContent(message);
-      expect(reportedErrors).toMatchObject([
-        { info: { code: "archive-too-large" } },
-        { info: { code: "not-json" } },
-      ]);
     },
   );
 

@@ -2,8 +2,8 @@ import { backdropClasses } from "@mui/material/Backdrop";
 import { drawerClasses } from "@mui/material/Drawer";
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
 import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { ReactNode } from "react";
@@ -36,18 +36,16 @@ function BrokenContent(): ReactNode {
   throw panelError;
 }
 
-async function renderBrokenDrawer(onClose = vi.fn()) {
-  const reportedErrors = collectReportedErrors(panelError);
+function renderBrokenDrawer(onClose = vi.fn()) {
+  expectReportedErrors(panelError);
   expectConsoleWarning(
     "ErrorBoundary caught a render error",
     expect.stringContaining("BrokenContent"),
   );
-  const screen = await renderWithProviders(
+  return renderWithProviders(
     renderDrawer(true, <BrokenContent />, onClose),
     panelError,
   );
-  expect(reportedErrors).toEqual([panelError]);
-  return screen;
 }
 
 function headerBorderColor(): string {

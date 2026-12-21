@@ -6,7 +6,7 @@ import {
   seedBoardSets,
 } from "@features/library/testing";
 import { assertDefined } from "@shared/testing/assert-defined";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { describe, expect, onTestFinished, test } from "vitest";
 import {
   createTextPart,
@@ -73,7 +73,7 @@ describe("message draft", () => {
   });
 
   test("restores the words and reports the cause when stored media cannot be read", async () => {
-    const reportedErrors = collectReportedErrors({ name: "AggregateError" });
+    const reportedErrors = expectReportedErrors({ name: "AggregateError" });
     await resetBoardsDB();
     await seedBoardSets([
       {
