@@ -465,6 +465,22 @@ describe("CommunicationBoard", () => {
       expect(tile.getBoundingClientRect().toJSON()).toEqual(bounds.toJSON());
     });
 
+    test("restores the grid tab stop if suggestions disappear during Ctrl+Backspace", async () => {
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "world" });
+      tile.element().focus();
+      await userEvent.keyboard("{Enter}");
+
+      const greeting = screen.getByRole("button", { name: "Hi" });
+      greeting.element().focus();
+      await userEvent.keyboard("{Control>}");
+      setSuggestionsVisible(false);
+      await expect.element(greeting).not.toBeInTheDocument();
+      await userEvent.keyboard("{Backspace}{/Control}");
+
+      await expect.element(tile).toHaveFocus();
+    });
+
     test.each(["Enter", "Space"])(
       "focuses the message after enabling suggestions with %s",
       async (key) => {

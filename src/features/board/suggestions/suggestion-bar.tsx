@@ -7,6 +7,7 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
+import { suggestionFocusProps } from "../board-focus-targets";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
@@ -75,6 +76,7 @@ export function SuggestionBar({
           {phrases.map((phrase) => (
             <Button
               key={phrase}
+              {...suggestionFocusProps}
               lang={language}
               size="large"
               color="inherit"

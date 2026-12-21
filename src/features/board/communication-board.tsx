@@ -10,6 +10,11 @@ import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { useLayoutEffect, useRef } from "react";
 import {
+  GRID_TAB_STOP_SELECTOR,
+  MESSAGE_FOCUS_SELECTOR,
+  SUGGESTION_FOCUS_SELECTOR,
+} from "./board-focus-targets";
+import {
   BOTTOM_CONTROLS_INSET,
   HEADER_GAP,
   PAGE_MARGIN,
@@ -64,7 +69,9 @@ export function CommunicationBoard({
   const shortcutLabels = useBoardShortcutLabels();
 
   function focusMessage() {
-    boardRef.current?.querySelector<HTMLElement>('[role="list"]')?.focus();
+    boardRef.current
+      ?.querySelector<HTMLElement>(MESSAGE_FOCUS_SELECTOR)
+      ?.focus();
   }
 
   function handlePhraseSelect(phrase: string, language: string) {
@@ -97,11 +104,11 @@ export function CommunicationBoard({
       return;
     }
 
-    boardRef.current
-      ?.querySelector<HTMLElement>(
-        '[role="group"] button, [role="grid"] [tabindex="0"]',
-      )
-      ?.focus();
+    const root = boardRef.current;
+    const fallback =
+      root?.querySelector<HTMLElement>(SUGGESTION_FOCUS_SELECTOR) ??
+      root?.querySelector<HTMLElement>(GRID_TAB_STOP_SELECTOR);
+    fallback?.focus();
   }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;

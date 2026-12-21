@@ -4,6 +4,7 @@ import { m } from "@paraglide/messages.js";
 import { type Translate, useTranslate } from "@shared/language/use-translate";
 import { assertNever } from "@shared/utils/assert-never";
 import { AACSymbol } from "../aac-symbol";
+import { gridTabStopProps } from "../board-focus-targets";
 import { folderTileSx, tileColorStyle, tileSx } from "./tile-appearance";
 import { useTilePreferences } from "./tile-preferences-store";
 
@@ -32,6 +33,7 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
   return (
     <Button
       {...nameProps}
+      {...(tabIndex === 0 && gridTabStopProps)}
       aria-description={isFolder ? t(m.tileOpensBoard) : undefined}
       tabIndex={tabIndex}
       style={colorStyle}
