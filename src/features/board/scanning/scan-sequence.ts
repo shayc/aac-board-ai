@@ -67,17 +67,22 @@ export function selectScan<Target>(
     return { kind: "moved", position: startScan(groups) };
   }
 
-  if (position.level === "exit") {
-    return { kind: "moved", position: groupPosition(group, 0) };
-  }
-
   const firstItem = group.items[0];
-  if (position.level === "groups" && group.items.length === 1) {
-    return { kind: "activated", target: firstItem };
-  }
-
-  if (position.level === "items" && group.items.includes(position.item)) {
-    return { kind: "activated", target: position.item };
+  switch (position.level) {
+    case "groups":
+      if (group.items.length === 1) {
+        return { kind: "activated", target: firstItem };
+      }
+      break;
+    case "items":
+      if (group.items.includes(position.item)) {
+        return { kind: "activated", target: position.item };
+      }
+      break;
+    case "exit":
+      return { kind: "moved", position: groupPosition(group, 0) };
+    default:
+      return assertNever(position);
   }
 
   return { kind: "moved", position: itemPosition(group, firstItem, 0) };

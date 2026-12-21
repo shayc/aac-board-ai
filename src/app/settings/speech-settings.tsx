@@ -20,8 +20,7 @@ import {
   SPEECH_RATE,
   SPEECH_VOLUME,
   useSpeechPreferences,
-  useSpeechVoice,
-  useVoicesByLanguage,
+  useVoiceSelection,
 } from "@shared/speech/speech-store";
 import { PlayArrowFilledIcon } from "@shared/ui/icons";
 import { SettingsSelect } from "@shared/ui/settings-select";
@@ -82,13 +81,13 @@ export function SpeechSettings() {
 function VoiceSelect() {
   const t = useTranslate();
   const playback = usePlayback();
-  const voicesByLanguage = useVoicesByLanguage();
   const { language } = useCommunicationLanguage();
-  const speechVoice = useSpeechVoice(language);
+  const { voices, selectedVoice } = useVoiceSelection(language);
   const uiLocale = useUILocale();
 
-  const voices = voicesByLanguage[language] ?? [];
-  const selectedVoiceId = speechVoice ? getVoiceId(speechVoice, voices) : "";
+  const selectedVoiceId = selectedVoice
+    ? getVoiceId(selectedVoice, voices)
+    : "";
   const voiceGroups = [
     ...Map.groupBy(voices, (voice) => normalizeLocale(voice.lang)),
   ].sort(([a], [b]) => a.localeCompare(b));

@@ -11,7 +11,7 @@ export const ROUTE_ERROR_CODES = {
   boardFileURLImportFailed: "board-file-url-import-failed",
 } as const;
 
-export type RouteErrorCode =
+type RouteErrorCode =
   (typeof ROUTE_ERROR_CODES)[keyof typeof ROUTE_ERROR_CODES];
 
 interface RouteErrorPayload {

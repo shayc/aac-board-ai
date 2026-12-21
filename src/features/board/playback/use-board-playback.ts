@@ -1,5 +1,4 @@
 import { m } from "@paraglide/messages.js";
-import { useCommunicationLanguage } from "@shared/language/language-store";
 import type {
   PlaybackRequest,
   PlaybackState,
@@ -30,9 +29,10 @@ export interface UseBoardPlaybackReturn {
   stop: () => void;
 }
 
-export function useBoardPlayback(): UseBoardPlaybackReturn {
+export function useBoardPlayback(
+  defaultLanguage: string,
+): UseBoardPlaybackReturn {
   const playback = usePlayback();
-  const { language } = useCommunicationLanguage();
   const { showSnackbar } = useSnackbar();
   const isMessagePlaying = useIsPlaying(MESSAGE_OWNER);
 
@@ -63,14 +63,14 @@ export function useBoardPlayback(): UseBoardPlaybackReturn {
   function playMessage(parts: readonly MessagePart[]) {
     return playAndReportFailure({
       owner: MESSAGE_OWNER,
-      steps: planPlayback(parts, language),
+      steps: planPlayback(parts, defaultLanguage),
     });
   }
 
   async function playTile(part: TilePart) {
     await playAndReportFailure({
       owner: TILE_OWNER,
-      steps: planPlayback([part], language),
+      steps: planPlayback([part], defaultLanguage),
     });
   }
 
