@@ -7,7 +7,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { m } from "@paraglide/messages.js";
 import { useLastNonNull } from "@shared/hooks/use-last-non-null";
 import { useTranslate } from "@shared/language/use-translate";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { BoardSetRecord } from "../storage/board-set-storage";
 
 interface BoardSetDeleteDialogProps {
@@ -23,12 +23,16 @@ export function BoardSetDeleteDialog({
 }: BoardSetDeleteDialogProps) {
   const t = useTranslate();
   const descriptionId = useId();
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const shownBoardSet = useLastNonNull(boardSet);
 
   return (
     <Dialog
       aria-describedby={descriptionId}
       open={boardSet !== null}
+      slotProps={{
+        transition: { onEnter: () => cancelButtonRef.current?.focus() },
+      }}
       onClose={onClose}
     >
       <DialogTitle>{t(m.libraryDeleteConfirmTitle)}</DialogTitle>
@@ -42,7 +46,9 @@ export function BoardSetDeleteDialog({
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>{t(m.libraryCancel)}</Button>
+        <Button ref={cancelButtonRef} onClick={onClose}>
+          {t(m.libraryCancel)}
+        </Button>
         <Button color="error" onClick={onDelete}>
           {t(m.libraryDelete)}
         </Button>
