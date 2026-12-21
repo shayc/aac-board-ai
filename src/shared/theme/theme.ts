@@ -1,6 +1,7 @@
 import { autocompleteClasses } from "@mui/material/Autocomplete";
 import { buttonClasses } from "@mui/material/Button";
 import { red } from "@mui/material/colors";
+import { listItemIconClasses } from "@mui/material/ListItemIcon";
 import { outlinedInputClasses } from "@mui/material/OutlinedInput";
 import {
   createTheme,
@@ -316,6 +317,10 @@ const themeOptions = {
         root: ({ theme }) => ({
           borderRadius: theme.vars.shape.borderRadiusFull,
           ...buttonFeedbackTiming(theme),
+          // Icons grow with text, but MUI's minimum icon column stays at 36px.
+          [`& .${listItemIconClasses.root}`]: {
+            paddingInlineEnd: theme.spacing(1),
+          },
         }),
       },
     },
@@ -355,8 +360,9 @@ const themeOptions = {
             {
               props: { orientation: "horizontal" },
               style: {
-                padding: "12px 0",
-                "@media (pointer: coarse)": { padding: "12px 0" },
+                // The 4px track sits inside a 48px target.
+                padding: "22px 0",
+                "@media (pointer: coarse)": { padding: "22px 0" },
               },
             },
           ],

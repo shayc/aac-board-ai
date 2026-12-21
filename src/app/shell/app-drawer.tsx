@@ -4,14 +4,27 @@ import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useEndSide, useStartSide } from "@shared/theme/rtl";
+import { flipForRTL, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { ErrorState } from "@shared/ui/error-state";
-import { CloseIcon } from "@shared/ui/icons";
-import { type ReactNode, useState } from "react";
+import { ArrowBackIcon, CloseIcon } from "@shared/ui/icons";
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 const DRAWER_BASE_WIDTH = "320px";
+// Below 15rem, Back and Close leave too little space for a readable title.
+const NARROW_HEADER = "@container (width < 15rem)";
+
+interface DrawerBackAction {
+  label: string;
+  onClick: () => void;
+}
 
 interface AppDrawerProps {
   title: string;
@@ -19,6 +32,7 @@ interface AppDrawerProps {
   errorTitle: string;
   open: boolean;
   onClose: () => void;
+  back?: DrawerBackAction;
   anchor: "left" | "right";
   hasInvisibleBackdrop?: boolean;
   children: ReactNode;
@@ -30,6 +44,7 @@ export function AppDrawer({
   errorTitle,
   open,
   onClose,
+  back,
   anchor,
   hasInvisibleBackdrop = false,
   children,
@@ -37,20 +52,35 @@ export function AppDrawer({
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={(_event, reason) => {
+        if (back && reason === "escapeKeyDown") {
+          back.onClick();
+          return;
+        }
+        onClose();
+      }}
       anchor={anchor}
       slotProps={{
         backdrop: { invisible: hasInvisibleBackdrop },
         paper: {
           "aria-label": title,
           sx: [
-            { width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor) },
+            {
+              width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
+              maxWidth: "100%",
+              // Only a two-action header needs the stacked layout.
+              containerType: back ? "size" : undefined,
+            },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
           ],
         },
       }}
     >
+      {/* Remount on navigation so each view starts with fresh scroll state
+          and can focus Back or the row that opened the section. */}
       <AppDrawerContent
+        key={back ? "detail" : "root"}
+        back={back}
         title={title}
         closeLabel={closeLabel}
         anchor={anchor}
@@ -79,6 +109,7 @@ function innerEdgeSx(anchor: "left" | "right") {
 }
 
 interface AppDrawerContentProps {
+  back?: DrawerBackAction;
   title: string;
   closeLabel: string;
   anchor: "left" | "right";
@@ -87,6 +118,7 @@ interface AppDrawerContentProps {
 }
 
 function AppDrawerContent({
+  back,
   title,
   closeLabel,
   anchor,
@@ -95,7 +127,14 @@ function AppDrawerContent({
 }: AppDrawerContentProps) {
   const startSide = useStartSide();
   const endSide = useEndSide();
+  const headingId = useId();
   const [isScrolled, setIsScrolled] = useState(false);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    backButtonRef.current?.focus();
+  }, []);
+
   // MUI treats the left drawer anchor as inline start in RTL.
   const closeTooltipPlacement = anchor === "left" ? endSide : startSide;
 
@@ -104,15 +143,56 @@ function AppDrawerContent({
       <Toolbar
         component="header"
         sx={{
+          flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
+          [NARROW_HEADER]: {
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+          },
         }}
       >
-        <Typography component="h2" variant="h6" sx={{ flexGrow: 1 }}>
+        {/* Keyboard focus lands here on entry. A tooltip would hide the heading
+            or the first setting until the user moves again. */}
+        {back && (
+          <Tooltip
+            title={back.label}
+            placement={startSide}
+            disableFocusListener
+          >
+            <IconButton
+              ref={backButtonRef}
+              aria-label={back.label}
+              aria-describedby={headingId}
+              size="large"
+              edge="start"
+              onClick={back.onClick}
+              sx={{ mr: 1 }}
+            >
+              <ArrowBackIcon sx={flipForRTL} />
+            </IconButton>
+          </Tooltip>
+        )}
+        <Typography
+          id={headingId}
+          component="h2"
+          variant="h6"
+          sx={{
+            flexGrow: 1,
+            overflowWrap: "anywhere",
+            hyphens: "auto",
+            textWrap: "balance",
+            [NARROW_HEADER]: { order: 1, flexBasis: "100%", lineHeight: 1.2 },
+          }}
+        >
           {title}
         </Typography>
 
-        <Tooltip title={closeLabel} placement={closeTooltipPlacement}>
+        <Tooltip
+          title={closeLabel}
+          placement={closeTooltipPlacement}
+          disableFocusListener
+        >
           <IconButton
             aria-label={closeLabel}
             size="large"
@@ -126,7 +206,13 @@ function AppDrawerContent({
 
       <Box
         onScroll={(event) => setIsScrolled(event.currentTarget.scrollTop > 0)}
-        sx={{ flexGrow: 1, minHeight: 0, overflow: "auto" }}
+        sx={{
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: "auto",
+          // Let the whole drawer scroll when a wrapped title could fill the screen.
+          "@container (height < 16rem)": { flexShrink: 0, overflow: "visible" },
+        }}
       >
         {children}
       </Box>

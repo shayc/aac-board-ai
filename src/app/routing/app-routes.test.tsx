@@ -659,6 +659,7 @@ describe("app flow", () => {
 
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
+    await screen.getByRole("button", { name: "Idioma y voz" }).click();
     const notice = screen.getByRole("status");
 
     await expect
@@ -682,6 +683,7 @@ describe("app flow", () => {
 
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
+    await screen.getByRole("button", { name: "Idioma y voz" }).click();
     const notice = screen.getByRole("status");
     await expect.element(notice).toHaveTextContent("Traduciendo tableros…");
 

@@ -5,7 +5,6 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { useStartSide } from "@shared/theme/rtl";
 import { AddIcon, RemoveCircleIcon } from "@shared/ui/icons";
 import { randomId } from "@shared/utils/random-id";
 import { type MouseEvent, useLayoutEffect, useRef, useState } from "react";
@@ -30,7 +29,6 @@ function PhraseEditor({
   phrases,
 }: ReturnType<typeof useQuickPhrases>) {
   const t = useTranslate();
-  const startSide = useStartSide();
   const [draft, setDraft] = useState<Draft | null>(null);
   const section = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -106,6 +104,7 @@ function PhraseEditor({
             }
           }}
           slotProps={{
+            input: { sx: { minHeight: 48 } },
             htmlInput: {
               "aria-label": t(m.quickPhraseLabel, { number: index + 1 }),
               lang: phrases[index]?.language ?? language,
@@ -114,9 +113,12 @@ function PhraseEditor({
           }}
           fullWidth
         />
-        <Tooltip title={deleteLabel} placement={startSide}>
+        {/* A pointer moving down the column can land on the next row's tooltip. */}
+        <Tooltip title={deleteLabel} placement="top" disableHoverListener>
           <IconButton
             aria-label={deleteLabel}
+            edge="end"
+            size="large"
             onClick={(event) => handleDelete(event, index)}
             sx={{
               color: "text.secondary",
@@ -132,7 +134,7 @@ function PhraseEditor({
   });
 
   return (
-    <Stack spacing={1.5} ref={section}>
+    <Stack spacing={2} ref={section}>
       {controls}
       <Button
         ref={addButton}

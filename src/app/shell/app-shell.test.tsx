@@ -131,11 +131,34 @@ describe("AppShell", () => {
       .element(screen.getByRole("dialog", { name: "Settings" }))
       .toHaveFocus();
 
+    await screen.getByRole("button", { name: "Message" }).click();
     await screen.getByRole("button", { name: "Close settings" }).click();
 
     await expect
       .element(screen.getByRole("button", { name: "Open settings" }))
       .toHaveFocus();
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await screen.getByRole("button", { name: "Open settings" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "Message" }))
+      .toBeVisible();
+  });
+
+  test("reopens Settings at the menu when Enter interrupts the exit animation", async () => {
+    const screen = await renderAppShellPastOnboarding();
+    await screen.getByRole("button", { name: "Open settings" }).click();
+    await screen.getByRole("button", { name: "Message" }).click();
+    screen.getByRole("button", { name: "Close settings" }).element().focus();
+
+    // The first Enter restores focus to the opener. The second activates it.
+    await userEvent.keyboard("{Enter}{Enter}");
+
+    await expect
+      .element(screen.getByRole("dialog", { name: "Settings" }))
+      .toHaveFocus();
+    await expect
+      .element(screen.getByRole("button", { name: "Message" }))
+      .toBeVisible();
   });
 
   test("returns focus from the library to its opener on Escape", async () => {
@@ -160,11 +183,12 @@ describe("AppShell", () => {
     const openSettingsButton = openSettings.element();
     await openSettings.click();
 
+    await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
     await screen.getByRole("option", { name: "বাংলা" }).click();
 
     await expect
-      .element(screen.getByRole("heading", { name: "সেটিংস" }))
+      .element(screen.getByRole("heading", { name: "ভাষা ও কণ্ঠস্বর" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("combobox", { name: "ভাষা" }))
@@ -177,7 +201,7 @@ describe("AppShell", () => {
     await screen.getByRole("option", { name: "עברית" }).click();
 
     await expect
-      .element(screen.getByRole("heading", { name: "הגדרות" }))
+      .element(screen.getByRole("heading", { name: "שפה וקול" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("combobox", { name: "שפה" }))
@@ -185,6 +209,11 @@ describe("AppShell", () => {
     expect(openSettingsButton).toHaveAttribute("aria-label", "פתיחת ההגדרות");
     expect(document.documentElement).toHaveAttribute("lang", "he");
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
+
+    await screen.getByRole("button", { name: "חזרה להגדרות" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "שפה וקול" }))
+      .toHaveFocus();
   });
 
   test("uses the fallback document language for a voice-only language", async () => {
@@ -192,6 +221,7 @@ describe("AppShell", () => {
     const screen = await renderAppShellPastOnboarding();
     await screen.getByRole("button", { name: "Open settings" }).click();
 
+    await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
     await screen.getByRole("option", { name: /norsk/i }).click();
 
@@ -199,7 +229,7 @@ describe("AppShell", () => {
       .element(screen.getByRole("combobox", { name: "Voice" }))
       .toHaveTextContent("Nora");
     await expect
-      .element(screen.getByRole("heading", { name: "Settings" }))
+      .element(screen.getByRole("heading", { name: "Language & voice" }))
       .toBeVisible();
     expect(document.documentElement).toHaveAttribute("lang", "en");
   });
@@ -209,6 +239,7 @@ describe("AppShell", () => {
     const screen = await renderAppShellPastOnboarding();
     await screen.getByRole("button", { name: "Open settings" }).click();
 
+    await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
     await screen.getByRole("option", { name: "اردو" }).click();
 

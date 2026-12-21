@@ -52,7 +52,6 @@ export function SettingsRadioGroup<Value extends string>({
         aria-describedby={helperText ? helperTextId : undefined}
         value={value}
         onChange={(event) => selectOption(event.target.value)}
-        row
         sx={optionsSx}
       >
         {options.map((option) => (
@@ -61,7 +60,7 @@ export function SettingsRadioGroup<Value extends string>({
       </RadioGroup>
 
       {helperText && (
-        <FormHelperText id={helperTextId} sx={{ mx: 0 }}>
+        <FormHelperText id={helperTextId} sx={{ mx: 0, typography: "body2" }}>
           {helperText}
         </FormHelperText>
       )}
@@ -70,5 +69,12 @@ export function SettingsRadioGroup<Value extends string>({
 }
 
 function renderRadioOption({ value, label }: SettingsRadioOption<string>) {
-  return <FormControlLabel value={value} control={<Radio />} label={label} />;
+  return (
+    <FormControlLabel
+      value={value}
+      control={<Radio />}
+      label={label}
+      sx={{ minHeight: 48, mr: 0 }}
+    />
+  );
 }

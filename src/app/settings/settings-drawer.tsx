@@ -8,16 +8,70 @@ import {
 } from "@features/board";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
+import { flipForRTL } from "@shared/theme/rtl";
 import { ExternalLink } from "@shared/ui/external-link";
-import { type ReactNode, useId } from "react";
+import {
+  BoltIcon,
+  ChatIcon,
+  ChevronRightIcon,
+  GridViewIcon,
+  OpenInNewIcon,
+  RecordVoiceOverIcon,
+  StarShineIcon,
+  SwitchAccessIcon,
+} from "@shared/ui/icons";
+import { useLayoutEffect, useRef, useState } from "react";
 import { version } from "../../../package.json";
 import { LanguageSettings } from "./language-settings";
 import { SpeechSettings } from "./speech-settings";
 import { ThemeSettings } from "./theme-settings";
+
+const SECTIONS = {
+  languageAndVoice: {
+    title: m.settingsSectionLanguageVoice,
+    Icon: RecordVoiceOverIcon,
+    Controls: LanguageAndVoice,
+  },
+  switchAccess: {
+    title: m.settingsSectionSwitchAccess,
+    Icon: SwitchAccessIcon,
+    Controls: ScanningSettings,
+  },
+  boardAppearance: {
+    title: m.settingsSectionBoard,
+    Icon: GridViewIcon,
+    Controls: TileSettings,
+  },
+  message: {
+    title: m.settingsSectionMessage,
+    Icon: ChatIcon,
+    Controls: MessageSettings,
+  },
+  quickPhrases: {
+    title: m.quickPhrases,
+    Icon: BoltIcon,
+    Controls: QuickPhraseSettings,
+  },
+  suggestions: {
+    title: m.settingsSectionSuggestions,
+    Icon: StarShineIcon,
+    Controls: SuggestionSettings,
+  },
+} as const;
+
+type Section = keyof typeof SECTIONS;
+type SettingsView =
+  | { section: Section }
+  | { section: null; returnTo?: Section };
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -26,86 +80,188 @@ interface SettingsDrawerProps {
 
 export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   const t = useTranslate();
+  const [view, setView] = useState<SettingsView>({ section: null });
+  const [wasOpen, setWasOpen] = useState(open);
+
+  // Keep the outgoing section visible during exit. A quick reopen can cancel
+  // the exit callback, so reset before rendering the next open drawer.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setView({ section: null });
+    }
+  }
+
+  const { section } = view;
+  const title = section ? SECTIONS[section].title : m.settingsTitle;
+  const back = section
+    ? {
+        label: t(m.settingsBack),
+        onClick: () => setView({ section: null, returnTo: section }),
+      }
+    : undefined;
 
   return (
     <AppDrawer
-      title={t(m.settingsTitle)}
+      title={t(title)}
       closeLabel={t(m.settingsClose)}
       errorTitle={t(m.settingsLoadFailed)}
+      back={back}
       open={open}
       onClose={onClose}
       anchor="right"
       hasInvisibleBackdrop
     >
-      <Stack divider={<Divider />} spacing={3} sx={{ px: 3, pb: 3 }}>
-        <SettingsSection title={t(m.settingsSectionAppearance)}>
-          <ThemeSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionLanguageVoice)}>
-          <LanguageSettings />
-          <SpeechSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionBoard)}>
-          <TileSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionMessage)}>
-          <MessageSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.quickPhrases)}>
-          <QuickPhraseSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionSuggestions)}>
-          <SuggestionSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionSwitchAccess)}>
-          <ScanningSettings />
-        </SettingsSection>
-
-        <SettingsSection title={t(m.settingsSectionAbout)}>
-          <Stack spacing={1}>
-            <ExternalLink
-              href="https://github.com/shayc/aac-board-ai"
-              variant="body2"
-              sx={{ alignSelf: "flex-start" }}
-            >
-              {t(m.aboutSourceCode)}
-            </ExternalLink>
-
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              {t(m.aboutVersion, { version })}
-            </Typography>
-          </Stack>
-        </SettingsSection>
-      </Stack>
+      {section === null ? (
+        <SettingsMenu
+          returnTo={view.returnTo}
+          onSelect={(nextSection) => setView({ section: nextSection })}
+        />
+      ) : (
+        <SectionContent section={section} />
+      )}
     </AppDrawer>
   );
 }
 
-interface SettingsSectionProps {
-  title: string;
-  children: ReactNode;
+interface SettingsMenuProps {
+  returnTo?: Section;
+  onSelect: (section: Section) => void;
 }
 
-function SettingsSection({ title, children }: SettingsSectionProps) {
-  const headingId = useId();
+function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
+  const t = useTranslate();
+  const returnButtonRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    returnButtonRef.current?.focus();
+  }, []);
+
+  function renderRow(section: Section) {
+    const { title, Icon } = SECTIONS[section];
+
+    return (
+      <ListItem
+        disablePadding
+        sx={{ flexDirection: "column", alignItems: "stretch" }}
+      >
+        <ListItemButton
+          component="button"
+          ref={returnTo === section ? returnButtonRef : undefined}
+          onClick={() => onSelect(section)}
+        >
+          <ListItemIcon>
+            <Icon />
+          </ListItemIcon>
+          <ListItemText primary={t(title)} />
+          <ChevronRightIcon color="action" fontSize="small" sx={flipForRTL} />
+        </ListItemButton>
+        {section === "boardAppearance" && (
+          <Divider aria-hidden sx={{ mx: 2, my: 1 }} />
+        )}
+      </ListItem>
+    );
+  }
 
   return (
-    <Box role="group" aria-labelledby={headingId}>
+    <Box sx={{ p: 1, overflowWrap: "anywhere" }}>
+      <List disablePadding sx={{ hyphens: "auto", textWrap: "balance" }}>
+        {renderRow("languageAndVoice")}
+        {renderRow("switchAccess")}
+        {renderRow("boardAppearance")}
+        {renderRow("message")}
+        {renderRow("quickPhrases")}
+        {renderRow("suggestions")}
+      </List>
+
+      <Stack spacing={2} sx={{ mx: 2, mt: 1 }}>
+        <Divider />
+        <ThemeSettings />
+        <Divider />
+        <About />
+      </Stack>
+    </Box>
+  );
+}
+
+function About() {
+  const t = useTranslate();
+
+  return (
+    <Box>
       <Typography
-        id={headingId}
         component="h3"
         variant="subtitle2"
-        sx={{ mb: 1.5, color: "text.secondary" }}
+        sx={{ color: "text.secondary" }}
       >
-        {title}
+        {t(m.settingsSectionAbout)}
       </Typography>
-      <Stack spacing={3}>{children}</Stack>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          columnGap: 1,
+        }}
+      >
+        <ExternalLink
+          href="https://github.com/shayc/aac-board-ai"
+          variant="body2"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: 48,
+            gap: 0.5,
+            whiteSpace: "normal",
+          }}
+        >
+          {t(m.aboutSourceCode)}
+          <OpenInNewIcon sx={{ fontSize: 16 }} />
+        </ExternalLink>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          {t(m.aboutVersion, { version })}
+        </Typography>
+      </Stack>
     </Box>
+  );
+}
+
+interface SectionContentProps {
+  section: Section;
+}
+
+function SectionContent({ section }: SectionContentProps) {
+  const t = useTranslate();
+  const { title, Controls } = SECTIONS[section];
+
+  return (
+    <Stack
+      role="group"
+      aria-label={t(title)}
+      spacing={2}
+      sx={{
+        px: 3,
+        pt: 1,
+        pb: 3,
+        overflowWrap: "anywhere",
+        hyphens: "auto",
+        "@media (prefers-reduced-motion: no-preference)": {
+          transition: "opacity 150ms ease-out",
+          "@starting-style": { opacity: 0 },
+        },
+      }}
+    >
+      <Controls />
+    </Stack>
+  );
+}
+
+function LanguageAndVoice() {
+  return (
+    <>
+      <LanguageSettings />
+      <SpeechSettings />
+    </>
   );
 }

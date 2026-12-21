@@ -27,10 +27,15 @@ export function SettingsSlider({
   const labelId = useId();
 
   return (
-    <Stack spacing={0.5}>
+    <Stack>
       <Stack
         direction="row"
-        sx={{ justifyContent: "space-between", alignItems: "baseline", gap: 2 }}
+        sx={{
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          flexWrap: "wrap",
+          columnGap: 2,
+        }}
       >
         <Typography id={labelId}>{label}</Typography>
         <Typography

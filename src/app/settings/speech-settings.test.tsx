@@ -46,6 +46,36 @@ describe("SpeechSettings", () => {
       .toBeInTheDocument();
   });
 
+  test("keeps preview available without offering an empty voice menu", async () => {
+    stubVoices([]);
+    const speech = stubSpeech();
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await expect.element(voice).toHaveAttribute("aria-disabled", "true");
+    await expect.element(voice).toHaveTextContent("Device default");
+    await screen.getByRole("button", { name: "Preview voice" }).click();
+    expect(speech.spokenTexts()).toEqual(["Hi, this is my voice!"]);
+  });
+
+  test("distinguishes same-name voices within a locale and saves the chosen variant", async () => {
+    stubVoices([
+      { voiceURI: "us-1", name: "Samantha", lang: "en-US" },
+      { voiceURI: "us-2", name: "Samantha", lang: "en_US" },
+      { voiceURI: "gb-1", name: "Samantha", lang: "en-GB" },
+    ]);
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await voice.click();
+    await expect
+      .element(screen.getByRole("option", { name: "Samantha", exact: true }))
+      .toBeVisible();
+    await screen.getByRole("option", { name: "Samantha (2)" }).click();
+    await expect.element(voice).toHaveTextContent("Samantha (2)");
+    expect(readStoredPreferences("speech-preferences")).toMatchObject({
+      voiceURIs: { en: "us-2" },
+    });
+  });
+
   test("groups voices under locale subheaders when multiple locales exist", async () => {
     stubVoices([
       { voiceURI: "us-1", name: "Samantha", lang: "en-US" },

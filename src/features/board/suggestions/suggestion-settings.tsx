@@ -85,7 +85,7 @@ function SentenceSettings({ children }: SentenceSettingsProps) {
   const { shouldSuggestSentences } = useSuggestionPreferences();
 
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={2}>
       <SettingsSwitch
         label={t(m.showAISuggestions)}
         checked={shouldSuggestSentences}
