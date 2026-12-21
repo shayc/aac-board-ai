@@ -1,5 +1,11 @@
 import { isCovered } from "@shared/ui/dom-guards";
-import { type RefObject, useEffect, useEffectEvent, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
   advanceScan,
@@ -51,6 +57,14 @@ export function SwitchScanner({
   const [position, setPosition] = useState<ScanPosition<HTMLElement> | null>(
     null,
   );
+  // Count full automatic passes from the group where the user resumed.
+  const passStart = useRef<HTMLElement | undefined>(undefined);
+
+  function restartAtGroup(scope: HTMLElement, container?: HTMLElement) {
+    const next = startScan(listScanGroups(scope, container));
+    passStart.current = next?.container;
+    setPosition(next);
+  }
 
   function performAction(action: ScanAction) {
     const scope = scopeRef.current;
@@ -64,7 +78,12 @@ export function SwitchScanner({
       return;
     }
 
-    const groups = listScanGroups(scope);
+    if (!position) {
+      restartAtGroup(scope);
+      return;
+    }
+
+    const groups = listScanGroups(scope, passStart.current);
     if (action === "advance") {
       setPosition(advanceScan(groups, position, MAX_PASSES[method]));
 
@@ -80,7 +99,7 @@ export function SwitchScanner({
 
     // Commit activation before reading the newly enabled scan targets.
     flushSync(() => outcome.target.click());
-    setPosition(startScan(listScanGroups(scope)));
+    restartAtGroup(scope, position.container);
   }
 
   useSwitchKeys(scopeRef, SWITCH_KEY_ACTIONS[method], performAction);
@@ -111,7 +130,7 @@ export function SwitchScanner({
     // Returning home can disable every control in a group without removing it.
     const observer = new MutationObserver(() => {
       if (!isScanTargetAvailable(target)) {
-        setPosition(startScan(listScanGroups(scope)));
+        restartAtGroup(scope, position.container);
       }
     });
     observer.observe(scope, {

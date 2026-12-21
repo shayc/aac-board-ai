@@ -1,4 +1,5 @@
 import Dialog from "@mui/material/Dialog";
+import { setCommunicationLanguage } from "@shared/language/language-store";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
@@ -208,8 +209,6 @@ describe("switch scanning", () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await screen.getByRole("button", { name: "yes" }).click();
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
-      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
@@ -217,6 +216,8 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
     test("outlines the highlighted row, then the highlighted tile", async () => {
@@ -327,51 +328,69 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
     });
 
-    test("restarts at the message bar once the message has content", async () => {
-      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+    test("counts two full passes from the selected row, then starts fresh at the grid", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
       await pressSwitch();
       await pressSwitch();
       await vi.waitFor(() => {
-        expect(speech.spokenTexts()).toEqual(["yes"]);
+        expect(speech.spokenTexts()).toEqual(["more"]);
       });
 
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      for (let pass = 0; pass < 2; pass++) {
+        await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+        await advanceScanInterval();
+        await expect
+          .poll(highlightedNames)
+          .toEqual(["Backspace", "Speak message"]);
+        await advanceScanInterval();
+        await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+        await advanceScanInterval();
+        await expect.poll(highlightedNames).toEqual(["yes", "no"]);
+        await advanceScanInterval();
+      }
+      await expect.poll(highlightedNames).toEqual([]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("activates a highlighted control that is the only one in its group", async () => {
+    test("keeps Backspace available for repeated deletions and skips its empty group", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
-      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      await screen.getByRole("button", { name: "big" }).click();
+      await screen.getByRole("button", { name: "small" }).click();
 
       await pressSwitch();
-      await pressSwitch();
-      await pressSwitch();
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await pressSwitch();
       await expectOnlyOutline(
         screen.getByRole("button", { name: "Backspace" }).element(),
       );
       const messagePart = screen
         .getByRole("list", { name: "Message" })
         .getByRole("listitem");
-      await expect.element(messagePart).toHaveTextContent("yes");
+      await expect.element(messagePart).toHaveTextContent("big");
 
       await pressSwitch();
 
       await expect.element(messagePart).not.toBeInTheDocument();
+      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
     });
 
-    test("reaches the board controls in document order", async () => {
+    test("reaches phone playback after the grid and stays there after speaking", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
       await pressSwitch();
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
-
-      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
 
       await advanceScanInterval();
@@ -385,11 +404,14 @@ describe("switch scanning", () => {
       await vi.waitFor(() => {
         expect(speech.spokenTexts()).toEqual(["yes", "yes"]);
       });
+      await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
     });
 
     test("scans backspace and play as one group on wider screens", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
-      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
       const backspace = screen
         .getByRole("button", { name: "Backspace" })
         .element();
@@ -397,6 +419,8 @@ describe("switch scanning", () => {
       await pressSwitch();
       await pressSwitch();
       await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["big", "small"]);
+      await advanceScanInterval();
       await expect
         .poll(highlightedNames)
         .toEqual(["Backspace", "Speak message"]);
@@ -412,8 +436,9 @@ describe("switch scanning", () => {
       await pressSwitch();
 
       await vi.waitFor(() => {
-        expect(speech.spokenTexts()).toEqual(["yes", "yes"]);
+        expect(speech.spokenTexts()).toEqual(["big", "big"]);
       });
+      await expectOnlyOutline(scanGroupOf(backspace));
     });
 
     test("counts a held switch as one press", async () => {
@@ -534,13 +559,13 @@ describe("switch scanning", () => {
       await expect.element(enable).toBeVisible();
 
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
-      await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Backspace"]);
       await pressSwitch();
       await expectOnlyOutline(enable.element());
 
@@ -629,19 +654,20 @@ describe("switch scanning", () => {
         .element(screen.getByRole("listitem"))
         .toHaveTextContent("Hi");
       expect(speech.spokenTexts()).toEqual([]);
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expectOnlyOutline(row);
 
       await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["yes", "no"]);
       await pressSwitch();
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
-      await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
     });
 
-    test("moves with Space and selects with Enter", async () => {
+    test("returns to the same row to select another word with Enter", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch("Space");
@@ -661,6 +687,49 @@ describe("switch scanning", () => {
       await vi.waitFor(() => {
         expect(speech.spokenTexts()).toEqual(["stop"]);
       });
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["more"]);
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["stop", "more"]);
+      });
+    });
+
+    test("scans a right-to-left board in reading order across empty rows and cells", async () => {
+      setCommunicationLanguage("he");
+      const screen = await renderCommunicationBoard({
+        ...TWO_ROW_BOARD,
+        grid: {
+          rows: 3,
+          columns: 3,
+          order: [
+            ["yes", null, "no"],
+            [null, null, null],
+            ["more", "stop", null],
+          ],
+        },
+      });
+      const rows = screen.getByRole("row");
+      const yes = screen.getByRole("button", { name: "yes" }).element();
+      const no = screen.getByRole("button", { name: "no" }).element();
+
+      await pressSwitch();
+      await expectOnlyOutline(rows.first().element());
+      await pressSwitch("Enter");
+      await expectOnlyOutline(yes);
+      await pressSwitch();
+      await expectOnlyOutline(no);
+      expect(no.getBoundingClientRect().left).toBeLessThan(
+        yes.getBoundingClientRect().left,
+      );
+
+      await pressSwitch();
+      await expectOnlyOutline(rows.first().element(), "dashed");
+      await pressSwitch("Enter");
+      await pressSwitch();
+      await expectOnlyOutline(rows.last().element());
     });
 
     test("leaves a row through the exit step after its last tile", async () => {
@@ -793,6 +862,7 @@ describe("switch scanning", () => {
       const home = screen.getByRole("button", { name: "Go home" }).element();
 
       await pressSwitch("Space");
+      await pressSwitch("Space");
       await expectOnlyOutline(home);
 
       await screen.getByRole("button", { name: "big" }).click();
@@ -924,7 +994,6 @@ describe("switch scanning", () => {
       expect(getComputedStyle(messageList).outlineStyle).toBe("solid");
 
       setScanningEnabled(true);
-      await pressSwitch("Space");
       await pressSwitch("Space");
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
 

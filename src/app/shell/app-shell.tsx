@@ -45,7 +45,15 @@ export function AppShell() {
         onOpenSettings={() => setOpenDrawer("settings")}
       />
 
-      <Box component="main" sx={{ flexGrow: 1, overflow: "auto" }}>
+      <Box
+        component="main"
+        sx={(theme) => ({
+          flexGrow: 1,
+          overflow: "auto",
+          // Leave room for the outline around a row when a button scrolls into view.
+          scrollPaddingBlock: theme.spacing(2),
+        })}
+      >
         <Outlet />
       </Box>
 

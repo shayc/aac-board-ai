@@ -31,6 +31,7 @@ import {
   test,
   vi,
 } from "vitest";
+import type { RenderResult } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { appRoutes } from "./app-routes";
 import { BOARD_SET_ROUTE_ID } from "./board-set/board-set-loader";
@@ -49,6 +50,15 @@ function renderAppPastOnboarding(initialEntry = "/") {
   dismissOnboarding();
 
   return renderApp(initialEntry);
+}
+
+async function enableStepScanning(screen: RenderResult) {
+  await screen.getByRole("button", { name: "Open settings" }).click();
+  await screen.getByRole("button", { name: "Switch access" }).click();
+  await screen.getByRole("switch", { name: "Enable switch scanning" }).click();
+  await screen.getByRole("radio", { name: "Step scanning" }).click();
+  await screen.getByRole("button", { name: "Close settings" }).click();
+  await expect.element(screen.getByRole("grid")).toBeVisible();
 }
 
 async function renderWithDelayedBoardNavigation() {
@@ -539,18 +549,69 @@ describe("app flow", () => {
     await expect.element(back).toHaveFocus();
   });
 
-  test("step scanning returns to the first row after Back with an empty message", async () => {
+  test("keeps each row and its scan outline in view on a short landscape phone", async () => {
+    await setTestViewport(667, 320);
+    const { screen } = await renderAppPastOnboarding();
+    await expect
+      .element(screen.getByRole("grid", { name: "First Words" }))
+      .toBeVisible();
+    await enableStepScanning(screen);
+
+    const rows = screen.getByRole("row").all();
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      await userEvent.keyboard("{Space}");
+      await expect.element(row).toHaveStyle({ outlineStyle: "solid" });
+      await expect.element(row).toBeInViewport({ ratio: 1 });
+      const element = row.element();
+      const style = getComputedStyle(element);
+      const reach =
+        parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      expect(
+        element.getBoundingClientRect().bottom + reach,
+      ).toBeLessThanOrEqual(window.innerHeight);
+    }
+  });
+
+  test("step scanning keeps the folder row across boards and the phone controls after Home", async () => {
+    await setTestViewport(375, 667);
+    const { screen } = await renderAppPastOnboarding();
+    await screen.getByRole("button", { name: "want" }).click();
+    await enableStepScanning(screen);
+
+    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
+    await expect
+      .element(screen.getByRole("button", { name: "food" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    const food = screen.getByRole("grid", { name: "Food" });
+    await expect
+      .element(food.getByRole("row").last())
+      .toHaveStyle({ outlineStyle: "solid" });
+
+    await userEvent.keyboard("{Space}{Enter}{Space}");
+    await expect
+      .element(screen.getByRole("button", { name: "Go home" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .element(screen.getByRole("grid", { name: "First Words" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Speak message" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Space}");
+    await expect
+      .element(screen.getByRole("button", { name: "Backspace" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+  });
+
+  test("step scanning skips the empty controls after Back and wraps from suggestions to the grid", async () => {
     await setTestViewport(1024, 768);
     await seedFoodSet();
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
     await screen.getByRole("button", { name: "fruit" }).click();
-    await screen.getByRole("button", { name: "Open settings" }).click();
-    await screen.getByRole("button", { name: "Switch access" }).click();
-    await screen
-      .getByRole("switch", { name: "Enable switch scanning" })
-      .click();
-    await screen.getByRole("radio", { name: "Step scanning" }).click();
-    await screen.getByRole("button", { name: "Close settings" }).click();
+    await enableStepScanning(screen);
     await expect
       .element(screen.getByRole("grid", { name: "Fruit" }))
       .toBeVisible();
@@ -565,6 +626,11 @@ describe("app flow", () => {
 
     const home = screen.getByRole("grid", { name: "Home" });
     await expect.element(home).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .element(screen.getByRole("button", { name: "Hi" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}");
     await expect
       .element(home.getByRole("row").first())
       .toHaveStyle({ outlineStyle: "solid" });

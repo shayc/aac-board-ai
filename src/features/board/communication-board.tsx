@@ -35,6 +35,7 @@ import {
   SCAN_HIGHLIGHTED_SELECTOR,
   scanGroupProps,
   scanItemCountProps,
+  scanLastGroupProps,
   scrollScanTargetIntoView,
 } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
@@ -226,7 +227,7 @@ export function CommunicationBoard({
             }}
           >
             <Stack
-              {...scanGroupProps}
+              {...scanLastGroupProps}
               {...scanItemCountProps(messageRowItemCount)}
               direction="row"
               sx={{
