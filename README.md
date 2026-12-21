@@ -14,7 +14,7 @@
 
 On supported desktop browsers, the app uses the browser’s built-in, on-device AI models to proofread messages, suggest more complete phrasing, and translate board content. No API key or cloud AI service is required, and core communication works without AI.
 
-![On Quick Core 24, a user selects “want,” “go,” and “my room,” then chooses the AI suggestion “I want to go to my room.” The app highlights each word as it speaks the sentence.](docs/demo.gif)
+![On Quick Core 24, a user selects “want,” opens the “eat” board, and selects “water.” They choose the AI suggestion “Could I please have some water?” The app highlights each word as it speaks the request.](docs/demo.gif)
 
 ## From tiles to a sentence
 
