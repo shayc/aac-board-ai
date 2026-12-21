@@ -4,14 +4,25 @@ import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useEndSide, useStartSide } from "@shared/theme/rtl";
+import { flipForRTL, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { ErrorState } from "@shared/ui/error-state";
-import { CloseIcon } from "@shared/ui/icons";
-import { type ReactNode, useState } from "react";
+import { ArrowBackIcon, CloseIcon } from "@shared/ui/icons";
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 const DRAWER_BASE_WIDTH = "320px";
+
+interface DrawerBackAction {
+  label: string;
+  onClick: () => void;
+}
 
 interface AppDrawerProps {
   title: string;
@@ -19,6 +30,8 @@ interface AppDrawerProps {
   errorTitle: string;
   open: boolean;
   onClose: () => void;
+  back?: DrawerBackAction;
+  onExited?: () => void;
   anchor: "left" | "right";
   hasInvisibleBackdrop?: boolean;
   children: ReactNode;
@@ -30,6 +43,8 @@ export function AppDrawer({
   errorTitle,
   open,
   onClose,
+  back,
+  onExited,
   anchor,
   hasInvisibleBackdrop = false,
   children,
@@ -37,20 +52,32 @@ export function AppDrawer({
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={(_event, reason) => {
+        if (back && reason === "escapeKeyDown") {
+          back.onClick();
+          return;
+        }
+        onClose();
+      }}
+      onTransitionExited={onExited}
       anchor={anchor}
       slotProps={{
         backdrop: { invisible: hasInvisibleBackdrop },
         paper: {
           "aria-label": title,
           sx: [
-            { width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor) },
+            {
+              width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
+              maxWidth: "100%",
+            },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
           ],
         },
       }}
     >
       <AppDrawerContent
+        key={back ? "detail" : "root"}
+        back={back}
         title={title}
         closeLabel={closeLabel}
         anchor={anchor}
@@ -79,6 +106,7 @@ function innerEdgeSx(anchor: "left" | "right") {
 }
 
 interface AppDrawerContentProps {
+  back?: DrawerBackAction;
   title: string;
   closeLabel: string;
   anchor: "left" | "right";
@@ -87,6 +115,7 @@ interface AppDrawerContentProps {
 }
 
 function AppDrawerContent({
+  back,
   title,
   closeLabel,
   anchor,
@@ -95,7 +124,14 @@ function AppDrawerContent({
 }: AppDrawerContentProps) {
   const startSide = useStartSide();
   const endSide = useEndSide();
+  const headingId = useId();
   const [isScrolled, setIsScrolled] = useState(false);
+  const backButton = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    backButton.current?.focus();
+  }, []);
+
   // MUI treats the left drawer anchor as inline start in RTL.
   const closeTooltipPlacement = anchor === "left" ? endSide : startSide;
 
@@ -108,7 +144,27 @@ function AppDrawerContent({
           borderColor: isScrolled ? "divider" : "transparent",
         }}
       >
-        <Typography component="h2" variant="h6" sx={{ flexGrow: 1 }}>
+        {back && (
+          <Tooltip title={back.label}>
+            <IconButton
+              ref={backButton}
+              aria-label={back.label}
+              aria-describedby={headingId}
+              size="large"
+              edge="start"
+              onClick={back.onClick}
+              sx={{ mr: 1 }}
+            >
+              <ArrowBackIcon sx={flipForRTL} />
+            </IconButton>
+          </Tooltip>
+        )}
+        <Typography
+          id={headingId}
+          component="h2"
+          variant="h6"
+          sx={{ flexGrow: 1, overflowWrap: "anywhere" }}
+        >
           {title}
         </Typography>
 

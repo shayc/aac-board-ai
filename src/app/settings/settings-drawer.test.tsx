@@ -10,68 +10,127 @@ import {
   stubTranslator,
 } from "@shared/testing/stub-built-in-ai";
 import { stubVoices } from "@shared/testing/stub-speech";
+import { tabToNextControl } from "@shared/testing/tab-to-next-control";
 import { describe, expect, test, vi } from "vitest";
 import type { RenderResult } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { SettingsDrawer } from "./settings-drawer";
 
 describe("SettingsDrawer", () => {
-  test("axe checks pass for settings drawer", async () => {
-    stubProofreader();
-    stubRewriter();
-    stubTranslator();
-
+  test("shows the six sections in order with Theme and About inline", async () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
     await expect
-      .element(screen.getByRole("textbox", { name: "Custom instructions" }))
-      .toBeInTheDocument();
-
+      .element(screen.getByRole("heading", { name: "Settings" }))
+      .toBeVisible();
+    const buttons = screen.getByRole("button").elements();
+    expect(buttons.slice(1, 7).map((button) => button.textContent)).toEqual([
+      "Language & voice",
+      "Switch access",
+      "Board appearance",
+      "Message",
+      "Quick phrases",
+      "Suggestions",
+    ]);
+    for (const button of buttons.slice(0, 7)) {
+      expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    }
+    await expect
+      .element(screen.getByRole("group", { name: "Theme" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("heading", { name: "About" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: /Source code/i }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText(/^Version \d+\.\d+\.\d+$/))
+      .toBeVisible();
+    await expect.element(screen.getByRole("slider")).not.toBeInTheDocument();
     await expectNoA11yViolations(document.body);
   });
 
-  test("renders every settings section when open", async () => {
+  test("opens each section as a named dialog and returns to its button", async () => {
     stubProofreader();
     stubRewriter();
     stubTranslator();
-
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
-
-    await expect.element(screen.getByText("Settings")).toBeInTheDocument();
-
-    const drawerItems = [
-      screen.getByRole("heading", { name: "Appearance" }),
-      screen.getByRole("group", { name: "Theme" }),
-      screen.getByRole("heading", { name: "Language & voice" }),
-      screen.getByRole("combobox", { name: "Language" }),
-      screen.getByRole("combobox", { name: "Voice" }),
-      screen.getByRole("button", { name: "Preview voice" }),
-      screen.getByRole("heading", { name: "Board" }),
-      screen.getByRole("slider", { name: "Color intensity" }),
-      screen.getByRole("heading", { name: "Message" }),
-      screen.getByRole("switch", { name: "Highlight while speaking" }),
-      screen.getByRole("heading", { name: "Suggestions" }),
-    ];
-    for (const item of drawerItems) {
-      await expect.element(item).toBeInTheDocument();
+    const sections = [
+      [
+        "Language & voice",
+        screen.getByRole("button", { name: "Preview voice" }),
+      ],
+      [
+        "Switch access",
+        screen.getByRole("switch", { name: "Enable switch scanning" }),
+      ],
+      [
+        "Board appearance",
+        screen.getByRole("slider", { name: "Color intensity" }),
+      ],
+      [
+        "Message",
+        screen.getByRole("switch", { name: "Highlight while speaking" }),
+      ],
+      ["Quick phrases", screen.getByRole("textbox", { name: "Phrase 1" })],
+      [
+        "Suggestions",
+        screen.getByRole("textbox", { name: "Custom instructions" }),
+      ],
+    ] as const;
+    for (const [name, control] of sections) {
+      const button = screen.getByRole("button", { name });
+      await button.click();
+      await expect.element(screen.getByRole("dialog", { name })).toBeVisible();
+      await expect.element(screen.getByRole("heading", { name })).toBeVisible();
+      await expect.element(control).toBeVisible();
+      await expect
+        .element(screen.getByRole("group", { name: "Theme" }))
+        .not.toBeInTheDocument();
+      await expectNoA11yViolations(document.body);
+      await screen.getByRole("button", { name: "Back to settings" }).click();
+      await expect.element(button).toHaveFocus();
     }
+  });
 
+  test("reaches switch scanning by keyboard and backs out one level at a time", async () => {
+    const onClose = vi.fn();
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={onClose} />,
+    );
+    await expect.element(screen.getByRole("dialog")).toHaveFocus();
+    await tabToNextControl();
     await expect
-      .element(screen.getByRole("textbox", { name: "Custom instructions" }))
-      .toBeInTheDocument();
-
-    await expect
-      .element(screen.getByRole("heading", { name: "About" }))
-      .toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("link", { name: /Source code/i }))
-      .toBeInTheDocument();
-    await expect
-      .element(screen.getByText(/^Version \d+\.\d+\.\d+$/))
-      .toBeInTheDocument();
+      .element(screen.getByRole("button", { name: "Close settings" }))
+      .toHaveFocus();
+    await tabToNextControl();
+    await tabToNextControl();
+    const access = screen.getByRole("button", { name: "Switch access" });
+    await expect.element(access).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    const back = screen.getByRole("button", { name: "Back to settings" });
+    await expect.element(back).toHaveFocus();
+    await expect.element(back).toHaveAccessibleDescription("Switch access");
+    expect(back.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(
+      48,
+    );
+    await tabToNextControl();
+    await tabToNextControl();
+    const scanning = screen.getByRole("switch", {
+      name: "Enable switch scanning",
+    });
+    await expect.element(scanning).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.element(scanning).toBeChecked();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(access).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   test("remembers the AI setting without losing instructions or hiding quick phrases", async () => {
@@ -89,15 +148,23 @@ describe("SettingsDrawer", () => {
       name: "Custom instructions",
     });
 
+    const back = screen.getByRole("button", { name: "Back to settings" });
+    await screen.getByRole("button", { name: "Quick phrases" }).click();
     await expect.element(phrases.getByRole("switch")).not.toBeInTheDocument();
-    await expect.element(suggestions).toBeChecked();
     await phrase.fill("Hi there");
+    await back.click();
+    await screen.getByRole("button", { name: "Suggestions" }).click();
+    await expect.element(suggestions).toBeChecked();
     await instructions.fill("Use short words");
     await suggestions.click();
     reloadPersistedStores();
     await expect.element(suggestions).not.toBeChecked();
     await expect.element(instructions).not.toBeInTheDocument();
+    await back.click();
+    await screen.getByRole("button", { name: "Quick phrases" }).click();
     await expect.element(phrase).toHaveValue("Hi there");
+    await back.click();
+    await screen.getByRole("button", { name: "Suggestions" }).click();
 
     await suggestions.click();
     await expect.element(instructions).toHaveValue("Use short words");
@@ -108,6 +175,7 @@ describe("SettingsDrawer", () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={onClose} />,
     );
+    await screen.getByRole("button", { name: "Board appearance" }).click();
     await expect
       .element(screen.getByRole("slider", { name: "Brightness" }))
       .toBeInTheDocument();
@@ -130,20 +198,23 @@ describe("SettingsDrawer", () => {
       <SettingsDrawer open onClose={vi.fn()} />,
     );
 
+    await screen.getByRole("button", { name: "Board appearance" }).click();
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Board" })
+          .getByRole("group", { name: "Board appearance" })
           .getByRole("slider", { name: "Color intensity" }),
       )
       .toBeInTheDocument();
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Board" })
+          .getByRole("group", { name: "Board appearance" })
           .getByRole("switch", { name: "Show borders" }),
       )
       .toBeInTheDocument();
+    await screen.getByRole("button", { name: "Back to settings" }).click();
+    await screen.getByRole("button", { name: "Message" }).click();
     await expect
       .element(
         screen
@@ -158,6 +229,7 @@ describe("SettingsDrawer", () => {
       <SettingsDrawer open onClose={vi.fn()} />,
     );
 
+    await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
     await screen.getByRole("option", { name: "Deutsch" }).click();
 
@@ -180,6 +252,7 @@ describe("SettingsDrawer", () => {
       <SettingsDrawer open onClose={vi.fn()} />,
     );
 
+    await screen.getByRole("button", { name: "Language & voice" }).click();
     await selectOption(screen, "Voice", "Alex");
     await selectOption(screen, "Language", "עברית");
     await selectOption(screen, "קול", "Ayelet");
