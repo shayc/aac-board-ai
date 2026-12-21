@@ -80,6 +80,36 @@ describe("useMessage", () => {
     expect(await labelsAfterSpelling(result, rerender)).toEqual(["I", "wanta"]);
   });
 
+  test.each([true, false])(
+    "appends a quick phrase after playback respecting clearAfterPlayback=%s",
+    async (clearAfterPlayback) => {
+      setMessageClearAfterPlayback(clearAfterPlayback);
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+      const tile = createTilePart({
+        label: "hello",
+        language: "en",
+        vocalization: "Hello!",
+      });
+      result.current.apply([{ kind: "tile", part: tile }]);
+      await playToCompletion(result.current, true);
+      result.current.appendQuickPhrase("Más agua", "es");
+      await rerender();
+
+      expect(result.current.labelText).toBe(
+        clearAfterPlayback ? "Más agua" : "hello Más agua",
+      );
+      expect(result.current.parts.at(-1)?.language).toBe("es");
+      expect(result.current.parts.slice(0, -2)).toEqual(
+        clearAfterPlayback ? [] : [tile],
+      );
+      result.current.undo();
+      await rerender();
+      expect(result.current.parts).toEqual([tile]);
+    },
+  );
+
   test("starts a new message once the message plays to its end", async () => {
     const { result, rerender } = await renderHook(() =>
       useMessage(playMessage),

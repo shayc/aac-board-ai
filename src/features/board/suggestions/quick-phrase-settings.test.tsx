@@ -186,7 +186,8 @@ function renderSettingsWithBoardPhrases(onPhraseSelect = vi.fn()) {
       <MessageSuggestions
         language="en"
         messageText=""
-        onPhraseSelect={onPhraseSelect}
+        onQuickPhraseSelect={onPhraseSelect}
+        onSuggestionSelect={vi.fn()}
         onRequestMessageFocus={vi.fn()}
       />
     </>,

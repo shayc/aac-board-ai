@@ -92,6 +92,17 @@ export function appendTilePart(message: Message, part: TilePart): Message {
   return { parts: [...parts, part], isWordOpen: false, hasPlayed: false };
 }
 
+export function appendPhrase(
+  message: Message,
+  text: string,
+  language: string,
+): Message {
+  const { parts } = messageToAddTo(message);
+  const phrase = createMessageFromText(text, language);
+
+  return { ...phrase, parts: [...parts, ...phrase.parts] };
+}
+
 export function spell(
   message: Message,
   text: string,

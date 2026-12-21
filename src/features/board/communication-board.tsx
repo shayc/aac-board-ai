@@ -87,7 +87,7 @@ export function CommunicationBoard({
         '[role="group"] button, [role="grid"] [tabindex="0"]',
       )
       ?.focus();
-  }, [message.parts]);
+  }, [message.parts, message.lastEditWasQuickPhrase]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";
@@ -98,6 +98,9 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
+  const suggestionInput = message.lastEditWasQuickPhrase
+    ? ""
+    : message.labelText;
 
   const homeButton = (
     <HomeButton
@@ -192,10 +195,11 @@ export function CommunicationBoard({
             </Stack>
 
             <MessageSuggestions
-              messageText={message.labelText}
+              messageText={suggestionInput}
               language={communicationLanguage}
               onRequestMessageFocus={focusMessage}
-              onPhraseSelect={message.replaceWithText}
+              onQuickPhraseSelect={message.appendQuickPhrase}
+              onSuggestionSelect={message.replaceWithText}
             />
           </Stack>
 

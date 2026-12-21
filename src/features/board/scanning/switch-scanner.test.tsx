@@ -544,7 +544,9 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("scans quick phrases after the tiles and inserts the selected phrase without speaking", async () => {
+    test("steps through quick phrases and appends a second choice without speaking", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const rewriter = stubRewriter();
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
 
       await pressSwitch();
@@ -554,13 +556,28 @@ describe("switch scanning", () => {
 
       await pressSwitch("Enter");
       await expect.poll(highlightedNames).toEqual(["Hi"]);
+      await pressSwitch("Space");
+      await expect.poll(highlightedNames).toEqual(["One moment"]);
       await pressSwitch("Enter");
 
-      await expect
-        .element(screen.getByRole("listitem"))
-        .toHaveTextContent("Hi");
-      expect(speech.spokenTexts()).toEqual([]);
       await expect.poll(highlightedNames).toContain("Backspace");
+      await pressSwitch();
+      await pressSwitch();
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(QUICK_PHRASES);
+      await pressSwitch("Enter");
+      await pressSwitch("Enter");
+
+      const parts = screen.getByRole("listitem");
+      await expect.element(parts).toHaveLength(3);
+      expect(parts.all().map((part) => part.element().textContent)).toEqual([
+        "One",
+        "moment",
+        "Hi",
+      ]);
+      expect(speech.spokenTexts()).toEqual([]);
+      expect(rewriter.rewrite).not.toHaveBeenCalled();
     });
 
     test("moves with Space and selects with Enter", async () => {

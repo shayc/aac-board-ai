@@ -44,31 +44,33 @@ export function Grid<Item extends { id: string }>({
   const columnCount = grid[0]?.length ?? 0;
 
   return (
-    <Box sx={gridViewportSx}>
-      <Stack
-        {...rootProps}
-        ref={rootRef}
-        role="grid"
-        aria-label={ariaLabel}
-        direction="column"
-        sx={(theme) => gridContentSx(theme, { rowCount, columnCount })}
-      >
-        {grid.map((row, rowIndex) => (
-          <GridRow
-            key={rowIndex}
-            items={row}
-            rowIndex={rowIndex}
-            tabStopColumn={
-              rowIndex === tabStopPosition.row
-                ? tabStopPosition.column
-                : undefined
-            }
-            rowProps={rowProps}
-            getItemKey={getItemKey}
-            renderItem={renderItem}
-          />
-        ))}
-      </Stack>
+    <Box
+      {...rootProps}
+      ref={rootRef}
+      role="grid"
+      aria-label={ariaLabel}
+      sx={gridViewportSx}
+    >
+      {/* Measure the space left inside the scrollbars for the tile size queries. */}
+      <Box sx={{ containerType: "size", height: "100%" }}>
+        <Stack sx={(theme) => gridContentSx(theme, { rowCount, columnCount })}>
+          {grid.map((row, rowIndex) => (
+            <GridRow
+              key={rowIndex}
+              items={row}
+              rowIndex={rowIndex}
+              tabStopColumn={
+                rowIndex === tabStopPosition.row
+                  ? tabStopPosition.column
+                  : undefined
+              }
+              rowProps={rowProps}
+              getItemKey={getItemKey}
+              renderItem={renderItem}
+            />
+          ))}
+        </Stack>
+      </Box>
     </Box>
   );
 }

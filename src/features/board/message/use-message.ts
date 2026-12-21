@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  appendPhrase,
   applyEdits,
   createMessageFromText,
   EMPTY_MESSAGE,
@@ -14,6 +15,11 @@ import { useMessagePreferences } from "./message-preferences-store";
 
 const UNDO_LIMIT = 100;
 
+interface MessageRevision {
+  message: Message;
+  lastEditWasQuickPhrase?: boolean;
+}
+
 /** Plays the parts and resolves to whether they played to their end. */
 export type PlayMessage = (parts: readonly MessagePart[]) => Promise<boolean>;
 
@@ -21,11 +27,13 @@ export interface UseMessageReturn {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
   labelText: string;
+  lastEditWasQuickPhrase: boolean;
   /** Returns whether the edits changed the message. */
   apply: (edits: readonly MessageEdit[]) => boolean;
   play: (editsAfterPlay?: readonly MessageEdit[]) => Promise<void>;
   /** Plays the message without counting it as played. */
   echo: (editsAfterPlay: readonly MessageEdit[]) => Promise<void>;
+  appendQuickPhrase: (input: string, language: string) => void;
   replaceWithText: (input: string, language: string | undefined) => void;
   backspace: () => void;
   clear: () => void;
@@ -37,30 +45,34 @@ export function useMessage(
   initialMessage: Message = EMPTY_MESSAGE,
 ): UseMessageReturn {
   const { shouldClearAfterPlayback } = useMessagePreferences();
-  const [message, setRenderedMessage] = useState(initialMessage);
-  const messageRef = useRef(message);
-  const undoStackRef = useRef<Message[]>([]);
+  const [revision, setRevision] = useState<MessageRevision>({
+    message: initialMessage,
+  });
+  const revisionRef = useRef(revision);
+  const undoStackRef = useRef<MessageRevision[]>([]);
+  const { message, lastEditWasQuickPhrase = false } = revision;
   const labelText = message.parts.map((part) => part.label).join(" ");
 
   function messageToEdit() {
     return shouldClearAfterPlayback
-      ? messageRef.current
-      : markPlayed(messageRef.current, false);
+      ? revisionRef.current.message
+      : markPlayed(revisionRef.current.message, false);
   }
 
   // Saved on every change: mobile systems end hidden pages without warning.
-  function commit(next: Message) {
-    messageRef.current = next;
-    setRenderedMessage(next);
+  function commit(nextRevision: MessageRevision) {
+    const { message: next } = nextRevision;
+    revisionRef.current = nextRevision;
+    setRevision(nextRevision);
 
     // Clear the saved draft so the next person never sees the played message.
     const isDueToBeReplaced = next.hasPlayed && shouldClearAfterPlayback;
     saveMessageDraft(isDueToBeReplaced ? EMPTY_MESSAGE : next);
   }
 
-  function commitUndoable(next: Message) {
+  function commitUndoable(next: MessageRevision) {
     const undoStack = undoStackRef.current;
-    undoStack.push(messageRef.current);
+    undoStack.push(revisionRef.current);
     if (undoStack.length > UNDO_LIMIT) {
       undoStack.shift();
     }
@@ -71,7 +83,7 @@ export function useMessage(
   function editFrom(base: Message, edits: readonly MessageEdit[]) {
     const edited = applyEdits(base, edits);
     if (edited !== base) {
-      commitUndoable(edited);
+      commitUndoable({ message: edited });
     }
 
     return edited;
@@ -85,7 +97,7 @@ export function useMessage(
 
   // A change to hasPlayed alone must not discard pending edits.
   function applyIfUnchanged(since: Message, edits: readonly MessageEdit[]) {
-    const current = messageRef.current;
+    const current = revisionRef.current.message;
     if (!hasSameContent(current, since)) {
       return undefined;
     }
@@ -94,19 +106,19 @@ export function useMessage(
   }
 
   function setPlayed(hasPlayed: boolean) {
-    const current = messageRef.current;
+    const current = revisionRef.current.message;
     const next = markPlayed(current, hasPlayed);
     if (next !== current) {
-      commit(next);
+      commit({ ...revisionRef.current, message: next });
     }
   }
 
   // Applying :clear early would hide the message while it is still playing.
   async function play(editsAfterPlay: readonly MessageEdit[] = []) {
     // Start first so a synchronous setup failure preserves the played flag.
-    const completion = playMessage(messageRef.current.parts);
+    const completion = playMessage(revisionRef.current.message.parts);
     setPlayed(false);
-    const playingMessage = messageRef.current;
+    const playingMessage = revisionRef.current.message;
 
     const hasCompleted = await completion;
     if (!hasCompleted) {
@@ -121,7 +133,7 @@ export function useMessage(
 
   // An echo leaves the word open so the next letter can extend it.
   async function echo(editsAfterPlay: readonly MessageEdit[]) {
-    const echoed = messageRef.current;
+    const echoed = revisionRef.current.message;
 
     const hasCompleted = await playMessage(echoed.parts);
     if (hasCompleted) {
@@ -129,8 +141,15 @@ export function useMessage(
     }
   }
 
+  function appendQuickPhrase(input: string, language: string) {
+    commitUndoable({
+      message: appendPhrase(messageToEdit(), input, language),
+      lastEditWasQuickPhrase: true,
+    });
+  }
+
   function replaceWithText(input: string, language: string | undefined) {
-    commitUndoable(createMessageFromText(input, language));
+    commitUndoable({ message: createMessageFromText(input, language) });
   }
 
   function backspace() {
@@ -147,16 +166,18 @@ export function useMessage(
       return;
     }
 
-    commit(markPlayed(previous, false));
+    commit({ ...previous, message: markPlayed(previous.message, false) });
   }
 
   return {
     parts: message.parts,
     isWordOpen: message.isWordOpen,
     labelText,
+    lastEditWasQuickPhrase,
     apply,
     play,
     echo,
+    appendQuickPhrase,
     replaceWithText,
     backspace,
     clear,

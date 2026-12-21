@@ -1,6 +1,4 @@
 import Stack from "@mui/material/Stack";
-import { m } from "@paraglide/messages.js";
-import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { type ReactNode, useState } from "react";
 import { scanLastGroupProps } from "../scanning/scan-targets";
@@ -14,7 +12,8 @@ interface MessageSuggestionsProps {
   messageText: string;
   language: string;
   onRequestMessageFocus: () => void;
-  onPhraseSelect: (phrase: string, language: string) => void;
+  onQuickPhraseSelect: (phrase: string, language: string) => void;
+  onSuggestionSelect: (phrase: string, language: string) => void;
 }
 
 interface SentenceSuggestionsProps extends MessageSuggestionsProps {
@@ -27,15 +26,14 @@ interface PhraseRowProps {
 
 export function MessageSuggestions(props: MessageSuggestionsProps) {
   const { shouldSuggestSentences } = useSuggestionPreferences();
-  const t = useTranslate();
   const { phrases } = useQuickPhrases();
   const quickPhrases =
     phrases.length > 0 ? (
       <PhraseRow>
         <PhraseButtons
-          label={t(m.quickPhrases)}
+          kind="quick-phrase"
           phrases={phrases}
-          onPhraseSelect={props.onPhraseSelect}
+          onPhraseSelect={props.onQuickPhraseSelect}
         />
       </PhraseRow>
     ) : null;
@@ -56,7 +54,7 @@ function SentenceSuggestions({
   messageText,
   language,
   onRequestMessageFocus,
-  onPhraseSelect,
+  onSuggestionSelect,
 }: SentenceSuggestionsProps) {
   const suggestions = useMessageSuggestions({ messageText, language });
   const [isRowReserved, setIsRowReserved] = useState(suggestions.isAvailable);
@@ -83,7 +81,7 @@ function SentenceSuggestions({
           }
           suggestions.enable();
         }}
-        onPhraseSelect={onPhraseSelect}
+        onPhraseSelect={onSuggestionSelect}
       />
     </PhraseRow>
   );
@@ -91,7 +89,7 @@ function SentenceSuggestions({
 
 function PhraseRow({ children }: PhraseRowProps) {
   return (
-    <Stack {...scanLastGroupProps} direction="row" sx={{ minHeight: 48 }}>
+    <Stack {...scanLastGroupProps} direction="row" sx={{ height: 48 }}>
       {children}
     </Stack>
   );

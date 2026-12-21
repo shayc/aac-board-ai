@@ -12,6 +12,7 @@ import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
 } from "../aac-symbol";
 import { CONTROL_SIZE_PROPERTY, CONTROL_SIZES } from "../board-control-sizes";
+import { boardScrollbarSx } from "../board-scrollbar";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
@@ -149,6 +150,7 @@ function scrollContainerSx(theme: Theme) {
     height: `calc(var(${CONTROL_SIZE_PROPERTY}) + ${theme.spacing(BAR_INSET * 2)})`,
     paddingInlineStart: MESSAGE_START_PADDING,
     overflow: "auto",
+    ...boardScrollbarSx(6),
     borderStartStartRadius: theme.vars.shape.borderRadiusFull,
     borderEndStartRadius: theme.vars.shape.borderRadiusFull,
     "&:focus-visible": { ...theme.focusVisible, outlineOffset: -4 },

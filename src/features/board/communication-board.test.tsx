@@ -5,6 +5,7 @@ import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { stubAudio } from "@shared/testing/stub-audio";
 import {
+  makeProofreadResult,
   stubProofreader,
   stubRewriter,
 } from "@shared/testing/stub-built-in-ai";
@@ -134,23 +135,28 @@ function measureBoardLayout(
   { isScrolledToEnd = false } = {},
 ) {
   const grid = container.querySelector("[role='grid']");
-  const scroller = grid?.parentElement;
   const messageBar = container.querySelector("[role='list']")?.parentElement;
   const playButton = container.querySelector("[aria-label='Speak message']");
   const controlBar = container
     .querySelector("[aria-label='Go home']")
     ?.closest("[data-scan-group]");
   assertDefined(grid);
-  assertDefined(scroller);
   assertDefined(messageBar);
   assertDefined(playButton);
   assertDefined(controlBar);
 
   if (isScrolledToEnd) {
-    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+    grid.scrollTo({ top: grid.scrollHeight, behavior: "instant" });
   }
 
-  const viewport = scroller.getBoundingClientRect();
+  const bounds = grid.getBoundingClientRect();
+  const viewport = new DOMRect(
+    bounds.x,
+    bounds.y,
+    grid.clientWidth,
+    grid.clientHeight,
+  );
+  const scrollbarHeight = bounds.height - viewport.height;
   const bar = messageBar.getBoundingClientRect();
   const play = playButton.getBoundingClientRect();
   const controls = controlBar.getBoundingClientRect();
@@ -180,11 +186,9 @@ function measureBoardLayout(
   );
   const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
   const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
-  const phrases = container
-    .querySelector("[aria-label='Quick phrases']")
-    ?.closest("[data-scan-group]");
-  assertDefined(phrases);
-  const phraseBar = phrases.getBoundingClientRect();
+  const phrase = container.querySelector("[aria-label='Quick phrases'] button");
+  assertDefined(phrase);
+  const phraseBar = phrase.getBoundingClientRect();
   const edgeBelowTop = areControlsBelowGrid ? controls.top : window.innerHeight;
   const firstRow = rows.at(0);
   const lastRow = rows.at(-1);
@@ -203,10 +207,10 @@ function measureBoardLayout(
     phraseBarHeight: phraseBar.height,
     messageToPhrases: phraseBar.top - bar.bottom,
     controlsToGrid: areControlsBelowGrid
-      ? controls.top - viewport.bottom
+      ? controls.top - bounds.bottom
       : viewport.top - phraseBar.bottom,
     edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
-    lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
+    lastRowToEdgeBelow: edgeBelowTop - scrollbarHeight - lastRow.bottom,
     wholeRows: wholeRows.length,
     topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
     bottomHint: rowBelow ? viewport.bottom - rowBelow.top : 0,
@@ -230,6 +234,17 @@ describe("CommunicationBoard", () => {
       await expectNoA11yViolations(screen.container, {
         reviewedIncomplete: [EMPTY_MESSAGE_REVIEW],
       });
+    });
+
+    test("axe checks pass with AI suggestions on the board", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await expect
+        .element(screen.getByRole("group", { name: "Suggestions" }))
+        .toBeVisible();
+
+      await expectNoA11yViolations(screen.container);
     });
 
     test("exposes the message bar, controls and tiles to assistive technology", async () => {
@@ -284,8 +299,9 @@ describe("CommunicationBoard", () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       await screen.getByRole("button", { name: "hello" }).click();
       await screen.getByRole("button", { name: "Hi" }).click();
+      await expect.element(screen.getByRole("listitem")).toHaveLength(2);
       await expect
-        .element(screen.getByRole("listitem"))
+        .element(getMessageItems(screen).last())
         .toHaveTextContent("Hi");
       expect(rewriter.create).not.toHaveBeenCalled();
       expect(proofreader.create).not.toHaveBeenCalled();
@@ -383,7 +399,7 @@ describe("CommunicationBoard", () => {
       }
     });
 
-    test("replaces the message without speaking or moving tiles and undoes it as one edit", async () => {
+    test("appends a phrase without speaking or moving tiles and undoes it as one edit", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       const phrases = screen.getByRole("group", { name: "Quick phrases" });
       const tile = screen.getByRole("button", { name: "world" });
@@ -399,7 +415,7 @@ describe("CommunicationBoard", () => {
           .getByRole("listitem")
           .all()
           .map((item) => item.element().textContent),
-      ).toEqual(["One", "moment"]);
+      ).toEqual(["world", "One", "moment"]);
       expect(speech.spokenTexts()).toEqual([]);
       expect(tile.element().getBoundingClientRect().top).toBe(before.top);
 
@@ -444,8 +460,8 @@ describe("CommunicationBoard", () => {
       await expect.element(greeting).toHaveFocus();
     });
 
-    test("focuses the message when suggestions replace the keyboard-selected phrase", async () => {
-      stubRewriter(() => "Good day");
+    test("keeps saved phrases until a keyboard edit starts suggestions and restores focus on clear", async () => {
+      const rewriter = stubRewriter(() => "Good day");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       const phrases = screen.getByRole("group", { name: "Quick phrases" });
       const suggestions = screen.getByRole("group", { name: "Suggestions" });
@@ -454,7 +470,17 @@ describe("CommunicationBoard", () => {
       const before = tile.getBoundingClientRect();
       phrases.getByRole("button", { name: "Hi" }).element().focus();
       await userEvent.keyboard("{Enter}");
+      await expect
+        .element(phrases.getByRole("button", { name: "Hi" }))
+        .toHaveFocus();
+      await userEvent.keyboard("{Space}");
+      await expect.element(getMessageItems(screen)).toHaveLength(2);
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.element(getMessageItems(screen)).toHaveLength(1);
+      await expect.element(phrases).toBeVisible();
+      expect(rewriter.rewrite).not.toHaveBeenCalled();
 
+      await userEvent.keyboard("{Backspace}");
       await expect.element(phrases).not.toBeInTheDocument();
       await expect
         .element(suggestions.getByRole("button", { name: "Good day" }))
@@ -471,6 +497,25 @@ describe("CommunicationBoard", () => {
         .element(phrases.getByRole("button", { name: "Hi" }))
         .toHaveFocus();
       await expect.element(suggestions).not.toBeInTheDocument();
+    });
+
+    test("returns focus to the message when undoing a space restores quick phrases", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
+      await screen.getByRole("button", { name: "Hi", exact: true }).click();
+      await screen.getByRole("button", { name: "Space", exact: true }).click();
+      const suggestion = screen.getByRole("button", { name: "Good day" });
+      await expect.element(suggestion).toBeVisible();
+      suggestion.element().focus();
+
+      await userEvent.keyboard("{Control>}z{/Control}");
+
+      await expect
+        .element(screen.getByRole("group", { name: "Quick phrases" }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByRole("list", { name: "Message" }))
+        .toHaveFocus();
     });
 
     test.each(["Enter", "Space"])(
@@ -493,18 +538,89 @@ describe("CommunicationBoard", () => {
       await expect.element(message).not.toHaveFocus();
     });
 
-    test("returns focus to the message after accepting a suggestion with the keyboard", async () => {
+    test("keeps the grid in place as suggestions overflow and then fit on a narrow phone", async () => {
+      await setTestViewport(320, 568);
+      stubProofreader(() => makeProofreadResult("Hello, how are you today?"));
       stubRewriter(() => "Good day");
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "world" });
+      const top = tile.element().getBoundingClientRect().top;
       await screen.getByRole("button", { name: "hello" }).click();
-      const suggestion = screen.getByRole("button", { name: "Good day" });
-      await expect.element(suggestion).toBeVisible();
-      suggestion.element().focus();
-      await userEvent.keyboard("{Enter}");
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      const greeting = suggestions.getByRole("button", {
+        name: "Hello, how are you today?",
+      });
+      await expect.element(suggestions.getByRole("button")).toHaveLength(2);
+      const row = suggestions.element();
+      expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+      expect(
+        top - greeting.element().getBoundingClientRect().bottom,
+      ).toBeCloseTo(16, 0);
+      const viewport = screen.getByRole("grid").element();
+      expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        viewport.getBoundingClientRect().top,
+      );
 
+      await greeting.click();
+      await expect
+        .element(suggestions.getByRole("button", { name: "Good day" }))
+        .toBeVisible();
+      await expect.element(greeting).not.toBeInTheDocument();
+      expect(suggestions.element().scrollWidth).toBe(
+        suggestions.element().clientWidth,
+      );
+      expect(tile.element().getBoundingClientRect().top).toBe(top);
+    });
+
+    test("regenerates suggestions after selection and undo and restores keyboard focus", async () => {
+      stubRewriter((input) =>
+        input === "Good day" ? "Good morning" : "Good day",
+      );
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      const first = suggestions.getByRole("button", { name: "Good day" });
+      await expect.element(first).toBeVisible();
+      first.element().focus();
+      await userEvent.keyboard("{Enter}");
       const message = screen.getByRole("list", { name: "Message" });
-      await expect.element(message.getByText("day")).toBeVisible();
       await expect.element(message).toHaveFocus();
+      await expect.element(message.getByText("day")).toBeVisible();
+      const next = suggestions.getByRole("button", { name: "Good morning" });
+      await expect.element(next).toBeVisible();
+      await expect.element(first).not.toBeInTheDocument();
+
+      await next.click();
+      await expect.element(getMessageItems(screen)).toHaveLength(2);
+      await expect.element(message.getByText("morning")).toBeVisible();
+      await expect.element(first).toBeVisible();
+      await expect.element(next).not.toBeInTheDocument();
+      await userEvent.keyboard("{Control>}z{/Control}");
+      await expect.element(message.getByText("day")).toBeVisible();
+      await expect.element(next).toBeVisible();
+    });
+
+    test("discards a late rewrite of the original message when a suggestion starts a new round", async () => {
+      const pending = Promise.withResolvers<string>();
+      stubRewriter((input) =>
+        input === "hello" ? pending.promise : "Hi there",
+      );
+      stubProofreader(() => makeProofreadResult("Hello!"));
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      const suggestion = screen.getByRole("button", { name: "Hello!" });
+      await expect
+        .element(screen.getByTestId("suggestions-pending"))
+        .toBeInTheDocument();
+      await suggestion.click();
+      pending.resolve("Good day");
+      await expect
+        .element(screen.getByRole("button", { name: "Hi there" }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByRole("button", { name: "Good day" }))
+        .not.toBeInTheDocument();
     });
   });
 
@@ -599,7 +715,7 @@ describe("CommunicationBoard", () => {
         width: 375,
         height: 756,
         pageMargin: 16,
-        clearance: 4,
+        clearance: 10,
         overflowHint: 8,
         wholeRows: 4,
         isPlayBelowGrid: true,
@@ -615,7 +731,7 @@ describe("CommunicationBoard", () => {
         width: 874,
         height: 354,
         pageMargin: 16,
-        clearance: 4,
+        clearance: 10,
         overflowHint: 8,
         wholeRows: 1,
         isPlayBelowGrid: false,
@@ -631,7 +747,7 @@ describe("CommunicationBoard", () => {
         width: 1440,
         height: 531,
         pageMargin: 16,
-        clearance: 4,
+        clearance: 10,
         overflowHint: 8,
         wholeRows: 3,
         isPlayBelowGrid: false,
@@ -647,7 +763,7 @@ describe("CommunicationBoard", () => {
         width: 1024,
         height: 704,
         pageMargin: 24,
-        clearance: 8,
+        clearance: 12,
         overflowHint: 16,
         wholeRows: 4,
         isPlayBelowGrid: false,

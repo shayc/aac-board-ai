@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent, MouseEventHandler } from "react";
+import { boardScrollbarSx } from "../board-scrollbar";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 import type { SuggestionStatus } from "./suggestion-status";
 import { SuggestionStatusNotice } from "./suggestion-status-notice";
@@ -38,7 +39,6 @@ export function SuggestionBar({
   onEnable,
   onPhraseSelect,
 }: SuggestionBarProps) {
-  const t = useTranslate();
   const hasPhrases = phrases.length > 0;
 
   return (
@@ -55,7 +55,7 @@ export function SuggestionBar({
 
       {hasPhrases && (
         <PhraseButtons
-          label={t(m.suggestionsLabel)}
+          kind="suggestion"
           phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
           onPhraseSelect={onPhraseSelect}
         />
@@ -69,30 +69,33 @@ export function SuggestionBar({
 }
 
 interface PhraseButtonsProps {
-  label: string;
+  kind: "quick-phrase" | "suggestion";
   phrases: readonly { id: string; phrase: string; language: string }[];
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
 export function PhraseButtons({
-  label,
+  kind,
   phrases,
   onPhraseSelect,
 }: PhraseButtonsProps) {
+  const t = useTranslate();
+  const isQuickPhrase = kind === "quick-phrase";
+
   return (
     <Box
       // A live region would interrupt the tile's spoken feedback.
       role="group"
-      aria-label={label}
+      aria-label={isQuickPhrase ? t(m.quickPhrases) : t(m.suggestionsLabel)}
       onFocus={handlePhraseFocus}
       sx={{
         display: "flex",
-        alignItems: "center",
-        gap: 2,
-        [NARROW_PHONE]: { gap: 1 },
+        alignSelf: "flex-start",
+        gap: { xs: 1, sm: 2 },
         p: OUTLINE_CLEARANCE,
         m: `-${OUTLINE_CLEARANCE}`,
         overflowX: "auto",
+        ...boardScrollbarSx(4),
         scrollPaddingInline: OUTLINE_CLEARANCE,
       }}
     >
@@ -103,13 +106,24 @@ export function PhraseButtons({
           size="large"
           color="inherit"
           onClick={() => onPhraseSelect(phrase, language)}
-          sx={phraseButtonSx}
+          sx={[
+            {
+              flexShrink: 0,
+              minWidth: 48,
+              maxWidth: "100%",
+              height: 48,
+              p: 0,
+            },
+            isQuickPhrase ? quickPhraseSx : suggestionSx,
+          ]}
         >
           <Typography
             component="span"
             variant="inherit"
             noWrap
-            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+            sx={
+              isQuickPhrase ? { px: 2.5, [NARROW_PHONE]: { px: 1 } } : { px: 3 }
+            }
           >
             {phrase}
           </Typography>
@@ -125,19 +139,32 @@ function handlePhraseFocus({ target }: FocusEvent) {
   }
 }
 
-function phraseButtonSx(theme: Theme) {
+function quickPhraseSx(theme: Theme) {
+  const { palette, shape } = theme.vars;
+  const { black, white } = theme.palette.common;
+  return {
+    borderRadius: shape.borderRadiusSm,
+    backgroundColor: palette.background.paper,
+    boxShadow: `inset 0 0 0 1px ${theme.alpha(black, 0.22)}`,
+    ...theme.applyStyles("dark", {
+      boxShadow: `inset 0 0 0 1px ${theme.alpha(white, 0.24)}`,
+    }),
+    "@media (hover: hover)": {
+      "&:hover": {
+        backgroundColor: `color-mix(in srgb, ${palette.background.paper}, currentColor 8%)`,
+      },
+    },
+  };
+}
+
+function suggestionSx(theme: Theme) {
   const { black, white } = theme.palette.common;
   const highlightedFill = {
-    backgroundColor: theme.alpha(black, 0.1),
-    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.12) }),
+    backgroundColor: theme.alpha(black, 0.14),
+    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.18) }),
   };
 
   return {
-    flexShrink: 0,
-    minWidth: 48,
-    maxWidth: "100%",
-    height: 48,
-    p: 0,
     backgroundColor: theme.alpha(black, 0.06),
     ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),
     "&:hover": {

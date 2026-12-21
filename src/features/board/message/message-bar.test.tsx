@@ -86,7 +86,7 @@ async function renderPlaybackBar(
 function SpaceTakingScrollbars({ children }: { children: ReactNode }) {
   return (
     <>
-      <style>{"::-webkit-scrollbar { height: 15px; }"}</style>
+      <style>{"div[role=list]::-webkit-scrollbar { height: 15px; }"}</style>
       {children}
     </>
   );

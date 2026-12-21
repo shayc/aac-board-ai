@@ -1,5 +1,6 @@
 import type { Theme } from "@mui/material/styles";
 import { shortLandscape } from "@shared/theme/short-landscape";
+import { boardScrollbarSx } from "../board-scrollbar";
 import { GRID_PADDING } from "../board-spacing";
 
 // Container-query thresholds require literal lengths for the theme's spacing unit.
@@ -72,9 +73,9 @@ export function gridCellSx(theme: Theme) {
 
 export function gridViewportSx(theme: Theme) {
   return {
-    containerType: "size",
     height: "100%",
     overflow: "auto",
+    ...boardScrollbarSx(8),
     scrollSnapType: "both proximity",
     [theme.breakpoints.down("sm")]: buildScrollPadding("xs"),
     [theme.breakpoints.up("sm")]: buildScrollPadding("sm"),

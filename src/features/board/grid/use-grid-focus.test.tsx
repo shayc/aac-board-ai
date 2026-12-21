@@ -292,7 +292,7 @@ describe("useGridFocus", () => {
           />
         </div>,
       );
-      const scroller = screen.getByRole("grid").element().parentElement;
+      const grid = screen.getByRole("grid").element();
 
       await userEvent.click(screen.getByRole("button", { name: "Item 2" }));
       await screen.rerender(
@@ -309,8 +309,8 @@ describe("useGridFocus", () => {
       await expect
         .element(screen.getByRole("button", { name: "Item 14" }))
         .toHaveFocus();
-      expect(scroller?.scrollWidth).toBeGreaterThan(scroller?.clientWidth ?? 0);
-      expect(scroller?.scrollLeft).toBe(0);
+      expect(grid.scrollWidth).toBeGreaterThan(grid.clientWidth);
+      expect(grid.scrollLeft).toBe(0);
     });
   });
 

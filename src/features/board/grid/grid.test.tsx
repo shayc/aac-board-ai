@@ -6,12 +6,12 @@ import { getCellPosition } from "../testing/get-cell-position";
 import { rowMajorOrder } from "../testing/row-major-order";
 import { Grid } from "./grid";
 
-const PADDING_PX = { columns: 16, rows: 12 };
+const PADDING_PX = { columns: 16, rows: 6 };
 const OVERFLOW_HINT_PX = 8;
 const GAP_PX = 8;
 const MIN_CELL_SIZES_PX = { columns: 88, rows: 96 };
 
-const SM_PADDING_PX = { columns: 24, rows: 16 };
+const SM_PADDING_PX = { columns: 24, rows: 12 };
 const SM_OVERFLOW_HINT_PX = 16;
 
 const AXES = {
@@ -91,11 +91,8 @@ async function renderTracks(
 }
 
 function measureLayout(grid: Element, axis: Axis) {
-  const scroller = grid.parentElement;
-  assertDefined(scroller);
-
   const { start, end, size, scrollSize, clientSize } = AXES[axis];
-  const viewport = scroller.getBoundingClientRect();
+  const viewport = grid.getBoundingClientRect();
   const cells = Array.from(grid.querySelectorAll("[role='gridcell']"), (cell) =>
     cell.getBoundingClientRect(),
   );
@@ -120,7 +117,7 @@ function measureLayout(grid: Element, axis: Axis) {
     trailingSpace: lastVisibleCell && viewport[end] - lastVisibleCell[end],
     leadingHint: leadingCell ? leadingCell[end] - viewport[start] : 0,
     trailingHint: trailingCell ? viewport[end] - trailingCell[start] : 0,
-    overflows: scroller[scrollSize] > scroller[clientSize] + 1,
+    overflows: grid[scrollSize] > grid[clientSize] + 1,
   };
 }
 
@@ -277,6 +274,17 @@ describe("Grid", () => {
   });
 
   describe("responsive sizing", () => {
+    test.each(["columns", "rows"] as const)(
+      "scrolls only on the overflowing axis when %s do not fit",
+      async (axis) => {
+        const grid = await renderTracks(axis, 375, 20);
+        const { scrollSize, clientSize } = AXES[axis];
+        const other = axis === "columns" ? AXES.rows : AXES.columns;
+        expect(grid[scrollSize]).toBeGreaterThan(grid[clientSize]);
+        expect(grid[other.scrollSize]).toBe(grid[other.clientSize]);
+      },
+    );
+
     const FIT_CASES = [
       { axis: "columns", containerSize: 1000, tracks: 20, visible: 10 },
       { axis: "columns", containerSize: 1000, tracks: 4, visible: 4 },
