@@ -17,8 +17,7 @@ import { shortLandscape } from "@shared/theme/short-landscape";
 import { SettingsIcon, ViewSidebarIcon } from "@shared/ui/icons";
 import { InterfaceLockButton } from "@shared/ui/interface-lock-button";
 import { useRouteLoaderData } from "react-router";
-
-export type AppMode = "play" | "edit";
+import type { AppMode } from "./app-mode";
 
 interface AppHeaderProps {
   mode: AppMode;

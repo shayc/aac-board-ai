@@ -13,7 +13,8 @@ import Box from "@mui/material/Box";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useState } from "react";
 import { Outlet } from "react-router";
-import { AppHeader, type AppMode } from "./app-header";
+import { AppHeader } from "./app-header";
+import type { AppMode } from "./app-mode";
 import { LibraryDrawer } from "./library-drawer";
 
 type Drawer = "library" | "settings";
