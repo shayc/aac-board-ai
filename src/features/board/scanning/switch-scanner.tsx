@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 import {
   advanceScan,
   type ScanPosition,
@@ -45,35 +44,38 @@ const MAX_PASSES: Record<ScanMethod, number> = {
 
 interface SwitchScannerProps {
   scopeRef: RefObject<HTMLElement | null>;
+  isNavigating: boolean;
   method: ScanMethod;
   intervalMs: number;
 }
 
 export function SwitchScanner({
   scopeRef,
+  isNavigating,
   method,
   intervalMs,
 }: SwitchScannerProps) {
-  const [position, setPosition] = useState<ScanPosition<HTMLElement> | null>(
-    null,
-  );
+  const [savedPosition, setSavedPosition] =
+    useState<ScanPosition<HTMLElement> | null>(null);
   // Count full automatic passes from the group where the user resumed.
   const passStart = useRef<HTMLElement | undefined>(undefined);
+  // Back can be the only control in its group and is locked while its board loads.
+  const position = isNavigating ? null : savedPosition;
 
   function restartAtGroup(scope: HTMLElement, container?: HTMLElement) {
     const next = startScan(listScanGroups(scope, container));
     passStart.current = next?.container;
-    setPosition(next);
+    setSavedPosition(next);
   }
 
   function performAction(action: ScanAction) {
     const scope = scopeRef.current;
-    if (!scope) {
+    if (!scope || isNavigating) {
       return;
     }
 
     if (isCovered(scope)) {
-      setPosition(null);
+      setSavedPosition(null);
 
       return;
     }
@@ -85,21 +87,25 @@ export function SwitchScanner({
 
     const groups = listScanGroups(scope, passStart.current);
     if (action === "advance") {
-      setPosition(advanceScan(groups, position, MAX_PASSES[method]));
+      setSavedPosition(advanceScan(groups, position, MAX_PASSES[method]));
 
       return;
     }
 
     const outcome = selectScan(groups, position);
     if (outcome.kind === "moved") {
-      setPosition(outcome.position);
+      setSavedPosition(outcome.position);
 
       return;
     }
 
-    // Commit activation before reading the newly enabled scan targets.
-    flushSync(() => outcome.target.click());
-    restartAtGroup(scope, position.container);
+    passStart.current = position.container;
+    setSavedPosition({
+      level: "groups",
+      container: position.container,
+      completedPasses: 0,
+    });
+    outcome.target.click();
   }
 
   useSwitchKeys(scopeRef, SWITCH_KEY_ACTIONS[method], performAction);
@@ -124,6 +130,11 @@ export function SwitchScanner({
 
     const target =
       position.level === "items" ? position.item : position.container;
+    if (!isScanTargetAvailable(target)) {
+      restartAtGroup(scope, position.container);
+      return;
+    }
+
     const removeHighlight = highlightScanTarget(target, position.level);
     scrollScanTargetIntoView(target);
 

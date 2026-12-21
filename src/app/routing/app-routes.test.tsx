@@ -52,11 +52,16 @@ function renderAppPastOnboarding(initialEntry = "/") {
   return renderApp(initialEntry);
 }
 
-async function enableStepScanning(screen: RenderResult) {
+async function enableScanning(
+  screen: RenderResult,
+  method: "step" | "auto" = "step",
+) {
   await screen.getByRole("button", { name: "Open settings" }).click();
   await screen.getByRole("button", { name: "Switch access" }).click();
   await screen.getByRole("switch", { name: "Enable switch scanning" }).click();
-  await screen.getByRole("radio", { name: "Step scanning" }).click();
+  if (method === "step") {
+    await screen.getByRole("radio", { name: "Step scanning" }).click();
+  }
   await screen.getByRole("button", { name: "Close settings" }).click();
   await expect.element(screen.getByRole("grid")).toBeVisible();
 }
@@ -141,7 +146,12 @@ function seedFoodSet() {
           grid: { rows: 1, columns: 2, order: [["fruit", "drinks"]] },
         }),
         makeOBFBoard({ id: "fruit", name: "Fruit" }),
-        makeOBFBoard({ id: "drinks", name: "Drinks" }),
+        makeOBFBoard({
+          id: "drinks",
+          name: "Drinks",
+          buttons: [{ id: "food", label: "food", load_board: { id: "home" } }],
+          grid: { rows: 1, columns: 1, order: [["food"]] },
+        }),
       ],
     },
   ]);
@@ -555,7 +565,7 @@ describe("app flow", () => {
     await expect
       .element(screen.getByRole("grid", { name: "First Words" }))
       .toBeVisible();
-    await enableStepScanning(screen);
+    await enableScanning(screen);
 
     const rows = screen.getByRole("row").all();
     expect(rows).toHaveLength(3);
@@ -577,7 +587,7 @@ describe("app flow", () => {
     await setTestViewport(375, 667);
     const { screen } = await renderAppPastOnboarding();
     await screen.getByRole("button", { name: "want" }).click();
-    await enableStepScanning(screen);
+    await enableScanning(screen);
 
     await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
     await expect
@@ -606,12 +616,71 @@ describe("app flow", () => {
       .toHaveStyle({ outlineStyle: "solid" });
   });
 
+  test.each([
+    { width: 375, height: 667, method: "step" },
+    { width: 1024, height: 768, method: "step" },
+    { width: 375, height: 667, method: "auto" },
+  ] as const)(
+    "Back from a linked root keeps $method scanning on navigation at $width × $height",
+    async ({ width, height, method }) => {
+      await setTestViewport(width, height);
+      const { router, screen, back, pauseNavigation } =
+        await renderWithDelayedBoardNavigation();
+      await enableScanning(screen, method);
+      if (method === "auto") {
+        vi.useFakeTimers();
+        onTestFinished(() => {
+          vi.useRealTimers();
+        });
+      }
+      async function advance() {
+        if (method === "auto") {
+          await vi.advanceTimersByTimeAsync(1200);
+        } else {
+          await userEvent.keyboard("{Space}");
+        }
+      }
+      await userEvent.keyboard("{Space}{Enter}");
+      await advance();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .element(screen.getByRole("grid", { name: "Drinks" }))
+        .toBeVisible();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .element(screen.getByRole("grid", { name: "Home" }))
+        .toBeVisible();
+
+      await advance();
+      await expect.element(back).toHaveStyle({ outlineStyle: "solid" });
+      const resume = pauseNavigation();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .poll(() => router.state.navigation.location?.pathname)
+        .toBe("/sets/food/boards/drinks");
+      await expect.element(back).toBeDisabled();
+      await advance();
+      resume();
+
+      await expect
+        .element(screen.getByRole("grid", { name: "Drinks" }))
+        .toBeVisible();
+      await expect.element(back).toBeEnabled();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(back).toHaveStyle({ outlineStyle: "solid" });
+      await advance();
+      await expect
+        .element(screen.getByRole("button", { name: "Go home" }))
+        .toHaveStyle({ outlineStyle: "solid" });
+    },
+  );
+
   test("step scanning skips the empty controls after Back and wraps from suggestions to the grid", async () => {
     await setTestViewport(1024, 768);
     await seedFoodSet();
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
     await screen.getByRole("button", { name: "fruit" }).click();
-    await enableStepScanning(screen);
+    await enableScanning(screen);
     await expect
       .element(screen.getByRole("grid", { name: "Fruit" }))
       .toBeVisible();

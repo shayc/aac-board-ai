@@ -204,7 +204,7 @@ export function CommunicationBoard({
 
   return (
     <DirectionalThemeProvider direction={direction}>
-      <ScanningScope>
+      <ScanningScope isNavigating={navigation.isNavigating}>
         <Stack
           ref={boardRef}
           onPointerDownCapture={() => {
