@@ -3,9 +3,10 @@ import { m } from "@paraglide/messages.js";
 import { resolveUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import { scanLastGroupProps } from "../scanning/scan-targets";
-import { areSuggestionsSupported } from "./sources/suggestion-support";
+import { areAISuggestionsSupported } from "./sources/suggestion-support";
 import { SuggestionBar } from "./suggestion-bar";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
@@ -23,10 +24,10 @@ interface AISuggestionsProps extends MessageSuggestionsProps {
 }
 
 export function MessageSuggestions(props: MessageSuggestionsProps) {
-  const { shouldSuggestSentences } = useSuggestionPreferences();
+  const { areSuggestionsVisible } = useSuggestionPreferences();
   const t = useTranslate();
 
-  if (!shouldSuggestSentences) {
+  if (!areSuggestionsVisible) {
     return null;
   }
 
@@ -44,8 +45,12 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
 
   // Reserve the row even without suggestions so tiles stay in place.
   return (
-    <Stack {...scanLastGroupProps} direction="row" sx={{ height: 48 }}>
-      {areSuggestionsSupported() ? (
+    <Stack
+      {...scanLastGroupProps}
+      direction="row"
+      sx={{ height: SUGGESTION_ROW_HEIGHT_PX }}
+    >
+      {areAISuggestionsSupported() ? (
         <ErrorBoundary fallback={defaults}>
           <AISuggestions {...props} fallback={defaults} />
         </ErrorBoundary>
@@ -74,17 +79,18 @@ function AISuggestions({
     return null;
   }
 
+  function handleEnable(event: MouseEvent<HTMLButtonElement>) {
+    if (event.currentTarget.matches(":focus-visible")) {
+      onRequestMessageFocus();
+    }
+    suggestions.enable();
+  }
+
   return (
     <SuggestionBar
-      status={suggestions.status}
       phrases={suggestions.phrases}
       language={language}
-      onEnable={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) {
-          onRequestMessageFocus();
-        }
-        suggestions.enable();
-      }}
+      ai={{ status: suggestions.status, onEnable: handleEnable }}
       onPhraseSelect={onPhraseSelect}
     />
   );

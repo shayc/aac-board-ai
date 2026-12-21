@@ -17,7 +17,7 @@ type SuggestionLanguageSupport =
   | "language-unavailable"
   | "device-unavailable";
 
-export function areSuggestionsSupported(): boolean {
+export function areAISuggestionsSupported(): boolean {
   return SUGGESTION_ENGINES.some((engine) => isSupported(engine));
 }
 

@@ -32,7 +32,7 @@ import {
   setMessageImagesVisible,
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
-import { setSuggestSentences } from "./suggestions/suggestion-preferences-store";
+import { setSuggestionsVisible } from "./suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -280,7 +280,7 @@ describe("CommunicationBoard", () => {
     test("hides defaults and skips AI when suggestions are off", async () => {
       const rewriter = stubRewriter();
       const proofreader = stubProofreader();
-      setSuggestSentences(false);
+      setSuggestionsVisible(false);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
       const suggestions = screen.getByRole("group", { name: "Suggestions" });
@@ -300,13 +300,13 @@ describe("CommunicationBoard", () => {
       const grid = screen.getByRole("grid").element();
       const initialHeight = grid.getBoundingClientRect().height;
 
-      setSuggestSentences(false);
+      setSuggestionsVisible(false);
       await expect.element(suggestions).not.toBeInTheDocument();
       expect(grid.getBoundingClientRect().height).toBeGreaterThanOrEqual(
         initialHeight + 48,
       );
 
-      setSuggestSentences(true);
+      setSuggestionsVisible(true);
       await expect.element(suggestions).toBeVisible();
       expect(grid.getBoundingClientRect().height).toBe(initialHeight);
     });

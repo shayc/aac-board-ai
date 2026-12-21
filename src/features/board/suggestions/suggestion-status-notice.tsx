@@ -6,9 +6,10 @@ import { useTranslate } from "@shared/language/use-translate";
 import { StarShineFilledIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
 import type { MouseEventHandler, ReactNode } from "react";
+import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import type { SuggestionStatus } from "./suggestion-status";
 
-interface SuggestionStatusNoticeProps {
+export interface SuggestionStatusNoticeProps {
   status: SuggestionStatus;
   onEnable: MouseEventHandler<HTMLButtonElement>;
 }
@@ -62,7 +63,7 @@ function enableButtonSx(theme: Theme) {
   return {
     flexShrink: 0,
     maxWidth: "100%",
-    height: 48,
+    height: SUGGESTION_ROW_HEIGHT_PX,
     py: 0,
     // Account for the 1px border so the icon stays centered and the label
     // has the same outer inset as a phrase button.

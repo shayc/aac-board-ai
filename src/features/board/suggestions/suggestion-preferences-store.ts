@@ -4,7 +4,7 @@ import { isRecord } from "@shared/utils/is-record";
 import { parseBoolean } from "@shared/utils/parse-boolean";
 
 interface SuggestionPreferences {
-  shouldSuggestSentences: boolean;
+  areSuggestionsVisible: boolean;
   customInstructions: string;
 }
 
@@ -14,7 +14,7 @@ export function parseSuggestionPreferences(
   const stored: Record<string, unknown> = isRecord(raw) ? raw : {};
 
   return {
-    shouldSuggestSentences: parseBoolean(stored.shouldSuggestSentences, true),
+    areSuggestionsVisible: parseBoolean(stored.areSuggestionsVisible, true),
     customInstructions:
       typeof stored.customInstructions === "string"
         ? stored.customInstructions
@@ -27,8 +27,8 @@ const suggestionPreferencesStore = createPersistedStore<SuggestionPreferences>(
   parseSuggestionPreferences,
 );
 
-export function setSuggestSentences(shouldSuggestSentences: boolean): void {
-  patchState(suggestionPreferencesStore, { shouldSuggestSentences });
+export function setSuggestionsVisible(areSuggestionsVisible: boolean): void {
+  patchState(suggestionPreferencesStore, { areSuggestionsVisible });
 }
 
 export function setSuggestionCustomInstructions(

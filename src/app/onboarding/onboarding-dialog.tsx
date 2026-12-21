@@ -1,4 +1,4 @@
-import { areSuggestionsSupported } from "@features/board";
+import { areAISuggestionsSupported } from "@features/board";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -43,7 +43,7 @@ export function OnboardingDialog({ open, onClose }: OnboardingDialogProps) {
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const isShortLandscape = useMediaQuery(shortLandscape);
 
-  const suggestionsOrLanguageHighlight: Highlight = areSuggestionsSupported()
+  const suggestionsOrLanguageHighlight: Highlight = areAISuggestionsSupported()
     ? {
         id: "suggestions",
         Icon: StarShineIcon,
