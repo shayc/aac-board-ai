@@ -101,7 +101,7 @@ describe("AACSymbol", () => {
 
   test("keeps a hidden label in the DOM without taking space from the image", async () => {
     const visible = await renderSymbol();
-    const hidden = await renderSymbol({ isLabelVisible: false });
+    const hidden = await renderSymbol({ labelPlacement: "hidden" });
 
     expect(hidden.label.width).toBeLessThanOrEqual(1);
     expect(hidden.image.height).toBeGreaterThan(visible.image.height);
@@ -109,7 +109,7 @@ describe("AACSymbol", () => {
 
   test("shows the label on text-only symbols even when labels are off", async () => {
     const screen = await render(
-      <AACSymbol label="Hello" isLabelVisible={false} />,
+      <AACSymbol label="Hello" labelPlacement="hidden" />,
     );
 
     expect(

@@ -11,6 +11,7 @@ import { ImageIcon } from "@shared/ui/icons";
 import { SettingsRadioGroup } from "@shared/ui/settings-radio-group";
 import { SettingsSlider } from "@shared/ui/settings-slider";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
+import type { SymbolLabelPlacement } from "../aac-symbol";
 import {
   setTileBordersVisible,
   setTileBrightness,
@@ -18,7 +19,6 @@ import {
   setTileSaturation,
   TILE_BRIGHTNESS,
   TILE_SATURATION,
-  type TileLabelPlacement,
   useTilePreferences,
 } from "./tile-preferences-store";
 
@@ -88,7 +88,7 @@ export function TileSettings() {
 
 interface LabelPlacementOptionProps {
   label: string;
-  placement: TileLabelPlacement;
+  placement: SymbolLabelPlacement;
 }
 
 function LabelPlacementOption({ label, placement }: LabelPlacementOptionProps) {
@@ -122,7 +122,7 @@ function LabelPlacementOption({ label, placement }: LabelPlacementOptionProps) {
 }
 
 interface LabelPlacementPreviewProps {
-  placement: TileLabelPlacement;
+  placement: SymbolLabelPlacement;
   isSelected?: boolean;
 }
 
