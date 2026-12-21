@@ -1,7 +1,6 @@
 import IconButton from "@mui/material/IconButton";
 import ListSubheader from "@mui/material/ListSubheader";
 import MenuItem from "@mui/material/MenuItem";
-import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import { m } from "@paraglide/messages.js";
 import {
@@ -42,7 +41,7 @@ export function SpeechSettings() {
   const percentFormat = new Intl.NumberFormat(uiLocale, { style: "percent" });
 
   return (
-    <Stack spacing={2}>
+    <>
       <VoiceSelect />
 
       <SettingsSlider
@@ -76,7 +75,7 @@ export function SpeechSettings() {
         step={0.1}
         formatValue={(value) => percentFormat.format(value)}
       />
-    </Stack>
+    </>
   );
 }
 

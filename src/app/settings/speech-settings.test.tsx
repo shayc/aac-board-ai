@@ -76,7 +76,7 @@ describe("SpeechSettings", () => {
     await screen.getByRole("option", { name: "Samantha (2)" }).click();
     await expect.element(voice).toHaveTextContent("Samantha (2)");
     expect(readStoredPreferences("speech-preferences")).toMatchObject({
-      voiceURIs: { en: "us-2" },
+      voiceIds: { en: "us-2" },
     });
   });
 
@@ -195,7 +195,7 @@ describe("SpeechSettings", () => {
     await expect.element(voiceSelect).toHaveTextContent("Alex");
     await vi.waitFor(() => {
       expect(readStoredPreferences("speech-preferences")).toMatchObject({
-        voiceURIs: { en: "us-2" },
+        voiceIds: { en: "us-2" },
       });
     });
   });

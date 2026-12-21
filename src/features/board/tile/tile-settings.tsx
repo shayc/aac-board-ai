@@ -2,12 +2,12 @@ import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Radio from "@mui/material/Radio";
-import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ImageIcon } from "@shared/ui/icons";
+import { NARROW_SETTINGS_CONTAINER } from "@shared/ui/settings-layout";
 import { SettingsRadioGroup } from "@shared/ui/settings-radio-group";
 import { SettingsSlider } from "@shared/ui/settings-slider";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
@@ -35,7 +35,7 @@ export function TileSettings() {
   const percentFormat = new Intl.NumberFormat(uiLocale, { style: "percent" });
 
   return (
-    <Stack spacing={2}>
+    <>
       <SettingsRadioGroup
         label={t(m.tileLabelPlacement)}
         value={labelPlacement}
@@ -53,7 +53,7 @@ export function TileSettings() {
           flexWrap: "nowrap",
           gap: 1,
           mt: 0.5,
-          "@container (width < 15rem)": { flexDirection: "column" },
+          [NARROW_SETTINGS_CONTAINER]: { flexDirection: "column" },
         }}
       />
 
@@ -82,7 +82,7 @@ export function TileSettings() {
         step={SATURATION_STEP}
         formatValue={(value) => percentFormat.format(value)}
       />
-    </Stack>
+    </>
   );
 }
 
@@ -111,7 +111,7 @@ function LabelPlacementOption({ label, placement }: LabelPlacementOptionProps) {
         gap: 0.25,
         m: 0,
         textAlign: "center",
-        "@container (width < 15rem)": {
+        [NARROW_SETTINGS_CONTAINER]: {
           flexDirection: "row",
           gap: 1,
           textAlign: "start",

@@ -9,6 +9,7 @@ import { safeAreaGutter } from "@shared/theme/safe-area";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { ErrorState } from "@shared/ui/error-state";
 import { ArrowBackIcon, CloseIcon } from "@shared/ui/icons";
+import { NARROW_SETTINGS_CONTAINER } from "@shared/ui/settings-layout";
 import {
   type ReactNode,
   useId,
@@ -18,8 +19,6 @@ import {
 } from "react";
 
 const DRAWER_BASE_WIDTH = "320px";
-// Below 15rem, Back and Close leave too little space for a readable title.
-const NARROW_HEADER = "@container (width < 15rem)";
 
 interface DrawerBackAction {
   label: string;
@@ -68,7 +67,7 @@ export function AppDrawer({
             {
               width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
               maxWidth: "100%",
-              // Only a two-action header needs the stacked layout.
+              // The header and section controls share the drawer as their query container.
               containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
@@ -146,7 +145,7 @@ function AppDrawerContent({
           flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
-          [NARROW_HEADER]: {
+          [NARROW_SETTINGS_CONTAINER]: {
             flexWrap: "wrap",
             justifyContent: "space-between",
           },
@@ -182,7 +181,11 @@ function AppDrawerContent({
             overflowWrap: "anywhere",
             hyphens: "auto",
             textWrap: "balance",
-            [NARROW_HEADER]: { order: 1, flexBasis: "100%", lineHeight: 1.2 },
+            [NARROW_SETTINGS_CONTAINER]: {
+              order: 1,
+              flexBasis: "100%",
+              lineHeight: 1.2,
+            },
           }}
         >
           {title}
