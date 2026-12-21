@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
 import {
   type Location,
-  MemoryRouter,
   type NavigateFunction,
-  Route,
-  Routes,
   useLocation,
   useNavigate,
 } from "react-router";
 import { describe, expect, test } from "vitest";
 import { renderHook, type RenderHookResult } from "vitest-browser-react";
+import { withBoardRouter } from "../testing/board-router";
 import {
   useBoardNavigation,
   type UseBoardNavigationReturn,
@@ -39,16 +37,8 @@ function setup({
       navigate: useNavigate(),
     }),
     {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <MemoryRouter initialEntries={[pathname]}>
-          <Routes>
-            <Route
-              path="/sets/:boardSetId/boards/:boardId"
-              element={<>{children}</>}
-            />
-          </Routes>
-        </MemoryRouter>
-      ),
+      wrapper: ({ children }: { children: ReactNode }) =>
+        withBoardRouter(children, [pathname]),
     },
   );
 }

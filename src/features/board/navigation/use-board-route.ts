@@ -6,6 +6,7 @@ import {
   useLocation,
   useMatch,
   useNavigate,
+  useNavigation,
 } from "react-router";
 
 interface UseBoardRouteReturn {
@@ -22,18 +23,21 @@ export function useBoardRoute(): UseBoardRouteReturn {
   const navigate = useNavigate();
   const match = useMatch(BOARD_ROUTE_PATTERN);
   const state: unknown = useLocation().state;
+  const navigation = useNavigation();
   const [isGoingBack, startTransition] = useTransition();
 
   const { boardSetId, boardId } = match?.params ?? {};
+  // Browser history can move before the destination board has finished loading.
+  const isNavigating = isGoingBack || navigation.state !== "idle";
   const canGoBack =
-    !isGoingBack &&
+    !isNavigating &&
     Boolean(boardSetId) &&
     isRecord(state) &&
     state.fromBoardSetId === boardSetId;
 
   function goBack() {
     if (canGoBack) {
-      // A second tap while the previous board loads could leave the board set.
+      // Block a second tap even before the browser reports the history change.
       startTransition(() => navigate(-1));
     }
   }
@@ -49,7 +53,9 @@ export function useBoardRoute(): UseBoardRouteReturn {
     // Only a push within this set guarantees that Back leads to another board.
     void navigate(
       boardPath({ boardSetId, boardId: targetBoardId }),
-      options?.replace ? options : { state: { fromBoardSetId: boardSetId } },
+      options?.replace || isNavigating
+        ? options
+        : { state: { fromBoardSetId: boardSetId } },
     );
   }
 

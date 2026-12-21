@@ -2,9 +2,10 @@ import { obfToBoard } from "@features/library/testing";
 import { AppProviders } from "@shared/providers/app-providers";
 import type { ReviewedIncomplete } from "@shared/testing/axe";
 import type { OBFBoard } from "@shayc/open-board-format";
-import { type InitialEntry, MemoryRouter } from "react-router";
+import type { InitialEntry } from "react-router";
 import { render } from "vitest-browser-react";
 import { CommunicationBoard } from "../communication-board";
+import { withBoardRouter } from "./board-router";
 
 export const EMPTY_MESSAGE_REVIEW: ReviewedIncomplete = {
   rule: "aria-required-children",
@@ -30,18 +31,17 @@ export function communicationBoardTree(
   initialEntries: InitialEntry[] = ["/"],
   rootBoardId?: string,
 ) {
-  return (
-    <MemoryRouter initialEntries={initialEntries}>
-      <AppProviders>
-        <div style={{ height: "100vh" }}>
-          <CommunicationBoard
-            board={obfToBoard(obfBoard)}
-            boardLanguage={obfBoard.locale}
-            rootBoardId={rootBoardId}
-          />
-        </div>
-      </AppProviders>
-    </MemoryRouter>
+  return withBoardRouter(
+    <AppProviders>
+      <div style={{ height: "100vh" }}>
+        <CommunicationBoard
+          board={obfToBoard(obfBoard)}
+          boardLanguage={obfBoard.locale}
+          rootBoardId={rootBoardId}
+        />
+      </div>
+    </AppProviders>,
+    initialEntries,
   );
 }
 

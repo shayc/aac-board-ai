@@ -19,6 +19,7 @@ import { stubSpeech } from "@shared/testing/stub-speech";
 import { stubWakeLock } from "@shared/testing/stub-wake-lock";
 import { textLeft } from "@shared/testing/text-position";
 import { setTestViewport } from "@shared/testing/viewport";
+import { LoadingState } from "@shared/ui/loading-state";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { assert, beforeEach, describe, expect, test, vi } from "vitest";
@@ -491,6 +492,89 @@ describe("app flow", () => {
     await expect.element(back).toHaveAttribute("aria-disabled", "true");
     await expect.element(back).toHaveFocus();
   });
+
+  test("step scanning returns to the first row after Back with an empty message", async () => {
+    await setTestViewport(1024, 768);
+    await seedTwoBoardSet();
+    const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
+    await screen.getByRole("button", { name: "fruit" }).click();
+    await screen.getByRole("button", { name: "Open settings" }).click();
+    await screen.getByRole("button", { name: "Switch access" }).click();
+    await screen
+      .getByRole("switch", { name: "Enable switch scanning" })
+      .click();
+    await screen.getByRole("radio", { name: "Step scanning" }).click();
+    await screen.getByRole("button", { name: "Close settings" }).click();
+    await expect
+      .element(screen.getByRole("grid", { name: "Fruit" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Space}{Enter}");
+    await expect
+      .element(
+        screen.getByRole("button", { name: "Go back to the previous board" }),
+      )
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+
+    const home = screen.getByRole("grid", { name: "Home" });
+    await expect.element(home).toBeVisible();
+    await expect
+      .element(home.getByRole("row").first())
+      .toHaveStyle({ outlineStyle: "solid" });
+  });
+
+  test.each(["browser Back", "a double tap on Back", "Back then Home"])(
+    "keeps Back disabled while the entry board loads after %s",
+    async (action) => {
+      await seedTwoBoardSet();
+      dismissOnboarding();
+      const home = "/sets/food/boards/home";
+      // Hold the return trip open after the history position has changed.
+      let loading: PromiseWithResolvers<void> | undefined;
+      const router = createMemoryRouter(
+        [
+          {
+            shouldRevalidate: ({ nextUrl }) => nextUrl.pathname === home,
+            HydrateFallback: LoadingState,
+            loader: () => loading?.promise ?? null,
+            children: appRoutes,
+          },
+        ],
+        { initialEntries: ["/sets/animals/boards/home", home] },
+      );
+      const screen = await renderWithProviders(
+        <RouterProvider router={router} />,
+      );
+      await screen.getByRole("button", { name: "fruit" }).click();
+      const back = screen.getByRole("button", {
+        name: "Go back to the previous board",
+      });
+      await expect.element(back).toBeEnabled();
+
+      loading = Promise.withResolvers<void>();
+      try {
+        if (action === "browser Back") {
+          void router.navigate(-1);
+        } else if (action === "a double tap on Back") {
+          await back.dblClick();
+        } else {
+          await back.click();
+          await screen.getByRole("button", { name: "Go home" }).click();
+        }
+        await expect
+          .poll(() => router.state.navigation.location?.pathname)
+          .toBe(home);
+        await expect.element(back).toBeDisabled();
+      } finally {
+        loading.resolve();
+      }
+      await expect
+        .element(screen.getByRole("grid", { name: "Home" }))
+        .toBeVisible();
+      await expect.element(back).toBeDisabled();
+    },
+  );
 
   test("changing the language translates the board, board list, and library in place", async () => {
     await seedTwoBoardSet();

@@ -685,6 +685,17 @@ describe("switch scanning", () => {
       expect(getComputedStyle(back).outlineStyle).toBe("solid");
     });
 
+    test("restarts when the highlighted button becomes disabled", async () => {
+      const screen = await renderWithProviders(navigationGroupTree(true));
+      await pressSwitch("Space");
+      await pressSwitch("Enter");
+      await expect.poll(highlightedNames).toEqual(["back"]);
+
+      await screen.rerender(navigationGroupTree(false));
+
+      await expect.poll(highlightedNames).toEqual(["home"]);
+    });
+
     test("keeps the first row highlighted when another board replaces its tiles", async () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
 

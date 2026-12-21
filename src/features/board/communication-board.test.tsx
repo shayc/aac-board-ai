@@ -20,7 +20,6 @@ import {
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { OBFBoard } from "@shayc/open-board-format";
-import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { type Locator, userEvent } from "vitest/browser";
@@ -33,6 +32,7 @@ import {
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
 import { setSuggestionsVisible } from "./suggestions/suggestion-preferences-store";
+import { withBoardRouter } from "./testing/board-router";
 import {
   communicationBoardTree,
   EMPTY_MESSAGE_REVIEW,
@@ -793,6 +793,19 @@ describe("CommunicationBoard", () => {
         .toBeInViewport({ ratio: 1 });
     });
 
+    test("keeps the latest symbol visible when landscape controls grow", async () => {
+      await setTestViewport(439, 320);
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
+
+      await setTestViewport(440, 320);
+
+      await expect
+        .element(getMessageItems(screen).last())
+        .toBeInViewport({ ratio: 1 });
+    });
+
     test.each([{ width: 375 }, { width: 320 }])(
       "pairs Back and Home and keeps Play separate at $width px",
       async ({ width }) => {
@@ -1525,20 +1538,18 @@ interface ClosableBoardTreeProps {
 
 // Keeps the providers mounted while the board closes, as the error page does.
 function closableBoardTree({ isOpen, initialMessage }: ClosableBoardTreeProps) {
-  return (
-    <MemoryRouter>
-      <AppProviders>
-        <div style={{ height: "100vh" }}>
-          {isOpen && (
-            <CommunicationBoard
-              board={obfToBoard(TWO_BUTTON_BOARD)}
-              boardLanguage={TWO_BUTTON_BOARD.locale}
-              rootBoardId={undefined}
-              initialMessage={initialMessage}
-            />
-          )}
-        </div>
-      </AppProviders>
-    </MemoryRouter>
+  return withBoardRouter(
+    <AppProviders>
+      <div style={{ height: "100vh" }}>
+        {isOpen && (
+          <CommunicationBoard
+            board={obfToBoard(TWO_BUTTON_BOARD)}
+            boardLanguage={TWO_BUTTON_BOARD.locale}
+            rootBoardId={undefined}
+            initialMessage={initialMessage}
+          />
+        )}
+      </div>
+    </AppProviders>,
   );
 }
