@@ -4,7 +4,7 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { stubVoices } from "@shared/testing/stub-speech";
 import { setTestViewport } from "@shared/testing/viewport";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { AppShell } from "./app-shell";
 
@@ -25,7 +25,58 @@ function renderAppShellPastOnboarding() {
   return renderAppShell();
 }
 
+async function renderAppShellInEditMode() {
+  const screen = await renderAppShellPastOnboarding();
+  await screen.getByRole("button", { name: "Unlock interface" }).tripleClick();
+
+  return screen;
+}
+
 describe("AppShell", () => {
+  test("shows the library and settings buttons only while the interface is unlocked", async () => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const screen = await renderAppShellPastOnboarding();
+    const headerButtons = screen.getByRole("banner").getByRole("button");
+    const unlock = screen.getByRole("button", { name: "Unlock interface" });
+    await expect.element(unlock).toBeVisible();
+    expect(headerButtons.elements()).toEqual([unlock.element()]);
+    const lockBounds = unlock.element().getBoundingClientRect();
+
+    await unlock.tripleClick();
+
+    const lock = screen.getByRole("button", { name: "Lock interface" });
+    await expect.element(lock).toBeVisible();
+    expect(headerButtons.elements()).toEqual([
+      screen.getByRole("button", { name: "Open library" }).element(),
+      screen.getByRole("button", { name: "Open settings" }).element(),
+      lock.element(),
+    ]);
+    expect(lock.element().getBoundingClientRect()).toEqual(lockBounds);
+
+    // The lock ignores presses right after it opens.
+    vi.advanceTimersByTime(500);
+    await lock.click();
+
+    await expect.element(unlock).toBeVisible();
+    expect(headerButtons.elements()).toEqual([unlock.element()]);
+  });
+
+  test("keeps settings clickable while the lock's tooltip is open", async () => {
+    const screen = await renderAppShellInEditMode();
+    await expect
+      .element(screen.getByRole("tooltip"))
+      .toHaveTextContent("Lock interface");
+
+    await screen.getByRole("button", { name: "Open settings" }).click();
+
+    await expect
+      .element(screen.getByRole("dialog", { name: "Settings" }))
+      .toBeVisible();
+  });
+
   test("shows board file drop instructions above the onboarding dialog", async () => {
     await setTestViewport(320, 568);
     const screen = await renderAppShell();
@@ -88,6 +139,12 @@ describe("AppShell", () => {
     await expectNoA11yViolations(document.body);
   });
 
+  test("axe checks pass for app shell in edit mode", async () => {
+    await renderAppShellInEditMode();
+
+    await expectNoA11yViolations(document.body);
+  });
+
   test.each([
     { screen: "a phone on its side", width: 844, height: 390 },
     { screen: "a tablet", width: 844, height: 1100 },
@@ -107,7 +164,7 @@ describe("AppShell", () => {
 
   test("moves focus into the library on open and back on close on desktop", async () => {
     await setTestViewport(1200, 800);
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
 
     await screen.getByRole("button", { name: "Open library" }).click();
 
@@ -123,7 +180,7 @@ describe("AppShell", () => {
   });
 
   test("moves focus into the settings drawer on open and back on close", async () => {
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
 
     await screen.getByRole("button", { name: "Open settings" }).click();
 
@@ -145,7 +202,7 @@ describe("AppShell", () => {
   });
 
   test("reopens Settings at the menu when Enter interrupts the exit animation", async () => {
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
     await screen.getByRole("button", { name: "Open settings" }).click();
     await screen.getByRole("button", { name: "Message" }).click();
     screen.getByRole("button", { name: "Close settings" }).element().focus();
@@ -162,7 +219,7 @@ describe("AppShell", () => {
   });
 
   test("returns focus from the library to its opener on Escape", async () => {
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
     const openButton = screen.getByRole("button", { name: "Open library" });
 
     await openButton.click();
@@ -176,7 +233,7 @@ describe("AppShell", () => {
   });
 
   test("updates the mounted shell and open settings drawer across locale changes", async () => {
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
     const openSettings = screen.getByRole("button", {
       name: "Open settings",
     });
@@ -218,7 +275,7 @@ describe("AppShell", () => {
 
   test("uses the fallback document language for a voice-only language", async () => {
     stubVoices([{ voiceURI: "nb-1", name: "Nora", lang: "nb-NO" }]);
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
     await screen.getByRole("button", { name: "Open settings" }).click();
 
     await screen.getByRole("button", { name: "Language & voice" }).click();
@@ -236,7 +293,7 @@ describe("AppShell", () => {
 
   test("keeps the fallback text direction for a voice-only RTL language", async () => {
     stubVoices([{ voiceURI: "ur-1", name: "Asad", lang: "ur-PK" }]);
-    const screen = await renderAppShellPastOnboarding();
+    const screen = await renderAppShellInEditMode();
     await screen.getByRole("button", { name: "Open settings" }).click();
 
     await screen.getByRole("button", { name: "Language & voice" }).click();

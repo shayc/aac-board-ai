@@ -53,10 +53,15 @@ function renderAppPastOnboarding(initialEntry = "/") {
   return renderApp(initialEntry);
 }
 
+function unlockInterface(screen: RenderResult, name = "Unlock interface") {
+  return screen.getByRole("button", { name }).tripleClick();
+}
+
 async function enableScanning(
   screen: RenderResult,
   method: "step" | "auto" = "step",
 ) {
+  await unlockInterface(screen);
   await screen.getByRole("button", { name: "Open settings" }).click();
   await screen.getByRole("button", { name: "Switch access" }).click();
   await screen.getByRole("switch", { name: "Enable switch scanning" }).click();
@@ -89,6 +94,12 @@ async function scanHome(screen: RenderResult) {
   const firstWords = screen.getByRole("grid", { name: "First Words" });
   await expect.element(firstWords).toBeVisible();
   return firstWords;
+}
+
+function centerX(locator: Locator) {
+  const { left, right } = locator.element().getBoundingClientRect();
+
+  return (left + right) / 2;
 }
 
 async function expectScanGroupInView(grid: Locator, member: Locator) {
@@ -388,6 +399,7 @@ describe("app flow", () => {
       .element(screen.getByRole("grid", { name: "[es] Lots of Stuff Board" }))
       .toBeVisible();
 
+    await unlockInterface(screen, "Desbloquear la interfaz");
     await screen.getByRole("button", { name: "Abrir biblioteca" }).click();
     await expect
       .element(screen.getByRole("link", { name: "[es] Zoo" }))
@@ -528,6 +540,7 @@ describe("app flow", () => {
       .element(screen.getByRole("grid", { name: "Animals Home" }))
       .toBeVisible();
 
+    await unlockInterface(screen);
     await screen.getByRole("button", { name: "Open library" }).click();
     await screen
       .getByRole("button", { name: "More options for Animals" })
@@ -595,6 +608,22 @@ describe("app flow", () => {
       .toBeVisible();
     await expect.element(back).toHaveAttribute("aria-disabled", "true");
     await expect.element(back).toHaveFocus();
+  });
+
+  test("keeps the board name centered when the interface unlocks", async () => {
+    await setTestViewport(768, 1024);
+    const { screen } = await renderAppPastOnboarding();
+    const boardName = screen.getByRole("heading", { name: "First Words" });
+    const header = screen.getByRole("banner");
+    await expect.element(boardName).toBeVisible();
+    expect(centerX(boardName)).toBeCloseTo(centerX(header), 0);
+
+    await unlockInterface(screen);
+
+    await expect
+      .element(screen.getByRole("button", { name: "Open library" }))
+      .toBeVisible();
+    expect(centerX(boardName)).toBeCloseTo(centerX(header), 0);
   });
 
   test("keeps each row and its scan outline in view on a short landscape phone", async () => {
@@ -855,6 +884,7 @@ describe("app flow", () => {
       .element(screen.getByRole("button", { name: "fruit", exact: true }))
       .toHaveAttribute("lang", "en");
 
+    await unlockInterface(screen);
     setCommunicationLanguage("es");
 
     await expect
@@ -980,6 +1010,7 @@ describe("app flow", () => {
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
+    await unlockInterface(screen);
     setCommunicationLanguage("es");
     await expect.poll(() => translator.create.mock.calls.length).toBe(1);
 
@@ -1019,6 +1050,7 @@ describe("app flow", () => {
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
+    await unlockInterface(screen);
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
     await screen.getByRole("button", { name: "Idioma y voz" }).click();
@@ -1043,6 +1075,7 @@ describe("app flow", () => {
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
+    await unlockInterface(screen);
     setCommunicationLanguage("es");
     await screen.getByRole("button", { name: "Abrir ajustes" }).click();
     await screen.getByRole("button", { name: "Idioma y voz" }).click();

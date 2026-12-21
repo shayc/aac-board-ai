@@ -13,12 +13,13 @@ import Box from "@mui/material/Box";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useState } from "react";
 import { Outlet } from "react-router";
-import { AppHeader } from "./app-header";
+import { AppHeader, type AppMode } from "./app-header";
 import { LibraryDrawer } from "./library-drawer";
 
 type Drawer = "library" | "settings";
 
 export function AppShell() {
+  const [mode, setMode] = useState<AppMode>("play");
   const [openDrawer, setOpenDrawer] = useState<Drawer | null>(null);
   const onboarding = useOnboarding();
   const fileDrop = useBoardFileDrop();
@@ -41,6 +42,8 @@ export function AppShell() {
       sx={{ display: "flex", flexDirection: "column", height: "100svh" }}
     >
       <AppHeader
+        mode={mode}
+        onModeChange={setMode}
         onOpenLibrary={() => setOpenDrawer("library")}
         onOpenSettings={() => setOpenDrawer("settings")}
       />

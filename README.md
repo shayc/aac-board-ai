@@ -26,6 +26,10 @@ AI suggestion:   "I want to eat pizza."
 
 An empty message offers three suggestions. If AI is unavailable, those suggestions stay visible as you compose. Selecting a suggestion replaces the message. To give the board more space, turn off **Show suggestions** in **Settings → Suggestions**.
 
+## Play and edit
+
+The app opens in play mode, which shows only what is needed to communicate. To open the library or settings, press the lock in the top corner three times. That switches to edit mode; press the lock once to go back.
+
 ## Core features
 
 - Optional on-device AI suggestions and board translation

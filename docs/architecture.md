@@ -132,7 +132,7 @@ State has distinct owners and lifetimes:
 | Reactive shared state | `createExternalStore`                 | Board-set library, board-set downloads, board translation status, voice catalog, and playback progress |
 | Persisted preferences | `createPersistedStore` + localStorage | Language, speech, display, switch scanning, suggestion instructions, onboarding                        |
 | Message draft         | `useMessage` + localStorage           | The message being composed, restored by the board loader when the board opens again                    |
-| Interaction state     | Local React state                     | Message undo history and remembered grid focus                                                         |
+| Interaction state     | Local React state                     | Play or edit mode, message undo history, and remembered grid focus                                     |
 
 Stored boards retain their OBF structure for AAC compatibility, preserving
 imported fields while adding translations saved on this device. Board links
@@ -290,6 +290,21 @@ Closing or unmounting settings does not delete preferences. Removing a feature
 requires an explicit decision about retaining or deleting its persisted
 preferences.
 
+### Play and edit modes
+
+The app is always in one of two modes. Play mode is for talking with a board.
+Edit mode is for changing the app: it adds the library and settings buttons to
+the header. The interface lock is the only way to switch between them, so locked
+means play and unlocked means edit.
+
+- **Edit mode only adds controls.** Everything that helps someone communicate,
+  including choosing a board, works the same in both modes. A control that
+  changes boards or settings belongs to edit mode.
+- **Every load starts in play mode.** The app shell holds the mode in local
+  state and never stores it.
+- **The lock prevents accidents; it is not a security barrier.** A board file or
+  link opened from outside the interface is imported in either mode.
+
 ## Core flows
 
 One line per flow, each linked to where it starts in the code.
@@ -348,6 +363,9 @@ is built:
 - **Root board** — the board a set opens on, named after the OBF root. Only data
   calls it the root board; navigation and the interface call it Home, after the
   OBF `:home` action, and going to it "Go home".
+- **Interface lock** — the button at the end of the header that switches between
+  [play and edit modes](#play-and-edit-modes). Three presses unlock it and one
+  locks it.
 - **Library** — the board sets stored on this device, listed alongside the
   catalog of board sets that can be downloaded.
 - **Symbol** — an AAC representation displayed on a tile or in the message bar:

@@ -24,6 +24,13 @@ async function openStarterBoardSetUnderServiceWorker(page: Page) {
     .toBe(true);
 }
 
+async function openLibrary(page: Page) {
+  await page
+    .getByRole("button", { name: "Unlock interface" })
+    .click({ clickCount: 3 });
+  await page.getByRole("button", { name: "Open library" }).click();
+}
+
 async function expectBoardUsable(
   page: Page,
   boardName: string,
@@ -102,7 +109,7 @@ test("deleting the last board set offline restores the starter board set", async
   await openStarterBoardSetUnderServiceWorker(page);
   await context.setOffline(true);
 
-  await page.getByRole("button", { name: "Open library" }).click();
+  await openLibrary(page);
   await page.getByRole("link", { name: "First Words" }).hover();
   await page
     .getByRole("button", { name: "More options for First Words" })
@@ -130,7 +137,7 @@ test("an offline catalog error leaves tile selection working on the current boar
   await openStarterBoardSetUnderServiceWorker(page);
   await context.setOffline(true);
 
-  await page.getByRole("button", { name: "Open library" }).click();
+  await openLibrary(page);
   await page.getByRole("button", { name: "Download Quick Core 24" }).click();
 
   await expect(page.getByRole("alert")).toHaveText(

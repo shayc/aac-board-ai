@@ -15,19 +15,30 @@ import { flipForLTR, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { SettingsIcon, ViewSidebarIcon } from "@shared/ui/icons";
+import { InterfaceLockButton } from "@shared/ui/interface-lock-button";
 import { useRouteLoaderData } from "react-router";
 
+export type AppMode = "play" | "edit";
+
 interface AppHeaderProps {
+  mode: AppMode;
+  onModeChange: (mode: AppMode) => void;
   onOpenLibrary: () => void;
   onOpenSettings: () => void;
 }
 
-export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
+export function AppHeader({
+  mode,
+  onModeChange,
+  onOpenLibrary,
+  onOpenSettings,
+}: AppHeaderProps) {
   const t = useTranslate();
   const startSide = useStartSide();
   const endSide = useEndSide();
   const boards =
     useRouteLoaderData<typeof boardSetLoader>(BOARD_SET_ROUTE_ID)?.boards;
+  const isEditing = mode === "edit";
 
   return (
     <AppBar position="static">
@@ -43,31 +54,41 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           [shortLandscape(theme)]: toolbarGutters(theme, 2),
         })}
       >
-        <Tooltip title={t(m.libraryOpen)} placement={endSide}>
-          <IconButton
-            aria-label={t(m.libraryOpen)}
-            size="large"
-            onClick={onOpenLibrary}
-            sx={{ justifySelf: "start" }}
-          >
-            <ViewSidebarIcon sx={flipForLTR} />
-          </IconButton>
-        </Tooltip>
+        {isEditing && (
+          <Tooltip title={t(m.libraryOpen)} placement={endSide}>
+            <IconButton
+              aria-label={t(m.libraryOpen)}
+              size="large"
+              onClick={onOpenLibrary}
+              sx={{ justifySelf: "start" }}
+            >
+              <ViewSidebarIcon sx={flipForLTR} />
+            </IconButton>
+          </Tooltip>
+        )}
 
-        <Box sx={{ minWidth: 0 }}>
+        {/* The explicit column keeps the board name centered without the library button. */}
+        <Box sx={{ gridColumn: 2, minWidth: 0 }}>
           {boards && <BoardSelector boards={boards} />}
         </Box>
 
-        <Tooltip title={t(m.settingsOpen)} placement={startSide}>
-          <IconButton
-            aria-label={t(m.settingsOpen)}
-            size="large"
-            onClick={onOpenSettings}
-            sx={{ justifySelf: "end" }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
+        <Box sx={{ display: "flex", justifySelf: "end" }}>
+          {isEditing && (
+            <Tooltip title={t(m.settingsOpen)} placement={startSide}>
+              <IconButton
+                aria-label={t(m.settingsOpen)}
+                size="large"
+                onClick={onOpenSettings}
+              >
+                <SettingsIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          <InterfaceLockButton
+            isLocked={!isEditing}
+            onChange={(isLocked) => onModeChange(isLocked ? "play" : "edit")}
+          />
+        </Box>
       </Toolbar>
     </AppBar>
   );

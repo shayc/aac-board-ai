@@ -6,7 +6,6 @@ import visuallyHidden from "@mui/utils/visuallyHidden";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
-import { useStartSide } from "@shared/theme/rtl";
 import { LockIcon, LockOpenIcon } from "@shared/ui/icons";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
@@ -36,7 +35,6 @@ export function InterfaceLockButton({
   onChange,
 }: InterfaceLockButtonProps) {
   const t = useTranslate();
-  const startSide = useStartSide();
   const hintId = useId();
   const [attempt, setAttempt] = useState<UnlockAttempt | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
@@ -110,11 +108,7 @@ export function InterfaceLockButton({
 
   return (
     <>
-      <Tooltip
-        title={isLocked ? hint : label}
-        describeChild
-        placement={startSide}
-      >
+      <Tooltip title={isLocked ? hint : label} describeChild>
         <IconButton
           size="large"
           aria-label={label}
