@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "此浏览器不支持 AI 建议功能。",
   "suggestionsCustomInstructionsUnsupported": "此浏览器不支持自定义指令。",
   "suggestionsEnableHelp": "如何启用 AI 建议",
-  "suggestionsEnable": "启用 AI 建议",
+  "suggestionsEnable": "启用 AI",
   "suggestionsDownloading": "正在下载 AI 模型……",
   "suggestionsLanguageUnavailable": "此语言不支持 AI 建议功能。",
   "suggestionsFailed": "无法获取建议",

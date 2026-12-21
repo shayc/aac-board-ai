@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "AI-forslag er ikke tilgængelige i denne browser.",
   "suggestionsCustomInstructionsUnsupported": "Tilpassede instruktioner er ikke tilgængelige i denne browser.",
   "suggestionsEnableHelp": "Sådan slår du AI-forslag til",
-  "suggestionsEnable": "Slå AI-forslag til",
+  "suggestionsEnable": "Slå AI til",
   "suggestionsDownloading": "Downloader AI-model…",
   "suggestionsLanguageUnavailable": "AI-forslag er ikke tilgængelige på dette sprog.",
   "suggestionsFailed": "Forslag kunne ikke hentes",

@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "AI suggestions are unavailable in this browser.",
   "suggestionsCustomInstructionsUnsupported": "Custom instructions are unavailable in this browser.",
   "suggestionsEnableHelp": "How to enable AI suggestions",
-  "suggestionsEnable": "Enable AI suggestions",
+  "suggestionsEnable": "Enable AI",
   "suggestionsDownloading": "Downloading AI model…",
   "suggestionsLanguageUnavailable": "AI suggestions are unavailable in this language.",
   "suggestionsFailed": "Couldn't get suggestions",

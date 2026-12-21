@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "এই ব্রাউজারে AI-এর পরামর্শ উপলভ্য নয়।",
   "suggestionsCustomInstructionsUnsupported": "এই ব্রাউজারে কাস্টম নির্দেশনা উপলভ্য নয়।",
   "suggestionsEnableHelp": "কীভাবে AI-এর পরামর্শ চালু করবেন",
-  "suggestionsEnable": "AI-এর পরামর্শ চালু করুন",
+  "suggestionsEnable": "AI চালু করুন",
   "suggestionsDownloading": "AI মডেল ডাউনলোড হচ্ছে…",
   "suggestionsLanguageUnavailable": "এই ভাষায় AI-এর পরামর্শ উপলভ্য নয়।",
   "suggestionsFailed": "পরামর্শ পাওয়া যায়নি",

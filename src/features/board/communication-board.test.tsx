@@ -1397,7 +1397,7 @@ async function renderBoardWithDownloadableModel() {
   const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
   await screen.getByRole("button", { name: "hello" }).click();
   const enableButton = screen.getByRole("button", {
-    name: "Enable AI suggestions",
+    name: "Enable AI",
   });
   await expect.element(enableButton).toBeVisible();
   return {

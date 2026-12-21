@@ -1,26 +1,31 @@
+import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { setTestViewport } from "@shared/testing/viewport";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { SuggestionBar, type SuggestionBarProps } from "./suggestion-bar";
+import type { SuggestionStatus } from "./suggestion-status";
 
 function makeProps(
   overrides: Partial<SuggestionBarProps> = {},
 ): SuggestionBarProps {
   return {
-    status: { kind: "idle" },
     phrases: [],
     language: "en",
-    onEnable: vi.fn(),
     onPhraseSelect: vi.fn(),
     ...overrides,
   };
 }
 
+function makeAI(status: SuggestionStatus) {
+  return { status, onEnable: vi.fn() };
+}
+
 describe("SuggestionBar", () => {
   test("axe checks pass for suggestions with the Enable button", async () => {
     const props = makeProps({
-      status: { kind: "not-enabled" },
+      ai: makeAI({ kind: "not-enabled" }),
       phrases: ["Hello", "Goodbye"],
     });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
@@ -31,9 +36,37 @@ describe("SuggestionBar", () => {
     await expectNoA11yViolations(screen.container);
   });
 
+  test("keeps a suggestion readable beside the enable button on a narrow phone", async () => {
+    await setTestViewport(320, 568);
+    setCommunicationLanguage("fr");
+    const props = makeProps({
+      ai: makeAI({ kind: "not-enabled" }),
+      phrases: ["Encore."],
+      language: "fr",
+    });
+    const screen = await renderWithProviders(
+      <div style={{ width: 288 }}>
+        <SuggestionBar {...props} />
+      </div>,
+    );
+    const suggestion = screen.getByRole("button", { name: "Encore." });
+    const group = screen.getByRole("group", { name: "Suggestions" }).element();
+    const button = suggestion.element().getBoundingClientRect();
+    const viewport = group.getBoundingClientRect();
+    expect(button.left).toBeGreaterThanOrEqual(viewport.left);
+    expect(button.right).toBeLessThanOrEqual(viewport.right);
+    expect(button.width).toBeGreaterThanOrEqual(48);
+    for (const text of ["Activer l’IA", "Encore."]) {
+      const label = screen.getByText(text).element();
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+    await suggestion.click();
+    expect(props.onPhraseSelect).toHaveBeenCalledWith("Encore.", "fr");
+  });
+
   test("axe checks pass for suggestions while more phrases are pending", async () => {
     const props = makeProps({
-      status: { kind: "pending" },
+      ai: makeAI({ kind: "pending" }),
       phrases: ["Hello"],
     });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
@@ -45,7 +78,9 @@ describe("SuggestionBar", () => {
   });
 
   test("shows the pending dots only while a source is still answering", async () => {
-    const props = makeProps({ status: { kind: "pending" } });
+    const props = makeProps({
+      ai: makeAI({ kind: "pending" }),
+    });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     await expect
       .element(screen.getByTestId("suggestions-pending"))
@@ -54,7 +89,7 @@ describe("SuggestionBar", () => {
     await screen.rerender(
       <SuggestionBar
         {...props}
-        status={{ kind: "idle" }}
+        ai={makeAI({ kind: "idle" })}
         phrases={["Hello"]}
       />,
     );
@@ -65,7 +100,9 @@ describe("SuggestionBar", () => {
   });
 
   test("pending dots hide and reappear when the first suggestion arrives", async () => {
-    const props = makeProps({ status: { kind: "pending" } });
+    const props = makeProps({
+      ai: makeAI({ kind: "pending" }),
+    });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
     const dots = screen.getByTestId("suggestions-pending");
     await expect.element(dots, { timeout: 3000 }).toHaveStyle({ opacity: "1" });
@@ -78,7 +115,11 @@ describe("SuggestionBar", () => {
 
   test("axe checks pass for suggestion error state", async () => {
     const screen = await renderWithProviders(
-      <SuggestionBar {...makeProps({ status: { kind: "failed" } })} />,
+      <SuggestionBar
+        {...makeProps({
+          ai: makeAI({ kind: "failed" }),
+        })}
+      />,
     );
     await expect
       .element(screen.getByText("Couldn't get suggestions"))
@@ -106,17 +147,17 @@ describe("SuggestionBar", () => {
     "%s activates each focused suggestion button once",
     async (key) => {
       const props = makeProps({
-        status: { kind: "not-enabled" },
+        ai: makeAI({ kind: "not-enabled" }),
         phrases: ["Hello"],
       });
       const screen = await renderWithProviders(<SuggestionBar {...props} />);
 
       await userEvent.tab();
       await expect
-        .element(screen.getByRole("button", { name: "Enable AI suggestions" }))
+        .element(screen.getByRole("button", { name: "Enable AI" }))
         .toHaveFocus();
       await userEvent.keyboard(`{${key}}`);
-      expect(props.onEnable).toHaveBeenCalledOnce();
+      expect(props.ai?.onEnable).toHaveBeenCalledOnce();
 
       await userEvent.tab();
       await expect
@@ -188,19 +229,23 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("calls onEnable when the user clicks Enable AI suggestions", async () => {
-    const props = makeProps({ status: { kind: "not-enabled" } });
+  test("calls onEnable when the user clicks Enable AI", async () => {
+    const props = makeProps({
+      ai: makeAI({ kind: "not-enabled" }),
+    });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
 
-    await screen.getByRole("button", { name: "Enable AI suggestions" }).click();
+    await screen.getByRole("button", { name: "Enable AI" }).click();
 
-    expect(props.onEnable).toHaveBeenCalledOnce();
+    expect(props.ai?.onEnable).toHaveBeenCalledOnce();
   });
 
   test("shows download progress while the model downloads", async () => {
     const screen = await renderWithProviders(
       <SuggestionBar
-        {...makeProps({ status: { kind: "downloading", percent: 43 } })}
+        {...makeProps({
+          ai: makeAI({ kind: "downloading", percent: 43 }),
+        })}
       />,
     );
 
@@ -212,7 +257,9 @@ describe("SuggestionBar", () => {
   test("omits the download percentage while progress is unknown", async () => {
     const screen = await renderWithProviders(
       <SuggestionBar
-        {...makeProps({ status: { kind: "downloading", percent: null } })}
+        {...makeProps({
+          ai: makeAI({ kind: "downloading", percent: null }),
+        })}
       />,
     );
 

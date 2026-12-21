@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "Предложенията от ИИ не са налични в този браузър.",
   "suggestionsCustomInstructionsUnsupported": "Персонализираните инструкции не са налични в този браузър.",
   "suggestionsEnableHelp": "Как да включите предложенията от ИИ",
-  "suggestionsEnable": "Включване на предложенията от ИИ",
+  "suggestionsEnable": "Включване на ИИ",
   "suggestionsDownloading": "Изтегляне на модела на ИИ…",
   "suggestionsLanguageUnavailable": "Предложенията от ИИ не са налични за този език.",
   "suggestionsFailed": "Предложенията не можаха да бъдат получени",

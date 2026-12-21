@@ -58,7 +58,7 @@ describe("board keyboard shortcuts", () => {
 
   describe.each([
     ["a suggested phrase", "hello world!"],
-    ["the Enable AI suggestions button", "Enable AI suggestions"],
+    ["the Enable AI button", "Enable AI"],
   ])("with %s focused", (_, buttonName) => {
     test.each([
       ["Backspace removes the last tile", "{Backspace}", ["hello"]],

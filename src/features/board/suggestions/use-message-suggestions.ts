@@ -1,10 +1,7 @@
 import { useDebouncedValue } from "@shared/hooks/use-debounced-value";
 import { useGlobalDownloadProgress } from "@shayc/react-built-in-ai";
 import { selectSuggestionPhrases } from "./select-suggestion-phrases";
-import {
-  isAvailableEngineStatus,
-  SUGGESTION_ENGINES,
-} from "./sources/suggestion-support";
+import { SUGGESTION_ENGINES } from "./sources/suggestion-support";
 import { useProofreaderSource } from "./sources/use-proofreader-source";
 import { useRewriterSource } from "./sources/use-rewriter-source";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
@@ -21,7 +18,6 @@ interface UseMessageSuggestionsOptions {
 }
 
 interface UseMessageSuggestionsReturn {
-  isAvailable: boolean;
   phrases: readonly string[];
   status: SuggestionStatus;
   enable: () => void;
@@ -56,9 +52,6 @@ export function useMessageSuggestions({
 
   const hasText = text !== "";
   const sources = [proofreaderSource, rewriterSource, casualRewriterSource];
-  const isAvailable = sources.some(({ engineStatus }) =>
-    isAvailableEngineStatus(engineStatus),
-  );
   const phrases = selectSuggestionPhrases(
     text,
     sources.map(({ candidate }) => candidate),
@@ -77,7 +70,6 @@ export function useMessageSuggestions({
   }
 
   return {
-    isAvailable,
     phrases,
     status,
     enable,

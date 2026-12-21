@@ -3,9 +3,10 @@ import { m } from "@paraglide/messages.js";
 import { resolveUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
+import type { MouseEvent } from "react";
 import { scanLastGroupProps } from "../scanning/scan-targets";
 import { areSuggestionsSupported } from "./sources/suggestion-support";
-import { PhraseButtons, SuggestionBar } from "./suggestion-bar";
+import { SuggestionBar } from "./suggestion-bar";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
@@ -25,7 +26,7 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
   return (
     <Stack {...scanLastGroupProps} direction="row" sx={{ height: 48 }}>
       {!props.hasMessage && (
-        <PhraseButtons
+        <SuggestionBar
           phrases={[
             t(m.suggestionHello),
             t(m.suggestionWait),
@@ -50,24 +51,29 @@ function SentenceSuggestions({
   onRequestMessageFocus,
   onPhraseSelect,
 }: MessageSuggestionsProps) {
-  const suggestions = useMessageSuggestions({ messageText, language });
+  // Keep the AI sessions alive across messages, even while showing defaults.
+  const { status, phrases, enable } = useMessageSuggestions({
+    messageText,
+    language,
+  });
 
-  if (!messageText.trim() || !suggestions.isAvailable) {
+  if (!messageText.trim()) {
     return null;
+  }
+
+  function handleEnable(event: MouseEvent<HTMLButtonElement>) {
+    if (event.currentTarget.matches(":focus-visible")) {
+      onRequestMessageFocus();
+    }
+    enable();
   }
 
   return (
     <SuggestionBar
-      status={suggestions.status}
-      phrases={suggestions.phrases}
+      phrases={phrases}
       language={language}
-      onEnable={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) {
-          onRequestMessageFocus();
-        }
-        suggestions.enable();
-      }}
       onPhraseSelect={onPhraseSelect}
+      ai={{ status, onEnable: handleEnable }}
     />
   );
 }

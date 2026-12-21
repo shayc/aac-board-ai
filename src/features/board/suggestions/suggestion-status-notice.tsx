@@ -8,7 +8,7 @@ import { assertNever } from "@shared/utils/assert-never";
 import type { MouseEventHandler, ReactNode } from "react";
 import type { SuggestionStatus } from "./suggestion-status";
 
-interface SuggestionStatusNoticeProps {
+export interface SuggestionStatusNoticeProps {
   status: SuggestionStatus;
   onEnable: MouseEventHandler<HTMLButtonElement>;
 }
@@ -31,7 +31,7 @@ export function SuggestionStatusNotice({
           onClick={onEnable}
           sx={enableButtonSx}
         >
-          <StarShineFilledIcon />
+          <StarShineFilledIcon sx={{ display: { xs: "none", sm: "block" } }} />
           <Typography component="span" variant="inherit" noWrap>
             {t(m.suggestionsEnable)}
           </Typography>
@@ -60,15 +60,16 @@ function enableButtonSx(theme: Theme) {
   const labelInset = theme.spacing(2.5);
 
   return {
-    flexShrink: 0,
     maxWidth: "100%",
     height: 48,
     py: 0,
-    // Account for the 1px border so the icon stays centered and the label
-    // has the same outer inset as a phrase button.
-    paddingInlineStart: iconInset,
-    paddingInlineEnd: `calc(${labelInset} - 1px)`,
-    gap: `calc(${iconInset} + 1px)`,
+    px: 1.5,
+    [theme.breakpoints.up("sm")]: {
+      // Account for the 1px border so the icon stays centered and the label
+      // has the same outer inset as a phrase button.
+      paddingInlineEnd: `calc(${labelInset} - 1px)`,
+      gap: `calc(${iconInset} + 1px)`,
+    },
     borderColor: theme.alpha(theme.vars.palette.primary.main, 0.7),
   };
 }

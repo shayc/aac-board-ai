@@ -5,10 +5,12 @@ import { keyframes, type Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import type { FocusEvent, MouseEventHandler } from "react";
+import type { FocusEvent } from "react";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
-import type { SuggestionStatus } from "./suggestion-status";
-import { SuggestionStatusNotice } from "./suggestion-status-notice";
+import {
+  SuggestionStatusNotice,
+  type SuggestionStatusNoticeProps,
+} from "./suggestion-status-notice";
 
 const fadeIn = keyframes`
   from { opacity: 0; }
@@ -21,27 +23,46 @@ const pendingPulse = keyframes`
 
 const PENDING_DOTS_DELAY_MS = 700;
 const NARROW_PHONE = "@media (width < 375px)";
+const BUTTON_SIZE = 48;
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
-interface PhraseButtonsProps {
+export interface SuggestionBarProps {
   phrases: readonly string[];
   language: string;
   onPhraseSelect: (phrase: string, language: string) => void;
-}
-
-export interface SuggestionBarProps extends PhraseButtonsProps {
-  status: SuggestionStatus;
-  onEnable: MouseEventHandler<HTMLButtonElement>;
+  ai?: SuggestionStatusNoticeProps;
 }
 
 export function SuggestionBar({
-  status,
   phrases,
   language,
-  onEnable,
   onPhraseSelect,
+  ai,
 }: SuggestionBarProps) {
+  const t = useTranslate();
   const hasPhrases = phrases.length > 0;
+
+  function renderPhrase(phrase: string) {
+    return (
+      <Button
+        key={phrase}
+        lang={language}
+        size="large"
+        color="inherit"
+        onClick={() => onPhraseSelect(phrase, language)}
+        sx={phraseButtonSx}
+      >
+        <Typography
+          component="span"
+          variant="inherit"
+          noWrap
+          sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+        >
+          {phrase}
+        </Typography>
+      </Button>
+    );
+  }
 
   return (
     <Stack
@@ -51,69 +72,35 @@ export function SuggestionBar({
         alignItems: "center",
         minWidth: 0,
         gap: 2,
+        [NARROW_PHONE]: { gap: 1 },
       }}
     >
-      <SuggestionStatusNotice status={status} onEnable={onEnable} />
-
+      {ai && <SuggestionStatusNotice {...ai} />}
       {hasPhrases && (
-        <PhraseButtons
-          phrases={phrases}
-          language={language}
-          onPhraseSelect={onPhraseSelect}
-        />
+        <Box
+          // A live region would interrupt the tile's spoken feedback.
+          role="group"
+          aria-label={t(m.suggestionsLabel)}
+          onFocus={handlePhraseFocus}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            minWidth: BUTTON_SIZE + 2 * SCAN_OUTLINE_REACH_PX,
+            gap: 2,
+            [NARROW_PHONE]: { gap: 1 },
+            p: OUTLINE_CLEARANCE,
+            m: `-${OUTLINE_CLEARANCE}`,
+            overflowX: "auto",
+            scrollPaddingInline: OUTLINE_CLEARANCE,
+          }}
+        >
+          {phrases.map(renderPhrase)}
+        </Box>
       )}
-
-      {status.kind === "pending" && (
+      {ai?.status.kind === "pending" && (
         <PendingDots key={hasPhrases ? "after-phrases" : "alone"} />
       )}
     </Stack>
-  );
-}
-
-export function PhraseButtons({
-  phrases,
-  language,
-  onPhraseSelect,
-}: PhraseButtonsProps) {
-  const t = useTranslate();
-
-  return (
-    <Box
-      // A live region would interrupt the tile's spoken feedback.
-      role="group"
-      aria-label={t(m.suggestionsLabel)}
-      onFocus={handlePhraseFocus}
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 2,
-        [NARROW_PHONE]: { gap: 1 },
-        p: OUTLINE_CLEARANCE,
-        m: `-${OUTLINE_CLEARANCE}`,
-        overflowX: "auto",
-        scrollPaddingInline: OUTLINE_CLEARANCE,
-      }}
-    >
-      {phrases.map((phrase) => (
-        <Button
-          key={phrase}
-          lang={language}
-          size="large"
-          color="inherit"
-          onClick={() => onPhraseSelect(phrase, language)}
-          sx={phraseButtonSx}
-        >
-          <Typography
-            component="span"
-            variant="inherit"
-            noWrap
-            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
-          >
-            {phrase}
-          </Typography>
-        </Button>
-      ))}
-    </Box>
   );
 }
 
@@ -132,9 +119,9 @@ function phraseButtonSx(theme: Theme) {
 
   return {
     flexShrink: 0,
-    minWidth: 48,
+    minWidth: BUTTON_SIZE,
     maxWidth: "100%",
-    height: 48,
+    height: BUTTON_SIZE,
     p: 0,
     backgroundColor: theme.alpha(black, 0.06),
     ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),

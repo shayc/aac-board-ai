@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "このブラウザでは AI の提案を利用できません。",
   "suggestionsCustomInstructionsUnsupported": "このブラウザではカスタム指示を利用できません。",
   "suggestionsEnableHelp": "AI の提案を有効にする方法",
-  "suggestionsEnable": "AI の提案を有効にする",
+  "suggestionsEnable": "AI を有効にする",
   "suggestionsDownloading": "AI モデルをダウンロードしています…",
   "suggestionsLanguageUnavailable": "この言語では AI の提案を利用できません。",
   "suggestionsFailed": "提案を取得できませんでした",

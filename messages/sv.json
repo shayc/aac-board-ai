@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "AI-förslag är inte tillgängliga i den här webbläsaren.",
   "suggestionsCustomInstructionsUnsupported": "Anpassade instruktioner är inte tillgängliga i den här webbläsaren.",
   "suggestionsEnableHelp": "Så aktiverar du AI-förslag",
-  "suggestionsEnable": "Aktivera AI-förslag",
+  "suggestionsEnable": "Aktivera AI",
   "suggestionsDownloading": "Laddar ned AI-modell…",
   "suggestionsLanguageUnavailable": "AI-förslag är inte tillgängliga på det här språket.",
   "suggestionsFailed": "Det gick inte att hämta förslag",

@@ -137,7 +137,7 @@
   "suggestionsUnsupported": "Az MI-javaslatok nem érhetők el ebben a böngészőben.",
   "suggestionsCustomInstructionsUnsupported": "Az egyéni utasítások nem érhetők el ebben a böngészőben.",
   "suggestionsEnableHelp": "Így kapcsolhatod be az MI-javaslatokat",
-  "suggestionsEnable": "MI-javaslatok bekapcsolása",
+  "suggestionsEnable": "MI bekapcsolása",
   "suggestionsDownloading": "MI-modell letöltése…",
   "suggestionsLanguageUnavailable": "Az MI-javaslatok ezen a nyelven nem érhetők el.",
   "suggestionsFailed": "Nem sikerült lekérni a javaslatokat",
