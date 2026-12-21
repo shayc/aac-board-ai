@@ -32,7 +32,6 @@ import {
   setMessageImagesVisible,
   setMessagePlayTiles,
 } from "./message/message-preferences-store";
-import { setQuickPhrases } from "./suggestions/quick-phrases-store";
 import { setSuggestSentences } from "./suggestions/suggestion-preferences-store";
 import {
   communicationBoardTree,
@@ -182,7 +181,7 @@ function measureBoardLayout(
   const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
   const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
   const phrases = container
-    .querySelector("[aria-label='Quick phrases']")
+    .querySelector("[aria-label='Suggestions']")
     ?.closest("[data-scan-group]");
   assertDefined(phrases);
   const phraseBar = phrases.getBoundingClientRect();
@@ -240,7 +239,7 @@ describe("CommunicationBoard", () => {
         - /children: deep-equal
         - list "Message"
         - button "Backspace" [disabled]
-        - group "Quick phrases":
+        - group "Suggestions":
           - button "Hi"
           - button "One moment"
           - button "Thank you"
@@ -277,104 +276,76 @@ describe("CommunicationBoard", () => {
     });
   });
 
-  describe("quick phrases", () => {
-    test("keeps quick phrases available without starting disabled sentence engines", async () => {
+  describe("suggestions", () => {
+    test("offers defaults without starting disabled sentence engines", async () => {
       const rewriter = stubRewriter();
       const proofreader = stubProofreader();
       setSuggestSentences(false);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      await screen.getByRole("button", { name: "hello" }).click();
+
       await screen.getByRole("button", { name: "Hi" }).click();
       await expect
         .element(screen.getByRole("listitem"))
         .toHaveTextContent("Hi");
+      await expect
+        .element(screen.getByRole("group", { name: "Suggestions" }))
+        .not.toBeInTheDocument();
       expect(rewriter.create).not.toHaveBeenCalled();
       expect(proofreader.create).not.toHaveBeenCalled();
     });
 
-    test("keeps tiles in place when AI becomes unavailable mid-message", async () => {
-      const availability = Promise.withResolvers<Availability>();
-      stubRewriter().availability.mockReturnValue(availability.promise);
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const tile = screen.getByRole("button", { name: "hello" });
-      const top = tile.element().getBoundingClientRect().top;
-
-      await tile.click();
-      availability.resolve("unavailable");
-      await expect
-        .element(screen.getByRole("button", { name: "Hi" }))
-        .toBeVisible();
-      expect(tile.element().getBoundingClientRect().top).toBe(top);
-    });
-
-    describe("with all quick phrases removed", () => {
-      test("keeps tiles stationary and returns focus to the grid with AI suggestions", async () => {
-        stubRewriter(() => "Good day");
-        setQuickPhrases("en", []);
-        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-        const tile = screen.getByRole("button", { name: "world" });
-        const before = tile.element().getBoundingClientRect();
-        const suggestion = screen.getByRole("button", { name: "Good day" });
-        await expect
-          .element(screen.getByRole("group", { name: "Quick phrases" }))
-          .not.toBeInTheDocument();
-        tile.element().focus();
-        await userEvent.keyboard("{Enter}");
-        await expect.element(suggestion).toBeVisible();
-        expect(tile.element().getBoundingClientRect().top).toBe(before.top);
-
-        suggestion.element().focus();
-        await userEvent.keyboard("{Control>}{Backspace}{/Control}");
-        await expect.element(tile).toHaveFocus();
-        expect(tile.element().getBoundingClientRect().top).toBe(before.top);
-      });
-
-      test("keeps tiles in place until the message clears when AI support resolves late", async () => {
+    test.each(["disabled", "unsupported", "unavailable"])(
+      "keeps tiles in place and hides defaults while composing with AI %s",
+      async (status) => {
         const availability = Promise.withResolvers<Availability>();
-        stubRewriter().availability.mockReturnValue(availability.promise);
-        setQuickPhrases("en", []);
+        if (status === "disabled") {
+          stubRewriter();
+          setSuggestSentences(false);
+        } else if (status === "unavailable") {
+          stubRewriter().availability.mockReturnValue(availability.promise);
+        }
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         const tile = screen.getByRole("button", { name: "hello" });
-        const top = tile.element().getBoundingClientRect().top;
+        const suggestions = screen.getByRole("group", { name: "Suggestions" });
+        const bounds = tile.element().getBoundingClientRect();
 
+        await expect.element(suggestions).toBeVisible();
         await tile.click();
         availability.resolve("unavailable");
-        await screen.getByRole("button", { name: "world" }).click();
-        expect(tile.element().getBoundingClientRect().top).toBe(top);
+        await expect.element(suggestions).not.toBeInTheDocument();
+        expect(tile.element().getBoundingClientRect().toJSON()).toEqual(
+          bounds.toJSON(),
+        );
 
-        await userEvent.keyboard("{Control>}{Backspace}{/Control}");
-        expect(tile.element().getBoundingClientRect().top).toBeLessThan(top);
-      });
+        await screen.getByRole("button", { name: "Backspace" }).click();
+        await expect.element(suggestions.getByRole("button")).toHaveLength(3);
+        expect(tile.element().getBoundingClientRect().toJSON()).toEqual(
+          bounds.toJSON(),
+        );
+      },
+    );
 
-      test.each(["disabled", "unsupported"])(
-        "reclaims the row with %s AI suggestions",
-        async (status) => {
-          if (status === "disabled") {
-            stubRewriter();
-            setSuggestSentences(false);
-          }
-          const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-          const tile = screen.getByRole("button", { name: "world" });
-          const before = tile.element().getBoundingClientRect();
-          setQuickPhrases("en", []);
-          await expect
-            .element(screen.getByRole("group", { name: "Quick phrases" }))
-            .not.toBeInTheDocument();
-          await tile.click();
-          await expect
-            .element(screen.getByRole("listitem"))
-            .toHaveTextContent("world");
-          expect(tile.element().getBoundingClientRect().top).toBeLessThan(
-            before.top,
-          );
-        },
-      );
-    });
+    test.each([
+      ["es", "Gracias", "es"],
+      ["ur", "Thank you", "en"],
+    ])(
+      "uses the translated suggestion’s language for %s",
+      async (language, phrase, expectedLanguage) => {
+        setCommunicationLanguage(language);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const button = screen.getByRole("button", { name: phrase });
+        await expect.element(button).toHaveAttribute("lang", expectedLanguage);
+        await button.click();
+        await expect
+          .element(screen.getByRole("listitem").first())
+          .toHaveAttribute("lang", expectedLanguage);
+      },
+    );
 
-    test("fits all three default phrases on a narrow phone with full-size targets", async () => {
+    test("fits all three default suggestions on a narrow phone with full-size targets", async () => {
       await setTestViewport(320, 568);
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Quick phrases" });
+      const phrases = screen.getByRole("group", { name: "Suggestions" });
       const row = phrases.element();
       expect(row.scrollWidth).toBe(row.clientWidth);
       for (const button of phrases.getByRole("button").all()) {
@@ -384,17 +355,12 @@ describe("CommunicationBoard", () => {
       }
     });
 
-    test("replaces the message without speaking or moving tiles and undoes it as one edit", async () => {
+    test("adds a default without speaking and undoes it as one edit", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Quick phrases" });
-      const tile = screen.getByRole("button", { name: "world" });
-      const before = tile.element().getBoundingClientRect();
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      await suggestions.getByRole("button", { name: "One moment" }).click();
 
-      await tile.click();
-      speech.speak.mockClear();
-      await phrases.getByRole("button", { name: "One moment" }).click();
-
-      await expect.element(phrases).toBeVisible();
+      await expect.element(suggestions).not.toBeInTheDocument();
       expect(
         screen
           .getByRole("listitem")
@@ -402,16 +368,15 @@ describe("CommunicationBoard", () => {
           .map((item) => item.element().textContent),
       ).toEqual(["One", "moment"]);
       expect(speech.spokenTexts()).toEqual([]);
-      expect(tile.element().getBoundingClientRect().top).toBe(before.top);
 
       await userEvent.keyboard("{Control>}z{/Control}");
-      await expect.element(phrases.getByRole("button")).toHaveLength(3);
       await expect
         .element(screen.getByRole("listitem"))
-        .toHaveTextContent("world");
+        .not.toBeInTheDocument();
+      await expect.element(suggestions.getByRole("button")).toHaveLength(3);
     });
 
-    test("the first Backspace edits the last word of a quick phrase", async () => {
+    test("the first Backspace edits the last word of a default suggestion", async () => {
       const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
       await screen.getByRole("button", { name: "One moment" }).click();
       await screen.getByRole("button", { name: "Backspace" }).click();
@@ -421,7 +386,7 @@ describe("CommunicationBoard", () => {
       expect(lastWord.element().textContent).toBe("momenc");
     });
 
-    test("spelling extends the last word of a quick phrase until a space", async () => {
+    test("spelling extends the last word of a default suggestion until a space", async () => {
       const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
       await screen.getByRole("button", { name: "One moment" }).click();
       await screen.getByRole("button", { name: "A", exact: true }).click();
@@ -434,7 +399,7 @@ describe("CommunicationBoard", () => {
       await expect.element(words.nth(2)).toHaveTextContent("c");
     });
 
-    test("keeps keyboard focus on a quick phrase while it remains available", async () => {
+    test("moves keyboard focus to the message after selecting a default without AI", async () => {
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
       const greeting = screen.getByRole("button", { name: "Hi" });
       greeting.element().focus();
@@ -442,36 +407,34 @@ describe("CommunicationBoard", () => {
       await expect
         .element(screen.getByRole("listitem"))
         .toHaveTextContent("Hi");
-      await expect.element(greeting).toHaveFocus();
-    });
-
-    test("focuses the message when suggestions replace the keyboard-selected phrase", async () => {
-      stubRewriter(() => "Good day");
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Quick phrases" });
-      const suggestions = screen.getByRole("group", { name: "Suggestions" });
-
-      const tile = screen.getByRole("button", { name: "world" }).element();
-      const before = tile.getBoundingClientRect();
-      phrases.getByRole("button", { name: "Hi" }).element().focus();
-      await userEvent.keyboard("{Enter}");
-
-      await expect.element(phrases).not.toBeInTheDocument();
-      await expect
-        .element(suggestions.getByRole("button", { name: "Good day" }))
-        .toBeVisible();
       await expect
         .element(screen.getByRole("list", { name: "Message" }))
         .toHaveFocus();
+    });
 
-      expect(tile.getBoundingClientRect().top).toBe(before.top);
-      suggestions.getByRole("button", { name: "Good day" }).element().focus();
-      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+    test("keeps tiles stable and restores focus as defaults and AI suggestions alternate", async () => {
+      stubRewriter(() => "Good day");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      const greeting = suggestions.getByRole("button", { name: "Hi" });
+      const rewrite = suggestions.getByRole("button", { name: "Good day" });
+      const tile = screen.getByRole("button", { name: "world" }).element();
+      const bounds = tile.getBoundingClientRect();
 
+      greeting.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(rewrite).toBeVisible();
+      await expect.element(greeting).not.toBeInTheDocument();
       await expect
-        .element(phrases.getByRole("button", { name: "Hi" }))
+        .element(screen.getByRole("list", { name: "Message" }))
         .toHaveFocus();
-      await expect.element(suggestions).not.toBeInTheDocument();
+      expect(tile.getBoundingClientRect().toJSON()).toEqual(bounds.toJSON());
+
+      rewrite.element().focus();
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      await expect.element(greeting).toHaveFocus();
+      await expect.element(rewrite).not.toBeInTheDocument();
+      expect(tile.getBoundingClientRect().toJSON()).toEqual(bounds.toJSON());
     });
 
     test.each(["Enter", "Space"])(
@@ -1387,6 +1350,9 @@ describe("CommunicationBoard", () => {
       });
 
       await tile.click();
+      await expect
+        .element(screen.getByRole("group", { name: "Suggestions" }))
+        .not.toBeInTheDocument();
 
       await vi.waitFor(() => {
         expect(speech.spokenTexts()).toEqual(["I need help"]);

@@ -1,7 +1,6 @@
 import { AppDrawer } from "@app/shell/app-drawer";
 import {
   MessageSettings,
-  QuickPhraseSettings,
   ScanningSettings,
   SuggestionSettings,
   TileSettings,
@@ -20,7 +19,6 @@ import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
-  BoltIcon,
   ChatIcon,
   ChevronRightIcon,
   GridViewIcon,
@@ -55,11 +53,6 @@ const SECTIONS = {
     title: m.settingsSectionMessage,
     Icon: ChatIcon,
     Controls: MessageSettings,
-  },
-  quickPhrases: {
-    title: m.quickPhrases,
-    Icon: BoltIcon,
-    Controls: QuickPhraseSettings,
   },
   suggestions: {
     title: m.settingsSectionSuggestions,
@@ -170,7 +163,6 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
         {renderRow("switchAccess")}
         {renderRow("boardAppearance")}
         {renderRow("message")}
-        {renderRow("quickPhrases")}
         {renderRow("suggestions")}
       </List>
 

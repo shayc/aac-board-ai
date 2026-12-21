@@ -24,10 +24,10 @@ const NARROW_PHONE = "@media (width < 375px)";
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 export interface SuggestionBarProps {
-  status: SuggestionStatus;
+  status?: SuggestionStatus;
   phrases: readonly string[];
   language: string;
-  onEnable: MouseEventHandler<HTMLButtonElement>;
+  onEnable?: MouseEventHandler<HTMLButtonElement>;
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
@@ -48,74 +48,57 @@ export function SuggestionBar({
         flex: 1,
         alignItems: "center",
         minWidth: 0,
+        minHeight: 48,
         gap: 2,
       }}
     >
-      <SuggestionStatusNotice status={status} onEnable={onEnable} />
-
-      {hasPhrases && (
-        <PhraseButtons
-          label={t(m.suggestionsLabel)}
-          phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
-          onPhraseSelect={onPhraseSelect}
-        />
+      {status && onEnable && (
+        <SuggestionStatusNotice status={status} onEnable={onEnable} />
       )}
 
-      {status.kind === "pending" && (
+      {hasPhrases && (
+        <Box
+          // A live region would interrupt the tile's spoken feedback.
+          role="group"
+          aria-label={t(m.suggestionsLabel)}
+          onFocus={handlePhraseFocus}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            [NARROW_PHONE]: { gap: 1 },
+            p: OUTLINE_CLEARANCE,
+            m: `-${OUTLINE_CLEARANCE}`,
+            overflowX: "auto",
+            scrollPaddingInline: OUTLINE_CLEARANCE,
+          }}
+        >
+          {phrases.map((phrase) => (
+            <Button
+              key={phrase}
+              lang={language}
+              size="large"
+              color="inherit"
+              onClick={() => onPhraseSelect(phrase, language)}
+              sx={phraseButtonSx}
+            >
+              <Typography
+                component="span"
+                variant="inherit"
+                noWrap
+                sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+              >
+                {phrase}
+              </Typography>
+            </Button>
+          ))}
+        </Box>
+      )}
+
+      {status?.kind === "pending" && (
         <PendingDots key={hasPhrases ? "after-phrases" : "alone"} />
       )}
     </Stack>
-  );
-}
-
-interface PhraseButtonsProps {
-  label: string;
-  phrases: readonly { id: string; phrase: string; language: string }[];
-  onPhraseSelect: (phrase: string, language: string) => void;
-}
-
-export function PhraseButtons({
-  label,
-  phrases,
-  onPhraseSelect,
-}: PhraseButtonsProps) {
-  return (
-    <Box
-      // A live region would interrupt the tile's spoken feedback.
-      role="group"
-      aria-label={label}
-      onFocus={handlePhraseFocus}
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 2,
-        [NARROW_PHONE]: { gap: 1 },
-        p: OUTLINE_CLEARANCE,
-        m: `-${OUTLINE_CLEARANCE}`,
-        overflowX: "auto",
-        scrollPaddingInline: OUTLINE_CLEARANCE,
-      }}
-    >
-      {phrases.map(({ id, phrase, language }) => (
-        <Button
-          key={id}
-          lang={language}
-          size="large"
-          color="inherit"
-          onClick={() => onPhraseSelect(phrase, language)}
-          sx={phraseButtonSx}
-        >
-          <Typography
-            component="span"
-            variant="inherit"
-            noWrap
-            sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
-          >
-            {phrase}
-          </Typography>
-        </Button>
-      ))}
-    </Box>
   );
 }
 

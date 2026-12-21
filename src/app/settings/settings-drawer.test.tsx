@@ -18,7 +18,7 @@ import { userEvent } from "vitest/browser";
 import { SettingsDrawer } from "./settings-drawer";
 
 describe("SettingsDrawer", () => {
-  test("shows the six sections in order with Theme and About inline", async () => {
+  test("shows the five sections in order with Theme and About inline", async () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
@@ -26,14 +26,13 @@ describe("SettingsDrawer", () => {
       .element(screen.getByRole("heading", { name: "Settings" }))
       .toBeVisible();
     const list = screen.getByRole("list");
-    expect(list.getByRole("listitem").elements()).toHaveLength(6);
+    expect(list.getByRole("listitem").elements()).toHaveLength(5);
     const buttons = list.getByRole("button").elements();
     expect(buttons.map((button) => button.textContent)).toEqual([
       "Language & voice",
       "Switch access",
       "Board appearance",
       "Message",
-      "Quick phrases",
       "Suggestions",
     ]);
     const close = screen.getByRole("button", { name: "Close settings" });
@@ -80,7 +79,6 @@ describe("SettingsDrawer", () => {
         "Message",
         screen.getByRole("switch", { name: "Highlight while speaking" }),
       ],
-      ["Quick phrases", screen.getByRole("textbox", { name: "Phrase 1" })],
       [
         "Suggestions",
         screen.getByRole("textbox", { name: "Custom instructions" }),
@@ -217,7 +215,7 @@ describe("SettingsDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  test("remembers the AI setting without losing instructions or hiding quick phrases", async () => {
+  test("remembers the AI setting without losing instructions", async () => {
     stubRewriter();
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
@@ -226,17 +224,11 @@ describe("SettingsDrawer", () => {
     const suggestions = group.getByRole("switch", {
       name: "Show AI suggestions",
     });
-    const phrases = screen.getByRole("group", { name: "Quick phrases" });
-    const phrase = phrases.getByRole("textbox", { name: "Phrase 1" });
     const instructions = group.getByRole("textbox", {
       name: "Custom instructions",
     });
 
     const back = screen.getByRole("button", { name: "Back to settings" });
-    await screen.getByRole("button", { name: "Quick phrases" }).click();
-    await expect.element(phrases.getByRole("switch")).not.toBeInTheDocument();
-    await phrase.fill("Hi there");
-    await back.click();
     await screen.getByRole("button", { name: "Suggestions" }).click();
     await expect.element(suggestions).toBeChecked();
     await instructions.fill("Use short words");
@@ -244,9 +236,6 @@ describe("SettingsDrawer", () => {
     reloadPersistedStores();
     await expect.element(suggestions).not.toBeChecked();
     await expect.element(instructions).not.toBeInTheDocument();
-    await back.click();
-    await screen.getByRole("button", { name: "Quick phrases" }).click();
-    await expect.element(phrase).toHaveValue("Hi there");
     await back.click();
     await screen.getByRole("button", { name: "Suggestions" }).click();
 

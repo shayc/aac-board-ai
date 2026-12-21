@@ -68,7 +68,7 @@ export function CommunicationBoard({
   useLayoutEffect(() => {
     const button = focusedHeaderButton.current;
     focusedHeaderButton.current = null;
-    // A keyboard edit can remove the focused button from the shared phrase row.
+    // A keyboard edit can remove the focused button from the suggestions row.
     if (
       !button ||
       button.isConnected ||
@@ -192,6 +192,7 @@ export function CommunicationBoard({
             </Stack>
 
             <MessageSuggestions
+              hasMessage={hasMessage}
               messageText={message.labelText}
               language={communicationLanguage}
               onRequestMessageFocus={focusMessage}

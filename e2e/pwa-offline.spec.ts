@@ -138,31 +138,25 @@ test("an offline catalog error leaves tile selection working on the current boar
   await expectBoardUsable(page, "First Words", "want");
 });
 
-test("a custom quick phrase replaces the message and survives an offline reload", async ({
+test("default suggestions work offline and stay hidden for a restored draft", async ({
   context,
   page,
 }) => {
   await openStarterBoardSetUnderServiceWorker(page);
-  await page.getByRole("button", { name: "Open settings" }).click();
-  await page.getByRole("button", { name: "Quick phrases" }).click();
-  await page.getByRole("textbox", { name: "Phrase 1" }).fill("Good morning");
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Add phrase" }).click();
-  await page.getByRole("textbox", { name: "Phrase 4" }).fill("Please help");
-  await page.getByRole("button", { name: "Delete phrase 2" }).click();
   await page.reload();
 
-  const phrases = page.getByRole("group", { name: "Quick phrases" });
-  await expect(phrases.getByRole("button")).toHaveText([
-    "Good morning",
+  const suggestions = page.getByRole("group", { name: "Suggestions" });
+  await expect(suggestions.getByRole("button")).toHaveText([
+    "Hi",
+    "One moment",
     "Thank you",
-    "Please help",
   ]);
-  await page.getByRole("button", { name: "want" }).click();
-  await phrases.getByRole("button", { name: "Good morning" }).click();
+  await suggestions.getByRole("button", { name: "One moment" }).click();
   const message = page.getByRole("list", { name: "Message" });
-  await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
+  await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
+  await expect(suggestions).toBeHidden();
   await page.reload();
-  await expect(message.getByRole("listitem")).toHaveText(["Good", "morning"]);
-  await expect(phrases).toBeVisible();
+  await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
+  await expect(suggestions).toBeHidden();
 });
