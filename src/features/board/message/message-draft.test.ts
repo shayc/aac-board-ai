@@ -73,7 +73,7 @@ describe("message draft", () => {
   });
 
   test("restores the words and reports the cause when stored media cannot be read", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "AggregateError" });
     await resetBoardsDB();
     await seedBoardSets([
       {

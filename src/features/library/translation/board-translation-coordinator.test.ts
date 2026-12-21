@@ -110,8 +110,8 @@ describe("board translation coordinator", () => {
   });
 
   test("reports a failed pass and still runs the pass queued behind it", async () => {
-    const reportedErrors = collectReportedErrors();
     const failure = new Error("storage failure");
+    const reportedErrors = collectReportedErrors(failure);
     const next = holdPass();
 
     queueBoardTranslationPass("es", () => Promise.reject(failure));

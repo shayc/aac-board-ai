@@ -58,7 +58,7 @@ describe("rootIndexLoader", () => {
   });
 
   test("rejects a data URL with a localized 400 and reports the unsupported scheme", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "BoardFileURLError" });
 
     await expect(
       callLoader(
@@ -72,7 +72,7 @@ describe("rootIndexLoader", () => {
   });
 
   test("rejects cross-host HTTP board URLs with a localized 400 and reports the cause", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "BoardFileURLError" });
 
     await expect(
       callLoader(
@@ -153,7 +153,7 @@ describe("rootIndexAction", () => {
   });
 
   test("throws a localized 400 instead of fetching a non-http(s) board URL", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "BoardFileURLError" });
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     await expect(
@@ -167,7 +167,8 @@ describe("rootIndexAction", () => {
   });
 
   test("reports the import error and throws a localized 400", async () => {
-    const reportedErrors = collectReportedErrors();
+    const failure = new Error("Failed to fetch board file: HTTP 404");
+    const reportedErrors = collectReportedErrors(failure);
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 404 }),
     );
@@ -178,9 +179,7 @@ describe("rootIndexAction", () => {
       ),
     ).rejects.toMatchObject(LOCALIZED_IMPORT_FAILURE);
 
-    expect(reportedErrors).toEqual([
-      new Error("Failed to fetch board file: HTTP 404"),
-    ]);
+    expect(reportedErrors).toEqual([failure]);
   });
 
   test("rejects with the navigation's own abort reason without importing", async () => {

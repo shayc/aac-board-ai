@@ -120,7 +120,9 @@ describe("useLaunchHandler", () => {
   });
 
   test("imports the readable files when another launched file can't be opened", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      new DOMException("Access denied"),
+    );
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 
@@ -152,7 +154,9 @@ describe("useLaunchHandler", () => {
   });
 
   test("reports a file that can no longer be opened", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      new DOMException("Access denied"),
+    );
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 
@@ -169,7 +173,10 @@ describe("useLaunchHandler", () => {
   });
 
   test("reports several files that can no longer be opened", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      new DOMException("Access denied"),
+      new DOMException("Access denied"),
+    );
     const launchQueue = stubLaunchQueue();
     const screen = await renderLaunchHandler();
 

@@ -197,7 +197,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("shows an error and reports the cause when a single import fails", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "OBFError" });
     const screen = await renderImport([makeCorruptBoardFile("corrupt.obf")]);
 
     await screen.getByRole("button", { name: "import" }).click();
@@ -213,7 +213,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("reports a single failure while keeping the board sets that imported", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "OBFError" });
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
     const screen = await renderImport([goodFile, corruptFile]);
@@ -232,7 +232,7 @@ describe("useImportBoardFiles", () => {
   });
 
   test("leaves skipped files out of the failures it reports", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "OBFError" });
     const pdf = new File(["%PDF"], "manual.pdf", { type: "application/pdf" });
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
@@ -251,7 +251,10 @@ describe("useImportBoardFiles", () => {
   });
 
   test("shows the failure count for a partial board file import", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      { name: "OBFError" },
+      { name: "OBFError" },
+    );
     const goodFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const screen = await renderImport([
       goodFile,
@@ -271,7 +274,10 @@ describe("useImportBoardFiles", () => {
   });
 
   test("shows the failed message when every file fails", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      { name: "OBFError" },
+      { name: "OBFError" },
+    );
     const screen = await renderImport([
       makeCorruptBoardFile("first.obf"),
       makeCorruptBoardFile("second.obf"),
@@ -333,7 +339,10 @@ describe("useImportBoardFiles", () => {
   });
 
   test("reports both oversized archives when the alert only gives the failure count", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors(
+      { name: "OBFError" },
+      { name: "OBFError" },
+    );
     const screen = await renderImport([
       await loadFixtureFile(SAMPLE_OBF_FILE),
       await makeOversizedOBZ("first.obz"),
@@ -361,7 +370,10 @@ describe("useImportBoardFiles", () => {
   ])(
     "reports both causes for mixed failures with '$message'",
     async ({ hasSuccessfulImport, message }) => {
-      const reportedErrors = collectReportedErrors();
+      const reportedErrors = collectReportedErrors(
+        { name: "OBFError" },
+        { name: "OBFError" },
+      );
       const files = [
         await makeOversizedOBZ("large.obz"),
         makeCorruptBoardFile("corrupt.obf"),

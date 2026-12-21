@@ -111,7 +111,7 @@ describe("asset URLs", () => {
   });
 
   test("reports every failed read as one error and still resolves", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "AggregateError" });
     onTestFinished(await makeBoardsDBUnreadable());
     const keys = [
       { boardSetId: SET_ID, path: "first.png" },

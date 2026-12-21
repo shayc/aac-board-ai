@@ -1,11 +1,14 @@
 import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import type { ReactNode } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { ErrorBoundary } from "./error-boundary";
 
+const partError = new Error("Part failed to render");
+
 function BrokenPart(): ReactNode {
-  throw new Error("Part failed to render");
+  throw partError;
 }
 
 describe("ErrorBoundary", () => {
@@ -21,8 +24,11 @@ describe("ErrorBoundary", () => {
   });
 
   test("reports a render failure and keeps sibling content visible", async () => {
-    const reportedErrors = collectReportedErrors();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const reportedErrors = collectReportedErrors(partError);
+    expectConsoleWarning(
+      "ErrorBoundary caught a render error",
+      expect.stringContaining("BrokenPart"),
+    );
     const screen = await renderWithProviders(
       <>
         <p>Board</p>
@@ -30,15 +36,12 @@ describe("ErrorBoundary", () => {
           <BrokenPart />
         </ErrorBoundary>
       </>,
+      partError,
     );
 
     await expect.element(screen.getByText("Board")).toBeVisible();
     expect(reportedErrors).toMatchObject([
       { message: "Part failed to render" },
     ]);
-    expect(warn).toHaveBeenCalledWith(
-      "ErrorBoundary caught a render error",
-      expect.stringContaining("BrokenPart"),
-    );
   });
 });

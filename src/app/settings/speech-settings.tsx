@@ -11,6 +11,7 @@ import {
 import { getLocaleName, normalizeLocale } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
 import { usePlayback } from "@shared/playback/use-playback";
+import { getVoiceId } from "@shared/speech/resolve-voice";
 import {
   setSpeechPitch,
   setSpeechRate,
@@ -88,7 +89,7 @@ function VoiceSelect() {
   const uiLocale = useUILocale();
 
   const voices = voicesByLanguage[language] ?? [];
-  const selectedVoiceURI = speechVoice?.voiceURI ?? "";
+  const selectedVoiceId = speechVoice ? getVoiceId(speechVoice, voices) : "";
   const voiceGroups = [
     ...Map.groupBy(voices, (voice) => normalizeLocale(voice.lang)),
   ].sort(([a], [b]) => a.localeCompare(b));
@@ -105,6 +106,7 @@ function VoiceSelect() {
     // Some devices expose several voice variants under the same name and locale.
     const variants = Map.groupBy(localeVoices, (voice) => voice.name);
     const items = localeVoices.map((voice) => {
+      const id = getVoiceId(voice, voices);
       const matches = variants.get(voice.name);
       const name =
         matches && matches.length > 1
@@ -114,7 +116,7 @@ function VoiceSelect() {
             })
           : voice.name;
       return (
-        <MenuItem key={voice.voiceURI} value={voice.voiceURI}>
+        <MenuItem key={id} value={id}>
           {name}
         </MenuItem>
       );
@@ -134,7 +136,7 @@ function VoiceSelect() {
     <SettingsSelect
       label={t(m.speechVoice)}
       disabled={voices.length === 0}
-      value={selectedVoiceURI}
+      value={selectedVoiceId}
       onChange={(value) => setSpeechVoice(language, value)}
       action={
         <Tooltip title={t(m.speechPreviewVoice)} placement="top">

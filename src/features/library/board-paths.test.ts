@@ -1,3 +1,4 @@
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { describe, expect, test } from "vitest";
 import { boardPath, boardSetIdFromPath } from "./board-paths";
 
@@ -16,6 +17,11 @@ describe("boardSetIdFromPath", () => {
   });
 
   test("reads a malformed encoding as written, as the router does", () => {
+    expectConsoleWarning(
+      expect.stringContaining(
+        'The URL path "/sets/%E0%A4%A" could not be decoded',
+      ),
+    );
     expect(boardSetIdFromPath("/sets/%E0%A4%A")).toBe("%E0%A4%A");
   });
 

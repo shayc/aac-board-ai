@@ -168,7 +168,7 @@ describe("useBoardFileDrop", () => {
   });
 
   test("opens the board set that imported when another dropped file fails", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = collectReportedErrors({ name: "OBFError" });
     const { zone, screen } = await renderDropZone();
     const boardFile = await loadFixtureFile(SAMPLE_OBF_FILE);
     const corruptFile = makeCorruptBoardFile("corrupt.obf");
