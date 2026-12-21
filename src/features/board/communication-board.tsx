@@ -125,7 +125,7 @@ export function CommunicationBoard({
     if (row) {
       scrollScanTargetIntoView(row);
     }
-  }, [board.id]);
+  }, [board.grid.order]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const controlShape = areControlsBelowGrid ? "pill" : "round";

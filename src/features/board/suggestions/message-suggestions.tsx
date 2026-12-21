@@ -53,8 +53,6 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
       direction="row"
       sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
-        // On phones the outline extends into the grid's scroll area.
-        zIndex: 1,
         // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_OUTLINED_SELECTOR}`]: { overflow: "clip" },
       }}

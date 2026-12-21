@@ -721,6 +721,7 @@ describe("switch scanning", () => {
       const gridRow = screen.getByRole("row").element().getBoundingClientRect();
       await pressSwitch("Space");
       await expectOnlyOutline(row);
+      expect(stackingOrder(row)).toBeGreaterThan(0);
       const controls = row.getBoundingClientRect();
       expect(controls.left).toBe(gridRow.left);
       expect(controls.right).toBe(gridRow.right);
@@ -828,7 +829,7 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
     });
 
-    test("scrolls the highlighted row's only tile into view on board change without moving focus", async () => {
+    test("scrolls the highlighted tile into view when another board set reuses the board ID", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       const outsideButton = appendToBody("button");
@@ -840,6 +841,7 @@ describe("switch scanning", () => {
 
       const wideBoard: OBFBoard = {
         ...OTHER_TWO_ROW_BOARD,
+        id: TWO_ROW_BOARD.id,
         grid: {
           rows: 2,
           columns: 5,

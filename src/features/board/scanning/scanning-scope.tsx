@@ -45,6 +45,8 @@ function scopeSx(theme: Theme) {
     [`&& ${SCAN_OUTLINED_SELECTOR}`]: {
       outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
+      // On phones the outlines above and below the grid extend into its scroll area.
+      zIndex: 1,
       [`&${SCAN_HIGHLIGHTED_EXIT_SELECTOR}`]: { outlineStyle: "dashed" },
       // MUI raises a keyboard-focused sibling to 1, covering the shared edge.
       [`&.${buttonGroupClasses.grouped}`]: { zIndex: 2 },
