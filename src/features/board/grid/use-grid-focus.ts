@@ -29,6 +29,7 @@ interface UseGridFocusReturn {
 export function useGridFocus<Item extends object>(
   grid: GridCells<Item>,
   getItemKey: (item: Item) => string,
+  shouldKeepScroll?: () => boolean,
 ): UseGridFocusReturn {
   const rootRef = useRef<HTMLDivElement>(null);
   const [rememberedPosition, setRememberedPosition] = useState<GridPosition>(
@@ -62,7 +63,7 @@ export function useGridFocus<Item extends object>(
 
     const root = rootRef.current;
     const tabStop = root && findGridFocusableAt(root, tabStopPosition);
-    tabStop?.focus();
+    tabStop?.focus({ preventScroll: shouldKeepScroll?.() });
   });
 
   // Depending on the grid array would restore focus on renders that reuse the cells.

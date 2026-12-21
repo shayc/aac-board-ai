@@ -79,7 +79,11 @@ export function gridViewportSx(theme: Theme) {
     [theme.breakpoints.down("sm")]: buildScrollPadding("xs"),
     [theme.breakpoints.up("sm")]: buildScrollPadding("sm"),
     // Declared last so it overrides the wide rules on a phone on its side.
-    [shortLandscape(theme)]: buildScrollPadding("xs"),
+    [shortLandscape(theme)]: {
+      ...buildScrollPadding("xs"),
+      // Let the page scroll if a row and its outline cannot fit.
+      minHeight: MIN_CELL_HEIGHT_PX + scrollingInsetPx(AXES.block, "xs"),
+    },
   };
 }
 

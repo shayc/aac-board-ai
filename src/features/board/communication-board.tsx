@@ -32,9 +32,11 @@ import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
 import {
+  SCAN_ACTIVE_ATTRIBUTE,
   SCAN_HIGHLIGHTED_SELECTOR,
   scanGroupProps,
   scanItemCountProps,
+  scanLastGroupProps,
   scrollScanTargetIntoView,
 } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
@@ -78,6 +80,10 @@ export function CommunicationBoard({
     boardRef.current
       ?.querySelector<HTMLElement>(MESSAGE_FOCUS_SELECTOR)
       ?.focus();
+  }
+
+  function isScanActive() {
+    return Boolean(boardRef.current?.closest(`[${SCAN_ACTIVE_ATTRIBUTE}]`));
   }
 
   function handlePhraseSelect(phrase: string, language: string) {
@@ -203,7 +209,7 @@ export function CommunicationBoard({
 
   return (
     <DirectionalThemeProvider direction={direction}>
-      <ScanningScope>
+      <ScanningScope isNavigating={navigation.isNavigating}>
         <Stack
           ref={boardRef}
           onPointerDownCapture={() => {
@@ -226,7 +232,7 @@ export function CommunicationBoard({
             }}
           >
             <Stack
-              {...scanGroupProps}
+              {...scanLastGroupProps}
               {...scanItemCountProps(messageRowItemCount)}
               direction="row"
               sx={{
@@ -265,6 +271,7 @@ export function CommunicationBoard({
                 ...scanItemCountProps(row.filter(Boolean).length),
               })}
               getItemKey={(button) => `${board.id}/${button.id}`}
+              shouldKeepScroll={isScanActive}
               renderItem={renderTile}
             />
           </Box>

@@ -1,5 +1,7 @@
+import { MESSAGE_FOCUS_SELECTOR } from "../board-focus-targets";
 import type { ScanGroup, ScanPosition } from "./scan-sequence";
 
+export const SCAN_ACTIVE_ATTRIBUTE = "data-scan-active";
 const GROUP_ATTRIBUTE = "data-scan-group";
 const HIGHLIGHT_ATTRIBUTE = "data-scan-highlighted";
 const SINGLE_ITEM_ATTRIBUTE = "data-scan-single-item";
@@ -9,7 +11,7 @@ const ITEM_SELECTOR =
 /** Spread on an element to scan the enabled buttons inside it as one group. */
 export const scanGroupProps = { [GROUP_ATTRIBUTE]: "" } as const;
 
-// Keep the scan order stable when the phrase row changes.
+// Scan the message row and suggestions after the grid and phone controls.
 export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
 
 export const SCAN_GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
@@ -36,24 +38,31 @@ export function scanItemCountProps(itemCount: number) {
   return { [SINGLE_ITEM_ATTRIBUTE]: itemCount === 1 ? "" : undefined };
 }
 
-export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
-  const groups: ScanGroup<HTMLElement>[] = [];
-  const lastGroups: ScanGroup<HTMLElement>[] = [];
+export function listScanGroups(
+  root: HTMLElement,
+  startAt?: HTMLElement,
+): ScanGroup<HTMLElement>[] {
+  const containers = [
+    ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='']`),
+    ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='last']`),
+  ];
 
-  for (const container of root.querySelectorAll<HTMLElement>(
-    SCAN_GROUP_SELECTOR,
-  )) {
+  // Rotate before filtering so an empty group yields to the next available one.
+  const startIndex = startAt ? containers.indexOf(startAt) : 0;
+  if (startIndex > 0) {
+    const beforeStart = containers.splice(0, startIndex);
+    containers.push(...beforeStart);
+  }
+
+  const groups: ScanGroup<HTMLElement>[] = [];
+  for (const container of containers) {
     const [firstItem, ...otherItems] = listScanItems(container);
     if (firstItem) {
-      const target =
-        container.getAttribute(GROUP_ATTRIBUTE) === "last"
-          ? lastGroups
-          : groups;
-      target.push({ container, items: [firstItem, ...otherItems] });
+      groups.push({ container, items: [firstItem, ...otherItems] });
     }
   }
 
-  return groups.concat(lastGroups);
+  return groups;
 }
 
 function listScanItems(container: HTMLElement): HTMLElement[] {
@@ -80,6 +89,10 @@ export function highlightScanTarget(
 }
 
 export function scrollScanTargetIntoView(target: HTMLElement): void {
-  const firstItem = target.querySelector(ITEM_SELECTOR) ?? target;
-  firstItem.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // The message row can be taller than its buttons. In horizontally scrollable
+  // rows the first enabled item can be offscreen even when the row is visible.
+  const scrollTarget = target.querySelector(MESSAGE_FOCUS_SELECTOR)
+    ? target
+    : (target.querySelector(ITEM_SELECTOR) ?? target);
+  scrollTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
 }

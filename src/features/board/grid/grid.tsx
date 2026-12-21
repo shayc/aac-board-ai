@@ -24,6 +24,8 @@ interface GridProps<Item extends { id: string }> {
   getRowProps?: (row: readonly (Item | undefined)[]) => GridRowDataAttributes;
   /** For IDs that can name different items across renders, so each remounts. */
   getItemKey?: (item: Item) => string;
+  /** Asked when lost focus returns to the grid, which otherwise scrolls to the focused item. */
+  shouldKeepScroll?: () => boolean;
   renderItem: (item: Item, props: GridItemProps) => ReactNode;
 }
 
@@ -33,12 +35,14 @@ export function Grid<Item extends { id: string }>({
   order,
   getRowProps,
   getItemKey = getItemId,
+  shouldKeepScroll,
   renderItem,
 }: GridProps<Item>) {
   const grid = buildGrid(items, order);
   const { rootRef, rootProps, tabStopPosition } = useGridFocus(
     grid,
     getItemKey,
+    shouldKeepScroll,
   );
   const rowCount = grid.length;
   const columnCount = grid[0]?.length ?? 0;

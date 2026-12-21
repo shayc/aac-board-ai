@@ -10,6 +10,7 @@ import {
 
 export interface UseBoardNavigationReturn {
   boardId: string | undefined;
+  isNavigating: boolean;
   canGoBack: boolean;
   canGoHome: boolean;
   goBack: () => void;
@@ -34,8 +35,9 @@ export function useBoardNavigation(
   const canGoHome = Boolean(homePath);
 
   // Browser history can move before the destination board has finished loading.
+  const isNavigating = isGoingBack || Boolean(pending);
   const canGoBack =
-    !isGoingBack && !pending && cameFromBoardSet(location.state, boardSetId);
+    !isNavigating && cameFromBoardSet(location.state, boardSetId);
 
   function goBack() {
     if (canGoBack) {
@@ -67,7 +69,15 @@ export function useBoardNavigation(
     }
   }
 
-  return { boardId, canGoBack, canGoHome, goBack, goToBoard, goHome };
+  return {
+    boardId,
+    isNavigating,
+    canGoBack,
+    canGoHome,
+    goBack,
+    goToBoard,
+    goHome,
+  };
 }
 
 function cameFromBoardSet(state: unknown, boardSetId: string | undefined) {

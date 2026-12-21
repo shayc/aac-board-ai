@@ -16,9 +16,10 @@ import { SwitchScanner } from "./switch-scanner";
 
 interface ScanningScopeProps {
   children: ReactNode;
+  isNavigating: boolean;
 }
 
-export function ScanningScope({ children }: ScanningScopeProps) {
+export function ScanningScope({ children, isNavigating }: ScanningScopeProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const { isEnabled, method, intervalMs } = useScanningPreferences();
 
@@ -27,6 +28,7 @@ export function ScanningScope({ children }: ScanningScopeProps) {
       {isEnabled && (
         <SwitchScanner
           key={method}
+          isNavigating={isNavigating}
           scopeRef={scopeRef}
           method={method}
           intervalMs={intervalMs}
