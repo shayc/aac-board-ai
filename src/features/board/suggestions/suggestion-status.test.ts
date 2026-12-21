@@ -1,10 +1,8 @@
 import type { Status } from "@shayc/react-built-in-ai";
 import { describe, expect, test } from "vitest";
-import {
-  deriveSuggestionStatus,
-  type SuggestionStatusInput,
-} from "./suggestion-status";
+import { deriveSuggestionStatus } from "./suggestion-status";
 
+type SuggestionStatusInput = Parameters<typeof deriveSuggestionStatus>[0];
 type SourceInput = SuggestionStatusInput["sources"][number];
 
 function makeSource(overrides: Partial<SourceInput> = {}): SourceInput {

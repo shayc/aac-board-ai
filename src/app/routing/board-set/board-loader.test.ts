@@ -5,12 +5,12 @@ import {
 } from "@features/library/testing";
 import { beforeEach, describe, expect, test } from "vitest";
 import { routeArgs } from "../testing/route-args";
-import { boardLoader, type BoardRouteData } from "./board-loader";
+import { boardLoader } from "./board-loader";
 
 function callLoader(
   boardSetId: string | undefined,
   boardId: string | undefined,
-): Promise<BoardRouteData> {
+) {
   return boardLoader(
     routeArgs("http://localhost/", { params: { boardSetId, boardId } }),
   );

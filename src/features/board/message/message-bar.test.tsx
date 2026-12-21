@@ -5,12 +5,12 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { setTestViewport } from "@shared/testing/viewport";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { useBoardPlayback } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
-import { MessageBar, type MessageBarProps } from "./message-bar";
+import { MessageBar } from "./message-bar";
 import { setMessageImagesVisible } from "./message-preferences-store";
 
 const SCROLL_PARTS: MessagePart[] = Array.from({ length: 10 }, (_, index) => ({
@@ -21,6 +21,8 @@ const SCROLL_PARTS: MessagePart[] = Array.from({ length: 10 }, (_, index) => ({
   imageSrc: TEST_IMAGE_SRC,
 }));
 const HIGHLIGHTED_SCROLL_PART_INDEX = 3;
+
+type MessageBarProps = ComponentProps<typeof MessageBar>;
 
 function createProps(
   overrides: Partial<MessageBarProps> = {},

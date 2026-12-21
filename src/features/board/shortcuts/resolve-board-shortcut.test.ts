@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
   BOARD_SHORTCUT_ARIA_KEYS,
-  type BoardShortcutKeyEvent,
   resolveBoardShortcut,
 } from "./resolve-board-shortcut";
+
+type BoardShortcutKeyEvent = Parameters<typeof resolveBoardShortcut>[0];
 
 function keyEvent(
   overrides: Partial<BoardShortcutKeyEvent>,

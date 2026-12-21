@@ -27,7 +27,7 @@ const PENDING_DOTS_DELAY_MS = 700;
 const NARROW_PHONE = "@media (width < 375px)";
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
-export interface SuggestionBarProps {
+interface SuggestionBarProps {
   phrases: readonly string[];
   language: string;
   ai?: SuggestionStatusNoticeProps;
