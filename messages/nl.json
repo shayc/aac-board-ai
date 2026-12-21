@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Druk 3 keer om te ontgrendelen",
   "interfaceUnlockTwoMore": "Druk nog 2 keer om te ontgrendelen",
   "interfaceUnlockOneMore": "Druk nog 1 keer om te ontgrendelen",
-  "interfaceUnlockTwoMoreShort": "Nog 2 keer om te ontgrendelen",
-  "interfaceUnlockOneMoreShort": "Nog 1 keer om te ontgrendelen",
   "interfaceLockHint": "Ontgrendeld. Druk om te vergrendelen.",
   "boardGridLabel": "Communicatiebord",
   "boardSelectorLabel": "Bord",

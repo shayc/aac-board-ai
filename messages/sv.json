@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Tryck 3 gånger för att låsa upp",
   "interfaceUnlockTwoMore": "Tryck 2 gånger till för att låsa upp",
   "interfaceUnlockOneMore": "Tryck 1 gång till för att låsa upp",
-  "interfaceUnlockTwoMoreShort": "2 tryck till för att låsa upp",
-  "interfaceUnlockOneMoreShort": "1 tryck till för att låsa upp",
   "interfaceLockHint": "Upplåst. Tryck för att låsa.",
   "boardGridLabel": "Kommunikationstavla",
   "boardSelectorLabel": "Tavla",

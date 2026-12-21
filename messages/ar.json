@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "اضغط 3 مرات لفتح القفل",
   "interfaceUnlockTwoMore": "اضغط مرتين أخريين لفتح القفل",
   "interfaceUnlockOneMore": "اضغط مرة أخرى لفتح القفل",
-  "interfaceUnlockTwoMoreShort": "بقيت ضغطتان لفتح القفل",
-  "interfaceUnlockOneMoreShort": "بقيت ضغطة لفتح القفل",
   "interfaceLockHint": "القفل مفتوح. اضغط للقفل.",
   "boardGridLabel": "لوحة تواصل",
   "boardSelectorLabel": "لوحة",

@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "A feloldáshoz nyomd meg háromszor",
   "interfaceUnlockTwoMore": "A feloldáshoz nyomd meg még kétszer",
   "interfaceUnlockOneMore": "A feloldáshoz nyomd meg még egyszer",
-  "interfaceUnlockTwoMoreShort": "Még kétszer a feloldáshoz",
-  "interfaceUnlockOneMoreShort": "Még egyszer a feloldáshoz",
   "interfaceLockHint": "Feloldva. A zároláshoz nyomd meg.",
   "boardGridLabel": "Kommunikációs tábla",
   "boardSelectorLabel": "Tábla",

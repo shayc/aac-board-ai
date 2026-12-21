@@ -2,7 +2,6 @@ import IconButton from "@mui/material/IconButton";
 import { keyframes } from "@mui/material/styles";
 import SvgIcon from "@mui/material/SvgIcon";
 import Tooltip from "@mui/material/Tooltip";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import visuallyHidden from "@mui/utils/visuallyHidden";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
@@ -13,11 +12,6 @@ import { useEffect, useId, useState } from "react";
 
 const RESET_DELAY_MS = 5000;
 const SEGMENT_DURATION_MS = 200;
-const UNLOCK_HINTS = [
-  { tooltip: m.interfaceUnlockHint, status: m.interfaceUnlockHint },
-  { tooltip: m.interfaceUnlockTwoMoreShort, status: m.interfaceUnlockTwoMore },
-  { tooltip: m.interfaceUnlockOneMoreShort, status: m.interfaceUnlockOneMore },
-];
 const SEGMENT_ANGLES = [0, 120, 240];
 const arcGeometry = { cx: 24, cy: 24, r: 17.4, pathLength: 360 };
 
@@ -41,10 +35,7 @@ export function InterfaceLockButton({
 }: InterfaceLockButtonProps) {
   const t = useTranslate();
   const startSide = useStartSide();
-  const prefersReducedMotion = useMediaQuery(
-    "(prefers-reduced-motion: reduce)",
-  );
-  const statusId = useId();
+  const hintId = useId();
   const [attempt, setAttempt] = useState<UnlockAttempt | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
 
@@ -79,12 +70,12 @@ export function InterfaceLockButton({
   }
 
   const label = isLocked ? t(m.interfaceUnlock) : t(m.interfaceLock);
-  const isOpen = !isLocked && (prefersReducedMotion || !isFinishing);
+  const isOpen = !isLocked && !isFinishing;
   const Icon = isOpen ? LockOpenIcon : LockIcon;
   const filled = isLocked ? (attempt?.count ?? 0) : SEGMENT_ANGLES.length;
-  const hint = UNLOCK_HINTS[filled];
-  const tooltip = t(hint?.tooltip ?? m.interfaceLock);
-  const status = t(hint?.status ?? m.interfaceLockHint);
+  const hint = isLocked
+    ? t(unlockHint(SEGMENT_ANGLES.length - filled))
+    : t(m.interfaceLockHint);
 
   function handleClick() {
     if (!isLocked) {
@@ -109,11 +100,11 @@ export function InterfaceLockButton({
 
   return (
     <>
-      <Tooltip title={tooltip} describeChild placement={startSide}>
+      <Tooltip title={hint} describeChild placement={startSide}>
         <IconButton
           size="large"
           aria-label={label}
-          aria-describedby={statusId}
+          aria-describedby={hintId}
           onClick={handleClick}
           onKeyDown={(event) => {
             if (event.repeat && event.key === "Enter") {
@@ -127,8 +118,7 @@ export function InterfaceLockButton({
             ...(isOpen && {
               color: theme.vars.palette.common.white,
               "&, &:hover": {
-                backgroundColor: "#a34a08",
-                ...theme.applyStyles("dark", { backgroundColor: "#b65713" }),
+                backgroundColor: theme.vars.palette.unlocked,
               },
             }),
             "@media (prefers-reduced-motion: no-preference)": {
@@ -143,11 +133,22 @@ export function InterfaceLockButton({
           {!isOpen && <UnlockProgressRing filled={filled} />}
         </IconButton>
       </Tooltip>
-      <span id={statusId} role="status" style={visuallyHidden}>
-        {status}
+      <span id={hintId} role="status" style={visuallyHidden}>
+        {hint}
       </span>
     </>
   );
+}
+
+function unlockHint(pressesLeft: number) {
+  switch (pressesLeft) {
+    case 1:
+      return m.interfaceUnlockOneMore;
+    case 2:
+      return m.interfaceUnlockTwoMore;
+    default:
+      return m.interfaceUnlockHint;
+  }
 }
 
 function UnlockProgressRing({ filled }: { filled: number }) {
@@ -169,12 +170,7 @@ function UnlockProgressRing({ filled }: { filled: number }) {
                 : "none",
           },
         },
-        "& circle:not([data-filled])": { opacity: 0 },
-        // A tap doesn't open the tooltip, so the ring also shows the presses left.
-        "& circle[data-track]": {
-          color: theme.vars.palette.outline,
-          opacity: filled === 0 ? 0 : 1,
-        },
+        "& circle[data-track]": { stroke: theme.vars.palette.outline },
       })}
     >
       {/* Each 94° arc starts 13° past a third's boundary to leave room for round caps. */}
@@ -185,9 +181,11 @@ function UnlockProgressRing({ filled }: { filled: number }) {
         strokeLinecap="round"
         transform="rotate(-77 24 24)"
       >
+        {/* A tap doesn't open the tooltip, so the ring also shows the presses left. */}
         <circle
           {...arcGeometry}
           data-track
+          opacity={filled === 0 ? 0 : 1}
           strokeWidth="1.5"
           strokeDasharray="94 26"
         />
@@ -196,6 +194,7 @@ function UnlockProgressRing({ filled }: { filled: number }) {
             key={angle}
             {...arcGeometry}
             data-filled={index < filled || undefined}
+            opacity={index < filled ? 1 : 0}
             strokeDasharray="94 360"
             transform={`rotate(${angle} 24 24)`}
           />

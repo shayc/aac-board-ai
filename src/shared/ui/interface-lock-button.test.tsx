@@ -9,13 +9,8 @@ import { renderInColorMode } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { cdp, server, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { InterfaceLockButton } from "./interface-lock-button";
-
-// Vitest leaves the session untyped unless Playwright's Node types are loaded.
-interface ChromiumSession {
-  send: (method: string, params: object) => Promise<unknown>;
-}
 
 describe("InterfaceLockButton", () => {
   afterEach(() => {
@@ -156,37 +151,6 @@ describe("InterfaceLockButton", () => {
     },
   );
 
-  // Only Chromium can emulate the preference from inside a test.
-  test.runIf(server.browser === "chromium")(
-    "skips the animations when reduced motion is preferred",
-    async () => {
-      await emulateReducedMotion("reduce");
-      try {
-        vi.useFakeTimers();
-        const screen = await renderWithProviders(<ControlledLock />);
-        const button = screen.container.querySelector("button");
-        assertDefined(button);
-        button.click();
-        await expect
-          .element(button)
-          .toHaveAccessibleDescription("2 more presses to unlock");
-        expectFilledSegments(button, 1);
-        expect(button.getAnimations({ subtree: true })).toHaveLength(0);
-
-        button.click();
-        await expect
-          .element(button)
-          .toHaveAccessibleDescription("1 more press to unlock");
-        button.click();
-        await expect.element(button).toHaveAccessibleName("Lock interface");
-        expect(button.querySelector("circle")).toBeNull();
-        expect(button.getAnimations({ subtree: true })).toHaveLength(0);
-      } finally {
-        await emulateReducedMotion("");
-      }
-    },
-  );
-
   test("ignores expired presses even if the timer has not run yet", async () => {
     vi.useFakeTimers();
     const screen = await renderWithProviders(<ControlledLock />);
@@ -228,17 +192,17 @@ describe("InterfaceLockButton", () => {
     await userEvent.tab();
     await expect.element(tooltip).toHaveTextContent("Press 3 times to unlock");
     await userEvent.keyboard("{Enter>4/}");
-    await expect.element(tooltip).toHaveTextContent("2 more to unlock");
+    await expect.element(tooltip).toHaveTextContent("2 more presses to unlock");
     await expect
       .element(button)
       .toHaveAccessibleDescription("2 more presses to unlock");
     await userEvent.keyboard(" ");
-    await expect.element(tooltip).toHaveTextContent("1 more to unlock");
+    await expect.element(tooltip).toHaveTextContent("1 more press to unlock");
     await expect
       .element(button)
       .toHaveAccessibleDescription("1 more press to unlock");
     await userEvent.keyboard("{Enter}");
-    await expect.element(tooltip).toHaveTextContent("Lock interface");
+    await expect.element(tooltip).toHaveTextContent("Unlocked. Press to lock.");
     await expect
       .element(button)
       .toHaveAccessibleDescription("Unlocked. Press to lock.");
@@ -273,12 +237,6 @@ async function finishAnimations(button: Element) {
       .getAnimations({ subtree: true })
       .map((animation) => animation.finished),
   );
-}
-
-function emulateReducedMotion(value: "reduce" | "") {
-  return (cdp() as ChromiumSession).send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value }],
-  });
 }
 
 function isTrackVisible(button: Element) {

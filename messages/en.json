@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Press 3 times to unlock",
   "interfaceUnlockTwoMore": "2 more presses to unlock",
   "interfaceUnlockOneMore": "1 more press to unlock",
-  "interfaceUnlockTwoMoreShort": "2 more to unlock",
-  "interfaceUnlockOneMoreShort": "1 more to unlock",
   "interfaceLockHint": "Unlocked. Press to lock.",
   "boardGridLabel": "Communication board",
   "boardSelectorLabel": "Board",

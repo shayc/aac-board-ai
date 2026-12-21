@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Pro odemknutí stiskněte třikrát",
   "interfaceUnlockTwoMore": "Pro odemknutí stiskněte ještě dvakrát",
   "interfaceUnlockOneMore": "Pro odemknutí stiskněte ještě jednou",
-  "interfaceUnlockTwoMoreShort": "Ještě dvakrát pro odemknutí",
-  "interfaceUnlockOneMoreShort": "Ještě jednou pro odemknutí",
   "interfaceLockHint": "Odemčeno. Stisknutím zamknete.",
   "boardGridLabel": "Komunikační tabulka",
   "boardSelectorLabel": "Tabulka",

@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "আনলক করতে ৩ বার চাপুন",
   "interfaceUnlockTwoMore": "আনলক করতে আরও ২ বার চাপুন",
   "interfaceUnlockOneMore": "আনলক করতে আরও ১ বার চাপুন",
-  "interfaceUnlockTwoMoreShort": "আনলক করতে আরও ২ বার",
-  "interfaceUnlockOneMoreShort": "আনলক করতে আরও ১ বার",
   "interfaceLockHint": "আনলক করা হয়েছে। লক করতে চাপুন।",
   "boardGridLabel": "যোগাযোগ বোর্ড",
   "boardSelectorLabel": "বোর্ড",

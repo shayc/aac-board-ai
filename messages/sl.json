@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Za odklep pritisnite trikrat",
   "interfaceUnlockTwoMore": "Za odklep pritisnite še dvakrat",
   "interfaceUnlockOneMore": "Za odklep pritisnite še enkrat",
-  "interfaceUnlockTwoMoreShort": "Še dvakrat za odklep",
-  "interfaceUnlockOneMoreShort": "Še enkrat za odklep",
   "interfaceLockHint": "Odklenjeno. Pritisnite za zaklep.",
   "boardGridLabel": "Komunikacijska tabla",
   "boardSelectorLabel": "Tabla",

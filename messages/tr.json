@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Kilidi açmak için 3 kez basın",
   "interfaceUnlockTwoMore": "Kilidi açmak için 2 kez daha basın",
   "interfaceUnlockOneMore": "Kilidi açmak için 1 kez daha basın",
-  "interfaceUnlockTwoMoreShort": "Kilidi açmak için 2 kez daha",
-  "interfaceUnlockOneMoreShort": "Kilidi açmak için 1 kez daha",
   "interfaceLockHint": "Kilit açık. Kilitlemek için basın.",
   "boardGridLabel": "İletişim panosu",
   "boardSelectorLabel": "Pano",

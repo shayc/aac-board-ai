@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "กด 3 ครั้งเพื่อปลดล็อก",
   "interfaceUnlockTwoMore": "กดอีก 2 ครั้งเพื่อปลดล็อก",
   "interfaceUnlockOneMore": "กดอีก 1 ครั้งเพื่อปลดล็อก",
-  "interfaceUnlockTwoMoreShort": "อีก 2 ครั้งเพื่อปลดล็อก",
-  "interfaceUnlockOneMoreShort": "อีก 1 ครั้งเพื่อปลดล็อก",
   "interfaceLockHint": "ปลดล็อกแล้ว กดเพื่อล็อก",
   "boardGridLabel": "บอร์ดสื่อสาร",
   "boardSelectorLabel": "บอร์ด",

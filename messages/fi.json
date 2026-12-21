@@ -8,8 +8,6 @@
   "interfaceUnlockHint": "Avaa lukitus painamalla 3 kertaa",
   "interfaceUnlockTwoMore": "Avaa lukitus painamalla vielä 2 kertaa",
   "interfaceUnlockOneMore": "Avaa lukitus painamalla vielä kerran",
-  "interfaceUnlockTwoMoreShort": "Vielä 2 kertaa lukituksen avaamiseksi",
-  "interfaceUnlockOneMoreShort": "Vielä kerran lukituksen avaamiseksi",
   "interfaceLockHint": "Lukitus avattu. Lukitse painamalla.",
   "boardGridLabel": "Kommunikointitaulu",
   "boardSelectorLabel": "Taulu",
