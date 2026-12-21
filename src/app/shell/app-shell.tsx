@@ -16,9 +16,10 @@ import { Outlet } from "react-router";
 import { AppHeader } from "./app-header";
 import { LibraryDrawer } from "./library-drawer";
 
+type Drawer = "library" | "settings";
+
 export function AppShell() {
-  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [openDrawer, setOpenDrawer] = useState<Drawer | null>(null);
   const onboarding = useOnboarding();
   const fileDrop = useBoardFileDrop();
   const activeBoardSetId = useActiveBoardSetId();
@@ -30,14 +31,18 @@ export function AppShell() {
     onBoardsTranslated: revalidateBoardSet,
   });
 
+  function handleDrawerClose() {
+    setOpenDrawer(null);
+  }
+
   return (
     <Box
       {...fileDrop.rootProps}
       sx={{ display: "flex", flexDirection: "column", height: "100svh" }}
     >
       <AppHeader
-        onOpenLibrary={() => setIsLibraryOpen(true)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenLibrary={() => setOpenDrawer("library")}
+        onOpenSettings={() => setOpenDrawer("settings")}
       />
 
       <Box component="main" sx={{ flexGrow: 1, overflow: "auto" }}>
@@ -45,13 +50,13 @@ export function AppShell() {
       </Box>
 
       <LibraryDrawer
-        open={isLibraryOpen}
-        onClose={() => setIsLibraryOpen(false)}
+        open={openDrawer === "library"}
+        onClose={handleDrawerClose}
       />
 
       <SettingsDrawer
-        open={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
+        open={openDrawer === "settings"}
+        onClose={handleDrawerClose}
       />
 
       <ErrorBoundary fallback={null}>
