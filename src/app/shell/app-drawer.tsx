@@ -6,10 +6,10 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { flipForRTL, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
+import { NARROW_DRAWER } from "@shared/ui/drawer-layout";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { ErrorState } from "@shared/ui/error-state";
 import { ArrowBackIcon, CloseIcon } from "@shared/ui/icons";
-import { NARROW_SETTINGS_CONTAINER } from "@shared/ui/settings-layout";
 import {
   type ReactNode,
   useId,
@@ -67,7 +67,8 @@ export function AppDrawer({
             {
               width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
               maxWidth: "100%",
-              // The header and section controls share the drawer as their query container.
+              // Only views with Back need the narrow layout: their header has two
+              // actions, and their controls query the drawer too.
               containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
@@ -145,7 +146,7 @@ function AppDrawerContent({
           flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
-          [NARROW_SETTINGS_CONTAINER]: {
+          [NARROW_DRAWER]: {
             flexWrap: "wrap",
             justifyContent: "space-between",
           },
@@ -181,7 +182,7 @@ function AppDrawerContent({
             overflowWrap: "anywhere",
             hyphens: "auto",
             textWrap: "balance",
-            [NARROW_SETTINGS_CONTAINER]: {
+            [NARROW_DRAWER]: {
               order: 1,
               flexBasis: "100%",
               lineHeight: 1.2,

@@ -6,8 +6,8 @@ import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
+import { NARROW_DRAWER } from "@shared/ui/drawer-layout";
 import { ImageIcon } from "@shared/ui/icons";
-import { NARROW_SETTINGS_CONTAINER } from "@shared/ui/settings-layout";
 import { SettingsRadioGroup } from "@shared/ui/settings-radio-group";
 import { SettingsSlider } from "@shared/ui/settings-slider";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
@@ -53,7 +53,7 @@ export function TileSettings() {
           flexWrap: "nowrap",
           gap: 1,
           mt: 0.5,
-          [NARROW_SETTINGS_CONTAINER]: { flexDirection: "column" },
+          [NARROW_DRAWER]: { flexDirection: "column" },
         }}
       />
 
@@ -111,7 +111,7 @@ function LabelPlacementOption({ label, placement }: LabelPlacementOptionProps) {
         gap: 0.25,
         m: 0,
         textAlign: "center",
-        [NARROW_SETTINGS_CONTAINER]: {
+        [NARROW_DRAWER]: {
           flexDirection: "row",
           gap: 1,
           textAlign: "start",
