@@ -11,7 +11,8 @@ import {
 } from "@shared/testing/stub-built-in-ai";
 import { stubVoices } from "@shared/testing/stub-speech";
 import { tabToNextControl } from "@shared/testing/tab-to-next-control";
-import { describe, expect, test, vi } from "vitest";
+import { setTestViewport } from "@shared/testing/viewport";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import type { RenderResult } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { SettingsDrawer } from "./settings-drawer";
@@ -95,6 +96,32 @@ describe("SettingsDrawer", () => {
       await screen.getByRole("button", { name: "Back to settings" }).click();
       await expect.element(button).toHaveFocus();
     }
+  });
+
+  test("keeps a large heading clear of the controls on a landscape phone", async () => {
+    await setTestViewport(568, 320);
+    const { style } = document.documentElement;
+    const originalSize = style.fontSize;
+    onTestFinished(() => {
+      style.fontSize = originalSize;
+    });
+    style.fontSize = "200%";
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    await screen.getByRole("button", { name: "Language & voice" }).click();
+
+    const heading = screen.getByRole("heading", { name: "Language & voice" });
+    const controls = screen.getByRole("group", { name: "Language & voice" });
+    const bounds = heading.element().getBoundingClientRect();
+    expect(bounds.top).toBeGreaterThanOrEqual(0);
+    expect(bounds.bottom).toBeLessThanOrEqual(
+      controls.element().getBoundingClientRect().top,
+    );
+
+    const preview = screen.getByRole("button", { name: "Preview voice" });
+    preview.element().focus();
+    await expect.element(preview).toBeInViewport();
   });
 
   test("reaches switch scanning by keyboard and backs out one level at a time", async () => {

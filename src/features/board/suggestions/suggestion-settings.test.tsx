@@ -161,6 +161,20 @@ describe("SuggestionSettings", () => {
       .toBeVisible();
   });
 
+  test("shows loading progress until the language check finishes", async () => {
+    const availability = Promise.withResolvers<Availability>();
+    stubRewriter().availability.mockReturnValue(availability.promise);
+    const screen = await renderWithProviders(<SuggestionSettings />);
+    const progress = screen.getByRole("progressbar", { name: "Loading…" });
+    await expect.element(progress).toBeVisible();
+
+    availability.resolve("available");
+    await expect
+      .element(screen.getByRole("switch", { name: "Show AI suggestions" }))
+      .toBeVisible();
+    await expect.element(progress).not.toBeInTheDocument();
+  });
+
   test("keeps the custom instructions field visible if the language check fails", async () => {
     stubRewriter().availability.mockRejectedValue(new Error("Probe failed"));
 

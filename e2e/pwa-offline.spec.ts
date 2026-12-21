@@ -144,6 +144,7 @@ test("a custom quick phrase replaces the message and survives an offline reload"
 }) => {
   await openStarterBoardSetUnderServiceWorker(page);
   await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("button", { name: "Quick phrases" }).click();
   await page.getByRole("textbox", { name: "Phrase 1" }).fill("Good morning");
   await context.setOffline(true);
   await page.getByRole("button", { name: "Add phrase" }).click();

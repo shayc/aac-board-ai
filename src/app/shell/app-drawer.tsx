@@ -69,6 +69,7 @@ export function AppDrawer({
             {
               width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
               maxWidth: "100%",
+              containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
           ],
@@ -140,8 +141,14 @@ function AppDrawerContent({
       <Toolbar
         component="header"
         sx={{
+          flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
+          "@container (width < 15rem)": {
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            "& h2": { order: 1, flexBasis: "100%", lineHeight: 1.2 },
+          },
         }}
       >
         {back && (
@@ -182,7 +189,13 @@ function AppDrawerContent({
 
       <Box
         onScroll={(event) => setIsScrolled(event.currentTarget.scrollTop > 0)}
-        sx={{ flexGrow: 1, minHeight: 0, overflow: "auto" }}
+        sx={{
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: "auto",
+          // Let the whole drawer scroll when a wrapped title could fill the screen.
+          "@container (height < 16rem)": { flexShrink: 0, overflow: "visible" },
+        }}
       >
         {children}
       </Box>
