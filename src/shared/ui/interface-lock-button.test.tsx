@@ -28,11 +28,11 @@ describe("InterfaceLockButton", () => {
     expectFilledSegments(button.element(), 0);
 
     await button.click();
-    await expect.element(status).toHaveTextContent("2 more presses to unlock");
+    await expect.element(status).toHaveTextContent("2 more to unlock");
     expectFilledSegments(button.element(), 1);
 
     await button.click();
-    await expect.element(status).toHaveTextContent("1 more press to unlock");
+    await expect.element(status).toHaveTextContent("1 more to unlock");
     expectFilledSegments(button.element(), 2);
 
     await button.click();
@@ -46,24 +46,20 @@ describe("InterfaceLockButton", () => {
   });
 
   test("clears partial progress five seconds after the most recent press", async () => {
-    vi.useFakeTimers();
-    const screen = await renderWithProviders(<ControlledLock />);
-    // Vitest advances fake time during Playwright clicks, even after dispatch.
-    const button = screen.container.querySelector("button");
-    assertDefined(button);
+    const button = await renderTimedLock();
     button.click();
     await expect
       .element(button)
-      .toHaveAccessibleDescription("2 more presses to unlock");
+      .toHaveAccessibleDescription("2 more to unlock");
     await vi.advanceTimersByTimeAsync(4000);
     button.click();
     await expect
       .element(button)
-      .toHaveAccessibleDescription("1 more press to unlock");
+      .toHaveAccessibleDescription("1 more to unlock");
     await vi.advanceTimersByTimeAsync(4999);
     await expect
       .element(button)
-      .toHaveAccessibleDescription("1 more press to unlock");
+      .toHaveAccessibleDescription("1 more to unlock");
 
     await vi.advanceTimersByTimeAsync(1);
     await expect
@@ -75,14 +71,11 @@ describe("InterfaceLockButton", () => {
     button.click();
     await expect
       .element(button)
-      .toHaveAccessibleDescription("2 more presses to unlock");
+      .toHaveAccessibleDescription("2 more to unlock");
   });
 
   test("shows the last arc before the button looks open", async () => {
-    vi.useFakeTimers();
-    const screen = await renderWithProviders(<ControlledLock />);
-    const button = screen.container.querySelector("button");
-    assertDefined(button);
+    const button = await renderTimedLock();
     await unlock(button);
     await vi.advanceTimersByTimeAsync(199);
     expectFilledSegments(button, 3);
@@ -91,29 +84,28 @@ describe("InterfaceLockButton", () => {
     await expect.poll(() => button.querySelector("circle")).toBeNull();
   });
 
-  test("ignores extra presses for half a second after unlocking, then locks", async () => {
-    vi.useFakeTimers();
-    const onChange = vi.fn();
-    const screen = await renderWithProviders(
-      <ControlledLock onChange={onChange} />,
-    );
-    const button = screen.container.querySelector("button");
-    assertDefined(button);
-    await unlock(button);
+  test.each([0, -60_000, 60_000])(
+    "ignores extra presses for 500 ms after unlocking with a %i ms clock change",
+    async (clockChange) => {
+      const onChange = vi.fn();
+      const button = await renderTimedLock(onChange);
+      await unlock(button);
 
-    button.click();
-    await vi.advanceTimersByTimeAsync(499);
-    button.click();
-    expect(onChange.mock.calls).toEqual([[false]]);
+      vi.setSystemTime(Date.now() + clockChange);
+      button.click();
+      await vi.advanceTimersByTimeAsync(499);
+      button.click();
+      expect(onChange.mock.calls).toEqual([[false]]);
 
-    await vi.advanceTimersByTimeAsync(1);
-    button.click();
-    expect(onChange.mock.calls).toEqual([[false], [true]]);
-    await expect
-      .element(button)
-      .toHaveAccessibleDescription("Press 3 times to unlock");
-    expectFilledSegments(button, 0);
-  });
+      await vi.advanceTimersByTimeAsync(1);
+      button.click();
+      expect(onChange.mock.calls).toEqual([[false], [true]]);
+      await expect
+        .element(button)
+        .toHaveAccessibleDescription("Press 3 times to unlock");
+      expectFilledSegments(button, 0);
+    },
+  );
 
   test("shows the presses left once an attempt starts", async () => {
     const screen = await renderWithProviders(<ControlledLock />);
@@ -123,6 +115,27 @@ describe("InterfaceLockButton", () => {
     await button.click();
     await expect.poll(() => isTrackVisible(button.element())).toBe(true);
     expectFilledSegments(button.element(), 1);
+  });
+
+  test("keeps the ring around the lock at 200% text size", async () => {
+    const screen = await renderWithProviders(
+      <>
+        <style>{"html { font-size: 200%; }"}</style>
+        <ControlledLock />
+      </>,
+    );
+    const button = screen.getByRole("button");
+    await button.click();
+
+    const element = button.element();
+    const [icon, ring] = element.querySelectorAll(":scope > svg");
+    assertDefined(icon);
+    assertDefined(ring);
+    const iconSize = icon.getBoundingClientRect().width;
+    const ringSize = ring.getBoundingClientRect().width;
+    expect(iconSize).toBe(48);
+    expect(ringSize).toBe(iconSize * 2);
+    expect(ringSize).toBe(element.getBoundingClientRect().width);
   });
 
   test.each(["light", "dark"] as const)(
@@ -164,16 +177,17 @@ describe("InterfaceLockButton", () => {
   );
 
   test("ignores expired presses even if the timer has not run yet", async () => {
-    vi.useFakeTimers();
+    // Advance elapsed time without running the pending reset callback.
+    vi.useFakeTimers({ toFake: ["performance"] });
     const screen = await renderWithProviders(<ControlledLock />);
     const button = screen.getByRole("button");
     await button.click();
     await button.click();
-    vi.setSystemTime(Date.now() + 5000);
+    vi.advanceTimersByTime(5000);
     await button.click();
     await expect
       .element(button)
-      .toHaveAccessibleDescription("2 more presses to unlock");
+      .toHaveAccessibleDescription("2 more to unlock");
   });
 
   test("discards partial progress when the parent unlocks the interface", async () => {
@@ -193,7 +207,7 @@ describe("InterfaceLockButton", () => {
     expect(onChange).not.toHaveBeenCalled();
     await expect
       .element(button)
-      .toHaveAccessibleDescription("2 more presses to unlock");
+      .toHaveAccessibleDescription("2 more to unlock");
   });
 
   test("counts held Enter once and accepts separate keyboard presses", async () => {
@@ -204,17 +218,17 @@ describe("InterfaceLockButton", () => {
     await userEvent.tab();
     await expect.element(tooltip).toHaveTextContent("Press 3 times to unlock");
     await userEvent.keyboard("{Enter>4/}");
-    await expect.element(tooltip).toHaveTextContent("2 more presses to unlock");
+    await expect.element(tooltip).toHaveTextContent("2 more to unlock");
     await expect
       .element(button)
-      .toHaveAccessibleDescription("2 more presses to unlock");
+      .toHaveAccessibleDescription("2 more to unlock");
     await userEvent.keyboard(" ");
-    await expect.element(tooltip).toHaveTextContent("1 more press to unlock");
+    await expect.element(tooltip).toHaveTextContent("1 more to unlock");
     await expect
       .element(button)
-      .toHaveAccessibleDescription("1 more press to unlock");
+      .toHaveAccessibleDescription("1 more to unlock");
     await userEvent.keyboard("{Enter}");
-    await expect.element(tooltip).toHaveTextContent("Unlocked. Press to lock.");
+    await expect.element(tooltip).toHaveTextContent("Lock interface");
     await expect
       .element(button)
       .toHaveAccessibleDescription("Unlocked. Press to lock.");
@@ -240,10 +254,21 @@ function ControlledLock({
   return <InterfaceLockButton isLocked={isLocked} onChange={handleChange} />;
 }
 
+async function renderTimedLock(onChange?: (isLocked: boolean) => void) {
+  vi.useFakeTimers();
+  const screen = await renderWithProviders(
+    <ControlledLock onChange={onChange} />,
+  );
+  // Vitest advances fake time during Playwright clicks, even after dispatch.
+  const button = screen.container.querySelector("button");
+  assertDefined(button);
+  return button;
+}
+
 async function unlock(button: HTMLButtonElement) {
   const descriptions = [
-    "2 more presses to unlock",
-    "1 more press to unlock",
+    "2 more to unlock",
+    "1 more to unlock",
     "Unlocked. Press to lock.",
   ];
 

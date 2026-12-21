@@ -11,13 +11,15 @@ import { LockIcon, LockOpenIcon } from "@shared/ui/icons";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 const PRESSES_TO_UNLOCK = 3;
+const UNLOCK_HINTS = [
+  m.interfaceUnlockHint,
+  m.interfaceUnlockTwoMore,
+  m.interfaceUnlockOneMore,
+];
 const RESET_DELAY_MS = 5000;
 const RELOCK_DELAY_MS = 500;
 const SEGMENT_DURATION_MS = 200;
-const segmentAngles = Array.from(
-  { length: PRESSES_TO_UNLOCK },
-  (_, index) => (index * 360) / PRESSES_TO_UNLOCK,
-);
+const SEGMENT_ANGLES = [0, 120, 240];
 const arcGeometry = { cx: 24, cy: 24, r: 17.4, pathLength: 360 };
 
 const drawSegment = keyframes`
@@ -52,7 +54,7 @@ export function InterfaceLockButton({
 
     const timeoutId = setTimeout(
       () => setAttempt(null),
-      attempt.expiresAt - Date.now(),
+      attempt.expiresAt - performance.now(),
     );
     return () => clearTimeout(timeoutId);
   }, [attempt]);
@@ -78,12 +80,10 @@ export function InterfaceLockButton({
   const isOpen = !isLocked && !isFinishing;
   const Icon = isOpen ? LockOpenIcon : LockIcon;
   const filled = isLocked ? (attempt?.count ?? 0) : PRESSES_TO_UNLOCK;
-  const hint = isLocked
-    ? t(unlockHint(PRESSES_TO_UNLOCK - filled))
-    : t(m.interfaceLockHint);
+  const hint = t(UNLOCK_HINTS[filled] ?? m.interfaceLockHint);
 
   function handleClick() {
-    const now = Date.now();
+    const now = performance.now();
     if (!isLocked) {
       // Someone pressing until it opens often presses once more.
       if (now >= relockableAtRef.current) {
@@ -113,7 +113,11 @@ export function InterfaceLockButton({
 
   return (
     <>
-      <Tooltip title={hint} describeChild placement={startSide}>
+      <Tooltip
+        title={isLocked ? hint : label}
+        describeChild
+        placement={startSide}
+      >
         <IconButton
           size="large"
           aria-label={label}
@@ -121,6 +125,7 @@ export function InterfaceLockButton({
           onClick={handleClick}
           onKeyDown={handleKeyDown}
           sx={(theme) => ({
+            padding: theme.typography.pxToRem(12),
             touchAction: "manipulation",
             // Swapping icons under a stationary pointer can reopen a dismissed tooltip.
             "& svg": { pointerEvents: "none" },
@@ -149,17 +154,6 @@ export function InterfaceLockButton({
   );
 }
 
-function unlockHint(pressesLeft: number) {
-  switch (pressesLeft) {
-    case 1:
-      return m.interfaceUnlockOneMore;
-    case 2:
-      return m.interfaceUnlockTwoMore;
-    default:
-      return m.interfaceUnlockHint;
-  }
-}
-
 function UnlockProgressRing({ filled }: { filled: number }) {
   return (
     <SvgIcon
@@ -167,7 +161,8 @@ function UnlockProgressRing({ filled }: { filled: number }) {
       color="primary"
       sx={(theme) => ({
         position: "absolute",
-        fontSize: 48,
+        width: "100%",
+        height: "100%",
         "@media (prefers-reduced-motion: no-preference)": {
           "& circle[data-filled]": {
             animation: `${drawSegment} ${SEGMENT_DURATION_MS}ms ${theme.transitions.easing.easeOut}`,
@@ -180,6 +175,10 @@ function UnlockProgressRing({ filled }: { filled: number }) {
           },
         },
         "& circle[data-track]": { stroke: theme.vars.palette.outline },
+        "@media (forced-colors: active)": {
+          color: "Highlight",
+          "& circle[data-track]": { stroke: "ButtonText" },
+        },
       })}
     >
       {/* Each 94° arc starts 13° past a third's boundary to leave room for round caps. */}
@@ -198,7 +197,7 @@ function UnlockProgressRing({ filled }: { filled: number }) {
           strokeWidth="1.5"
           strokeDasharray="94 26"
         />
-        {segmentAngles.map((angle, index) => (
+        {SEGMENT_ANGLES.map((angle, index) => (
           <circle
             key={angle}
             {...arcGeometry}
