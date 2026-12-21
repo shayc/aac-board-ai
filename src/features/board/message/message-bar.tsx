@@ -12,6 +12,7 @@ import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
 } from "../aac-symbol";
 import { CONTROL_SIZE_PROPERTY, CONTROL_SIZES } from "../board-control-sizes";
+import { messageFocusProps } from "../board-focus-targets";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
@@ -72,6 +73,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   return (
     <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
       <Stack
+        {...messageFocusProps}
         ref={scrollContainerRef}
         // A live region would repeat the tile's spoken feedback.
         role="list"
