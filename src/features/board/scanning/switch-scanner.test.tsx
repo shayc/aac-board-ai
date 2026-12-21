@@ -139,8 +139,8 @@ async function expectOnlyOutline(target: Element, style = "solid") {
   expect(outlined).toEqual([target]);
 }
 
-function stackingOrder(button: Element) {
-  const { zIndex } = getComputedStyle(button);
+function stackingOrder(element: Element) {
+  const { zIndex } = getComputedStyle(element);
   return zIndex === "auto" ? 0 : Number(zIndex);
 }
 
@@ -617,6 +617,7 @@ describe("switch scanning", () => {
       const row = scanGroupOf(greeting);
       await expectOnlyOutline(row);
       expect(getComputedStyle(row).overflow).toBe("clip");
+      expect(stackingOrder(row)).toBeGreaterThan(0);
 
       await pressSwitch("Enter");
       await expect.poll(highlightedNames).toEqual(["Hi"]);
@@ -720,6 +721,7 @@ describe("switch scanning", () => {
       const gridRow = screen.getByRole("row").element().getBoundingClientRect();
       await pressSwitch("Space");
       await expectOnlyOutline(row);
+      expect(stackingOrder(row)).toBeGreaterThan(0);
       const controls = row.getBoundingClientRect();
       expect(controls.left).toBe(gridRow.left);
       expect(controls.right).toBe(gridRow.right);
@@ -825,6 +827,59 @@ describe("switch scanning", () => {
 
       await pressSwitch("Space");
       await expect.poll(highlightedNames).toEqual(["play", "sleep"]);
+    });
+
+    test("keeps a highlighted row scrolled to the last tile when the same board reloads", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const wideBoard: OBFBoard = {
+        ...ONE_ROW_BOARD,
+        grid: {
+          rows: 1,
+          columns: 5,
+          order: [["big", null, null, null, "small"]],
+        },
+      };
+      const screen = await renderCommunicationBoard(wideBoard);
+      const lastTile = screen.getByRole("button", { name: "small" });
+
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["big", "small"]);
+      lastTile.element().scrollIntoView({ inline: "end", behavior: "instant" });
+      await expect.element(lastTile).toBeInViewport({ ratio: 1 });
+
+      await screen.rerender(communicationBoardTree(structuredClone(wideBoard)));
+
+      await expect.element(lastTile).toBeInViewport({ ratio: 1 });
+    });
+
+    test("scrolls the highlighted tile into view when another board set reuses the board ID", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const outsideButton = appendToBody("button");
+      outsideButton.focus();
+
+      await pressSwitch();
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["more", "stop"]);
+
+      const wideBoard: OBFBoard = {
+        ...OTHER_TWO_ROW_BOARD,
+        id: TWO_ROW_BOARD.id,
+        grid: {
+          rows: 2,
+          columns: 5,
+          order: [
+            ["eat", "drink", null, null, null],
+            [null, null, null, null, "play"],
+          ],
+        },
+      };
+      await screen.rerender(communicationBoardTree(wideBoard));
+
+      const play = screen.getByRole("button", { name: "play" });
+      await expect.element(play).toHaveStyle({ outlineStyle: "solid" });
+      await expect.element(play).toBeInViewport({ ratio: 1 });
+      expect(outsideButton).toHaveFocus();
     });
 
     test("restarts at the first row when the highlighted row is gone from the next board", async () => {
