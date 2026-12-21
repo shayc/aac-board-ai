@@ -23,12 +23,15 @@ const PENDING_DOTS_DELAY_MS = 700;
 const NARROW_PHONE = "@media (width < 375px)";
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
-export interface SuggestionBarProps {
-  status: SuggestionStatus;
+interface PhraseButtonsProps {
   phrases: readonly string[];
   language: string;
-  onEnable: MouseEventHandler<HTMLButtonElement>;
   onPhraseSelect: (phrase: string, language: string) => void;
+}
+
+export interface SuggestionBarProps extends PhraseButtonsProps {
+  status: SuggestionStatus;
+  onEnable: MouseEventHandler<HTMLButtonElement>;
 }
 
 export function SuggestionBar({
@@ -38,7 +41,6 @@ export function SuggestionBar({
   onEnable,
   onPhraseSelect,
 }: SuggestionBarProps) {
-  const t = useTranslate();
   const hasPhrases = phrases.length > 0;
 
   return (
@@ -55,8 +57,8 @@ export function SuggestionBar({
 
       {hasPhrases && (
         <PhraseButtons
-          label={t(m.suggestionsLabel)}
-          phrases={phrases.map((phrase) => ({ id: phrase, phrase, language }))}
+          phrases={phrases}
+          language={language}
           onPhraseSelect={onPhraseSelect}
         />
       )}
@@ -68,22 +70,18 @@ export function SuggestionBar({
   );
 }
 
-interface PhraseButtonsProps {
-  label: string;
-  phrases: readonly { id: string; phrase: string; language: string }[];
-  onPhraseSelect: (phrase: string, language: string) => void;
-}
-
 export function PhraseButtons({
-  label,
   phrases,
+  language,
   onPhraseSelect,
 }: PhraseButtonsProps) {
+  const t = useTranslate();
+
   return (
     <Box
       // A live region would interrupt the tile's spoken feedback.
       role="group"
-      aria-label={label}
+      aria-label={t(m.suggestionsLabel)}
       onFocus={handlePhraseFocus}
       sx={{
         display: "flex",
@@ -96,9 +94,9 @@ export function PhraseButtons({
         scrollPaddingInline: OUTLINE_CLEARANCE,
       }}
     >
-      {phrases.map(({ id, phrase, language }) => (
+      {phrases.map((phrase) => (
         <Button
-          key={id}
+          key={phrase}
           lang={language}
           size="large"
           color="inherit"

@@ -130,7 +130,7 @@ State has distinct owners and lifetimes:
 | Asset URLs            | Board storage                         | One object URL per loaded asset, kept until board set deletion or page close                           |
 | Navigation history    | React Router                          | Browser history of the boards visited                                                                  |
 | Reactive shared state | `createExternalStore`                 | Board-set library, board-set downloads, board translation status, voice catalog, and playback progress |
-| Persisted preferences | `createPersistedStore` + localStorage | Language, speech, display, switch scanning, quick phrases, suggestion instructions, onboarding         |
+| Persisted preferences | `createPersistedStore` + localStorage | Language, speech, display, switch scanning, suggestion instructions, onboarding                        |
 | Message draft         | `useMessage` + localStorage           | The message being composed, restored by the board loader when the board opens again                    |
 | Interaction state     | Local React state                     | Message undo history and remembered grid focus                                                         |
 
@@ -236,7 +236,7 @@ are relative to `src/features/`.
 | Board interaction      | [board/communication-board.tsx](../src/features/board/communication-board.tsx)                   | Compose the board UI and interaction adapters.                                                        |
 | Board playback         | [board/playback/](../src/features/board/playback/)                                               | Plan board playback and highlighting; delegate device output to shared code.                          |
 | Switch scanning        | [board/scanning/](../src/features/board/scanning/)                                               | Scan the board's controls with one or two switches; own scanning preferences.                         |
-| Suggestions            | [board/suggestions/](../src/features/board/suggestions/)                                         | Offer quick phrases and AI rewrites. Store custom phrases and suggestion instructions.                |
+| Suggestions            | [board/suggestions/](../src/features/board/suggestions/)                                         | Offer default suggestions and AI rewrites. Store suggestion instructions.                             |
 | Import and OBF mapping | [library/import/](../src/features/library/import/), [library/obf/](../src/features/library/obf/) | Unify imports and map OBF records to runtime types.                                                   |
 | Export                 | [library/export/](../src/features/library/export/)                                               | Package a stored board set as an OBZ file.                                                            |
 | Board persistence      | [library/storage/](../src/features/library/storage/)                                             | Own all production IndexedDB access.                                                                  |
@@ -266,7 +266,6 @@ generated `src/paraglide/` modules.
 The [settings drawer](../src/app/settings/settings-drawer.tsx) composes
 [tile settings](../src/features/board/tile/tile-settings.tsx),
 [message settings](../src/features/board/message/message-settings.tsx),
-[quick phrase settings](../src/features/board/suggestions/quick-phrase-settings.tsx),
 [suggestion settings](../src/features/board/suggestions/suggestion-settings.tsx), and
 [scanning settings](../src/features/board/scanning/scanning-settings.tsx)
 through feature public entry points. The app owns headings, order, layout, and
@@ -311,13 +310,12 @@ One line per flow, each linked to where it starts in the code.
 - **[Activate a tile](../src/features/board/tile/tile-activation.ts):**
   `activateTile` opens a linked board, adds the tile to the message and plays
   it unless a message setting keeps tiles silent, or runs the tile's actions.
-- **[Quick phrases](../src/features/board/suggestions/quick-phrases-store.ts)**
-  replace the message as one undoable edit. They appear when the message
-  is empty or AI suggestions are off or unavailable. Switch scanning reaches
-  the shared row for quick phrases and AI suggestions last.
-- **[Suggest a message](../src/features/board/suggestions/use-message-suggestions.ts):**
-  the Proofreader and Rewriter offer phrasings of the message, and selecting
-  one replaces it.
+- **[Suggest a message](../src/features/board/suggestions/message-suggestions.tsx):**
+  An empty message gets three localized suggestions. While composing, the
+  Proofreader and Rewriter can suggest other phrasings. Selecting a suggestion
+  replaces the message as one undoable edit without speaking. The row keeps
+  its height even when empty so tiles stay in place. Switch scanning reaches
+  suggestions last.
 
 ## Current limitations
 
@@ -362,7 +360,7 @@ is built:
   speak.
 - **Message part** — one item in the message. A tile part comes from a tile,
   with its label and any vocalization, image, or sound, and backspace removes it
-  whole. A text part is a word from spelling, a quick phrase, or a suggestion.
+  whole. A text part is a word from spelling or a suggestion.
   Spelling extends the last text part until a space or another tile closes
   the word. Backspace reopens a closed word before removing one character
   at a time. During spelling, the message bar shows a caret at the end of

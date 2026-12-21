@@ -4,11 +4,6 @@ import { createSvgIcon } from "@mui/material/utils";
 // at the default weight 400, grade 0 and optical size 24.
 // Keep `fill="currentColor"`: MUI leaves the fill to an icon given as a whole <svg>.
 
-export const AddIcon = createSvgIcon(
-  <path d="M11 11V5a1 1 0 0 1 2 0v6h6a1 1 0 0 1 0 2h-6v6a1 1 0 0 1-2 0v-6H5a1 1 0 0 1 0-2Z" />,
-  "Add",
-);
-
 export const ArrowBackIcon = createSvgIcon(
   <svg viewBox="0 -960 960 960" fill="currentColor">
     <path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z" />
@@ -28,13 +23,6 @@ export const BackspaceIcon = createSvgIcon(
     <path d="M360-200q-20 0-37.5-9T294-234L153-434q-15-21-15-46t15-46l141-200q11-16 28.5-25t37.5-9h400q33 0 56.5 23.5T840-680v400q0 33-23.5 56.5T760-200H360Zm400-80v-400 400Zm-400 0h400v-400H360L218-480l142 200Zm200-144 76 76q11 11 28 11t28-11q11-11 11-28t-11-28l-76-76 76-76q11-11 11-28t-11-28q-11-11-28-11t-28 11l-76 76-76-76q-11-11-28-11t-28 11q-11 11-11 28t11 28l76 76-76 76q-11 11-11 28t11 28q11 11 28 11t28-11l76-76Z" />
   </svg>,
   "Backspace",
-);
-
-export const BoltIcon = createSvgIcon(
-  <svg viewBox="0 -960 960 960" fill="currentColor">
-    <path d="m422-232 207-248H469l29-227-185 267h139l-30 208Zm-62-128H236q-24 0-35.5-21.5T203-423l299-430q10-14 26-19.5t33 .5q17 6 25 21t6 32l-32 259h155q26 0 36.5 23t-6.5 43L416-100q-11 13-27 17t-31-3q-15-7-23.5-21.5T328-139l32-221Zm111-110Z" />
-  </svg>,
-  "Bolt",
 );
 
 export const ChatIcon = createSvgIcon(
@@ -182,14 +170,6 @@ export const PlayArrowFilledIcon = createSvgIcon(
     <path d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z" />
   </svg>,
   "PlayArrowFilled",
-);
-
-export const RemoveCircleIcon = createSvgIcon(
-  <path
-    fillRule="evenodd"
-    d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 1 0 0-16ZM8 11a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2Z"
-  />,
-  "RemoveCircle",
 );
 
 export const RecordVoiceOverIcon = createSvgIcon(

@@ -113,7 +113,7 @@ describe("SuggestionBar", () => {
 
       await userEvent.tab();
       await expect
-        .element(screen.getByRole("button", { name: "Enable suggestions" }))
+        .element(screen.getByRole("button", { name: "Enable AI suggestions" }))
         .toHaveFocus();
       await userEvent.keyboard(`{${key}}`);
       expect(props.onEnable).toHaveBeenCalledOnce();
@@ -188,11 +188,11 @@ describe("SuggestionBar", () => {
       .not.toBeInTheDocument();
   });
 
-  test("calls onEnable when the user clicks Enable suggestions", async () => {
+  test("calls onEnable when the user clicks Enable AI suggestions", async () => {
     const props = makeProps({ status: { kind: "not-enabled" } });
     const screen = await renderWithProviders(<SuggestionBar {...props} />);
 
-    await screen.getByRole("button", { name: "Enable suggestions" }).click();
+    await screen.getByRole("button", { name: "Enable AI suggestions" }).click();
 
     expect(props.onEnable).toHaveBeenCalledOnce();
   });

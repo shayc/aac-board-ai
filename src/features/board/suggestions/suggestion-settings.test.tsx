@@ -30,7 +30,7 @@ describe("SuggestionSettings", () => {
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();
@@ -60,7 +60,7 @@ describe("SuggestionSettings", () => {
 
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
-      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
       .toBeVisible();
 
     await expectNoA11yViolations(screen.container);
@@ -71,14 +71,14 @@ describe("SuggestionSettings", () => {
 
     await expect
       .element(
-        screen.getByText("Suggestions are unavailable in this browser.", {
+        screen.getByText("AI suggestions are unavailable in this browser.", {
           exact: false,
         }),
       )
       .toBeVisible();
 
     const helpLink = screen.getByRole("link", {
-      name: "How to enable suggestions (opens in new tab)",
+      name: "How to enable AI suggestions (opens in new tab)",
     });
 
     await expect
@@ -112,12 +112,12 @@ describe("SuggestionSettings", () => {
       )
       .toBeVisible();
     await expect
-      .element(screen.getByText(/Suggestions are unavailable/))
+      .element(screen.getByText(/AI suggestions are unavailable/))
       .not.toBeInTheDocument();
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();
@@ -133,7 +133,7 @@ describe("SuggestionSettings", () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
-      .element(screen.getByText("ההצעות לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
       .toBeVisible();
     await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link")).not.toBeInTheDocument();
@@ -147,7 +147,7 @@ describe("SuggestionSettings", () => {
 
     await expect
       .element(
-        screen.getByText("Suggestions are unavailable in this browser.", {
+        screen.getByText("AI suggestions are unavailable in this browser.", {
           exact: false,
         }),
       )
@@ -155,7 +155,7 @@ describe("SuggestionSettings", () => {
     await expect
       .element(
         screen.getByRole("link", {
-          name: "How to enable suggestions (opens in new tab)",
+          name: "How to enable AI suggestions (opens in new tab)",
         }),
       )
       .toBeVisible();

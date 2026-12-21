@@ -79,7 +79,10 @@ interface StatusTextProps {
 
 function StatusText({ children }: StatusTextProps) {
   return (
-    <Typography variant="body2" sx={{ color: "text.secondary" }}>
+    <Typography
+      variant="body2"
+      sx={{ color: "text.secondary", maxHeight: "100%", overflow: "auto" }}
+    >
       {children}
     </Typography>
   );
