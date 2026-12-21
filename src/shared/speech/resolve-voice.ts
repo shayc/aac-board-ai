@@ -28,8 +28,7 @@ export function resolveVoice(
   return findFallbackVoice(voices, language, preferredLocales);
 }
 
-// Keep existing preferences for unique URIs. Some engines return an empty
-// string or the same URI for several voices in a language.
+// Some engines return empty or duplicate URIs, so those voices need a variant ID.
 export function getVoiceId(
   voice: SpeechSynthesisVoice,
   voices: readonly SpeechSynthesisVoice[],

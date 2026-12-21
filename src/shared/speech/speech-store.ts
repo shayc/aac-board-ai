@@ -13,10 +13,10 @@ import {
 import { resolveVoice, type VoicesByLanguage } from "./resolve-voice";
 import { getSpeechSynthesis, type SpeechParameters } from "./speech-synthesis";
 
-type VoiceURIsByLanguage = Partial<Record<string, string>>;
+type VoiceIdsByLanguage = Partial<Record<string, string>>;
 
 interface SpeechPreferences {
-  voiceURIs: VoiceURIsByLanguage;
+  voiceIds: VoiceIdsByLanguage;
   rate: number;
   pitch: number;
   volume: number;
@@ -40,7 +40,7 @@ export const SPEECH_VOLUME: ClampedNumberOptions = {
   defaultValue: 1,
 };
 
-function parseVoiceURIs(raw: unknown): VoiceURIsByLanguage {
+function parseVoiceIds(raw: unknown): VoiceIdsByLanguage {
   if (!isRecord(raw)) {
     return {};
   }
@@ -56,7 +56,7 @@ export function parseSpeechPreferences(raw: unknown): SpeechPreferences {
   const stored: Record<string, unknown> = isRecord(raw) ? raw : {};
 
   return {
-    voiceURIs: parseVoiceURIs(stored.voiceURIs),
+    voiceIds: parseVoiceIds(stored.voiceIds),
     rate: parseClampedNumber(stored.rate, SPEECH_RATE),
     pitch: parseClampedNumber(stored.pitch, SPEECH_PITCH),
     volume: parseClampedNumber(stored.volume, SPEECH_VOLUME),
@@ -91,10 +91,10 @@ const speechPreferencesStore = createPersistedStore<SpeechPreferences>(
 );
 
 export function setSpeechVoice(language: string, voiceId: string): void {
-  const { voiceURIs } = speechPreferencesStore.getSnapshot();
+  const { voiceIds } = speechPreferencesStore.getSnapshot();
 
   patchState(speechPreferencesStore, {
-    voiceURIs: { ...voiceURIs, [language]: voiceId },
+    voiceIds: { ...voiceIds, [language]: voiceId },
   });
 }
 
@@ -120,11 +120,11 @@ export function useSpeechPreferences(): SpeechPreferences {
 
 export function getSpeechParameters(language: string): SpeechParameters {
   const voicesByLanguage = voicesByLanguageStore.getSnapshot();
-  const { voiceURIs, rate, pitch, volume } =
+  const { voiceIds, rate, pitch, volume } =
     speechPreferencesStore.getSnapshot();
 
   return {
-    voice: resolveVoice(voicesByLanguage, language, voiceURIs[language]),
+    voice: resolveVoice(voicesByLanguage, language, voiceIds[language]),
     rate,
     pitch,
     volume,
@@ -133,7 +133,7 @@ export function getSpeechParameters(language: string): SpeechParameters {
 
 export function useSpeechVoice(language: string): SpeechSynthesisVoice | null {
   const voicesByLanguage = useVoicesByLanguage();
-  const { voiceURIs } = useSpeechPreferences();
+  const { voiceIds } = useSpeechPreferences();
 
-  return resolveVoice(voicesByLanguage, language, voiceURIs[language]);
+  return resolveVoice(voicesByLanguage, language, voiceIds[language]);
 }

@@ -6,6 +6,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { flipForRTL, useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
+import { NARROW_DRAWER } from "@shared/ui/drawer-layout";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { ErrorState } from "@shared/ui/error-state";
 import { ArrowBackIcon, CloseIcon } from "@shared/ui/icons";
@@ -18,8 +19,6 @@ import {
 } from "react";
 
 const DRAWER_BASE_WIDTH = "320px";
-// Below 15rem, Back and Close leave too little space for a readable title.
-const NARROW_HEADER = "@container (width < 15rem)";
 
 interface DrawerBackAction {
   label: string;
@@ -68,7 +67,8 @@ export function AppDrawer({
             {
               width: safeAreaGutter(DRAWER_BASE_WIDTH, anchor),
               maxWidth: "100%",
-              // Only a two-action header needs the stacked layout.
+              // Only views with Back need the narrow layout: their header has two
+              // actions, and their controls query the drawer too.
               containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
@@ -146,7 +146,7 @@ function AppDrawerContent({
           flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
-          [NARROW_HEADER]: {
+          [NARROW_DRAWER]: {
             flexWrap: "wrap",
             justifyContent: "space-between",
           },
@@ -182,7 +182,11 @@ function AppDrawerContent({
             overflowWrap: "anywhere",
             hyphens: "auto",
             textWrap: "balance",
-            [NARROW_HEADER]: { order: 1, flexBasis: "100%", lineHeight: 1.2 },
+            [NARROW_DRAWER]: {
+              order: 1,
+              flexBasis: "100%",
+              lineHeight: 1.2,
+            },
           }}
         >
           {title}

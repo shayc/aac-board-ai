@@ -25,14 +25,14 @@ export function SuggestionSettings() {
   const { areSuggestionsVisible } = useSuggestionPreferences();
 
   return (
-    <Stack spacing={2}>
+    <>
       <SettingsSwitch
         label={t(m.showSuggestions)}
         checked={areSuggestionsVisible}
         onChange={setSuggestionsVisible}
       />
       {areSuggestionsVisible && <AISuggestionSettings />}
-    </Stack>
+    </>
   );
 }
 

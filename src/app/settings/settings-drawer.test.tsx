@@ -99,6 +99,33 @@ describe("SettingsDrawer", () => {
     }
   });
 
+  test("keeps 16px between Message switches with 48px tap targets", async () => {
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    await screen.getByRole("button", { name: "Message" }).click();
+
+    const rows = screen
+      .getByRole("group", { name: "Message" })
+      .getByRole("switch")
+      .elements()
+      .map((toggle) => {
+        const label = toggle.closest("label");
+        assertDefined(label);
+        return label.getBoundingClientRect();
+      });
+    const gaps = rows.slice(1).map((row, index) => {
+      const previous = rows[index];
+      assertDefined(previous);
+      return row.top - previous.bottom;
+    });
+
+    for (const row of rows) {
+      expect(row.height).toBeGreaterThanOrEqual(48);
+    }
+    expect(gaps).toEqual([16, 16, 16]);
+  });
+
   test("fits the heading and long voice names on a landscape phone with enlarged text", async () => {
     await setTestViewport(568, 320);
     enlargeText();

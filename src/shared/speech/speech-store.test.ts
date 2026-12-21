@@ -13,7 +13,7 @@ import {
 describe("parseSpeechPreferences", () => {
   test("uses defaults when the preferences are absent", () => {
     expect(parseSpeechPreferences(undefined)).toEqual({
-      voiceURIs: {},
+      voiceIds: {},
       rate: 1,
       pitch: 1,
       volume: 1,
@@ -23,13 +23,13 @@ describe("parseSpeechPreferences", () => {
   test("preserves valid speech preferences", () => {
     expect(
       parseSpeechPreferences({
-        voiceURIs: { en: "voice-1", he: "he-voice" },
+        voiceIds: { en: "voice-1", he: "he-voice" },
         rate: 1.2,
         pitch: 0.8,
         volume: 0.6,
       }),
     ).toEqual({
-      voiceURIs: { en: "voice-1", he: "he-voice" },
+      voiceIds: { en: "voice-1", he: "he-voice" },
       rate: 1.2,
       pitch: 0.8,
       volume: 0.6,
@@ -39,24 +39,24 @@ describe("parseSpeechPreferences", () => {
   test("ignores invalid stored values", () => {
     expect(
       parseSpeechPreferences({
-        voiceURIs: "voice-1",
+        voiceIds: "voice-1",
         rate: "fast",
         pitch: NaN,
         volume: null,
       }),
     ).toEqual({
-      voiceURIs: {},
+      voiceIds: {},
       rate: 1,
       pitch: 1,
       volume: 1,
     });
   });
 
-  test("drops non-string entries from saved voice URIs", () => {
+  test("drops non-string entries from saved voice IDs", () => {
     expect(
       parseSpeechPreferences({
-        voiceURIs: { en: "voice-1", he: 7, fr: null },
-      }).voiceURIs,
+        voiceIds: { en: "voice-1", he: 7, fr: null },
+      }).voiceIds,
     ).toEqual({ en: "voice-1" });
   });
 

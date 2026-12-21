@@ -3,6 +3,7 @@ import Select, { selectClasses } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { type ReactNode, useId } from "react";
+import { NARROW_DRAWER } from "./drawer-layout";
 
 const WRAP_LABEL = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 
@@ -57,7 +58,7 @@ export function SettingsSelect({
               color: "text.secondary",
               WebkitTextFillColor: "currentColor",
             },
-            "@container (width < 15rem)": {
+            [NARROW_DRAWER]: {
               borderRadius: theme.vars.shape.borderRadius,
             },
           })}
