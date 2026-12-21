@@ -11,7 +11,12 @@ import { BackspaceIcon } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { useState } from "react";
 import { mergeProps, useLongPress, usePress } from "react-aria";
-import { controlIconSx, MESSAGE_CONTROL_SIZE } from "../board-control-sizes";
+import {
+  controlIconSx,
+  MESSAGE_CONTROL_SIZE,
+  NARROW_LANDSCAPE,
+  narrowControlSx,
+} from "../board-control-sizes";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
@@ -87,6 +92,7 @@ function backspaceSx(theme: Theme) {
     flexShrink: 0,
     width: MESSAGE_CONTROL_SIZE,
     height: MESSAGE_CONTROL_SIZE,
+    [NARROW_LANDSCAPE]: narrowControlSx,
     ...controlIconSx(theme),
     color: grey[800],
     [`&, &.${iconButtonClasses.disabled}`]: {

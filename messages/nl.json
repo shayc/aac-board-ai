@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "AI-suggesties zijn niet beschikbaar in deze taal.",
   "suggestionsFailed": "Suggesties kunnen niet worden opgehaald",
   "suggestionsLabel": "Suggesties",
+  "navBack": "Terug naar het vorige bord",
   "navHome": "Naar start",
   "messageBackspace": "Wissen",
   "messageBackspaceLongPressHint": "Houd ingedrukt of druk op {shortcut} om het bericht te wissen.",

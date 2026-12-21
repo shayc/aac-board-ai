@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Tekoälyn ehdotukset eivät ole käytettävissä tällä kielellä.",
   "suggestionsFailed": "Ehdotuksia ei voitu hakea",
   "suggestionsLabel": "Ehdotukset",
+  "navBack": "Takaisin edelliseen tauluun",
   "navHome": "Siirry etusivulle",
   "messageBackspace": "Poista",
   "messageBackspaceLongPressHint": "Tyhjennä viesti pitämällä painettuna tai painamalla {shortcut}.",

@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Подсказки ИИ недоступны для этого языка.",
   "suggestionsFailed": "Не удалось получить подсказки",
   "suggestionsLabel": "Подсказки",
+  "navBack": "Назад к предыдущей доске",
   "navHome": "На главную",
   "messageBackspace": "Стереть",
   "messageBackspaceLongPressHint": "Нажмите и удерживайте или нажмите {shortcut}, чтобы очистить сообщение.",

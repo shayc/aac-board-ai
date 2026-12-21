@@ -461,7 +461,7 @@ describe("app flow", () => {
     expect(router.state.loaderData[BOARD_SET_ROUTE_ID]).toBe(boardSetData);
   });
 
-  test("choosing a board in the header's board list opens it", async () => {
+  test("opens a board from the header and returns with keyboard focus on Back", async () => {
     await seedTwoBoardSet();
 
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
@@ -478,6 +478,18 @@ describe("app flow", () => {
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "Fruit" }))
       .toBeVisible();
+
+    const back = screen.getByRole("button", {
+      name: "Go back to the previous board",
+    });
+    back.element().focus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .element(screen.getByRole("grid", { name: "Home" }))
+      .toBeVisible();
+    await expect.element(back).toHaveAttribute("aria-disabled", "true");
+    await expect.element(back).toHaveFocus();
   });
 
   test("changing the language translates the board, board list, and library in place", async () => {

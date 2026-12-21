@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Οι προτάσεις τεχνητής νοημοσύνης δεν είναι διαθέσιμες για αυτήν τη γλώσσα.",
   "suggestionsFailed": "Δεν ήταν δυνατή η λήψη προτάσεων",
   "suggestionsLabel": "Προτάσεις",
+  "navBack": "Επιστροφή στον προηγούμενο πίνακα",
   "navHome": "Μετάβαση στην αρχική",
   "messageBackspace": "Διαγραφή",
   "messageBackspaceLongPressHint": "Κρατήστε πατημένο ή πατήστε {shortcut} για εκκαθάριση του μηνύματος.",

@@ -410,8 +410,10 @@ is built:
   [`shared/playback/`](../src/shared/playback/) owns device output and progress;
   [`features/board/playback/`](../src/features/board/playback/) turns message
   parts into the steps to play and reports a playback that fails.
-- **Navigation** — moving between boards with Home and the board selector,
-  in [`features/board/navigation/`](../src/features/board/navigation/).
+- **Navigation** — moving between boards with linked tiles, the board selector,
+  Back and Home in [`features/board/navigation/`](../src/features/board/navigation/).
+  Back retraces visits within the current board set. Home replaces the current
+  history entry and stops Back at the root board.
   Moving focus between tiles is the grid's
   [keyboard navigation](../src/features/board/grid/grid-key-navigation.ts), and
   matching URLs to pages is [`app/routing/`](../src/app/routing/).

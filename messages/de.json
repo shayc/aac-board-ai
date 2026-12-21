@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "KI-Vorschläge sind für diese Sprache nicht verfügbar.",
   "suggestionsFailed": "Vorschläge konnten nicht abgerufen werden",
   "suggestionsLabel": "Vorschläge",
+  "navBack": "Zurück zur vorherigen Tafel",
   "navHome": "Zur Startseite",
   "messageBackspace": "Löschen",
   "messageBackspaceLongPressHint": "Gedrückt halten oder {shortcut} drücken, um die Nachricht zu löschen.",

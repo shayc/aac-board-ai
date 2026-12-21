@@ -9,6 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { useLayoutEffect, useRef } from "react";
+import { NARROW_LANDSCAPE } from "./board-control-sizes";
 import {
   GRID_TAB_STOP_SELECTOR,
   MESSAGE_FOCUS_SELECTOR,
@@ -26,7 +27,7 @@ import type { Message } from "./message/message";
 import { MessageBar } from "./message/message-bar";
 import { useMessagePreferences } from "./message/message-preferences-store";
 import { useMessage } from "./message/use-message";
-import { HomeButton } from "./navigation/home-button";
+import { BoardNavigation } from "./navigation/board-navigation";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
@@ -121,11 +122,13 @@ export function CommunicationBoard({
 
   const hasMessage = message.parts.length > 0;
 
-  const homeButton = (
-    <HomeButton
-      disabled={!navigation.canGoHome}
+  const navigationButtons = (
+    <BoardNavigation
       shape={controlShape}
-      onClick={navigation.goHome}
+      canGoBack={navigation.canGoBack}
+      canGoHome={navigation.canGoHome}
+      onBack={navigation.goBack}
+      onHome={navigation.goHome}
     />
   );
 
@@ -189,8 +192,7 @@ export function CommunicationBoard({
           }}
         >
           <Stack
-            spacing={pageMargin}
-            sx={{ pt: headerGap, px: pageMargin }}
+            sx={{ gap: pageMargin, pt: headerGap, px: pageMargin }}
             onKeyDownCapture={({ target }) => {
               keyboardEditSource.current =
                 target instanceof HTMLButtonElement ? target : null;
@@ -199,10 +201,13 @@ export function CommunicationBoard({
             <Stack
               {...scanGroupProps}
               direction="row"
-              spacing={2}
-              sx={{ alignItems: "center" }}
+              sx={{
+                alignItems: "center",
+                gap: 2,
+                [NARROW_LANDSCAPE]: { gap: 1, mx: -1 },
+              }}
             >
-              {!areControlsBelowGrid && homeButton}
+              {!areControlsBelowGrid && navigationButtons}
 
               <MessageBar
                 parts={message.parts}
@@ -244,7 +249,7 @@ export function CommunicationBoard({
                 pb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
               })}
             >
-              {homeButton}
+              {navigationButtons}
               {playButton}
             </Stack>
           )}

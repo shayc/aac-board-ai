@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Návrhy AI nie sú pre tento jazyk k dispozícii.",
   "suggestionsFailed": "Návrhy sa nepodarilo získať",
   "suggestionsLabel": "Návrhy",
+  "navBack": "Späť na predchádzajúcu tabuľku",
   "navHome": "Prejsť domov",
   "messageBackspace": "Vymazať",
   "messageBackspaceLongPressHint": "Správu vymažete podržaním alebo stlačením {shortcut}.",

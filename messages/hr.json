@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "Prijedlozi AI-ja nisu dostupni za ovaj jezik.",
   "suggestionsFailed": "Nije moguće dohvatiti prijedloge",
   "suggestionsLabel": "Prijedlozi",
+  "navBack": "Natrag na prethodnu ploču",
   "navHome": "Idi na početnu",
   "messageBackspace": "Obriši",
   "messageBackspaceLongPressHint": "Pritisnite i držite ili pritisnite {shortcut} za brisanje poruke.",

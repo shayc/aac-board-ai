@@ -142,6 +142,7 @@
   "suggestionsLanguageUnavailable": "اقتراحات الذكاء الاصطناعي غير متاحة بهذه اللغة.",
   "suggestionsFailed": "تعذّر الحصول على اقتراحات",
   "suggestionsLabel": "الاقتراحات",
+  "navBack": "العودة إلى اللوحة السابقة",
   "navHome": "الانتقال إلى الرئيسية",
   "messageBackspace": "حذف",
   "messageBackspaceLongPressHint": "اضغط مع الاستمرار، أو اضغط {shortcut}، لمحو الرسالة.",

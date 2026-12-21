@@ -143,7 +143,9 @@ describe("CommunicationBoard", () => {
               - button "hello"
             - gridcell "world":
               - button "world"
-        - button "Go home" [disabled]
+        - group:
+          - button "Go back to the previous board" [disabled]
+          - button "Go home" [disabled]
         - button "Speak message" [disabled]
       `);
     });
@@ -532,6 +534,7 @@ describe("CommunicationBoard", () => {
         outlineIconSize: 36,
         playIconSize: 40,
         messageBarStart: 16,
+        messageBarEnd: 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
       {
@@ -547,7 +550,8 @@ describe("CommunicationBoard", () => {
         playHeight: 64,
         outlineIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 64 + 16,
+        messageBarStart: 16 + 2 * 64 + 16,
+        messageBarEnd: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
       {
@@ -563,7 +567,8 @@ describe("CommunicationBoard", () => {
         playHeight: 64,
         outlineIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 64 + 16,
+        messageBarStart: 16 + 2 * 64 + 16,
+        messageBarEnd: 16 + 64 + 16,
         messageBarHeight: 64 + 2 * 8 + 2 * 1,
       },
       {
@@ -579,7 +584,8 @@ describe("CommunicationBoard", () => {
         playHeight: 80,
         outlineIconSize: 36,
         playIconSize: 40,
-        messageBarStart: 24 + 80 + 16,
+        messageBarStart: 24 + 2 * 80 + 16,
+        messageBarEnd: 24 + 80 + 16,
         messageBarHeight: 80 + 2 * 8 + 2 * 1,
       },
     ];
@@ -597,6 +603,7 @@ describe("CommunicationBoard", () => {
         playEnd,
         playHeight,
         messageBarStart,
+        messageBarEnd,
         messageBarHeight,
       }) => {
         await setTestViewport(width, height);
@@ -609,7 +616,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.playHeight).toBeCloseTo(playHeight, 0);
         expect(atStart.headerGap).toBeCloseTo(pageMargin - 8, 0);
         expect(atStart.messageBarStart).toBeCloseTo(messageBarStart, 0);
-        expect(atStart.messageBarEnd).toBeCloseTo(messageBarStart, 0);
+        expect(atStart.messageBarEnd).toBeCloseTo(messageBarEnd, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
         expect(atStart.messageToPhrases).toBeCloseTo(pageMargin, 0);
@@ -641,15 +648,22 @@ describe("CommunicationBoard", () => {
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         await expect.element(screen.getByRole("grid")).toBeVisible();
 
+        const back = screen.getByRole("button", {
+          name: "Go back to the previous board",
+        });
         const home = screen.getByRole("button", { name: "Go home" });
         const backspace = screen.getByRole("button", { name: "Backspace" });
         const play = screen.getByRole("button", { name: "Speak message" });
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
 
+        expect(iconSize(back)).toBe(outlineIconSize);
         expect(iconSize(home)).toBe(outlineIconSize);
         expect(iconSize(backspace)).toBe(outlineIconSize);
         expect(iconSize(play)).toBe(playIconSize);
+        expect(back.element().getBoundingClientRect().height).toBe(
+          playSize.height,
+        );
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
@@ -760,12 +774,30 @@ describe("CommunicationBoard", () => {
   });
 
   describe("phone controls", () => {
+    test("keeps the latest symbol and Backspace in view in narrow landscape", async () => {
+      await setTestViewport(320, 300);
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      await screen.getByRole("button", { name: "world" }).click();
+
+      await expect
+        .element(getMessageItems(screen).last())
+        .toBeInViewport({ ratio: 1 });
+      await expect
+        .element(screen.getByRole("button", { name: "Backspace" }))
+        .toBeInViewport({ ratio: 1 });
+    });
+
     test.each([{ width: 375 }, { width: 320 }])(
-      "gives Home and Play equal widths and outer margins at $width px",
+      "pairs Back and Home and keeps Play separate at $width px",
       async ({ width }) => {
         await setTestViewport(width, 755);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
 
+        const back = screen
+          .getByRole("button", { name: "Go back to the previous board" })
+          .element()
+          .getBoundingClientRect();
         const home = screen
           .getByRole("button", { name: "Go home" })
           .element()
@@ -775,9 +807,11 @@ describe("CommunicationBoard", () => {
           .element()
           .getBoundingClientRect();
 
-        expect(home.width).toBeCloseTo(88, 0);
+        expect(back.width).toBeCloseTo(64, 0);
+        expect(home.width).toBeCloseTo(64, 0);
         expect(play.width).toBeCloseTo(88, 0);
-        expect(home.left).toBeCloseTo(32, 0);
+        expect(back.left).toBeCloseTo(32, 0);
+        expect(home.left).toBeCloseTo(back.right, 0);
         expect(play.right).toBeCloseTo(width - 32, 0);
         expect(play.left - home.right).toBeGreaterThanOrEqual(16 - 0.5);
       },
@@ -1266,6 +1300,12 @@ describe("CommunicationBoard", () => {
         .toBeEnabled();
       expect(speech.speak).not.toHaveBeenCalled();
       expect(audio.play).not.toHaveBeenCalled();
+
+      await screen
+        .getByRole("button", { name: "Go back to the previous board" })
+        .click();
+      await expect.element(home).toHaveAttribute("aria-disabled", "true");
+      await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
     });
 
     test("keeps keyboard focus on Go home when it reaches the home board", async () => {

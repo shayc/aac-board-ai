@@ -1,7 +1,9 @@
 import { useBoardRoute } from "./use-board-route";
 
 export interface UseBoardNavigationReturn {
+  canGoBack: boolean;
   canGoHome: boolean;
+  goBack: () => void;
   goToBoard: (targetBoardId: string) => void;
   goHome: () => void;
 }
@@ -9,7 +11,7 @@ export interface UseBoardNavigationReturn {
 export function useBoardNavigation(
   rootBoardId: string | undefined,
 ): UseBoardNavigationReturn {
-  const { boardId, goToBoard } = useBoardRoute();
+  const { boardId, canGoBack, goBack, goToBoard } = useBoardRoute();
 
   const canGoHome = Boolean(rootBoardId) && boardId !== rootBoardId;
 
@@ -19,5 +21,5 @@ export function useBoardNavigation(
     }
   }
 
-  return { canGoHome, goToBoard, goHome };
+  return { canGoBack, canGoHome, goBack, goToBoard, goHome };
 }
