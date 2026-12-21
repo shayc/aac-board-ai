@@ -70,7 +70,7 @@ accessibility, offline reliability, or privacy for elegance.
 
 ### Layout & Control Flow
 
-- Order a file as imports → module constants → types → the main export → private helpers in the order they are called. Store modules (`*-preferences-store`, `speech-store`, `board-sets-store`, `board-set-downloads`) keep helpers above the exports that use them.
+- Order a file as imports → module constants → types → the main export → private helpers in the order they are called. Store modules (`*-preferences-store`, `language-store`, `speech-store`, `board-sets-store`, `board-set-downloads`) keep helpers above the exports that use them.
 - In a component or hook, call hooks first, then derive values.
 - Use early returns and guard clauses; keep the happy path at the left margin.
 - Extract dense conditionals, nested ternaries, complex conditional JSX and nested mapping loops into named locals, helpers or sub-components.
@@ -82,7 +82,7 @@ accessibility, offline reliability, or privacy for elegance.
 - Prefer precise domain names over filler words (`data`, `info`, `manager`) and cryptic abbreviations (`usr`, `amt`).
 - Collections are plural nouns; booleans pose a true/false question (`isFeatureEnabled`), except props that mirror a native or MUI prop (`open`, `disabled`).
 - Follow React's naming: a handler is `handle` + the event (`handleClose`), the prop that receives one is `on` + the event (`onClose`), a component's props type is `XProps`, and a hook's options and return types are `UseXOptions` and `UseXReturn`.
-- Module constants that never change are `UPPER_SNAKE_CASE` (`UNDO_LIMIT`); values made by a call stay camelCase (`languageStore`).
+- Use `UPPER_SNAKE_CASE` for module constants (`UNDO_LIMIT`). Use camelCase for values returned by calls (`languageStore`) and objects passed whole to JSX or libraries, including props, `sx`, routes, and theme options.
 - Write acronyms in uppercase (`boardURL`) except at the start of a camelCase name (`url`). `Id` is an abbreviation, not an acronym (`boardSetId`).
 
 ### Abstraction & Data Flow

@@ -1,9 +1,12 @@
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import type { ComponentProps } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { SuggestionBar, type SuggestionBarProps } from "./suggestion-bar";
+import { SuggestionBar } from "./suggestion-bar";
 import type { SuggestionStatus } from "./suggestion-status";
+
+type SuggestionBarProps = ComponentProps<typeof SuggestionBar>;
 
 function makeProps(
   overrides: Partial<SuggestionBarProps> = {},

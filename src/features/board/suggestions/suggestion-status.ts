@@ -10,7 +10,7 @@ export type SuggestionStatus =
   | { kind: "pending" }
   | { kind: "failed" };
 
-export interface SuggestionStatusInput {
+interface SuggestionStatusInput {
   sources: readonly Pick<
     SuggestionSource,
     "engineStatus" | "isRequestPending" | "hasRequestFailed"

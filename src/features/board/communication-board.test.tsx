@@ -108,112 +108,6 @@ const SYMBOL_BOARD: OBFBoard = {
   ],
 };
 
-const LARGE_GRID_SIZE = 20;
-const LARGE_GRID_BOARD: OBFBoard = {
-  format: "open-board-0.1",
-  id: "large-grid-board",
-  locale: "en",
-  buttons: Array.from({ length: LARGE_GRID_SIZE ** 2 }, (_, index) => ({
-    id: `btn-${index}`,
-    label: `Button ${index}`,
-  })),
-  grid: {
-    rows: LARGE_GRID_SIZE,
-    columns: LARGE_GRID_SIZE,
-    order: Array.from({ length: LARGE_GRID_SIZE }, (_, rowIndex) =>
-      Array.from(
-        { length: LARGE_GRID_SIZE },
-        (_, columnIndex) => `btn-${rowIndex * LARGE_GRID_SIZE + columnIndex}`,
-      ),
-    ),
-  },
-};
-
-function measureBoardLayout(
-  container: Element,
-  { isScrolledToEnd = false } = {},
-) {
-  const grid = container.querySelector("[role='grid']");
-  const scroller = grid?.parentElement;
-  const messageBar = container.querySelector("[role='list']")?.parentElement;
-  const playButton = container.querySelector("[aria-label='Speak message']");
-  const controlBar = container
-    .querySelector("[aria-label='Go home']")
-    ?.closest("[data-scan-group]");
-  assertDefined(grid);
-  assertDefined(scroller);
-  assertDefined(messageBar);
-  assertDefined(playButton);
-  assertDefined(controlBar);
-
-  if (isScrolledToEnd) {
-    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
-  }
-
-  const viewport = scroller.getBoundingClientRect();
-  const bar = messageBar.getBoundingClientRect();
-  const play = playButton.getBoundingClientRect();
-  const controls = controlBar.getBoundingClientRect();
-  const rows = Array.from(grid.querySelectorAll("[role='row']"), (row) =>
-    row.getBoundingClientRect(),
-  );
-  const columns = Array.from(
-    grid.querySelectorAll("[role='row']:first-child > [role='gridcell']"),
-    (cell) => cell.getBoundingClientRect(),
-  );
-  const wholeRows = rows.filter(
-    (row) =>
-      row.top >= viewport.top - 0.5 && row.bottom <= viewport.bottom + 0.5,
-  );
-  const firstColumn = columns.at(0);
-  assertDefined(firstColumn);
-
-  const rowAbove = rows.find(
-    (row) => row.top < viewport.top - 0.5 && row.bottom > viewport.top,
-  );
-  const rowBelow = rows.find(
-    (row) => row.top < viewport.bottom && row.bottom > viewport.bottom + 0.5,
-  );
-  const columnPastEnd = columns.find(
-    (column) =>
-      column.left < viewport.right && column.right > viewport.right + 0.5,
-  );
-  const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
-  const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
-  const phrases = container
-    .querySelector("[aria-label='Suggestions']")
-    ?.closest("[data-scan-group]");
-  assertDefined(phrases);
-  const phraseBar = phrases.getBoundingClientRect();
-  const edgeBelowTop = areControlsBelowGrid ? controls.top : window.innerHeight;
-  const firstRow = rows.at(0);
-  const lastRow = rows.at(-1);
-  assertDefined(firstRow);
-  assertDefined(lastRow);
-
-  return {
-    isPlayBelowGrid,
-    playEnd: window.innerWidth - play.right,
-    playHeight: play.height,
-    headerGap: bar.top - container.getBoundingClientRect().top,
-    messageBarStart: bar.left,
-    messageBarEnd: window.innerWidth - bar.right,
-    messageBarHeight: bar.height,
-    firstTileStart: firstColumn.left,
-    phraseBarHeight: phraseBar.height,
-    messageToPhrases: phraseBar.top - bar.bottom,
-    controlsToGrid: areControlsBelowGrid
-      ? controls.top - viewport.bottom
-      : viewport.top - phraseBar.bottom,
-    edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
-    lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
-    wholeRows: wholeRows.length,
-    topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
-    bottomHint: rowBelow ? viewport.bottom - rowBelow.top : 0,
-    sideHint: columnPastEnd ? viewport.right - columnPastEnd.left : 0,
-  };
-}
-
 describe("CommunicationBoard", () => {
   let speech: ReturnType<typeof stubSpeech>;
   let audio: ReturnType<typeof stubAudio>;
@@ -601,6 +495,28 @@ describe("CommunicationBoard", () => {
   });
 
   describe("layout", () => {
+    const LARGE_GRID_SIZE = 20;
+    const LARGE_GRID_BOARD: OBFBoard = {
+      format: "open-board-0.1",
+      id: "large-grid-board",
+      locale: "en",
+      buttons: Array.from({ length: LARGE_GRID_SIZE ** 2 }, (_, index) => ({
+        id: `btn-${index}`,
+        label: `Button ${index}`,
+      })),
+      grid: {
+        rows: LARGE_GRID_SIZE,
+        columns: LARGE_GRID_SIZE,
+        order: Array.from({ length: LARGE_GRID_SIZE }, (_, rowIndex) =>
+          Array.from(
+            { length: LARGE_GRID_SIZE },
+            (_, columnIndex) =>
+              `btn-${rowIndex * LARGE_GRID_SIZE + columnIndex}`,
+          ),
+        ),
+      },
+    };
+
     const LAYOUT_CASES = [
       {
         name: "a phone",
@@ -743,6 +659,104 @@ describe("CommunicationBoard", () => {
         );
       },
     );
+
+    function measureBoardLayout(
+      container: Element,
+      { isScrolledToEnd = false } = {},
+    ) {
+      const grid = container.querySelector("[role='grid']");
+      const scroller = grid?.parentElement;
+      const messageBar =
+        container.querySelector("[role='list']")?.parentElement;
+      const playButton = container.querySelector(
+        "[aria-label='Speak message']",
+      );
+      const controlBar = container
+        .querySelector("[aria-label='Go home']")
+        ?.closest("[data-scan-group]");
+      assertDefined(grid);
+      assertDefined(scroller);
+      assertDefined(messageBar);
+      assertDefined(playButton);
+      assertDefined(controlBar);
+
+      if (isScrolledToEnd) {
+        scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+      }
+
+      const viewport = scroller.getBoundingClientRect();
+      const bar = messageBar.getBoundingClientRect();
+      const play = playButton.getBoundingClientRect();
+      const controls = controlBar.getBoundingClientRect();
+      const rows = Array.from(grid.querySelectorAll("[role='row']"), (row) =>
+        row.getBoundingClientRect(),
+      );
+      const columns = Array.from(
+        grid.querySelectorAll("[role='row']:first-child > [role='gridcell']"),
+        (cell) => cell.getBoundingClientRect(),
+      );
+      const wholeRows = rows.filter(
+        (row) =>
+          row.top >= viewport.top - 0.5 && row.bottom <= viewport.bottom + 0.5,
+      );
+      const firstColumn = columns.at(0);
+      assertDefined(firstColumn);
+
+      const rowAbove = rows.find(
+        (row) => row.top < viewport.top - 0.5 && row.bottom > viewport.top,
+      );
+      const rowBelow = rows.find(
+        (row) =>
+          row.top < viewport.bottom && row.bottom > viewport.bottom + 0.5,
+      );
+      const columnPastEnd = columns.find(
+        (column) =>
+          column.left < viewport.right && column.right > viewport.right + 0.5,
+      );
+      const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
+      const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
+      const phrases = container
+        .querySelector("[aria-label='Suggestions']")
+        ?.closest("[data-scan-group]");
+      assertDefined(phrases);
+      const phraseBar = phrases.getBoundingClientRect();
+      const edgeBelowTop = areControlsBelowGrid
+        ? controls.top
+        : window.innerHeight;
+      const firstRow = rows.at(0);
+      const lastRow = rows.at(-1);
+      assertDefined(firstRow);
+      assertDefined(lastRow);
+
+      return {
+        isPlayBelowGrid,
+        playEnd: window.innerWidth - play.right,
+        playHeight: play.height,
+        headerGap: bar.top - container.getBoundingClientRect().top,
+        messageBarStart: bar.left,
+        messageBarEnd: window.innerWidth - bar.right,
+        messageBarHeight: bar.height,
+        firstTileStart: firstColumn.left,
+        phraseBarHeight: phraseBar.height,
+        messageToPhrases: phraseBar.top - bar.bottom,
+        controlsToGrid: areControlsBelowGrid
+          ? controls.top - viewport.bottom
+          : viewport.top - phraseBar.bottom,
+        edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
+        lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
+        wholeRows: wholeRows.length,
+        topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
+        bottomHint: rowBelow ? viewport.bottom - rowBelow.top : 0,
+        sideHint: columnPastEnd ? viewport.right - columnPastEnd.left : 0,
+      };
+    }
+
+    function iconSize(button: Locator): number {
+      const icon = button.element().querySelector("svg");
+      assertDefined(icon);
+
+      return icon.getBoundingClientRect().width;
+    }
   });
 
   describe("phone controls", () => {
@@ -1429,13 +1443,6 @@ describe("CommunicationBoard", () => {
     );
   });
 });
-
-function iconSize(button: Locator): number {
-  const icon = button.element().querySelector("svg");
-  assertDefined(icon);
-
-  return icon.getBoundingClientRect().width;
-}
 
 async function renderBoardWithDownloadableModel() {
   stubRewriter(() => "Good day").availability.mockResolvedValue("downloadable");

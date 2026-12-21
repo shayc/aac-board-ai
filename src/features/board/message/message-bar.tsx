@@ -28,7 +28,7 @@ const PART_INLINE_PADDING = 1;
 
 const HIGHLIGHTED_PART_ANCHOR = "--highlighted-message-part";
 
-export interface MessageBarProps {
+interface MessageBarProps {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
   endAction?: ReactNode;

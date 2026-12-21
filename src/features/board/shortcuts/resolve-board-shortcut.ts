@@ -13,7 +13,7 @@ export const BOARD_SHORTCUT_ARIA_KEYS = {
   stop: "Escape",
 } as const;
 
-export interface BoardShortcutKeyEvent {
+interface BoardShortcutKeyEvent {
   key: string;
   code: string;
   metaKey: boolean;

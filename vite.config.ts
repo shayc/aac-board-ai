@@ -166,10 +166,10 @@ export default defineConfig({
       // Raise these floors with meaningful gains, keeping them about two
       // percentage points below measured coverage.
       thresholds: {
-        statements: 95,
-        branches: 88,
-        functions: 94,
-        lines: 94,
+        statements: 96,
+        branches: 92,
+        functions: 96,
+        lines: 96,
       },
     },
   },

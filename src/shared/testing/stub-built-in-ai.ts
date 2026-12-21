@@ -32,40 +32,40 @@ export function stubProofreader(
     input: string,
   ) => ProofreadResult | Promise<ProofreadResult> = makeProofreadResult,
 ): ProofreaderStub {
-  const action = vi.fn(proofread);
-  const spies = installNamespace("Proofreader", () => ({ proofread: action }));
+  const methods = { proofread: vi.fn(proofread) };
+  const spies = installNamespace("Proofreader", methods);
 
-  return { proofread: action, ...spies };
+  return { ...methods, ...spies };
 }
 
 export function stubRewriter(
   rewrite: (input: string) => string | Promise<string> = (input) => input,
 ): RewriterStub {
-  const action = vi.fn(rewrite);
-  const spies = installNamespace("Rewriter", () => ({ rewrite: action }));
+  const methods = { rewrite: vi.fn(rewrite) };
+  const spies = installNamespace("Rewriter", methods);
 
-  return { rewrite: action, ...spies };
+  return { ...methods, ...spies };
 }
 
 export function stubTranslator(
   translate: (input: string) => string | Promise<string> = (input) => input,
 ): TranslatorStub {
-  const action = vi.fn(translate);
-  const spies = installNamespace("Translator", () => ({ translate: action }));
+  const methods = { translate: vi.fn(translate) };
+  const spies = installNamespace("Translator", methods);
 
-  return { translate: action, ...spies };
+  return { ...methods, ...spies };
 }
 
 function installNamespace(
   name: AINamespace,
-  buildInstance: () => Record<string, unknown>,
+  methods: Record<string, unknown>,
 ): NamespaceSpies {
   const availability = vi.fn<
     (options?: Record<string, unknown>) => Promise<Availability>
   >(() => Promise.resolve("available"));
 
   const create = vi.fn<(options?: Record<string, unknown>) => Promise<unknown>>(
-    () => Promise.resolve({ destroy: () => undefined, ...buildInstance() }),
+    () => Promise.resolve({ destroy: () => undefined, ...methods }),
   );
 
   vi.stubGlobal(name, { availability, create });
