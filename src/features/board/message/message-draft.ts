@@ -53,7 +53,6 @@ export async function restoreMessageDraft(): Promise<Message> {
     return EMPTY_MESSAGE;
   }
 
-  // Keyed by each part's own key object, which restorePart looks up again.
   const assetURLByKey = await readAssetURLs(
     savedParts.flatMap(assetKeysOf),
     "Failed to read stored assets of the message draft",

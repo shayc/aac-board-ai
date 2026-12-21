@@ -1,14 +1,13 @@
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { makeBoardSetRecord } from "../testing";
 import { BoardSetDeleteDialog } from "./board-set-delete-dialog";
 
 describe("BoardSetDeleteDialog", () => {
   test("axe checks pass for board set deletion dialog", async () => {
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={makeBoardSetRecord({ name: "Core Words" })}
+        boardSetName="Core Words"
         onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -21,7 +20,7 @@ describe("BoardSetDeleteDialog", () => {
   test("names the board set in the warning", async () => {
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={makeBoardSetRecord({ name: "Core Words" })}
+        boardSetName="Core Words"
         onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -47,7 +46,7 @@ describe("BoardSetDeleteDialog", () => {
 
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={makeBoardSetRecord({ name: "Core Words" })}
+        boardSetName="Core Words"
         onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -56,7 +55,7 @@ describe("BoardSetDeleteDialog", () => {
 
     await screen.rerender(
       <BoardSetDeleteDialog
-        boardSet={null}
+        boardSetName={null}
         onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -71,7 +70,7 @@ describe("BoardSetDeleteDialog", () => {
   test("hides the delete dialog when no board set is selected", async () => {
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={null}
+        boardSetName={null}
         onDelete={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -85,7 +84,7 @@ describe("BoardSetDeleteDialog", () => {
     const onClose = vi.fn();
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={makeBoardSetRecord()}
+        boardSetName="Core Words"
         onDelete={onDelete}
         onClose={onClose}
       />,
@@ -102,7 +101,7 @@ describe("BoardSetDeleteDialog", () => {
     const onClose = vi.fn();
     const screen = await renderWithProviders(
       <BoardSetDeleteDialog
-        boardSet={makeBoardSetRecord()}
+        boardSetName="Core Words"
         onDelete={onDelete}
         onClose={onClose}
       />,

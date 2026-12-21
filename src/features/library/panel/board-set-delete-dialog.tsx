@@ -8,28 +8,27 @@ import { m } from "@paraglide/messages.js";
 import { useLastNonNull } from "@shared/hooks/use-last-non-null";
 import { useTranslate } from "@shared/language/use-translate";
 import { useId, useRef } from "react";
-import type { BoardSetRecord } from "../storage/board-set-storage";
 
 interface BoardSetDeleteDialogProps {
-  boardSet: BoardSetRecord | null;
+  boardSetName: string | null;
   onDelete: () => void;
   onClose: () => void;
 }
 
 export function BoardSetDeleteDialog({
-  boardSet,
+  boardSetName,
   onDelete,
   onClose,
 }: BoardSetDeleteDialogProps) {
   const t = useTranslate();
   const descriptionId = useId();
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
-  const shownBoardSet = useLastNonNull(boardSet);
+  const shownName = useLastNonNull(boardSetName);
 
   return (
     <Dialog
       aria-describedby={descriptionId}
-      open={boardSet !== null}
+      open={boardSetName !== null}
       slotProps={{
         transition: { onEnter: () => cancelButtonRef.current?.focus() },
       }}
@@ -39,9 +38,8 @@ export function BoardSetDeleteDialog({
 
       <DialogContent>
         <DialogContentText id={descriptionId}>
-          {shownBoardSet
-            ? t(m.libraryDeleteIrreversible, { name: shownBoardSet.name })
-            : null}
+          {shownName !== null &&
+            t(m.libraryDeleteIrreversible, { name: shownName })}
         </DialogContentText>
       </DialogContent>
 

@@ -35,11 +35,11 @@ type BoardSetContent = Omit<BoardSetInput, "id">;
  * Checked against archive metadata before each entry is decompressed.
  * Allows observed board sets up to ~70 MB while bounding allocation.
  */
-export const BOARD_FILE_IMPORT_LIMITS: UnzipLimits = {
+export const BOARD_FILE_IMPORT_LIMITS = {
   maxTotalOriginalSize: 500 * 1024 * 1024,
   maxEntrySize: 100 * 1024 * 1024,
   maxEntries: 5000,
-};
+} satisfies UnzipLimits;
 
 export async function importEachBoardFile(
   files: readonly File[],
