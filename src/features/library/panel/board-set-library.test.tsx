@@ -526,10 +526,9 @@ describe("BoardSetLibrary", () => {
         .click();
       await screen.getByRole("menuitem", { name: "Delete" }).click();
 
-      await expect
-        .element(screen.getByText("Delete board set?"))
-        .toBeInTheDocument();
-      await screen.getByRole("button", { name: "Delete" }).click();
+      const dialog = screen.getByRole("dialog", { name: "Delete board set?" });
+      await expect.element(dialog).toHaveAccessibleDescription(/Animals/);
+      await dialog.getByRole("button", { name: "Delete" }).click();
 
       await expect
         .element(screen.getByRole("link", { name: "Animals" }))

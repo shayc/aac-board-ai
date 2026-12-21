@@ -92,14 +92,12 @@ export function makeCorruptBoardFile(name: string): File {
   return new File(["not valid json"], name, { type: "application/json" });
 }
 
-let oversizedOBZBytes: Promise<Awaited<ReturnType<typeof zip>>> | undefined;
+let oversizedOBZBytes: ReturnType<typeof zip> | undefined;
 
 // Zeros keep the fixture small while exceeding the uncompressed-size limit.
 export async function makeOversizedOBZ(name: string): Promise<File> {
   if (!oversizedOBZBytes) {
-    const oversized = new Uint8Array(
-      BOARD_FILE_IMPORT_LIMITS.maxEntrySize! + 1,
-    );
+    const oversized = new Uint8Array(BOARD_FILE_IMPORT_LIMITS.maxEntrySize + 1);
     oversizedOBZBytes = zip(new Map([["big.bin", oversized]]));
   }
 

@@ -122,7 +122,7 @@ export function BoardSetLibrary() {
       />
 
       <BoardSetDeleteDialog
-        boardSet={deleteTarget}
+        boardSetName={deleteTarget?.name ?? null}
         onDelete={() => void handleDelete()}
         onClose={() => setDeleteTarget(null)}
       />

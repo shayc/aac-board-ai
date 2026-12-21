@@ -55,13 +55,15 @@ function ensureAssetURL(
 }
 
 /**
+ * Look up URLs with the original key objects, since Map compares them by identity.
+ *
  * Never rejects. Missing or unreadable assets map to undefined so boards and
  * messages stay usable. Report failures once per batch to avoid duplicate errors.
  */
-export async function readAssetURLs<Key extends AssetKey>(
-  keys: readonly Key[],
+export async function readAssetURLs(
+  keys: readonly AssetKey[],
   failureMessage: string,
-): Promise<Map<Key, string | undefined>> {
+): Promise<Map<AssetKey, string | undefined>> {
   const results = await Promise.allSettled(
     keys.map((key) => getAssetURL(key.boardSetId, key.path)),
   );

@@ -2,7 +2,6 @@ import {
   createExternalStore,
   useExternalStore,
 } from "@shared/stores/external-store";
-import type { ImportedBoardSet } from "../import/board-file-import";
 import {
   type DownloadProgress,
   importBoardFileFromURL,
@@ -14,7 +13,7 @@ export type DownloadPhase =
   | { kind: "importing" };
 
 interface PendingDownload {
-  promise: Promise<ImportedBoardSet | undefined>;
+  promise: Promise<void>;
   controller: AbortController;
 }
 
@@ -68,34 +67,25 @@ function announceCompletedDownload(boardSetId: string) {
   }
 }
 
-async function runDownload(
-  url: string,
-  signal: AbortSignal,
-): Promise<ImportedBoardSet | undefined> {
+async function runDownload(url: string, signal: AbortSignal): Promise<void> {
   try {
-    const importedBoardSet = await importBoardFileFromURL(url, {
+    const { id } = await importBoardFileFromURL(url, {
       signal,
       onProgress: (progress) => publishProgress(url, progress),
       onImportStart: () => setDownloadPhase(url, { kind: "importing" }),
     });
-    announceCompletedDownload(importedBoardSet.id);
-
-    return importedBoardSet;
+    announceCompletedDownload(id);
   } catch (error) {
-    if (signal.aborted) {
-      return undefined;
+    if (!signal.aborted) {
+      throw error;
     }
-
-    throw error;
   } finally {
     pendingDownloadsByURL.delete(url);
     setDownloadPhase(url);
   }
 }
 
-export function downloadBoardSet(
-  url: string,
-): Promise<ImportedBoardSet | undefined> {
+export function downloadBoardSet(url: string): Promise<void> {
   const pendingDownload = pendingDownloadsByURL.get(url);
   if (pendingDownload) {
     return pendingDownload.promise;
