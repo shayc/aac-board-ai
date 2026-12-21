@@ -3,6 +3,7 @@ import { setCommunicationLanguage } from "@shared/language/language-store";
 import { AppProviders } from "@shared/providers/app-providers";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { stubAudio } from "@shared/testing/stub-audio";
 import {
   stubProofreader,
@@ -887,6 +888,10 @@ describe("CommunicationBoard", () => {
     });
 
     test("keeps the message when a speak-then-clear tile fails to speak", async () => {
+      expectConsoleWarning(
+        "Playback failed",
+        new Error("Speech failed: synthesis-failed"),
+      );
       preventSpeechEnd(speech.speak);
       const screen = await renderCommunicationBoard(SPEAK_THEN_CLEAR_BOARD);
 

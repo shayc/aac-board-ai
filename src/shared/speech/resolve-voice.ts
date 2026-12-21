@@ -2,6 +2,7 @@ import {
   getLanguageCode,
   getLikelyRegionCode,
   getRegionCode,
+  normalizeLocale,
 } from "@shared/language/locale";
 
 export type VoicesByLanguage = Partial<
@@ -11,13 +12,58 @@ export type VoicesByLanguage = Partial<
 export function resolveVoice(
   voicesByLanguage: VoicesByLanguage,
   language: string,
-  savedVoiceURI: string | undefined,
+  savedVoiceId: string | undefined,
   preferredLocales: readonly string[] = navigator.languages,
 ): SpeechSynthesisVoice | null {
   const voices = voicesByLanguage[language] ?? [];
-  const savedVoice = voices.find((voice) => voice.voiceURI === savedVoiceURI);
+  if (savedVoiceId !== undefined) {
+    const savedVoice =
+      voices.find((voice) => voice.voiceURI === savedVoiceId) ??
+      voices.find((voice) => getVariantId(voice, voices) === savedVoiceId);
+    if (savedVoice) {
+      return savedVoice;
+    }
+  }
 
-  return savedVoice ?? findFallbackVoice(voices, language, preferredLocales);
+  return findFallbackVoice(voices, language, preferredLocales);
+}
+
+// Keep existing preferences for unique URIs. Some engines return an empty
+// string or the same URI for several voices in a language.
+export function getVoiceId(
+  voice: SpeechSynthesisVoice,
+  voices: readonly SpeechSynthesisVoice[],
+): string {
+  if (
+    voice.voiceURI &&
+    !voices.some(
+      (other) => other !== voice && other.voiceURI === voice.voiceURI,
+    )
+  ) {
+    return voice.voiceURI;
+  }
+  return getVariantId(voice, voices);
+}
+
+function getVariantId(
+  voice: SpeechSynthesisVoice,
+  voices: readonly SpeechSynthesisVoice[],
+): string {
+  const locale = normalizeLocale(voice.lang);
+  const variants = voices.filter(
+    (other) =>
+      other.voiceURI === voice.voiceURI &&
+      other.name === voice.name &&
+      other.localService === voice.localService &&
+      normalizeLocale(other.lang) === locale,
+  );
+  return JSON.stringify([
+    voice.voiceURI,
+    locale,
+    voice.name,
+    voice.localService,
+    variants.indexOf(voice),
+  ]);
 }
 
 function findFallbackVoice(

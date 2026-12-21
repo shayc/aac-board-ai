@@ -90,11 +90,11 @@ const speechPreferencesStore = createPersistedStore<SpeechPreferences>(
   parseSpeechPreferences,
 );
 
-export function setSpeechVoice(language: string, voiceURI: string): void {
+export function setSpeechVoice(language: string, voiceId: string): void {
   const { voiceURIs } = speechPreferencesStore.getSnapshot();
 
   patchState(speechPreferencesStore, {
-    voiceURIs: { ...voiceURIs, [language]: voiceURI },
+    voiceURIs: { ...voiceURIs, [language]: voiceId },
   });
 }
 

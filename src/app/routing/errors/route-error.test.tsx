@@ -1,4 +1,5 @@
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
@@ -11,19 +12,23 @@ import {
   routeErrorResponse,
 } from "./route-error";
 
-function renderWithRoute(route: Pick<RouteObject, "loader" | "Component">) {
+function renderWithRoute(
+  route: Pick<RouteObject, "loader" | "Component">,
+  expectedRenderError?: Error,
+) {
   const router = createErrorPageRouter(route);
 
   return renderWithProviders(
     <RouterProvider router={router} onError={reportRouteError} />,
+    expectedRenderError,
   );
 }
 
 describe("reportRouteError", () => {
   test("reports unexpected loader errors", async () => {
-    const reportedErrors = collectReportedErrors();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const loaderError = new Error("boom");
+    expectReportedErrors(loaderError);
+    const warn = vi.spyOn(console, "warn");
 
     const screen = await renderWithRoute({
       loader: () => {
@@ -34,35 +39,33 @@ describe("reportRouteError", () => {
     await expect
       .element(screen.getByText("Couldn't load this page"))
       .toBeVisible();
-    expect(reportedErrors).toEqual([loaderError]);
     expect(warn).not.toHaveBeenCalled();
   });
 
   test("reports route render errors and logs the component stack", async () => {
-    const reportedErrors = collectReportedErrors();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const renderError = new Error("boom");
+    expectReportedErrors(renderError);
+    expectConsoleWarning(
+      'Route "/" caught a render error',
+      expect.stringContaining("BrokenRoute"),
+    );
 
     function BrokenRoute(): ReactNode {
       throw renderError;
     }
 
-    const screen = await renderWithRoute({
-      Component: BrokenRoute,
-    });
+    const screen = await renderWithRoute(
+      { Component: BrokenRoute },
+      renderError,
+    );
 
     await expect
       .element(screen.getByText("Couldn't load this page"))
       .toBeVisible();
-    expect(reportedErrors).toEqual([renderError]);
-    expect(warn).toHaveBeenCalledWith(
-      'Route "/" caught a render error',
-      expect.stringContaining("BrokenRoute"),
-    );
   });
 
   test("does not report an error the page explains", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
 
     const screen = await renderWithRoute({
       loader: () => {
@@ -71,6 +74,5 @@ describe("reportRouteError", () => {
     });
 
     await expect.element(screen.getByText("Board not found")).toBeVisible();
-    expect(reportedErrors).toEqual([]);
   });
 });

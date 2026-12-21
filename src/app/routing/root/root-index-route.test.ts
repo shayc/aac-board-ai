@@ -5,7 +5,7 @@ import {
   SAMPLE_OBZ_URL,
   seedBoardSets,
 } from "@features/library/testing";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import {
   assert,
   beforeEach,
@@ -58,31 +58,29 @@ describe("rootIndexLoader", () => {
   });
 
   test("rejects a data URL with a localized 400 and reports the unsupported scheme", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors({
+      name: "BoardFileURLError",
+      message: "Unsupported board file URL scheme: data:",
+    });
 
     await expect(
       callLoader(
         `?board=${encodeURIComponent("data:application/zip;base64,UEsDBA==")}`,
       ),
     ).rejects.toMatchObject(LOCALIZED_IMPORT_FAILURE);
-
-    expect(reportedErrors).toMatchObject([
-      { message: "Unsupported board file URL scheme: data:" },
-    ]);
   });
 
   test("rejects cross-host HTTP board URLs with a localized 400 and reports the cause", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors({
+      name: "BoardFileURLError",
+      message: "Unsupported board file URL scheme: http:",
+    });
 
     await expect(
       callLoader(
         `?board=${encodeURIComponent("http://boards.example/core.obz")}`,
       ),
     ).rejects.toMatchObject(LOCALIZED_IMPORT_FAILURE);
-
-    expect(reportedErrors).toMatchObject([
-      { message: "Unsupported board file URL scheme: http:" },
-    ]);
   });
 
   test("rejects with the navigation's own abort reason during the starter import", async () => {
@@ -153,7 +151,10 @@ describe("rootIndexAction", () => {
   });
 
   test("throws a localized 400 instead of fetching a non-http(s) board URL", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors({
+      name: "BoardFileURLError",
+      message: "Unsupported board file URL scheme: data:",
+    });
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     await expect(
@@ -163,11 +164,11 @@ describe("rootIndexAction", () => {
     ).rejects.toMatchObject(LOCALIZED_IMPORT_FAILURE);
 
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(reportedErrors).toHaveLength(1);
   });
 
   test("reports the import error and throws a localized 400", async () => {
-    const reportedErrors = collectReportedErrors();
+    const failure = new Error("Failed to fetch board file: HTTP 404");
+    expectReportedErrors(failure);
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 404 }),
     );
@@ -177,10 +178,6 @@ describe("rootIndexAction", () => {
         `?board=${encodeURIComponent("https://example.com/gone.obz")}`,
       ),
     ).rejects.toMatchObject(LOCALIZED_IMPORT_FAILURE);
-
-    expect(reportedErrors).toEqual([
-      new Error("Failed to fetch board file: HTTP 404"),
-    ]);
   });
 
   test("rejects with the navigation's own abort reason without importing", async () => {

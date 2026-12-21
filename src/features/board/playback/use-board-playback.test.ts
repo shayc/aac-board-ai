@@ -1,4 +1,5 @@
 import { AppProviders } from "@shared/providers/app-providers";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { failAudio, stubAudio } from "@shared/testing/stub-audio";
 import {
   endUtterance,
@@ -246,6 +247,10 @@ describe("useBoardPlayback", () => {
   });
 
   test("reports a failed message once and resolves as not completed", async () => {
+    expectConsoleWarning(
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
+    );
     failSpeech(speech.speak);
     const { result, rerender } = await renderPlayback();
 
@@ -264,6 +269,10 @@ describe("useBoardPlayback", () => {
   });
 
   test("reports a failed tile once", async () => {
+    expectConsoleWarning(
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
+    );
     failSpeech(speech.speak);
     const { result } = await renderPlayback();
 
@@ -281,6 +290,10 @@ describe("useBoardPlayback", () => {
   });
 
   test("reports a failure when only some of the message plays", async () => {
+    expectConsoleWarning(
+      "Playback failed",
+      new Error("Audio failed to play: NotAllowedError"),
+    );
     failAudio(audio.play);
     const { result } = await renderPlayback();
 
@@ -370,6 +383,10 @@ describe("useBoardPlayback", () => {
 
   test("reports a failure when a tile's sound and its speech both fail", async () => {
     failAudio(audio.play);
+    expectConsoleWarning(
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
+    );
     failSpeech(speech.speak);
     const { result } = await renderPlayback();
 

@@ -1,5 +1,5 @@
 import { expectNoA11yViolations } from "@shared/testing/axe";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { extractOBZ } from "@shayc/open-board-format";
 import { MemoryRouter } from "react-router";
@@ -137,7 +137,9 @@ describe("BoardSetLibrary", () => {
     });
 
     test("shows a library error and reports the cause if loading board sets fails", async () => {
-      const reportedErrors = collectReportedErrors();
+      expectReportedErrors({
+        name: "InvalidStateError",
+      });
       const db = await getBoardsDB();
       db.close();
       await refreshBoardSets();
@@ -150,7 +152,6 @@ describe("BoardSetLibrary", () => {
       await expect
         .element(screen.getByRole("button", { name: "Download First Words" }))
         .not.toBeInTheDocument();
-      expect(reportedErrors).toMatchObject([{ name: "InvalidStateError" }]);
     });
 
     test("hides catalog downloads for board sets that are already stored", async () => {
@@ -336,7 +337,8 @@ describe("BoardSetLibrary", () => {
     });
 
     test("keeps the download action and reports the cause when a download fails", async () => {
-      const reportedErrors = collectReportedErrors();
+      const failure = new Error("Failed to fetch board file: HTTP 500");
+      expectReportedErrors(failure);
       vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response(null, { status: 500 }),
       );
@@ -354,9 +356,6 @@ describe("BoardSetLibrary", () => {
         .element(screen.getByRole("button", { name: "Download First Words" }))
         .toHaveFocus();
       expect(await listBoardSetRecords()).toEqual([]);
-      expect(reportedErrors).toMatchObject([
-        { message: "Failed to fetch board file: HTTP 500" },
-      ]);
     });
 
     test("marks Download unavailable during board set import", async () => {
@@ -492,7 +491,7 @@ describe("BoardSetLibrary", () => {
     });
 
     test("shows an error and reports the cause when a board set cannot be exported", async () => {
-      const reportedErrors = collectReportedErrors();
+      expectReportedErrors({ name: "OBFError" });
       await seedBoardSets([
         { id: "broken", rootBoardId: "root", name: "Broken" },
       ]);
@@ -510,7 +509,6 @@ describe("BoardSetLibrary", () => {
       await expect
         .element(screen.getByText("Couldn't export board set"))
         .toBeInTheDocument();
-      expect(reportedErrors).toMatchObject([{ name: "OBFError" }]);
     });
   });
 
@@ -538,7 +536,7 @@ describe("BoardSetLibrary", () => {
     });
 
     test("shows an error and reports the cause when a board set cannot be deleted", async () => {
-      const reportedErrors = collectReportedErrors();
+      expectReportedErrors({ name: "VersionError" });
       await seedBoardSets([
         { id: "animals", rootBoardId: "root", name: "Animals" },
       ]);
@@ -555,7 +553,6 @@ describe("BoardSetLibrary", () => {
       await expect
         .element(screen.getByText("Couldn't delete board set"))
         .toBeInTheDocument();
-      expect(reportedErrors).toMatchObject([{ name: "VersionError" }]);
     });
 
     test("keeps the board set when the delete dialog is cancelled", async () => {

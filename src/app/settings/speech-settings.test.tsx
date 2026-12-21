@@ -1,5 +1,9 @@
 import { setCommunicationLanguage } from "@shared/language/language-store";
-import { setSpeechVoice } from "@shared/speech/speech-store";
+import {
+  getSpeechParameters,
+  setSpeechVoice,
+} from "@shared/speech/speech-store";
+import { reloadPersistedStores } from "@shared/stores/persisted-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { readStoredPreferences } from "@shared/testing/stored-preferences";
@@ -74,6 +78,50 @@ describe("SpeechSettings", () => {
     expect(readStoredPreferences("speech-preferences")).toMatchObject({
       voiceURIs: { en: "us-2" },
     });
+  });
+
+  test.each(["", "shared"])(
+    "keeps a single selection for voices sharing URI %j",
+    async (voiceURI) => {
+      const first = { voiceURI, name: "Samantha", lang: "en-US" };
+      const second = { voiceURI, name: "Alex", lang: "en-US" };
+      stubVoices([first, second]);
+      const screen = await renderWithProviders(<SpeechSettings />);
+      const voice = screen.getByRole("combobox", { name: "Voice" });
+      await voice.click();
+      await expect
+        .element(screen.getByRole("option", { name: "Alex" }))
+        .toHaveAttribute("aria-selected", "false");
+      await screen.getByRole("option", { name: "Alex" }).click();
+      await expect.element(voice).toHaveTextContent("Alex");
+      expect(getSpeechParameters("en").voice?.name).toBe("Alex");
+
+      reloadPersistedStores();
+      expect(getSpeechParameters("en").voice?.name).toBe("Alex");
+
+      stubVoices([second, first]);
+      await voice.click();
+      await expect
+        .element(screen.getByRole("option", { name: "Alex" }))
+        .toHaveAttribute("aria-selected", "true");
+      await expect
+        .element(screen.getByRole("option", { name: "Samantha" }))
+        .toHaveAttribute("aria-selected", "false");
+      expect(getSpeechParameters("en").voice?.name).toBe("Alex");
+    },
+  );
+
+  test("distinguishes voices with identical names, locales and empty URIs", async () => {
+    const variant = { voiceURI: "", name: "Alex", lang: "en-US" };
+    stubVoices([variant, variant]);
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await voice.click();
+    await screen.getByRole("option", { name: "Alex (2)" }).click();
+    await expect.element(voice).toHaveTextContent("Alex (2)");
+    expect(getSpeechParameters("en").voice).toBe(
+      speechSynthesis.getVoices()[1],
+    );
   });
 
   test("groups voices under locale subheaders when multiple locales exist", async () => {

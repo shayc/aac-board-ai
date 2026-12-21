@@ -1,5 +1,5 @@
 import { assertDefined } from "@shared/testing/assert-defined";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { beforeEach, describe, expect, onTestFinished, test } from "vitest";
 import { addBoardSet, deleteBoardSet } from "../board-sets/board-sets-store";
 import {
@@ -111,7 +111,7 @@ describe("asset URLs", () => {
   });
 
   test("reports every failed read as one error and still resolves", async () => {
-    const reportedErrors = collectReportedErrors();
+    const reportedErrors = expectReportedErrors({ name: "AggregateError" });
     onTestFinished(await makeBoardsDBUnreadable());
     const keys = [
       { boardSetId: SET_ID, path: "first.png" },
@@ -121,7 +121,6 @@ describe("asset URLs", () => {
     const urlByKey = await readAssetURLs(keys, "Failed to read assets");
 
     expect([...urlByKey.values()]).toEqual([undefined, undefined]);
-    expect(reportedErrors).toHaveLength(1);
     const [reported] = reportedErrors;
     if (!(reported instanceof AggregateError)) {
       throw new TypeError("Expected the failures as one AggregateError");
@@ -131,12 +130,12 @@ describe("asset URLs", () => {
   });
 
   test("reports nothing when every read succeeds", async () => {
-    const reportedErrors = collectReportedErrors();
+    expectReportedErrors();
     await seedAsset("hello");
 
-    await readAssetURLs([{ boardSetId: SET_ID, path: ASSET_PATH }], "Failed");
-
-    expect(reportedErrors).toEqual([]);
+    const key = { boardSetId: SET_ID, path: ASSET_PATH };
+    const urls = await readAssetURLs([key], "Failed");
+    expect(urls.get(key)).toBe(await requireAssetURL(SET_ID));
   });
 
   test("forgets the assets of a deleted board set", async () => {

@@ -1,3 +1,4 @@
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { stubTranslator } from "@shared/testing/stub-built-in-ai";
 import { describe, expect, test, vi } from "vitest";
 import { translateStrings } from "./translate-strings";
@@ -47,6 +48,11 @@ describe("translateStrings", () => {
 
   test("releases both translators when a translation rejects", async () => {
     const { english, french } = stubTwoTranslators();
+    expectConsoleWarning("Board translation failed", {
+      sourceLanguages: ["en", "fr"],
+      targetLanguage: "es",
+      errorName: "UnknownError",
+    });
     french.translate.mockRejectedValueOnce(
       new DOMException("Translation failed", "UnknownError"),
     );

@@ -2,7 +2,8 @@ import { backdropClasses } from "@mui/material/Backdrop";
 import { drawerClasses } from "@mui/material/Drawer";
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
-import { collectReportedErrors } from "@shared/testing/collect-reported-errors";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
+import { expectReportedErrors } from "@shared/testing/expect-reported-errors";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { ReactNode } from "react";
@@ -10,6 +11,7 @@ import { describe, expect, test, vi } from "vitest";
 import { AppDrawer } from "./app-drawer";
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
+const panelError = new Error("Panel content failed to render");
 
 function renderDrawer(
   open: boolean,
@@ -31,7 +33,19 @@ function renderDrawer(
 }
 
 function BrokenContent(): ReactNode {
-  throw new Error("Panel content failed to render");
+  throw panelError;
+}
+
+function renderBrokenDrawer(onClose = vi.fn()) {
+  expectReportedErrors(panelError);
+  expectConsoleWarning(
+    "ErrorBoundary caught a render error",
+    expect.stringContaining("BrokenContent"),
+  );
+  return renderWithProviders(
+    renderDrawer(true, <BrokenContent />, onClose),
+    panelError,
+  );
 }
 
 function headerBorderColor(): string {
@@ -153,24 +167,15 @@ describe("AppDrawer", () => {
   });
 
   test("axe checks pass for drawer error fallback", async () => {
-    const reportedErrors = collectReportedErrors();
-    const screen = await renderWithProviders(
-      renderDrawer(true, <BrokenContent />),
-    );
+    const screen = await renderBrokenDrawer();
     await expect.element(screen.getByText("Couldn't load panel")).toBeVisible();
 
     await expectNoA11yViolations(document.body);
-    expect(reportedErrors).toMatchObject([
-      { message: "Panel content failed to render" },
-    ]);
   });
 
   test("keeps the drawer closable when its content fails to render", async () => {
-    collectReportedErrors();
     const onClose = vi.fn();
-    const screen = await renderWithProviders(
-      renderDrawer(true, <BrokenContent />, onClose),
-    );
+    const screen = await renderBrokenDrawer(onClose);
 
     await expect.element(screen.getByText("Couldn't load panel")).toBeVisible();
 
@@ -180,10 +185,7 @@ describe("AppDrawer", () => {
   });
 
   test("retries content that failed to render when the drawer reopens", async () => {
-    collectReportedErrors();
-    const screen = await renderWithProviders(
-      renderDrawer(true, <BrokenContent />),
-    );
+    const screen = await renderBrokenDrawer();
     await expect.element(screen.getByText("Couldn't load panel")).toBeVisible();
 
     await screen.rerender(renderDrawer(false));

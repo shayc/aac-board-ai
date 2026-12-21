@@ -197,7 +197,9 @@ describe("translateBoardSets", () => {
   });
 
   test("skips the failed board set, omits its text from warnings and translates the rest", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const warn = vi
+      .spyOn(console, "warn")
+      .mockImplementationOnce(() => undefined);
     await seedFoodSet();
     await seedBoardSets([{ id: "zoo", name: "Zoo", rootBoardId: "home" }]);
     stubTranslator((input) =>
@@ -216,7 +218,7 @@ describe("translateBoardSets", () => {
       es: "[es] Zoo",
     });
     expect(onBoardsTranslated).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith("Board translation failed", {
+    expect(warn).toHaveBeenCalledExactlyOnceWith("Board translation failed", {
       sourceLanguages: ["en"],
       targetLanguage: "es",
       errorName: "UnknownError",
@@ -259,7 +261,7 @@ describe("translateBoardSets", () => {
   });
 
   test("skips translation without warning when no model is available", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn");
     await seedFoodSet();
     const { availability, translate } = stubTranslator();
     availability.mockResolvedValue("unavailable");
