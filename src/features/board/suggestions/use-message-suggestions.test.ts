@@ -59,39 +59,34 @@ describe("useMessageSuggestions", () => {
     setSuggestionCustomInstructions("");
   });
 
-  test("stays idle without built-in AI", async () => {
-    const { result } = await renderMessageSuggestions("want eat");
-
-    expect(result.current.phrases).toEqual([]);
-    expect(result.current.status).toEqual({ kind: "idle" });
-  });
-
-  test("suggests corrections with just the proofreader", async () => {
-    stubProofreader(() => makeProofreadResult("I want to eat."));
+  test("reports unavailable and stays empty when no Built-in AI is available", async () => {
     const { result } = await renderMessageSuggestions("want eat");
 
     await vi.waitFor(() => {
-      expect(result.current.phrases).toEqual(["I want to eat."]);
+      expect(result.current.isAvailable).toBe(false);
+    });
+    expect(result.current.phrases).toEqual([]);
+  });
+
+  test("stays available when only the proofreader is available", async () => {
+    stubProofreader();
+
+    const { result } = await renderMessageSuggestions("want eat");
+
+    await vi.waitFor(() => {
+      expect(result.current.isAvailable).toBe(true);
     });
   });
 
-  test("clears suggestions when switching to an unsupported language", async () => {
-    const proofreader = stubProofreader(() =>
-      makeProofreadResult("I want to eat."),
-    );
-    const { result, rerender } = await renderHook(
-      ({ language }: { language: string } = { language: "en" }) =>
-        useMessageSuggestions({ messageText: "want eat", language }),
-      { initialProps: { language: "en" } },
-    );
+  test("reports unavailable when no engine supports the language", async () => {
+    stubProofreader().availability.mockResolvedValue("unavailable");
+    stubRewriter().availability.mockResolvedValue("unavailable");
+
+    const { result } = await renderMessageSuggestions("שלום", "he");
+
     await vi.waitFor(() => {
-      expect(result.current.phrases).toEqual(["I want to eat."]);
+      expect(result.current.isAvailable).toBe(false);
     });
-
-    proofreader.availability.mockResolvedValue("unavailable");
-    await rerender({ language: "he" });
-
-    expect(result.current.phrases).toEqual([]);
     expect(result.current.status).toEqual({ kind: "idle" });
   });
 

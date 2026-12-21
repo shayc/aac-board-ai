@@ -3,7 +3,6 @@ import { m } from "@paraglide/messages.js";
 import { resolveUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import type { MouseEvent } from "react";
 import { scanLastGroupProps } from "../scanning/scan-targets";
 import { areSuggestionsSupported } from "./sources/suggestion-support";
 import { SuggestionBar } from "./suggestion-bar";
@@ -51,29 +50,24 @@ function SentenceSuggestions({
   onRequestMessageFocus,
   onPhraseSelect,
 }: MessageSuggestionsProps) {
-  // Keep the AI sessions alive across messages, even while showing defaults.
-  const { status, phrases, enable } = useMessageSuggestions({
-    messageText,
-    language,
-  });
+  const suggestions = useMessageSuggestions({ messageText, language });
 
-  if (!messageText.trim()) {
+  if (!messageText.trim() || !suggestions.isAvailable) {
     return null;
-  }
-
-  function handleEnable(event: MouseEvent<HTMLButtonElement>) {
-    if (event.currentTarget.matches(":focus-visible")) {
-      onRequestMessageFocus();
-    }
-    enable();
   }
 
   return (
     <SuggestionBar
-      phrases={phrases}
+      status={suggestions.status}
+      phrases={suggestions.phrases}
       language={language}
+      onEnable={(event) => {
+        if (event.currentTarget.matches(":focus-visible")) {
+          onRequestMessageFocus();
+        }
+        suggestions.enable();
+      }}
       onPhraseSelect={onPhraseSelect}
-      ai={{ status, onEnable: handleEnable }}
     />
   );
 }

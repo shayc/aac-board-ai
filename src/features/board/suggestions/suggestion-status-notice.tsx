@@ -8,7 +8,7 @@ import { assertNever } from "@shared/utils/assert-never";
 import type { MouseEventHandler, ReactNode } from "react";
 import type { SuggestionStatus } from "./suggestion-status";
 
-export interface SuggestionStatusNoticeProps {
+interface SuggestionStatusNoticeProps {
   status: SuggestionStatus;
   onEnable: MouseEventHandler<HTMLButtonElement>;
 }
@@ -31,7 +31,7 @@ export function SuggestionStatusNotice({
           onClick={onEnable}
           sx={enableButtonSx}
         >
-          <StarShineFilledIcon sx={{ display: { xs: "none", sm: "block" } }} />
+          <StarShineFilledIcon />
           <Typography component="span" variant="inherit" noWrap>
             {t(m.suggestionsEnable)}
           </Typography>
@@ -60,16 +60,15 @@ function enableButtonSx(theme: Theme) {
   const labelInset = theme.spacing(2.5);
 
   return {
+    flexShrink: 0,
     maxWidth: "100%",
     height: 48,
     py: 0,
-    px: 1.5,
-    [theme.breakpoints.up("sm")]: {
-      // Account for the 1px border so the icon stays centered and the label
-      // has the same outer inset as a phrase button.
-      paddingInlineEnd: `calc(${labelInset} - 1px)`,
-      gap: `calc(${iconInset} + 1px)`,
-    },
+    // Account for the 1px border so the icon stays centered and the label
+    // has the same outer inset as a phrase button.
+    paddingInlineStart: iconInset,
+    paddingInlineEnd: `calc(${labelInset} - 1px)`,
+    gap: `calc(${iconInset} + 1px)`,
     borderColor: theme.alpha(theme.vars.palette.primary.main, 0.7),
   };
 }
@@ -80,10 +79,7 @@ interface StatusTextProps {
 
 function StatusText({ children }: StatusTextProps) {
   return (
-    <Typography
-      variant="body2"
-      sx={{ color: "text.secondary", maxHeight: "100%", overflow: "auto" }}
-    >
+    <Typography variant="body2" sx={{ color: "text.secondary" }}>
       {children}
     </Typography>
   );
