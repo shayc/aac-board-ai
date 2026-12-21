@@ -18,8 +18,8 @@ const UNLOCK_HINTS = [
   { tooltip: m.interfaceUnlockTwoMoreShort, status: m.interfaceUnlockTwoMore },
   { tooltip: m.interfaceUnlockOneMoreShort, status: m.interfaceUnlockOneMore },
 ];
-// Each 94° arc starts 13° past a third's boundary to leave room for round caps.
-const SEGMENT_ANGLES = [-77, 43, 163];
+const SEGMENT_ANGLES = [0, 120, 240];
+const arcGeometry = { cx: 24, cy: 24, r: 17.4, pathLength: 360 };
 
 const drawSegment = keyframes`
   from { stroke-dasharray: 0 360; }
@@ -60,7 +60,8 @@ export function InterfaceLockButton({
     return () => clearTimeout(timeoutId);
   }, [attempt]);
 
-  // The parent unlocks immediately. Only the visual change waits for the last arc.
+  // The parent unlocks immediately. The open look and relocking wait for the last
+  // arc, so a quick extra press can't lock a button that still looks locked.
   useEffect(() => {
     if (!isFinishing) {
       return;
@@ -78,7 +79,7 @@ export function InterfaceLockButton({
   }
 
   const label = isLocked ? t(m.interfaceUnlock) : t(m.interfaceLock);
-  const isOpen = !isLocked && !isFinishing;
+  const isOpen = !isLocked && (prefersReducedMotion || !isFinishing);
   const Icon = isOpen ? LockOpenIcon : LockIcon;
   const filled = isLocked ? (attempt?.count ?? 0) : SEGMENT_ANGLES.length;
   const hint = UNLOCK_HINTS[filled];
@@ -87,8 +88,9 @@ export function InterfaceLockButton({
 
   function handleClick() {
     if (!isLocked) {
-      setIsFinishing(false);
-      onChange(true);
+      if (!isFinishing) {
+        onChange(true);
+      }
       return;
     }
 
@@ -97,7 +99,7 @@ export function InterfaceLockButton({
     const count = attempt && now < attempt.expiresAt ? attempt.count + 1 : 1;
     if (count === SEGMENT_ANGLES.length) {
       setAttempt(null);
-      setIsFinishing(!prefersReducedMotion);
+      setIsFinishing(true);
       onChange(false);
       return;
     }
@@ -168,22 +170,32 @@ function UnlockProgressRing({ filled }: { filled: number }) {
           },
         },
         "& circle:not([data-filled])": { opacity: 0 },
+        // A tap doesn't open the tooltip, so the ring also shows the presses left.
+        "& circle[data-track]": {
+          color: theme.vars.palette.outline,
+          opacity: filled === 0 ? 0 : 1,
+        },
       })}
     >
+      {/* Each 94° arc starts 13° past a third's boundary to leave room for round caps. */}
       <g
         fill="none"
         stroke="currentColor"
         strokeWidth="3"
         strokeLinecap="round"
+        transform="rotate(-77 24 24)"
       >
+        <circle
+          {...arcGeometry}
+          data-track
+          strokeWidth="1.5"
+          strokeDasharray="94 26"
+        />
         {SEGMENT_ANGLES.map((angle, index) => (
           <circle
             key={angle}
+            {...arcGeometry}
             data-filled={index < filled || undefined}
-            cx="24"
-            cy="24"
-            r="17.4"
-            pathLength="360"
             strokeDasharray="94 360"
             transform={`rotate(${angle} 24 24)`}
           />

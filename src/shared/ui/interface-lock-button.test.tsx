@@ -1,9 +1,21 @@
 import { assertDefined } from "@shared/testing/assert-defined";
+import {
+  contrastRatio,
+  paint,
+  WCAG_NON_TEXT_CONTRAST,
+  WCAG_TEXT_CONTRAST,
+} from "@shared/testing/contrast";
+import { renderInColorMode } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, server, userEvent } from "vitest/browser";
 import { InterfaceLockButton } from "./interface-lock-button";
+
+// Vitest leaves the session untyped unless Playwright's Node types are loaded.
+interface ChromiumSession {
+  send: (method: string, params: object) => Promise<unknown>;
+}
 
 describe("InterfaceLockButton", () => {
   afterEach(() => {
@@ -66,22 +78,114 @@ describe("InterfaceLockButton", () => {
     await expect
       .element(button)
       .toHaveAccessibleDescription("Press 3 times to unlock");
-    await Promise.all(
-      button
-        .getAnimations({ subtree: true })
-        .filter(
-          (animation) =>
-            animation instanceof CSSTransition &&
-            animation.transitionProperty === "opacity",
-        )
-        .map((animation) => animation.finished),
-    );
+    await finishAnimations(button);
     expectFilledSegments(button, 0);
+    expect(isTrackVisible(button)).toBe(false);
     button.click();
     await expect
       .element(button)
       .toHaveAccessibleDescription("2 more presses to unlock");
   });
+
+  test("holds the last arc and ignores a fourth press until it finishes", async () => {
+    vi.useFakeTimers();
+    const screen = await renderWithProviders(<ControlledLock />);
+    const button = screen.container.querySelector("button");
+    assertDefined(button);
+    await unlock(button);
+    expectFilledSegments(button, 3);
+
+    button.click();
+    await vi.advanceTimersByTimeAsync(199);
+    await expect.element(button).toHaveAccessibleName("Lock interface");
+    expectFilledSegments(button, 3);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await expect.poll(() => button.querySelector("circle")).toBeNull();
+    await expect.element(button).toHaveAccessibleName("Lock interface");
+
+    button.click();
+    await expect.element(button).toHaveAccessibleName("Unlock interface");
+  });
+
+  test("shows the presses left once an attempt starts", async () => {
+    const screen = await renderWithProviders(<ControlledLock />);
+    const button = screen.getByRole("button");
+    expect(isTrackVisible(button.element())).toBe(false);
+
+    await button.click();
+    await expect.poll(() => isTrackVisible(button.element())).toBe(true);
+    expectFilledSegments(button.element(), 1);
+  });
+
+  test.each(["light", "dark"] as const)(
+    "keeps progress and the unlocked state legible in %s mode",
+    async (mode) => {
+      const screen = await renderInColorMode(<ControlledLock />, mode);
+      const button = screen.getByRole("button", { name: "Unlock interface" });
+      const element = button.element();
+      const pageColor = getComputedStyle(document.body).backgroundColor;
+
+      await button.click();
+      await expect.poll(() => isTrackVisible(element)).toBe(true);
+      await finishAnimations(element);
+      const lockedColor = getComputedStyle(element).backgroundColor;
+      const lockedGround = paint(pageColor, lockedColor);
+      for (const arc of ["[data-track]", "[data-filled]"]) {
+        const circle = element.querySelector(arc);
+        assertDefined(circle);
+        const arcColor = getComputedStyle(circle).stroke;
+        expect(
+          contrastRatio(paint(pageColor, lockedColor, arcColor), lockedGround),
+          arc,
+        ).toBeGreaterThan(WCAG_NON_TEXT_CONTRAST);
+      }
+
+      await button.click();
+      await button.click();
+      await expect.poll(() => element.querySelector("circle")).toBeNull();
+      await finishAnimations(element);
+      const { backgroundColor, color } = getComputedStyle(element);
+      const unlockedGround = paint(pageColor, backgroundColor);
+      expect(
+        contrastRatio(paint(pageColor, backgroundColor, color), unlockedGround),
+      ).toBeGreaterThan(WCAG_TEXT_CONTRAST);
+      expect(contrastRatio(unlockedGround, paint(pageColor))).toBeGreaterThan(
+        WCAG_NON_TEXT_CONTRAST,
+      );
+    },
+  );
+
+  // Only Chromium can emulate the preference from inside a test.
+  test.runIf(server.browser === "chromium")(
+    "skips the animations when reduced motion is preferred",
+    async () => {
+      await emulateReducedMotion("reduce");
+      try {
+        vi.useFakeTimers();
+        const screen = await renderWithProviders(<ControlledLock />);
+        const button = screen.container.querySelector("button");
+        assertDefined(button);
+        button.click();
+        await expect
+          .element(button)
+          .toHaveAccessibleDescription("2 more presses to unlock");
+        expectFilledSegments(button, 1);
+        expect(button.getAnimations({ subtree: true })).toHaveLength(0);
+
+        button.click();
+        await expect
+          .element(button)
+          .toHaveAccessibleDescription("1 more press to unlock");
+        button.click();
+        await expect.element(button).toHaveAccessibleName("Lock interface");
+        expect(button.querySelector("circle")).toBeNull();
+        expect(button.getAnimations({ subtree: true })).toHaveLength(0);
+      } finally {
+        await emulateReducedMotion("");
+      }
+    },
+  );
 
   test("ignores expired presses even if the timer has not run yet", async () => {
     vi.useFakeTimers();
@@ -150,10 +254,43 @@ function ControlledLock() {
   return <InterfaceLockButton isLocked={isLocked} onChange={setIsLocked} />;
 }
 
-function expectFilledSegments(button: Element, count: number) {
-  const segments = Array.from(button.querySelectorAll("circle")).filter(
-    (segment) => getComputedStyle(segment).opacity !== "0",
+async function unlock(button: HTMLButtonElement) {
+  const descriptions = [
+    "2 more presses to unlock",
+    "1 more press to unlock",
+    "Unlocked. Press to lock.",
+  ];
+
+  for (const description of descriptions) {
+    button.click();
+    await expect.element(button).toHaveAccessibleDescription(description);
+  }
+}
+
+async function finishAnimations(button: Element) {
+  await Promise.all(
+    button
+      .getAnimations({ subtree: true })
+      .map((animation) => animation.finished),
   );
+}
+
+function emulateReducedMotion(value: "reduce" | "") {
+  return (cdp() as ChromiumSession).send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value }],
+  });
+}
+
+function isTrackVisible(button: Element) {
+  const track = button.querySelector("[data-track]");
+
+  return track !== null && getComputedStyle(track).opacity === "1";
+}
+
+function expectFilledSegments(button: Element, count: number) {
+  const segments = Array.from(
+    button.querySelectorAll("circle:not([data-track])"),
+  ).filter((segment) => getComputedStyle(segment).opacity !== "0");
   expect(segments).toHaveLength(count);
   segments.forEach((segment) => {
     const { stroke, color, strokeWidth } = getComputedStyle(segment);
