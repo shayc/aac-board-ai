@@ -5,7 +5,10 @@ import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import type { MouseEvent, ReactNode } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
-import { scanLastGroupProps } from "../scanning/scan-targets";
+import {
+  SCAN_OUTLINED_SELECTOR,
+  scanLastGroupProps,
+} from "../scanning/scan-targets";
 import { areAISuggestionsSupported } from "./sources/suggestion-support";
 import { SuggestionBar } from "./suggestion-bar";
 import { useSuggestionPreferences } from "./suggestion-preferences-store";
@@ -48,7 +51,11 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
     <Stack
       {...scanLastGroupProps}
       direction="row"
-      sx={{ height: SUGGESTION_ROW_HEIGHT_PX }}
+      sx={{
+        height: SUGGESTION_ROW_HEIGHT_PX,
+        // The scroller extends past both ends to leave room for item outlines.
+        [`&${SCAN_OUTLINED_SELECTOR}`]: { overflow: "clip" },
+      }}
     >
       {areAISuggestionsSupported() ? (
         <ErrorBoundary fallback={defaults}>

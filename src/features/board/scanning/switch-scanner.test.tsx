@@ -1,7 +1,11 @@
 import Dialog from "@mui/material/Dialog";
+import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
-import { stubRewriter } from "@shared/testing/stub-built-in-ai";
+import {
+  stubProofreader,
+  stubRewriter,
+} from "@shared/testing/stub-built-in-ai";
 import { stubSpeech } from "@shared/testing/stub-speech";
 import { setTestViewport } from "@shared/testing/viewport";
 import type { OBFBoard } from "@shayc/open-board-format";
@@ -14,7 +18,11 @@ import {
   EMPTY_MESSAGE_REVIEW,
   renderCommunicationBoard,
 } from "../testing/render-communication-board";
-import { SCAN_HIGHLIGHTED_ITEM_SELECTOR, scanGroupProps } from "./scan-targets";
+import {
+  SCAN_GROUP_SELECTOR,
+  SCAN_HIGHLIGHTED_ITEM_SELECTOR,
+  scanGroupProps,
+} from "./scan-targets";
 import {
   setScanIntervalMs,
   setScanMethod,
@@ -113,6 +121,29 @@ function highlightedNames(): string[] {
   );
 }
 
+function scanGroupOf(button: Element) {
+  const group = button.closest(SCAN_GROUP_SELECTOR);
+  assertDefined(group);
+  return group;
+}
+
+async function expectOnlyOutline(target: Element, style = "solid") {
+  await expect.poll(() => getComputedStyle(target).outlineStyle).toBe(style);
+
+  const candidates = document.querySelectorAll(
+    `${SCAN_GROUP_SELECTOR}, button, [role='button']`,
+  );
+  const outlined = Array.from(candidates).filter(
+    (element) => getComputedStyle(element).outlineStyle !== "none",
+  );
+  expect(outlined).toEqual([target]);
+}
+
+function stackingOrder(button: Element) {
+  const { zIndex } = getComputedStyle(button);
+  return zIndex === "auto" ? 0 : Number(zIndex);
+}
+
 async function pressSwitch(key: "Space" | "Enter" = "Space") {
   await userEvent.keyboard(`{${key}}`);
 }
@@ -196,14 +227,12 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
 
-      expect(getComputedStyle(row).outlineStyle).toBe("solid");
-      expect(getComputedStyle(yes).outlineStyle).not.toBe("solid");
+      await expectOnlyOutline(row);
 
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["yes"]);
 
-      expect(getComputedStyle(row).outlineStyle).not.toBe("solid");
-      expect(getComputedStyle(yes).outlineStyle).toBe("solid");
+      await expectOnlyOutline(yes);
     });
 
     test("pauses after two passes without a selection, until the next press", async () => {
@@ -320,6 +349,9 @@ describe("switch scanning", () => {
       await pressSwitch();
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expectOnlyOutline(
+        screen.getByRole("button", { name: "Backspace" }).element(),
+      );
       const messagePart = screen
         .getByRole("list", { name: "Message" })
         .getByRole("listitem");
@@ -357,7 +389,10 @@ describe("switch scanning", () => {
 
     test("scans backspace and play as one group on wider screens", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
-      await renderCommunicationBoard(TWO_ROW_BOARD);
+      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const backspace = screen
+        .getByRole("button", { name: "Backspace" })
+        .element();
 
       await pressSwitch();
       await pressSwitch();
@@ -365,9 +400,11 @@ describe("switch scanning", () => {
       await expect
         .poll(highlightedNames)
         .toEqual(["Backspace", "Speak message"]);
+      await expectOnlyOutline(scanGroupOf(backspace));
 
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expectOnlyOutline(backspace);
 
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
@@ -486,11 +523,15 @@ describe("switch scanning", () => {
 
     test("scans AI suggestions last and keeps the full scan outline visible", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
-      stubRewriter(() => "Yes, please.");
+      const rewrite = Promise.withResolvers<string>();
+      stubRewriter(() => rewrite.promise);
+      stubProofreader().availability.mockResolvedValue("downloadable");
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       await screen.getByRole("button", { name: "yes" }).click();
-      const phrase = screen.getByRole("button", { name: "Yes, please." });
-      await expect.element(phrase).toBeVisible();
+      const enable = screen.getByRole("button", {
+        name: "Enable AI suggestions",
+      });
+      await expect.element(enable).toBeVisible();
 
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Backspace"]);
@@ -501,9 +542,23 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Yes, please."]);
+      await expectOnlyOutline(enable.element());
 
-      await expect.element(phrase).toHaveStyle({ outlineStyle: "solid" });
+      rewrite.resolve("Yes, please.");
+      const phrase = screen.getByRole("button", { name: "Yes, please." });
+      await expect.element(phrase).toBeVisible();
+      const row = scanGroupOf(enable.element());
+      await expectOnlyOutline(row);
+      await pressSwitch("Enter");
+      await pressSwitch();
+      await pressSwitch();
+      await expectOnlyOutline(row, "dashed");
+
+      await enable.click();
+      await expect.poll(highlightedNames).toEqual(["Yes, please."]);
+      await expectOnlyOutline(row, "dashed");
+      await pressSwitch("Enter");
+      await expectOnlyOutline(phrase.element());
       const { outlineWidth, outlineOffset } = getComputedStyle(
         phrase.element(),
       );
@@ -553,14 +608,20 @@ describe("switch scanning", () => {
     test("scans defaults last before and after selecting a phrase without speaking", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const greeting = screen.getByRole("button", { name: "Hi" }).element();
 
       await pressSwitch();
       await pressSwitch();
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+      const row = scanGroupOf(greeting);
+      await expectOnlyOutline(row);
+      expect(getComputedStyle(row).overflow).toBe("clip");
 
       await pressSwitch("Enter");
       await expect.poll(highlightedNames).toEqual(["Hi"]);
+      await expectOnlyOutline(greeting);
+      expect(getComputedStyle(row).overflow).toBe("visible");
       await pressSwitch("Enter");
 
       await expect
@@ -637,20 +698,45 @@ describe("switch scanning", () => {
       await expect.poll(rowOutlineStyle).toBe("solid");
     });
 
-    test("outlines each button with dashes at the exit step of a group that is not a row", async () => {
-      const screen = await renderWithProviders(navigationGroupTree(true));
-      const back = screen.getByRole("button", { name: "back" }).element();
-      const home = screen.getByRole("button", { name: "home" }).element();
+    test("keeps the phone navigation row and each button's shared edge visible", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(
+        ONE_ROW_BOARD,
+        [
+          {
+            pathname: "/sets/set-1/boards/child",
+            state: { fromBoardSetId: "set-1" },
+          },
+        ],
+        "root",
+      );
+      const back = screen
+        .getByRole("button", { name: "Go back to the previous board" })
+        .element();
+      const home = screen.getByRole("button", { name: "Go home" }).element();
+      const row = scanGroupOf(home);
 
       await pressSwitch("Space");
+      const gridRow = screen.getByRole("row").element().getBoundingClientRect();
+      await pressSwitch("Space");
+      await expectOnlyOutline(row);
+      const controls = row.getBoundingClientRect();
+      expect(controls.left).toBe(gridRow.left);
+      expect(controls.right).toBe(gridRow.right);
+      expect(controls.bottom).toBeLessThan(VIEWPORT_HEIGHT);
+
+      home.focus();
       await pressSwitch("Enter");
-      await pressSwitch("Space");
-      await pressSwitch("Space");
+      await expectOnlyOutline(back);
+      expect(stackingOrder(back)).toBeGreaterThan(stackingOrder(home));
 
-      await expect
-        .poll(() => getComputedStyle(back).outlineStyle)
-        .toBe("dashed");
-      expect(getComputedStyle(home).outlineStyle).toBe("dashed");
+      back.focus();
+      await pressSwitch("Space");
+      await expectOnlyOutline(home);
+      expect(stackingOrder(home)).toBeGreaterThan(stackingOrder(back));
+
+      await pressSwitch("Space");
+      await expectOnlyOutline(row, "dashed");
     });
 
     test("keeps cycling through a row's tiles until the exit step is selected", async () => {
@@ -672,17 +758,49 @@ describe("switch scanning", () => {
       }
     });
 
-    test("highlights a button that becomes enabled in the highlighted group", async () => {
-      const screen = await renderWithProviders(navigationGroupTree(false));
-      const back = screen.getByRole("button", { name: "back" }).element();
+    test("outlines the only tile in a row, which one press activates", async () => {
+      const screen = await renderCommunicationBoard({
+        ...TWO_ROW_BOARD,
+        grid: {
+          ...TWO_ROW_BOARD.grid,
+          order: [
+            ["yes", null],
+            ["more", "stop"],
+          ],
+        },
+      });
+      const yes = screen.getByRole("button", { name: "yes" }).element();
 
       await pressSwitch("Space");
-      await expect.poll(highlightedNames).toEqual(["home"]);
+      await expect.poll(highlightedNames).toEqual(["yes"]);
+      await expectOnlyOutline(yes);
 
-      await screen.rerender(navigationGroupTree(true));
+      await pressSwitch("Enter");
+      await vi.waitFor(() => {
+        expect(speech.spokenTexts()).toEqual(["yes"]);
+      });
+    });
 
-      await expect.poll(highlightedNames).toEqual(["back", "home"]);
-      expect(getComputedStyle(back).outlineStyle).toBe("solid");
+    test("expands the Home outline to the row while message controls are available", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(
+        ONE_ROW_BOARD,
+        ["/sets/set-1/boards/child"],
+        "root",
+      );
+      const home = screen.getByRole("button", { name: "Go home" }).element();
+
+      await pressSwitch("Space");
+      await expectOnlyOutline(home);
+
+      await screen.getByRole("button", { name: "big" }).click();
+      await expect
+        .poll(highlightedNames)
+        .toEqual(["Go home", "Backspace", "Speak message"]);
+      await expectOnlyOutline(scanGroupOf(home));
+
+      await screen.getByRole("button", { name: "Backspace" }).click();
+      await expectOnlyOutline(home);
     });
 
     test("restarts when the highlighted button becomes disabled", async () => {

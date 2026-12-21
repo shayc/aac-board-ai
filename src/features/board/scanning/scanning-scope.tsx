@@ -1,19 +1,18 @@
 import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
+import { buttonGroupClasses } from "@mui/material/ButtonGroup";
 import type { Theme } from "@mui/material/styles";
 import { type ReactNode, useRef } from "react";
 import {
+  SCAN_GROUP_SELECTOR,
   SCAN_HIGHLIGHTED_EXIT_SELECTOR,
-  SCAN_HIGHLIGHTED_ITEM_SELECTOR,
-  SCAN_HIGHLIGHTED_ROW_SELECTOR,
+  SCAN_HIGHLIGHTED_SELECTOR,
   SCAN_OUTLINE_OFFSET_PX,
   SCAN_OUTLINE_WIDTH_PX,
+  SCAN_OUTLINED_SELECTOR,
 } from "./scan-targets";
 import { useScanningPreferences } from "./scanning-preferences-store";
 import { SwitchScanner } from "./switch-scanner";
-
-// A highlighted row is outlined once, in place of each button inside it.
-const OUTLINED_SELECTOR = `:is(${SCAN_HIGHLIGHTED_ROW_SELECTOR}, ${SCAN_HIGHLIGHTED_ITEM_SELECTOR}:not(${SCAN_HIGHLIGHTED_ROW_SELECTOR} *))`;
 
 interface ScanningScopeProps {
   children: ReactNode;
@@ -43,19 +42,19 @@ function scopeSx(theme: Theme) {
   return {
     display: "contents",
     // Doubled so the highlight also wins on a control that has keyboard focus.
-    [`&& ${OUTLINED_SELECTOR}`]: {
+    [`&& ${SCAN_OUTLINED_SELECTOR}`]: {
       outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
-      [`&:is(${SCAN_HIGHLIGHTED_EXIT_SELECTOR}, ${SCAN_HIGHLIGHTED_EXIT_SELECTOR} *)`]:
-        {
-          outlineStyle: "dashed",
-        },
+      [`&${SCAN_HIGHLIGHTED_EXIT_SELECTOR}`]: { outlineStyle: "dashed" },
+      // MUI raises a keyboard-focused sibling to 1, covering the shared edge.
+      [`&.${buttonGroupClasses.grouped}`]: { zIndex: 2 },
     },
-    [`& ${SCAN_HIGHLIGHTED_ROW_SELECTOR}`]: {
-      borderRadius: theme.vars.shape.borderRadiusSm,
+    [`& ${SCAN_GROUP_SELECTOR}${SCAN_HIGHLIGHTED_SELECTOR}`]: {
+      borderRadius: theme.vars.shape.borderRadiusFull,
+      "&[role='row']": { borderRadius: theme.vars.shape.borderRadiusSm },
     },
     // Two outlined controls would leave it unclear which one a switch selects.
-    [`&:has(${OUTLINED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${OUTLINED_SELECTOR})`]:
+    [`&:has(${SCAN_HIGHLIGHTED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_OUTLINED_SELECTOR})`]:
       {
         outline: "none",
       },

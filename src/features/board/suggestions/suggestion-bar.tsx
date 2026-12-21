@@ -8,7 +8,10 @@ import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import { suggestionFocusProps } from "../board-focus-targets";
-import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
+import {
+  SCAN_OUTLINE_REACH_PX,
+  scanItemCountProps,
+} from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
   type SuggestionStatusNoticeProps,
@@ -42,9 +45,11 @@ export function SuggestionBar({
 }: SuggestionBarProps) {
   const t = useTranslate();
   const hasPhrases = phrases.length > 0;
+  const hasEnableButton = ai?.status.kind === "not-enabled";
 
   return (
     <Stack
+      {...scanItemCountProps(phrases.length + Number(hasEnableButton))}
       direction="row"
       sx={{
         flex: 1,
