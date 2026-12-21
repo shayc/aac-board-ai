@@ -2,10 +2,9 @@ import type { Translate } from "@shared/language/use-translate";
 import { createContext } from "react";
 
 export type SnackbarSeverity = "success" | "error" | "info" | "warning";
-type SnackbarMessage = string | ((t: Translate) => string);
 
 export interface SnackbarOptions {
-  message: SnackbarMessage;
+  message: (t: Translate) => string;
   severity?: SnackbarSeverity;
   durationMs?: number;
   /** Replaces an open or queued message for the same operation. */

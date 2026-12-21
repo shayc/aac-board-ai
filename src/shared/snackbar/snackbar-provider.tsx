@@ -81,10 +81,6 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
   };
 
   const severity = state.current?.severity ?? DEFAULT_SEVERITY;
-  const message =
-    typeof state.current?.message === "function"
-      ? state.current.message(t)
-      : state.current?.message;
   const autoHideDurationMs =
     state.current?.durationMs ?? defaultDurationMs(severity);
 
@@ -113,7 +109,7 @@ export function SnackbarProvider({ children }: SnackbarProviderProps) {
             onClose={handleClose}
             sx={(theme) => alertSx(theme, severity)}
           >
-            {message}
+            {state.current?.message(t)}
           </Alert>
         </Snackbar>
       </Portal>

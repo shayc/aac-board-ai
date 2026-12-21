@@ -50,7 +50,7 @@ async function renderSnackbarActions() {
 describe("SnackbarProvider", () => {
   test("axe checks pass for visible snackbar", async () => {
     const screen = await renderSnackbars({
-      "show-saved": { message: "Saved" },
+      "show-saved": { message: () => "Saved" },
     });
 
     await screen.getByRole("button", { name: "show-saved" }).click();
@@ -66,8 +66,8 @@ describe("SnackbarProvider", () => {
 
   test("replaces the current message with a new one after its exit transition", async () => {
     const screen = await renderSnackbars({
-      "show-first": { message: "first", durationMs: LONG_DURATION_MS },
-      "show-second": { message: "second", durationMs: LONG_DURATION_MS },
+      "show-first": { message: () => "first", durationMs: LONG_DURATION_MS },
+      "show-second": { message: () => "second", durationMs: LONG_DURATION_MS },
     });
 
     await screen.getByRole("button", { name: "show-first" }).click();
@@ -85,8 +85,8 @@ describe("SnackbarProvider", () => {
     const alert = page.getByRole("alert");
 
     await act(() => {
-      showSnackbar({ message: "Import failed", severity: "error" });
-      showSnackbar({ message: "Saved" });
+      showSnackbar({ message: () => "Import failed", severity: "error" });
+      showSnackbar({ message: () => "Saved" });
     });
 
     expect(alert.element()).toHaveTextContent("Import failed");
@@ -94,7 +94,7 @@ describe("SnackbarProvider", () => {
     await expect.element(page.getByRole("status")).toHaveTextContent("Saved");
 
     await act(() => {
-      showSnackbar({ message: "Export failed", severity: "error" });
+      showSnackbar({ message: () => "Export failed", severity: "error" });
     });
     await expect.element(alert).toHaveTextContent("Export failed");
   });
@@ -105,12 +105,12 @@ describe("SnackbarProvider", () => {
     const status = page.getByRole("status");
 
     await act(() => {
-      showSnackbar({ message: "Saving", operationId });
+      showSnackbar({ message: () => "Saving", operationId });
     });
     expect(status.element()).toHaveTextContent("Saving");
 
     await act(() => {
-      showSnackbar({ message: "Saved", operationId });
+      showSnackbar({ message: () => "Saved", operationId });
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     });
     expect(status.element()).toHaveTextContent("Saved");
@@ -118,7 +118,7 @@ describe("SnackbarProvider", () => {
 
   test("ignores clickaway so the message stays visible", async () => {
     const screen = await renderSnackbars({
-      "show-sticky": { message: "sticky", durationMs: LONG_DURATION_MS },
+      "show-sticky": { message: () => "sticky", durationMs: LONG_DURATION_MS },
     });
 
     await screen.getByRole("button", { name: "show-sticky" }).click();
@@ -142,9 +142,9 @@ describe("SnackbarProvider", () => {
 
   test("exposes errors as alerts and successes as status messages", async () => {
     const screen = await renderSnackbars({
-      "show-error": { message: "failed", severity: "error" },
+      "show-error": { message: () => "failed", severity: "error" },
       "show-success": {
-        message: "done",
+        message: () => "done",
         severity: "success",
         durationMs: LONG_DURATION_MS,
       },
@@ -166,13 +166,9 @@ describe("SnackbarProvider", () => {
     "keeps the error above the screen midpoint on $screen",
     async ({ width, height }) => {
       await setTestViewport(width, height);
-      const screen = await renderWithProviders(
-        <ShowButtons
-          snackbars={{
-            "show-error": { message: "failed", severity: "error" },
-          }}
-        />,
-      );
+      const screen = await renderSnackbars({
+        "show-error": { message: () => "failed", severity: "error" },
+      });
 
       await screen.getByRole("button", { name: "show-error" }).click();
       const alert = screen.getByRole("alert");
@@ -197,7 +193,7 @@ describe("SnackbarProvider", () => {
 
     test("hides an informational message on its own", async () => {
       const screen = await renderSnackbars({
-        "show-saved": { message: "Saved" },
+        "show-saved": { message: () => "Saved" },
       });
 
       await screen.getByRole("button", { name: "show-saved" }).click();
@@ -212,7 +208,7 @@ describe("SnackbarProvider", () => {
 
     test("keeps an error visible until it is closed", async () => {
       const screen = await renderSnackbars({
-        "show-error": { message: "failed", severity: "error" },
+        "show-error": { message: () => "failed", severity: "error" },
       });
 
       await screen.getByRole("button", { name: "show-error" }).click();
@@ -236,7 +232,7 @@ describe("SnackbarProvider", () => {
       <Dialog open>
         <ShowButtons
           snackbars={{
-            "show-error": { message: "failed", severity: "error" },
+            "show-error": { message: () => "failed", severity: "error" },
           }}
         />
       </Dialog>,
@@ -247,7 +243,7 @@ describe("SnackbarProvider", () => {
     await expect.element(screen.getByRole("alert")).toHaveTextContent("failed");
   });
 
-  test("retranslates a visible localized message when the locale changes", async () => {
+  test("updates the visible message and Close label when the locale changes", async () => {
     const screen = await renderSnackbars({
       "show-imported": {
         message: (t) => t(m.libraryImportedBoardSets, { count: 1 }),
