@@ -134,6 +134,9 @@ function messageBarSx(theme: Theme) {
     flexGrow: 1,
     alignItems: "center",
     gap: 2,
+    // Text-only parts and the caret share a size. Symbol labels size independently.
+    fontSize: theme.typography.h5.fontSize,
+    [`& .${typographyClasses.h5}`]: { fontSize: "inherit" },
     paddingInlineEnd: `${BACKSPACE_INSET_PX - BAR_BORDER_PX}px`,
     overflow: "hidden",
     color: "text.primary",
@@ -147,6 +150,10 @@ function messageBarSx(theme: Theme) {
     ...theme.applyStyles("light", { boxShadow: theme.vars.shadows[1] }),
     ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
+    [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
+      gap: 1,
+      fontSize: theme.typography.h6.fontSize,
+    },
   } as const;
 }
 
@@ -237,7 +244,6 @@ function MessagePartItem({
             marginInlineStart: theme.spacing(
               caretPosition === "next-word" ? PART_INLINE_PADDING * 2 : 0.5,
             ),
-            fontSize: theme.typography.h5.fontSize,
             borderInlineStart: "2px solid currentColor",
           },
         }),
