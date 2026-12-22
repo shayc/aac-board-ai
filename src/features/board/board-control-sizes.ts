@@ -9,8 +9,8 @@ export const CONTROL_SIZES = {
 
 export const SUGGESTION_ROW_HEIGHT_PX = 48;
 
-// Tighten spacing before shrinking buttons so a full symbol stays in view.
-export const TIGHT_LANDSCAPE_SPACING =
+// Reduce the row margins before shrinking all controls to keep a full symbol in view.
+export const TIGHT_LANDSCAPE_MARGINS =
   "@media (orientation: landscape) and (width < 488px)";
 export const NARROW_LANDSCAPE =
   "@media (orientation: landscape) and (width < 440px)";

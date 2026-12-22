@@ -539,6 +539,24 @@ describe("CommunicationBoard", () => {
         messageBarHeight: 88,
       },
       {
+        name: "a landscape phone with compact navigation and full margins",
+        width: 488,
+        height: 354,
+        pageMargin: 16,
+        clearance: 4,
+        overflowHint: 8,
+        wholeRows: 1,
+        isPlayBelowGrid: false,
+        playEnd: 16,
+        playHeight: 80,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
+        playIconSize: 32,
+        messageBarStart: 16 + 2 * 64 + 8,
+        messageBarEnd: 16 + 80 + 8,
+        messageBarHeight: 80,
+      },
+      {
         name: "a phone on its side",
         width: 874,
         height: 354,
@@ -804,17 +822,22 @@ describe("CommunicationBoard", () => {
         .toBeInViewport({ ratio: 1 });
     });
 
-    test.each([440, 488])(
-      "keeps the last word of One moment visible at %i px in landscape",
-      async (width) => {
+    test.each([
+      { width: 440, language: "en", phrase: "One moment", lastWord: "moment" },
+      { width: 488, language: "pl", phrase: "Chwileczkę" },
+      { width: 488, language: "tr", phrase: "Teşekkürler" },
+    ])(
+      "keeps the last word of $phrase visible at $width px in landscape",
+      async ({ width, language, phrase, lastWord = phrase }) => {
         await setTestViewport(width, 320);
+        setCommunicationLanguage(language);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-        await screen.getByRole("button", { name: "One moment" }).click();
+        await screen.getByRole("button", { name: phrase }).click();
 
-        const message = screen.getByRole("list", { name: "Message" });
+        const message = screen.getByRole("list");
         const bounds = message.element().getBoundingClientRect();
         const word = message
-          .getByText("moment")
+          .getByText(lastWord)
           .element()
           .getBoundingClientRect();
         expect(word.left).toBeGreaterThanOrEqual(bounds.left);
