@@ -14,8 +14,8 @@ import {
 } from "./scan-sequence";
 import {
   clearScanHighlight,
-  highlightScanTarget,
   listScanGroups,
+  trackScanTarget,
 } from "./scan-targets";
 import type { ScanMethod } from "./scanning-preferences-store";
 import { useSwitchKeys } from "./use-switch-keys";
@@ -99,7 +99,6 @@ export function SwitchScanner({
     return () => clearTimeout(timeoutId);
   }, [method, position, intervalMs, isNavigating]);
 
-  // Pause updates while a board loads, but keep the selection outlined until it arrives.
   useLayoutEffect(() => {
     const scope = scopeRef.current;
     if (!scope || !isScanning) {
@@ -108,13 +107,14 @@ export function SwitchScanner({
     return () => clearScanHighlight(scope);
   }, [scopeRef, isScanning]);
 
+  // Stop tracking while a board loads, but leave the selection outlined until it arrives.
   useLayoutEffect(() => {
     const scope = scopeRef.current;
     if (!scope || !position || isNavigating) {
       return;
     }
 
-    return highlightScanTarget(scope, position, () => {
+    return trackScanTarget(scope, position, () => {
       setPosition(startScan(listScanGroups(scope), position.container));
     });
   }, [scopeRef, position, isNavigating]);

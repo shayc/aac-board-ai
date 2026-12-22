@@ -52,7 +52,7 @@ export function clearScanHighlight(scope: HTMLElement) {
     ?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
 }
 
-export function highlightScanTarget(
+export function trackScanTarget(
   scope: HTMLElement,
   position: ScanPosition<HTMLElement>,
   onUnavailable: () => void,
