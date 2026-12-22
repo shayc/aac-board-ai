@@ -536,7 +536,25 @@ describe("CommunicationBoard", () => {
         playIconSize: 40,
         messageBarStart: 16,
         messageBarEnd: 16,
-        messageBarHeight: 80 + 2 * 8 + 2 * 1,
+        messageBarHeight: 88,
+      },
+      {
+        name: "a landscape phone with compact navigation and full margins",
+        width: 488,
+        height: 354,
+        pageMargin: 16,
+        clearance: 4,
+        overflowHint: 8,
+        wholeRows: 1,
+        isPlayBelowGrid: false,
+        playEnd: 16,
+        playHeight: 80,
+        navigationIconSize: 32,
+        backspaceIconSize: 32,
+        playIconSize: 32,
+        messageBarStart: 16 + 2 * 64 + 8,
+        messageBarEnd: 16 + 80 + 8,
+        messageBarHeight: 80,
       },
       {
         name: "a phone on its side",
@@ -548,13 +566,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 1,
         isPlayBelowGrid: false,
         playEnd: 16,
-        playHeight: 64,
+        playHeight: 80,
         navigationIconSize: 32,
         backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 2 * 64 + 16,
-        messageBarEnd: 16 + 64 + 16,
-        messageBarHeight: 64 + 2 * 8 + 2 * 1,
+        messageBarStart: 16 + 2 * 80 + 16,
+        messageBarEnd: 16 + 80 + 16,
+        messageBarHeight: 80,
       },
       {
         name: "a wide, short desktop window",
@@ -566,13 +584,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 3,
         isPlayBelowGrid: false,
         playEnd: 16,
-        playHeight: 64,
+        playHeight: 80,
         navigationIconSize: 32,
         backspaceIconSize: 32,
         playIconSize: 32,
-        messageBarStart: 16 + 2 * 64 + 16,
-        messageBarEnd: 16 + 64 + 16,
-        messageBarHeight: 64 + 2 * 8 + 2 * 1,
+        messageBarStart: 16 + 2 * 80 + 16,
+        messageBarEnd: 16 + 80 + 16,
+        messageBarHeight: 80,
       },
       {
         name: "a tablet",
@@ -584,13 +602,13 @@ describe("CommunicationBoard", () => {
         wholeRows: 4,
         isPlayBelowGrid: false,
         playEnd: 24,
-        playHeight: 80,
+        playHeight: 88,
         navigationIconSize: 32,
         backspaceIconSize: 36,
         playIconSize: 40,
-        messageBarStart: 24 + 2 * 80 + 16,
-        messageBarEnd: 24 + 80 + 16,
-        messageBarHeight: 80 + 2 * 8 + 2 * 1,
+        messageBarStart: 24 + 2 * 88 + 16,
+        messageBarEnd: 24 + 88 + 16,
+        messageBarHeight: 88,
       },
     ];
 
@@ -640,11 +658,11 @@ describe("CommunicationBoard", () => {
     );
 
     test.each(LAYOUT_CASES)(
-      "sizes the control icons and keeps a full-size backspace on $name",
+      "sizes the control icons and insets Backspace on $name",
       async ({
         width,
         height,
-        isPlayBelowGrid,
+        messageBarHeight,
         navigationIconSize,
         backspaceIconSize,
         playIconSize,
@@ -672,10 +690,8 @@ describe("CommunicationBoard", () => {
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
-        expect(backspaceSize.width).toBe(isPlayBelowGrid ? 80 : playSize.width);
-        expect(backspaceSize.height).toBe(
-          isPlayBelowGrid ? 80 : playSize.height,
-        );
+        expect(backspaceSize.width).toBe(messageBarHeight - 16);
+        expect(backspaceSize.height).toBe(backspaceSize.width);
       },
     );
 
@@ -805,6 +821,29 @@ describe("CommunicationBoard", () => {
         .element(getMessageItems(screen).last())
         .toBeInViewport({ ratio: 1 });
     });
+
+    test.each([
+      { width: 440, language: "en", phrase: "One moment", lastWord: "moment" },
+      { width: 488, language: "pl", phrase: "Chwileczkę" },
+      { width: 488, language: "tr", phrase: "Teşekkürler" },
+    ])(
+      "keeps the last word of $phrase visible at $width px in landscape",
+      async ({ width, language, phrase, lastWord = phrase }) => {
+        await setTestViewport(width, 320);
+        setCommunicationLanguage(language);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        await screen.getByRole("button", { name: phrase }).click();
+
+        const message = screen.getByRole("list");
+        const bounds = message.element().getBoundingClientRect();
+        const word = message
+          .getByText(lastWord)
+          .element()
+          .getBoundingClientRect();
+        expect(word.left).toBeGreaterThanOrEqual(bounds.left);
+        expect(word.right).toBeLessThanOrEqual(bounds.right);
+      },
+    );
 
     test.each([{ width: 375 }, { width: 320 }])(
       "pairs Back and Home and keeps Play separate at $width px",

@@ -9,7 +9,7 @@ import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provid
 import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { useLayoutEffect, useRef } from "react";
-import { NARROW_LANDSCAPE } from "./board-control-sizes";
+import { TIGHT_LANDSCAPE_MARGINS } from "./board-control-sizes";
 import {
   GRID_TAB_STOP_SELECTOR,
   MESSAGE_FOCUS_SELECTOR,
@@ -205,8 +205,8 @@ export function CommunicationBoard({
               direction="row"
               sx={{
                 alignItems: "center",
-                gap: 2,
-                [NARROW_LANDSCAPE]: { gap: 1, mx: -1 },
+                gap: { xs: 1, sm: 2 },
+                [TIGHT_LANDSCAPE_MARGINS]: { mx: -1 },
               }}
             >
               {!areControlsBelowGrid && navigationButtons}

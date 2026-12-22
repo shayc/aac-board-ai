@@ -153,6 +153,31 @@ describe("MessageBar", () => {
     await expect.element(items.nth(2)).not.toHaveAttribute("lang");
   });
 
+  test.each([
+    { width: 390, height: 844, textSize: 24, gap: 16 },
+    { width: 599, height: 320, textSize: 20, gap: 8 },
+    { width: 600, height: 320, textSize: 24, gap: 16 },
+  ])(
+    "sizes text and its caret together at $width × $height",
+    async ({ width, height, textSize, gap }) => {
+      await setTestViewport(width, height);
+      const parts: MessagePart[] = [
+        { kind: "text", id: "a", label: "water", language: "en" },
+      ];
+      const screen = await renderWithProviders(
+        <MessageBar {...createProps({ parts })} />,
+      );
+      const text = screen.getByText("water").element();
+      const item = screen.getByRole("listitem").element();
+      const bar = screen.getByRole("list").element().parentElement;
+      assertDefined(bar);
+
+      expect(getComputedStyle(text).fontSize).toBe(`${textSize}px`);
+      expect(getComputedStyle(item, "::after").fontSize).toBe(`${textSize}px`);
+      expect(getComputedStyle(bar).columnGap).toBe(`${gap}px`);
+    },
+  );
+
   test("keeps its height when the first part is added", async () => {
     const props = createProps();
     const screen = await renderWithProviders(<MessageBar {...props} />);
@@ -186,8 +211,15 @@ describe("MessageBar", () => {
       screen: "a phone",
       width: 375,
       height: 667,
-      symbolSize: 64,
+      symbolSize: 54,
       labelSize: 16,
+    },
+    {
+      screen: "a small landscape phone",
+      width: 488,
+      height: 320,
+      symbolSize: 48,
+      labelSize: 14,
     },
     {
       screen: "a phone on its side",
@@ -200,7 +232,7 @@ describe("MessageBar", () => {
       screen: "a tablet",
       width: 1024,
       height: 768,
-      symbolSize: 64,
+      symbolSize: 54,
       labelSize: 16,
     },
   ])("on $screen", ({ width, height, symbolSize, labelSize }) => {
