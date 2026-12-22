@@ -38,7 +38,10 @@ export function BoardNavigation({
         borderRadius: theme.vars.shape.borderRadiusFull,
         [`& .${buttonGroupClasses.grouped}`]: {
           px: 0,
-          width: shape === "pill" ? 72 : undefined,
+          // Cap the width so the narrowest landscape layout can still use 48px.
+          ...(shape === "pill"
+            ? { width: 72 }
+            : { [theme.breakpoints.down("sm")]: { maxWidth: 64 } }),
         },
         [`&& .${buttonGroupClasses.firstButton}`]: {
           border: 0,

@@ -804,6 +804,24 @@ describe("CommunicationBoard", () => {
         .toBeInViewport({ ratio: 1 });
     });
 
+    test.each([440, 488])(
+      "keeps the last word of One moment visible at %i px in landscape",
+      async (width) => {
+        await setTestViewport(width, 320);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        await screen.getByRole("button", { name: "One moment" }).click();
+
+        const message = screen.getByRole("list", { name: "Message" });
+        const bounds = message.element().getBoundingClientRect();
+        const word = message
+          .getByText("moment")
+          .element()
+          .getBoundingClientRect();
+        expect(word.left).toBeGreaterThanOrEqual(bounds.left);
+        expect(word.right).toBeLessThanOrEqual(bounds.right);
+      },
+    );
+
     test.each([{ width: 375 }, { width: 320 }])(
       "pairs Back and Home and keeps Play separate at $width px",
       async ({ width }) => {

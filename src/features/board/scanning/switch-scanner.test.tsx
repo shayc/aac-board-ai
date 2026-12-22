@@ -534,6 +534,7 @@ describe("switch scanning", () => {
       { width: 1024, height: 768, isPortrait: false },
       { width: 390, height: 844, isPortrait: true },
       { width: 844, height: 390, isPortrait: false },
+      { width: 440, height: 320, isPortrait: false },
       { width: 320, height: 256, isPortrait: false },
     ])(
       "keeps the Backspace scan outline inside the bar at $width × $height",
