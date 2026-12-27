@@ -1,5 +1,6 @@
 import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
+import { typographyClasses } from "@mui/material/Typography";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
 import { flipForRTL } from "@shared/theme/rtl";
 import type { CSSProperties } from "react";
@@ -41,7 +42,7 @@ export function tileColorStyle({
   };
 }
 
-export function tileSx(theme: Theme) {
+export function tileSx(theme: Theme, isCharacterKey: boolean) {
   const background = tileBackground(theme);
   const borderColor = dim("var(--tile-border-color, transparent)");
   // Limit truncation on narrow tiles and leave room for the symbol on short ones.
@@ -64,6 +65,20 @@ export function tileSx(theme: Theme) {
     border: `4px solid ${borderColor}`,
     borderRadius: theme.vars.shape.borderRadiusSm,
     boxShadow: theme.vars.shadows[1],
+    [`& .${typographyClasses.h5}`]: {
+      fontSize: isCharacterKey
+        ? "clamp(1.5rem, 1rem + 30cqmin, 4rem)"
+        : "clamp(1rem, min(19cqi, 1rem + 10cqb), 2.25rem)",
+      // Keep one line when enlarged text leaves too little height for two.
+      "@container (min-height: 3.5rem)": {
+        whiteSpace: "normal",
+        hyphens: "auto",
+        overflowWrap: "anywhere",
+        display: "-webkit-box",
+        WebkitBoxOrient: "vertical",
+        WebkitLineClamp: 2,
+      },
+    },
     "&::before": {
       display: "none",
     },

@@ -23,6 +23,9 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
 
   const nameProps = getTileNameProps(button, language, t);
   const isFolder = Boolean(button.linkedBoardId);
+  const isCharacterKey =
+    /^.$/u.test(button.label) &&
+    button.actions.some((action) => action.kind === "spell");
   const colorStyle = tileColorStyle({
     backgroundColor: button.backgroundColor,
     borderColor: button.borderColor,
@@ -39,7 +42,7 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
       tabIndex={tabIndex}
       style={colorStyle}
       onClick={() => onActivate(button)}
-      sx={tileSx}
+      sx={(theme) => tileSx(theme, isCharacterKey)}
     >
       <AACSymbol
         label={button.label}
