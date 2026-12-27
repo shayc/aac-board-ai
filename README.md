@@ -14,14 +14,14 @@
 
 On supported desktop browsers, the app uses the browser’s built-in, on-device AI models to proofread messages, suggest more complete phrasing, and translate board content. No API key or cloud AI service is required, and core communication works without AI.
 
-![On Quick Core 24, a user selects “want,” opens the “eat” board, and selects “water.” They choose the AI suggestion “Could I please have some water?” The app highlights each word as it speaks the request.](docs/demo.gif)
+![On Everyday 24, a user selects “I” and “want,” opens the “eat” board, selects “water,” and returns home with “I want water” ready to speak.](docs/demo.gif)
 
 ## From tiles to a sentence
 
 ```text
-Selected tiles:  [ want ] → [ eat ] → [ pizza ]
-Board message:   "want eat pizza"
-AI suggestion:   "I want to eat pizza."
+Selected tiles:  [ I ] → [ want ] → [ eat ] → [ water ]
+Board message:   "I want water"
+AI suggestion:   "Could I please have some water?"
 ```
 
 An empty message offers three suggestions. If AI is unavailable, those suggestions stay visible as you compose. Selecting a suggestion replaces the message. To give the board more space, turn off **Show suggestions** in **Settings → Suggestions**.
@@ -29,7 +29,7 @@ An empty message offers three suggestions. If AI is unavailable, those suggestio
 ## Core features
 
 - Optional on-device AI suggestions and board translation
-- First Words and Quick Core board sets
+- [Everyday 24](public/boards/everyday-24.obz), a built-in set of 49 boards with a 24-tile home board
 - Touch, keyboard navigation, and switch scanning with one or two switches
 - Import [Open Board Format](https://www.openboardformat.org) files (`.obf` and `.obz`) from your device or a URL, and export board sets as `.obz` files
 - 35 interface languages, including right-to-left layouts
@@ -40,6 +40,8 @@ An empty message offers three suggestions. If AI is unavailable, those suggestio
 No accounts, backend, or tracking. Boards, settings, and the message being composed are stored on the device, so an unfinished message is still there when the app opens again. Once the whole message has been spoken, it is no longer kept, unless "Clear after speaking" is off. URL imports, remote media, and some online speech voices use the network.
 
 ## Limitations
+
+Everyday 24 includes draft translations in all 35 interface languages. Check the wording with a fluent speaker before relying on a translated board. The spelling keyboard uses Latin letters.
 
 Boards can be imported, stored, and exported, but not edited or synced across devices. To use custom boards, create them in any AAC tool that exports [Open Board Format](https://www.openboardformat.org) (`.obf` or `.obz`), then import them on each device. To back up a board set or move it to another device, export it from the library.
 
@@ -115,8 +117,6 @@ Three short files show how a selected tile becomes part of a spoken message:
 
 [MIT](LICENSE) © Shay Cojocaru
 
-First Words symbols are from [Mulberry Symbols](https://mulberrysymbols.org), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Everyday 24 by [AAC Board AI](https://aacboard.app) adapts [Quick Core 24](https://app.mycoughdrop.com/example/core-24) by [OpenAAC](https://www.openaac.org). It keeps the original grid positions and adds Everyday Symbols, a new color palette, revised titles and multilingual labels. The original board set, adaptation and symbols are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 App icons are [Material Symbols](https://fonts.google.com/icons) by Google, licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-The Quick Core board sets are by [OpenAAC](https://www.openaac.org) and are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

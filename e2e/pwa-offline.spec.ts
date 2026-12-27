@@ -11,7 +11,7 @@ async function openStarterBoardSetUnderServiceWorker(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("grid", { name: "First Words" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Everyday 24" })).toBeVisible();
 
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -52,7 +52,7 @@ test("a stored board opens offline and tile selection enables Speak message", as
   const offlineErrors = collectPageErrors(offlinePage);
   await offlinePage.goto("/");
 
-  await expectBoardUsable(offlinePage, "First Words", "want");
+  await expectBoardUsable(offlinePage, "Everyday 24", "want");
   expect([...startupErrors, ...offlineErrors]).toEqual([]);
 });
 
@@ -62,18 +62,18 @@ test("an offline link opens a nested board where tiles enable Speak message", as
 }) => {
   const startupErrors = collectPageErrors(page);
   await openStarterBoardSetUnderServiceWorker(page);
-  await page.getByRole("button", { name: "food" }).click();
-  await expect(page).toHaveURL(/\/boards\/food$/);
-  const foodBoardURL = page.url();
+  await page.getByRole("button", { name: "eat" }).click();
+  await expect(page).toHaveURL(/\/boards\/1_406$/);
+  const eatBoardURL = page.url();
 
   await page.close();
   await context.setOffline(true);
 
   const offlinePage = await context.newPage();
   const offlineErrors = collectPageErrors(offlinePage);
-  await offlinePage.goto(foodBoardURL);
+  await offlinePage.goto(eatBoardURL);
 
-  await expectBoardUsable(offlinePage, "Food", "water");
+  await expectBoardUsable(offlinePage, "Eat", "water");
   expect([...startupErrors, ...offlineErrors]).toEqual([]);
 });
 
@@ -103,26 +103,26 @@ test("deleting the last board set offline restores the starter board set", async
   await context.setOffline(true);
 
   await page.getByRole("button", { name: "Open library" }).click();
-  await page.getByRole("link", { name: "First Words" }).hover();
+  await page.getByRole("link", { name: "Everyday 24" }).hover();
   await page
-    .getByRole("button", { name: "More options for First Words" })
+    .getByRole("button", { name: "More options for Everyday 24" })
     .click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  const starterDownload = page.waitForResponse("**/boards/first-words.obz");
+  const starterDownload = page.waitForResponse("**/boards/everyday-24.obz");
   await page.getByRole("button", { name: "Delete" }).click();
 
   const response = await starterDownload;
   expect(response.ok()).toBe(true);
   expect(response.fromServiceWorker()).toBe(true);
-  await expect(page.getByRole("link", { name: "First Words" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Everyday 24" })).toBeVisible();
 
   await page.getByRole("button", { name: "Close library" }).click();
 
-  await expect(page.getByRole("grid", { name: "First Words" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Everyday 24" })).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 
-test("an offline catalog error leaves tile selection working on the current board", async ({
+test("an offline file import error leaves tile selection working on the current board", async ({
   context,
   page,
 }) => {
@@ -131,15 +131,24 @@ test("an offline catalog error leaves tile selection working on the current boar
   await context.setOffline(true);
 
   await page.getByRole("button", { name: "Open library" }).click();
-  await page.getByRole("button", { name: "Download Quick Core 24" }).click();
+  await expect(page.getByRole("button", { name: /^Download / })).toHaveCount(0);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import board files" }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "invalid.obz",
+    mimeType: "application/zip",
+    buffer: Buffer.from("invalid"),
+  });
 
   await expect(page.getByRole("alert")).toHaveText(
-    'Couldn\'t download board set "Quick Core 24"',
+    "Couldn't import board file",
   );
   await expect.poll(() => pageErrors.length).toBe(1);
 
   await page.getByRole("button", { name: "Close library" }).click();
-  await expectBoardUsable(page, "First Words", "want");
+  await expectBoardUsable(page, "Everyday 24", "want");
 });
 
 test("default suggestions can replace a restored draft offline", async ({

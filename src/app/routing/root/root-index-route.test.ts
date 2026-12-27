@@ -19,8 +19,6 @@ import { ROUTE_ERROR_CODES } from "../errors/route-error";
 import { routeArgs } from "../testing/route-args";
 import { rootIndexAction, rootIndexLoader } from "./root-index-route";
 
-const DEFAULT_BOARD_PATH = "/boards/first-words.obz";
-
 const LOCALIZED_IMPORT_FAILURE = {
   data: { code: ROUTE_ERROR_CODES.boardFileURLImportFailed },
   init: { status: 400 },
@@ -119,21 +117,22 @@ describe("rootIndexLoader", () => {
   });
 
   test("imports the starter board set when no board URL is given and nothing is stored", async () => {
-    const probe = await fetch(DEFAULT_BOARD_PATH);
-    if (!probe.ok) {
-      throw new Error(`Default board fixture missing at ${DEFAULT_BOARD_PATH}`);
-    }
-
     const response = await callLoader();
 
     assert(response instanceof Response);
     expect(response.status).toBe(302);
-    expect(response.headers.get("Location")).toMatch(
-      /^\/sets\/[^/]+\/boards\/[^/]+$/,
+    expect(response.headers.get("Location")).toBe(
+      "/sets/everyday-24/boards/1_403",
     );
-
-    const sets = await listBoardSetRecords();
-    expect(sets).toHaveLength(1);
+    expect(await listBoardSetRecords()).toMatchObject([
+      {
+        id: "everyday-24",
+        name: "Everyday 24",
+        boardCount: 49,
+        gridRows: 4,
+        gridColumns: 6,
+      },
+    ]);
   });
 });
 

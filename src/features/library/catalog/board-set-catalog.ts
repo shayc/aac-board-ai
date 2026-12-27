@@ -6,33 +6,18 @@ export interface CatalogBoardSet {
   readonly url: string;
 }
 
-function catalogBoardSet({
-  name,
-  fileName,
-}: {
-  name: string;
-  fileName: string;
-}): CatalogBoardSet {
-  const url = `${import.meta.env.BASE_URL}boards/${fileName}`;
+const starterURL = `${import.meta.env.BASE_URL}boards/everyday-24.obz`;
 
-  return { id: deriveBoardSetIdFromURL(url), name, url };
-}
-
-export const starterBoardSet = catalogBoardSet({
-  name: "First Words",
-  fileName: "first-words.obz",
-});
-
-const BOARD_SET_CATALOG: readonly CatalogBoardSet[] = [
-  starterBoardSet,
-  catalogBoardSet({ name: "Quick Core 24", fileName: "quick-core-24.obz" }),
-  catalogBoardSet({ name: "Quick Core 60", fileName: "quick-core-60.obz" }),
-];
+export const starterBoardSet: CatalogBoardSet = {
+  id: deriveBoardSetIdFromURL(starterURL),
+  name: "Everyday 24",
+  url: starterURL,
+};
 
 export function listDownloadableBoardSets(
   storedBoardSets: readonly { id: string }[],
 ): CatalogBoardSet[] {
-  const storedIds = new Set(storedBoardSets.map((boardSet) => boardSet.id));
+  const isStored = storedBoardSets.some(({ id }) => id === starterBoardSet.id);
 
-  return BOARD_SET_CATALOG.filter((boardSet) => !storedIds.has(boardSet.id));
+  return isStored ? [] : [starterBoardSet];
 }

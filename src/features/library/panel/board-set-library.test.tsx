@@ -77,7 +77,7 @@ describe("BoardSetLibrary", () => {
         .element(
           screen
             .getByRole("navigation", { name: "Board sets" })
-            .getByRole("button", { name: "Download First Words" }),
+            .getByRole("button", { name: "Download Everyday 24" }),
         )
         .toBeInTheDocument();
     });
@@ -96,22 +96,22 @@ describe("BoardSetLibrary", () => {
         .element(screen.getByText("Couldn't load library"))
         .toBeInTheDocument();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .not.toBeInTheDocument();
     });
 
     test("hides catalog downloads for board sets that are already stored", async () => {
       await seedBoardSets([
-        { id: "first-words", rootBoardId: "root", name: "First Words" },
+        { id: "everyday-24", rootBoardId: "root", name: "Everyday 24" },
       ]);
 
       const screen = await renderBoardSetLibrary();
 
       await expect
-        .element(screen.getByRole("link", { name: "First Words" }))
+        .element(screen.getByRole("link", { name: "Everyday 24" }))
         .toBeInTheDocument();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .not.toBeInTheDocument();
     });
 
@@ -128,9 +128,7 @@ describe("BoardSetLibrary", () => {
         .toBeInTheDocument();
       expect(listedBoardSetNames(screen)).toEqual([
         "Animals",
-        "First Words",
-        "Quick Core 24",
-        "Quick Core 60",
+        "Everyday 24",
         "Zoo",
       ]);
     });
@@ -199,12 +197,12 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       download.send(500_000);
 
       const cancelButton = screen.getByRole("button", {
-        name: "Cancel downloading First Words",
+        name: "Cancel downloading Everyday 24",
       });
       await expect
         .element(cancelButton)
@@ -219,7 +217,7 @@ describe("BoardSetLibrary", () => {
 
       await cancelButton.click();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .toBeInTheDocument();
     });
 
@@ -227,14 +225,14 @@ describe("BoardSetLibrary", () => {
       const screen = await renderBoardSetLibrary();
 
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
 
-      const link = screen.getByRole("link", { name: "First Words" });
+      const link = screen.getByRole("link", { name: "Everyday 24" });
       await expect.element(link).toHaveFocus();
       await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .not.toBeInTheDocument();
     });
 
@@ -251,11 +249,11 @@ describe("BoardSetLibrary", () => {
       const namesBeforeDownload = listedBoardSetNames(screen);
 
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
 
       await expect
-        .element(screen.getByRole("link", { name: "First Words" }))
+        .element(screen.getByRole("link", { name: "Everyday 24" }))
         .toHaveFocus();
       expect(listedBoardSetNames(screen)).toEqual(namesBeforeDownload);
     });
@@ -265,12 +263,12 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       download.send(500_000);
 
       const cancelButton = screen.getByRole("button", {
-        name: "Cancel downloading First Words",
+        name: "Cancel downloading Everyday 24",
       });
       await expect
         .element(cancelButton)
@@ -281,7 +279,7 @@ describe("BoardSetLibrary", () => {
 
       await cancelButton.click();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .toBeInTheDocument();
     });
 
@@ -296,7 +294,7 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
 
       await expect
@@ -304,10 +302,10 @@ describe("BoardSetLibrary", () => {
         .toHaveAttribute("aria-valuenow", "0");
 
       await screen
-        .getByRole("button", { name: "Cancel downloading First Words" })
+        .getByRole("button", { name: "Cancel downloading Everyday 24" })
         .click();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .toBeInTheDocument();
     });
 
@@ -316,20 +314,20 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       download.send(500_000);
       await screen
-        .getByRole("button", { name: "Cancel downloading First Words" })
+        .getByRole("button", { name: "Cancel downloading Everyday 24" })
         .click();
 
       const downloadButton = screen.getByRole("button", {
-        name: "Download First Words",
+        name: "Download Everyday 24",
       });
       await expect.element(downloadButton).toHaveFocus();
       await expect.element(downloadButton).not.toHaveAccessibleDescription();
       await expect
-        .element(screen.getByText(`Couldn't download board set "First Words"`))
+        .element(screen.getByText(`Couldn't download board set "Everyday 24"`))
         .not.toBeInTheDocument();
       expect(await listBoardSetRecords()).toEqual([]);
     });
@@ -344,20 +342,20 @@ describe("BoardSetLibrary", () => {
       const screen = await renderBoardSetLibrary();
 
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
 
       await expect
-        .element(screen.getByText(`Couldn't download board set "First Words"`))
+        .element(screen.getByText(`Couldn't download board set "Everyday 24"`))
         .toBeInTheDocument();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .toHaveFocus();
       expect(await listBoardSetRecords()).toEqual([]);
     });
 
     test("marks Download unavailable during board set import", async () => {
-      const starterBoardBytes = await fetch("/boards/first-words.obz").then(
+      const starterBoardBytes = await fetch("/boards/everyday-24.obz").then(
         (response) => response.bytes(),
       );
       const download = stubStreamingDownload({
@@ -367,22 +365,22 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       await screen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       download.send(starterBoardBytes);
       download.finish();
 
       await expect
-        .element(screen.getByRole("link", { name: "First Words" }))
+        .element(screen.getByRole("link", { name: "Everyday 24" }))
         .toHaveFocus();
       expect(unavailableButtons).toContainEqual({
-        name: "Download First Words",
+        name: "Download Everyday 24",
         description: "Importing…",
       });
     });
 
     test("focuses a download's entry when it finishes after reopening the library", async () => {
-      const starterBoardBytes = await fetch("/boards/first-words.obz").then(
+      const starterBoardBytes = await fetch("/boards/everyday-24.obz").then(
         (response) => response.bytes(),
       );
       const download = stubStreamingDownload({
@@ -391,12 +389,12 @@ describe("BoardSetLibrary", () => {
 
       const closedScreen = await renderBoardSetLibrary();
       await closedScreen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       await expect
         .element(
           closedScreen.getByRole("button", {
-            name: "Cancel downloading First Words",
+            name: "Cancel downloading Everyday 24",
           }),
         )
         .toBeInTheDocument();
@@ -407,7 +405,7 @@ describe("BoardSetLibrary", () => {
       download.finish();
 
       await expect
-        .element(screen.getByRole("link", { name: "First Words" }))
+        .element(screen.getByRole("link", { name: "Everyday 24" }))
         .toHaveFocus();
       expect(globalThis.fetch).toHaveBeenCalledOnce();
       expect(await listBoardSetRecords()).toHaveLength(1);
@@ -418,13 +416,13 @@ describe("BoardSetLibrary", () => {
 
       const closedScreen = await renderBoardSetLibrary();
       await closedScreen
-        .getByRole("button", { name: "Download First Words" })
+        .getByRole("button", { name: "Download Everyday 24" })
         .click();
       download.send(500_000);
       await expect
         .element(
           closedScreen.getByRole("button", {
-            name: "Cancel downloading First Words",
+            name: "Cancel downloading Everyday 24",
           }),
         )
         .toHaveAccessibleDescription("0.5 of 2 MB");
@@ -432,7 +430,7 @@ describe("BoardSetLibrary", () => {
 
       const screen = await renderBoardSetLibrary();
       const cancelButton = screen.getByRole("button", {
-        name: "Cancel downloading First Words",
+        name: "Cancel downloading Everyday 24",
       });
       await expect
         .element(cancelButton)
@@ -440,7 +438,7 @@ describe("BoardSetLibrary", () => {
 
       await cancelButton.click();
       await expect
-        .element(screen.getByRole("button", { name: "Download First Words" }))
+        .element(screen.getByRole("button", { name: "Download Everyday 24" }))
         .toBeInTheDocument();
       expect(await listBoardSetRecords()).toEqual([]);
     });
