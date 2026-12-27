@@ -505,6 +505,47 @@ describe("Tile", () => {
   });
 
   test.each([
+    { width: 96, height: 180, label: "w" },
+    { width: 240, height: 104, label: "8" },
+  ])(
+    "scales a spelling key to the shorter side of a $width × $height tile",
+    async ({ width, height, label }) => {
+      const screen = await renderInTheme(
+        <div style={{ width, height }}>
+          {tileElement({ label, actions: [{ kind: "spell", text: label }] })}
+        </div>,
+      );
+
+      await expect
+        .element(screen.getByText(label))
+        .toHaveStyle({ fontSize: "40px" });
+    },
+  );
+
+  test("keeps words and long phrases at the same size on one line", async () => {
+    const screen = await renderInTheme(
+      <>
+        <div style={{ width: 116, height: 124 }}>
+          {tileElement({ label: "I" })}
+        </div>
+        <div style={{ width: 116, height: 124 }}>
+          {tileElement({ label: "police officer" })}
+        </div>
+      </>,
+    );
+
+    const word = screen.getByText("I", { exact: true }).element();
+    const phrase = screen.getByText("police officer").element();
+    expect(getComputedStyle(word).fontSize).toBe("19px");
+    expect(getComputedStyle(phrase).fontSize).toBe(
+      getComputedStyle(word).fontSize,
+    );
+    expect(phrase.clientHeight).toBe(word.clientHeight);
+    expect(phrase.scrollWidth).toBeGreaterThan(phrase.clientWidth);
+    expect(getComputedStyle(phrase).textOverflow).toBe("ellipsis");
+  });
+
+  test.each([
     { size: "a small tile", width: 96, height: 96, fontSize: "14px" },
     { size: "a narrow, tall tile", width: 141, height: 224, fontSize: "15px" },
     { size: "a wide, short tile", width: 460, height: 124, fontSize: "17px" },
