@@ -67,17 +67,17 @@ async function enableScanning(
   await expect.element(screen.getByRole("grid")).toBeVisible();
 }
 
-async function scanToFoodBoard(screen: RenderResult) {
-  await userEvent.keyboard("{Space}{Space}{Space}{Enter}{Space}{Space}");
+async function scanToTimeBoard(screen: RenderResult) {
+  await userEvent.keyboard("{Space}{Space}{Space}{Space}{Enter}{Space}{Space}");
   await expect
-    .element(screen.getByRole("button", { name: "food" }))
+    .element(screen.getByRole("button", { name: "when" }))
     .toHaveStyle({ outlineStyle: "solid" });
   await userEvent.keyboard("{Enter}");
-  const food = screen.getByRole("grid", { name: "Food" });
+  const time = screen.getByRole("grid", { name: "Time" });
   await expect
-    .element(food.getByRole("row").last())
+    .element(time.getByRole("row").last())
     .toHaveStyle({ outlineStyle: "solid" });
-  return food;
+  return time;
 }
 
 async function scanHome(screen: RenderResult) {
@@ -86,9 +86,9 @@ async function scanHome(screen: RenderResult) {
     .element(screen.getByRole("button", { name: "Go home" }))
     .toHaveStyle({ outlineStyle: "solid" });
   await userEvent.keyboard("{Enter}");
-  const firstWords = screen.getByRole("grid", { name: "First Words" });
-  await expect.element(firstWords).toBeVisible();
-  return firstWords;
+  const everyday = screen.getByRole("grid", { name: "Everyday 24" });
+  await expect.element(everyday).toBeVisible();
+  return everyday;
 }
 
 async function expectScanGroupInView(grid: Locator, member: Locator) {
@@ -227,16 +227,16 @@ describe("app flow", () => {
     await resetBoardsDB();
   });
 
-  test("speaks a message built across the starter board and Food", async () => {
+  test("speaks a message built across the starter board and Eat", async () => {
     const { screen } = await renderApp();
 
     await screen.getByRole("button", { name: "Continue" }).click();
     await screen.getByRole("button", { name: "I", exact: true }).click();
     await screen.getByRole("button", { name: "want" }).click();
-    await screen.getByRole("button", { name: "food" }).click();
+    await screen.getByRole("button", { name: "eat" }).click();
 
     await expect
-      .element(screen.getByRole("grid", { name: "Food" }))
+      .element(screen.getByRole("grid", { name: "Eat" }))
       .toBeVisible();
 
     await screen.getByRole("button", { name: "water" }).click();
@@ -255,14 +255,14 @@ describe("app flow", () => {
     const { screen } = await renderAppPastOnboarding();
 
     await expect
-      .element(screen.getByRole("grid", { name: "מילים ראשונות" }))
+      .element(screen.getByRole("grid", { name: "Everyday 24" }))
       .toBeVisible();
 
     await screen.getByRole("button", { name: "אני" }).click();
     await screen.getByRole("button", { name: "רוצה" }).click();
-    await screen.getByRole("button", { name: "אוכל" }).click();
+    await screen.getByRole("button", { name: "לאכול" }).click();
     await expect
-      .element(screen.getByRole("grid", { name: "אוכל" }))
+      .element(screen.getByRole("grid", { name: "לאכול" }))
       .toBeVisible();
 
     await screen.getByRole("button", { name: "מים" }).click();
@@ -601,12 +601,12 @@ describe("app flow", () => {
     await setTestViewport(667, 320);
     const { screen } = await renderAppPastOnboarding();
     await expect
-      .element(screen.getByRole("grid", { name: "First Words" }))
+      .element(screen.getByRole("grid", { name: "Everyday 24" }))
       .toBeVisible();
     await enableScanning(screen);
 
     const rows = screen.getByRole("row").all();
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     for (const row of rows) {
       await userEvent.keyboard("{Space}");
       await expect.element(row).toHaveStyle({ outlineStyle: "solid" });
@@ -625,7 +625,9 @@ describe("app flow", () => {
     await setTestViewport(320, 256);
     const { screen } = await renderAppPastOnboarding();
     await enableScanning(screen);
-    await userEvent.keyboard("{Space}{Enter}{Enter}{Space}{Space}{Space}");
+    await userEvent.keyboard(
+      "{Space}{Enter}{Enter}{Space}{Space}{Space}{Space}",
+    );
 
     const backspace = screen.getByRole("button", { name: "Backspace" });
     const row = backspace.element().closest("[data-scan-group]");
@@ -651,11 +653,11 @@ describe("app flow", () => {
     assert(document.activeElement instanceof HTMLElement);
     document.activeElement.blur();
 
-    const food = await scanToFoodBoard(screen);
-    await expectScanGroupInView(food, food.getByRole("row").last());
-    const firstWords = await scanHome(screen);
+    const time = await scanToTimeBoard(screen);
+    await expectScanGroupInView(time, time.getByRole("row").last());
+    const everyday = await scanHome(screen);
     await expectScanGroupInView(
-      firstWords,
+      everyday,
       screen.getByRole("button", { name: "Backspace" }),
     );
   });
@@ -666,7 +668,7 @@ describe("app flow", () => {
     await screen.getByRole("button", { name: "want" }).click();
     await enableScanning(screen);
 
-    await scanToFoodBoard(screen);
+    await scanToTimeBoard(screen);
     await scanHome(screen);
     await expect
       .element(screen.getByRole("button", { name: "Speak message" }))
@@ -1093,7 +1095,7 @@ describe("app flow", () => {
     const { router, screen } = await renderAppPastOnboarding();
 
     await expect
-      .element(screen.getByRole("grid", { name: "First Words" }))
+      .element(screen.getByRole("grid", { name: "Everyday 24" }))
       .toBeVisible();
 
     await vi.waitFor(() => expect(locks).toHaveLength(1));
@@ -1109,9 +1111,9 @@ describe("app flow", () => {
     const { router, screen } = await renderAppPastOnboarding();
 
     await expect
-      .element(screen.getByRole("grid", { name: "First Words" }))
+      .element(screen.getByRole("grid", { name: "Everyday 24" }))
       .toBeVisible();
-    expect(document.title).toBe("First Words");
+    expect(document.title).toBe("Everyday 24");
 
     await router.navigate("/nonexistent");
 

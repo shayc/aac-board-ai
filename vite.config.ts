@@ -11,7 +11,7 @@ import {
 } from "./src/shared/theme/theme-colors.ts";
 
 const SCREENSHOT_LABEL =
-  "The First Words board with “I want more” in the message bar and the suggestion “I'd like more.”";
+  "The Everyday 24 board with “I want water” in the message bar.";
 
 const themeColorHtmlPlugin: Plugin = {
   name: "theme-color-html",
@@ -31,7 +31,7 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["board.svg", "boards/first-words.obz"],
+      includeAssets: ["board.svg", "boards/everyday-24.obz"],
       swType: "classic",
       generateSW: {
         cleanupOutdatedCaches: true,
