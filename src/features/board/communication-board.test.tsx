@@ -274,18 +274,28 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test("fits all three default suggestions on a narrow phone with full-size targets", async () => {
-      await setTestViewport(320, 568);
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Suggestions" });
-      const row = phrases.element();
-      expect(row.scrollWidth).toBe(row.clientWidth);
-      for (const button of phrases.getByRole("button").all()) {
-        const { width, height } = button.element().getBoundingClientRect();
-        expect(width).toBeGreaterThanOrEqual(48);
-        expect(height).toBeGreaterThanOrEqual(48);
-      }
-    });
+    test.each([
+      [320, 568],
+      [600, 900],
+      [650, 900],
+      [700, 900],
+      [744, 900],
+      [768, 900],
+    ])(
+      "fits all three default suggestions at %i × %i with full-size targets",
+      async (width, height) => {
+        await setTestViewport(width, height);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const phrases = screen.getByRole("group", { name: "Suggestions" });
+        const row = phrases.element();
+        expect(row.scrollWidth).toBe(row.clientWidth);
+        for (const button of phrases.getByRole("button").all()) {
+          const { width, height } = button.element().getBoundingClientRect();
+          expect(width).toBeGreaterThanOrEqual(48);
+          expect(height).toBeGreaterThanOrEqual(48);
+        }
+      },
+    );
 
     test("a default replaces the draft silently and Undo restores the original tile", async () => {
       setMessagePlayTiles(false);

@@ -5,6 +5,7 @@ import { mergeSx } from "@shared/ui/merge-sx";
 import {
   COMPACT_ROW_HEIGHT_PX,
   NARROW_LANDSCAPE,
+  NARROW_TABLET,
   narrowControlSx,
 } from "./board-control-sizes";
 
@@ -91,6 +92,7 @@ function actionSx(theme: Theme) {
       fontSize: theme.typography.pxToRem(13),
       "& > span": { maxWidth: "100%" },
     },
+    [NARROW_TABLET]: { width: "auto", maxWidth: 68 },
     [theme.breakpoints.down("sm")]: { flex: 1 },
   } as const;
 }

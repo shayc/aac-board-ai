@@ -55,6 +55,7 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
       sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
         ...(props.inline && {
+          containerType: "inline-size",
           flex: 1,
           minWidth: 0,
           "& > div": { justifyContent: "safe center" },

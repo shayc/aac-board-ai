@@ -25,6 +25,7 @@ const pendingPulse = keyframes`
 
 const PENDING_DOTS_DELAY_MS = 700;
 const NARROW_PHONE = "@media (width < 375px)";
+const NARROW_ROW = "@container (width < 480px)";
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
@@ -67,6 +68,7 @@ export function SuggestionBar({
             alignItems: "center",
             gap: 2,
             [NARROW_PHONE]: { gap: 1 },
+            [NARROW_ROW]: { gap: 1 },
             p: OUTLINE_CLEARANCE,
             m: `-${OUTLINE_CLEARANCE}`,
             overflowX: "auto",
@@ -87,7 +89,11 @@ export function SuggestionBar({
                 component="span"
                 variant="inherit"
                 noWrap
-                sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+                sx={{
+                  px: 2.5,
+                  [NARROW_PHONE]: { px: 1 },
+                  [NARROW_ROW]: { px: 1 },
+                }}
               >
                 {phrase}
               </Typography>

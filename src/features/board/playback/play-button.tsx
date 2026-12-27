@@ -10,8 +10,15 @@ import {
 } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { BoardControlButton } from "../board-control-button";
+import { NARROW_TABLET } from "../board-control-sizes";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
+
+const stackedSx = {
+  minWidth: 84,
+  flexDirection: "column",
+  fontSize: "0.8125rem",
+} as const;
 
 interface PlayButtonProps {
   disabled?: boolean;
@@ -67,12 +74,8 @@ export function PlayButton({
               fontSize: theme.typography.pxToRem(16),
               gap: 0.25,
             },
-            [theme.breakpoints.down(375)]: {
-              flex: 1.35,
-              minWidth: 84,
-              flexDirection: "column",
-              fontSize: theme.typography.pxToRem(13),
-            },
+            [theme.breakpoints.down(375)]: { ...stackedSx, flex: 1.35 },
+            [NARROW_TABLET]: { ...stackedSx, width: 84, maxWidth: "none" },
           }),
           [`&.${buttonClasses.disabled}`]: disabledSx(theme, compact),
         })}
