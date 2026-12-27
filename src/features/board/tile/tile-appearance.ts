@@ -68,16 +68,7 @@ export function tileSx(theme: Theme, isCharacterKey: boolean) {
     [`& .${typographyClasses.h5}`]: {
       fontSize: isCharacterKey
         ? "clamp(1.5rem, 1rem + 30cqmin, 4rem)"
-        : "clamp(1rem, min(19cqi, 1rem + 10cqb), 2.25rem)",
-      // Keep one line when enlarged text leaves too little height for two.
-      "@container (min-height: 3.5rem)": {
-        whiteSpace: "normal",
-        hyphens: "auto",
-        overflowWrap: "anywhere",
-        display: "-webkit-box",
-        WebkitBoxOrient: "vertical",
-        WebkitLineClamp: 2,
-      },
+        : "clamp(1rem, min(19cqi, 1rem + 10cqb), 1.5rem)",
     },
     "&::before": {
       display: "none",

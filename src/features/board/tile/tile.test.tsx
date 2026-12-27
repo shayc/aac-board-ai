@@ -522,7 +522,7 @@ describe("Tile", () => {
     },
   );
 
-  test("keeps a one-letter word at word size and fits a phrase on two lines", async () => {
+  test("keeps words and long phrases at the same size on one line", async () => {
     const screen = await renderInTheme(
       <>
         <div style={{ width: 116, height: 124 }}>
@@ -540,9 +540,9 @@ describe("Tile", () => {
     expect(getComputedStyle(phrase).fontSize).toBe(
       getComputedStyle(word).fontSize,
     );
-    expect(phrase.clientHeight).toBeGreaterThan(word.clientHeight);
-    expect(phrase.scrollHeight).toBeLessThanOrEqual(phrase.clientHeight);
-    expect(phrase.scrollWidth).toBeLessThanOrEqual(phrase.clientWidth);
+    expect(phrase.clientHeight).toBe(word.clientHeight);
+    expect(phrase.scrollWidth).toBeGreaterThan(phrase.clientWidth);
+    expect(getComputedStyle(phrase).textOverflow).toBe("ellipsis");
   });
 
   test.each([
