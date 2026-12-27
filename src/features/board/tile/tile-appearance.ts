@@ -82,16 +82,14 @@ export function tileSx(theme: Theme, isCharacterKey: boolean) {
     "&:hover": {
       "@media (hover: hover)": {
         backgroundColor: mixWithTextColor(background, "8%"),
-        boxShadow: theme.vars.shadows[4],
       },
     },
     "&:active": {
       backgroundColor: mixWithTextColor(background, "16%"),
-      boxShadow: theme.vars.shadows[8],
     },
     [`&.${buttonClasses.focusVisible}`]: {
       outlineWidth: 3,
-      boxShadow: theme.vars.shadows[6],
+      boxShadow: "none",
     },
     "& img": {
       filter: "brightness(var(--tile-brightness))",
