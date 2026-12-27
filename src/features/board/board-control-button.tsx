@@ -77,7 +77,7 @@ function actionSx(theme: Theme) {
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
     },
-    [`& .${svgIconClasses.root}`]: { fontSize: 25 },
+    [`& .${svgIconClasses.root}`]: { fontSize: 28 },
     [`&.${buttonClasses.disabled}`]: {
       color: theme.vars.palette.text.disabled,
       "@media (forced-colors: active)": { color: "GrayText" },
