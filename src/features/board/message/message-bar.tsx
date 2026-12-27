@@ -143,11 +143,10 @@ function messageBarSx(theme: Theme) {
     border: BAR_BORDER_PX,
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadiusFull,
-    bgcolor: "background.paper",
+    bgcolor: "#eff1f7",
     // Imported symbols are drawn for a light ground, so the bar stays light.
     colorScheme: "light",
     userSelect: "text",
-    ...theme.applyStyles("light", { boxShadow: theme.vars.shadows[1] }),
     ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
     [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
