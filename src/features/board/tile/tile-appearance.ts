@@ -1,13 +1,12 @@
 import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
+import { flipForRTL } from "@shared/theme/rtl";
 import type { CSSProperties } from "react";
 import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
   type SymbolLabelPlacement,
 } from "../aac-symbol";
-
-const FOLD_SIZE = "26px";
 
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
@@ -89,33 +88,20 @@ export function tileSx(theme: Theme) {
   } as const;
 }
 
-// The fold mixes toward the tile's text color, so it darkens light tiles and
-// lightens dark ones; 60% keeps 3:1 even on saturated mid-tones. Boosting the
-// chroma restores some of the hue the mix greys out.
-export function folderTileSx(
+export function folderChevronSx(
   theme: Theme,
   labelPlacement: SymbolLabelPlacement,
 ) {
-  const foldColor = scaleChroma(
-    mixWithTextColor(tileBackground(theme), "60%"),
-    1.5,
-  );
-  const transparentBorder = `${FOLD_SIZE} solid transparent`;
-  const foldPosition =
-    labelPlacement === "top"
-      ? { bottom: -2, borderTop: transparentBorder }
-      : { top: -2, borderBottom: transparentBorder };
-
   return {
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      ...foldPosition,
-      insetInlineEnd: -2,
-      width: 0,
-      height: 0,
-      borderInlineEnd: `${FOLD_SIZE} solid ${foldColor}`,
-    },
+    position: "absolute",
+    // Offset the SVG's wider side padding and keep the label edge clear.
+    insetInlineEnd: -7,
+    ...(labelPlacement === "top" ? { bottom: -5 } : { top: -5 }),
+    fontSize: "clamp(24px, 16cqi, 32px)",
+    color: mixWithTextColor(tileBackground(theme), "75%"),
+    "@media (forced-colors: active)": { color: "ButtonText" },
+    pointerEvents: "none",
+    ...flipForRTL,
   } as const;
 }
 
