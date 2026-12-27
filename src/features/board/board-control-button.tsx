@@ -1,50 +1,24 @@
 import Button, { buttonClasses, type ButtonProps } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
-import { shortLandscape } from "@shared/theme/short-landscape";
 import { mergeSx } from "@shared/ui/merge-sx";
 import {
   CONTROL_SIZES,
-  controlIconSx,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "./board-control-sizes";
-import { MIN_CELL_WIDTH_PX } from "./grid/grid-layout";
-
-const SHAPE_SX = {
-  // A larger icon must not push a grid row off screen.
-  pill: (theme: Theme) => ({
-    width: MIN_CELL_WIDTH_PX,
-    height: CONTROL_SIZES.pillHeight,
-    py: 0,
-    [`& .${svgIconClasses.root}`]: controlIconSx(theme),
-  }),
-  round: (theme: Theme) => ({
-    flexShrink: 0,
-    width: CONTROL_SIZES.regularDiameter,
-    height: CONTROL_SIZES.regularDiameter,
-    px: 0,
-    [`& .${svgIconClasses.root}`]: controlIconSx(theme),
-    [shortLandscape(theme)]: {
-      width: CONTROL_SIZES.compactDiameter,
-      height: CONTROL_SIZES.compactDiameter,
-    },
-    [NARROW_LANDSCAPE]: narrowControlSx,
-  }),
-};
-
-export type BoardControlShape = keyof typeof SHAPE_SX;
 
 interface BoardControlButtonProps extends Omit<ButtonProps, "size"> {
-  shape?: BoardControlShape;
+  label?: string;
 }
 
 export function BoardControlButton({
   className,
   color = "inherit",
-  variant = "contained",
+  variant = "text",
   disabled = false,
-  shape = "pill",
+  label,
+  children,
   onClick,
   sx,
   ...props
@@ -53,17 +27,70 @@ export function BoardControlButton({
   const disabledClass = className
     ? `${className} ${buttonClasses.disabled}`
     : buttonClasses.disabled;
+  // A short translation can use different wording from the icon-only name.
+  const name = props["aria-label"];
+  const useShortName =
+    label && !name?.toLowerCase().includes(label.toLowerCase());
 
   return (
     <Button
       {...props}
+      aria-label={useShortName ? label : name}
       aria-disabled={disabled || undefined}
       className={disabled ? disabledClass : className}
       size="large"
       color={color}
       variant={variant}
+      disableElevation={Boolean(label)}
       onClick={disabled ? undefined : onClick}
-      sx={mergeSx(SHAPE_SX[shape], sx)}
-    />
+      sx={mergeSx(label ? actionSx : compactSx, sx)}
+    >
+      {children}
+      {label && <span>{label}</span>}
+    </Button>
   );
+}
+
+const compactSx = {
+  p: 0,
+  flexShrink: 0,
+  width: CONTROL_SIZES.compactDiameter,
+  height: CONTROL_SIZES.compactDiameter,
+  [`& .${svgIconClasses.root}`]: { fontSize: 32 },
+  [NARROW_LANDSCAPE]: narrowControlSx,
+} as const;
+
+function actionSx(theme: Theme) {
+  return {
+    height: 56,
+    minWidth: 96,
+    maxWidth: 128,
+    flexShrink: 0,
+    p: 0,
+    gap: 0.75,
+    borderRadius: "16px",
+    fontSize: theme.typography.pxToRem(15),
+    fontWeight: 600,
+    lineHeight: 1.3,
+    "& > span": {
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    [`& .${svgIconClasses.root}`]: { fontSize: 25 },
+    [`&.${buttonClasses.disabled}`]: {
+      color: theme.vars.palette.text.disabled,
+      "@media (forced-colors: active)": { color: "GrayText" },
+    },
+    [theme.breakpoints.down(980)]: {
+      flexDirection: "column",
+      gap: 0.25,
+      width: 68,
+      minWidth: 48,
+      maxWidth: "none",
+      fontSize: theme.typography.pxToRem(13),
+      "& > span": { maxWidth: "100%" },
+    },
+    [theme.breakpoints.down("sm")]: { flex: 1 },
+  } as const;
 }

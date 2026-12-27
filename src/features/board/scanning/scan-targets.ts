@@ -15,7 +15,7 @@ export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
 export const SCAN_GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
 export const SCAN_HIGHLIGHTED_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}]`;
 export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
-export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is(${SCAN_HIGHLIGHTED_SELECTOR}, ${SCAN_HIGHLIGHTED_SELECTOR} *)`;
+export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is(${SCAN_HIGHLIGHTED_SELECTOR}, ${SCAN_HIGHLIGHTED_SELECTOR} *):not(${SCAN_HIGHLIGHTED_SELECTOR} ${SCAN_GROUP_SELECTOR} *)`;
 
 // Clipping containers must leave room for the scan outline.
 export const SCAN_OUTLINE_WIDTH_PX = 4;
@@ -43,7 +43,12 @@ export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
 function listScanItems(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(ITEM_SELECTOR),
-  ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
+  ).filter(
+    (item) =>
+      // A separate Delete or suggestions group can share the same visual row.
+      item.closest(SCAN_GROUP_SELECTOR) === container &&
+      item.checkVisibility({ visibilityProperty: true }),
+  );
 }
 
 export function clearScanHighlight(scope: HTMLElement) {

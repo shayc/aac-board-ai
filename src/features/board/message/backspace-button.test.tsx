@@ -65,6 +65,7 @@ function barWithBackspace(disabled: boolean) {
       isWordOpen={false}
       endAction={
         <BackspaceButton
+          compact
           shortcutLabels={SHORTCUT_LABELS}
           {...createHandlers()}
           disabled={disabled}
@@ -113,7 +114,7 @@ describe("BackspaceButton", () => {
       <BackspaceButton shortcutLabels={SHORTCUT_LABELS} {...handlers} />,
     );
 
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
     await button.click();
 
     expect(handlers.onPress).toHaveBeenCalledTimes(1);
@@ -127,7 +128,7 @@ describe("BackspaceButton", () => {
       <BackspaceButton shortcutLabels={SHORTCUT_LABELS} {...handlers} />,
     );
 
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
     longPress(button.element());
 
     expect(handlers.onLongPress).toHaveBeenCalledTimes(1);
@@ -136,7 +137,7 @@ describe("BackspaceButton", () => {
 
   test("clears at 600 ms, disabling the control before release", async () => {
     const screen = await renderWithProviders(<ClearableBackspace />);
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
     pressDown(button.element());
     await vi.advanceTimersByTimeAsync(599);
     await expect.element(button).not.toHaveAttribute("aria-disabled");
@@ -152,7 +153,7 @@ describe("BackspaceButton", () => {
     const screen = await renderWithProviders(
       <BackspaceButton shortcutLabels={SHORTCUT_LABELS} {...handlers} />,
     );
-    const button = screen.getByRole("button", { name: "Backspace" }).element();
+    const button = screen.getByRole("button", { name: "Delete" }).element();
     pressDown(button);
     button.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
     vi.advanceTimersByTime(700);
@@ -171,7 +172,7 @@ describe("BackspaceButton", () => {
       />,
     );
 
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
     await expect.element(button).toHaveAttribute("aria-disabled", "true");
 
     button.element().focus();
@@ -198,7 +199,7 @@ describe("BackspaceButton", () => {
         </div>,
       );
       const icon = screen
-        .getByRole("button", { name: "Backspace" })
+        .getByRole("button", { name: "Delete" })
         .element()
         .querySelector("svg");
       assertDefined(icon);
@@ -238,7 +239,7 @@ describe("BackspaceButton shortcut hints", () => {
         {...createHandlers()}
       />,
     );
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
 
     await button.hover();
     await vi.advanceTimersByTimeAsync(1000);
@@ -258,7 +259,7 @@ describe("BackspaceButton shortcut hints", () => {
         {...createHandlers()}
       />,
     );
-    const button = screen.getByRole("button", { name: "Backspace" });
+    const button = screen.getByRole("button", { name: "Delete" });
 
     await expect
       .element(button)

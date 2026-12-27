@@ -89,7 +89,18 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   const caretPosition = isWordOpen ? "word-end" : "next-word";
 
   return (
-    <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
+    <Stack
+      className={LIGHT_SCHEME_CLASS}
+      direction="row"
+      sx={[
+        messageBarSx,
+        !endAction &&
+          ((theme) => ({
+            paddingInlineEnd: 0,
+            borderRadius: theme.vars.shape.borderRadius,
+          })),
+      ]}
+    >
       <Stack
         {...messageFocusProps}
         ref={scrollContainerRef}
@@ -100,6 +111,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
         direction="row"
         sx={[
           scrollContainerSx,
+          !endAction && { borderRadius: "inherit", paddingInline: 1 },
           highlightedPartId !== null && highlightedPartFillSx,
         ]}
       >

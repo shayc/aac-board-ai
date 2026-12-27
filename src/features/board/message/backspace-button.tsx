@@ -18,6 +18,7 @@ import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels
 const LONG_PRESS_THRESHOLD_MS = 600;
 
 interface BackspaceButtonProps {
+  compact?: boolean;
   disabled?: boolean;
   shortcutLabels: Pick<BoardShortcutLabels, "clear" | "spokenClear">;
   onPress: () => void;
@@ -25,6 +26,7 @@ interface BackspaceButtonProps {
 }
 
 export function BackspaceButton({
+  compact = false,
   disabled = false,
   shortcutLabels,
   onPress,
@@ -49,9 +51,19 @@ export function BackspaceButton({
         disabled={disabled}
         variant="text"
         aria-label={t(m.messageBackspace)}
+        label={compact ? undefined : t(m.boardDelete)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
         data-pressed={isPressed || undefined}
-        sx={backspaceSx}
+        sx={[
+          compact && backspaceSx,
+          (theme) => ({
+            // Touch and Space can start a press without matching :active.
+            "&[data-pressed]::before": {
+              opacity: theme.vars.palette.action.activatedOpacity,
+              transitionDuration: "0ms",
+            },
+          }),
+        ]}
       >
         <BackspaceIcon sx={flipForRTL} />
       </BoardControlButton>
@@ -76,11 +88,6 @@ function backspaceSx(theme: Theme) {
     color: grey[800],
     [`&, &.${buttonClasses.disabled}`]: {
       backgroundColor: fill,
-    },
-    // Touch and Space can start a press without matching :active.
-    "&[data-pressed]::before": {
-      opacity: action.activatedOpacity,
-      transitionDuration: "0ms",
     },
     [`&:hover:not(.${buttonClasses.disabled})`]: {
       backgroundColor: theme.alpha(

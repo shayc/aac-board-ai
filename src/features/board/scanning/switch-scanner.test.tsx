@@ -199,7 +199,7 @@ describe("switch scanning", () => {
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
@@ -330,7 +330,7 @@ describe("switch scanning", () => {
         await advanceScanInterval();
         await expect
           .poll(highlightedNames)
-          .toEqual(["Backspace", "Speak message"]);
+          .toEqual(["Delete", "Speak message"]);
         await advanceScanInterval();
         await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
         await advanceScanInterval();
@@ -352,10 +352,10 @@ describe("switch scanning", () => {
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
       await pressSwitch();
       await expectOnlyOutline(
-        screen.getByRole("button", { name: "Backspace" }).element(),
+        screen.getByRole("button", { name: "Delete" }).element(),
       );
       const messagePart = screen
         .getByRole("list", { name: "Message" })
@@ -390,14 +390,14 @@ describe("switch scanning", () => {
       });
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
     });
 
     test("scans backspace and play as one group on wider screens", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
       const backspace = screen
-        .getByRole("button", { name: "Backspace" })
+        .getByRole("button", { name: "Delete" })
         .element();
 
       await pressSwitch();
@@ -405,13 +405,11 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["big", "small"]);
       await advanceScanInterval();
-      await expect
-        .poll(highlightedNames)
-        .toEqual(["Backspace", "Speak message"]);
+      await expect.poll(highlightedNames).toEqual(["Delete", "Speak message"]);
       await expectOnlyOutline(scanGroupOf(backspace));
 
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
       await expectOnlyOutline(backspace);
 
       await advanceScanInterval();
@@ -537,18 +535,18 @@ describe("switch scanning", () => {
       { width: 440, height: 320, isPortrait: false },
       { width: 320, height: 256, isPortrait: false },
     ])(
-      "keeps the Backspace scan outline inside the bar at $width × $height",
+      "keeps the Delete outline clear of clipping edges at $width × $height",
       async ({ width, height, isPortrait }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
         await screen.getByRole("button", { name: "big" }).click();
         const backspace = screen
-          .getByRole("button", { name: "Backspace" })
+          .getByRole("button", { name: height < 600 ? "Backspace" : "Delete" })
           .element();
         const bar = backspace.parentElement;
         assertDefined(bar);
 
-        // On portrait phones Play scans below the grid, leaving Backspace alone.
+        // Portrait phones retain direct access to Speak and then Delete.
         await userEvent.keyboard(
           isPortrait ? "{Space}{Space}{Space}" : "{Space}{Space}{Enter}",
         );
@@ -557,7 +555,10 @@ describe("switch scanning", () => {
         const reach =
           parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
         const bounds = backspace.getBoundingClientRect();
-        const edges = bar.getBoundingClientRect();
+        const edges =
+          height < 600
+            ? bar.getBoundingClientRect()
+            : { top: 0, left: 0, right: width, bottom: height };
         const clearance = Math.min(
           bounds.top - edges.top,
           bounds.left - edges.left,
@@ -587,7 +588,7 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
       await pressSwitch();
       await expectOnlyOutline(enable.element());
 
@@ -684,7 +685,7 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
     });
@@ -790,47 +791,60 @@ describe("switch scanning", () => {
       await expect.poll(rowOutlineStyle).toBe("solid");
     });
 
-    test("keeps the phone navigation row and each button's shared edge visible", async () => {
-      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
-      const screen = await renderCommunicationBoard(
-        ONE_ROW_BOARD,
-        [
-          {
-            pathname: "/sets/set-1/boards/child",
-            state: { fromBoardSetId: "set-1" },
-          },
-        ],
-        "root",
-      );
-      const back = screen
-        .getByRole("button", { name: "Go back to the previous board" })
-        .element();
-      const home = screen.getByRole("button", { name: "Go home" }).element();
-      const row = scanGroupOf(home);
+    test.each([
+      { width: PHONE_WIDTH, height: VIEWPORT_HEIGHT, compact: false },
+      { width: 844, height: 390, compact: true },
+    ])(
+      "keeps the navigation row and each focused outline visible at $width × $height",
+      async ({ width, height, compact }) => {
+        await setTestViewport(width, height);
+        const screen = await renderCommunicationBoard(
+          ONE_ROW_BOARD,
+          [
+            {
+              pathname: "/sets/set-1/boards/child",
+              state: { fromBoardSetId: "set-1" },
+            },
+          ],
+          "root",
+        );
+        const back = screen
+          .getByRole("button", { name: "Go back to the previous board" })
+          .element();
+        const home = screen.getByRole("button", { name: "Go home" }).element();
+        const row = scanGroupOf(home);
 
-      await pressSwitch("Space");
-      const gridRow = screen.getByRole("row").element().getBoundingClientRect();
-      await pressSwitch("Space");
-      await expectOnlyOutline(row);
-      expect(stackingOrder(row)).toBeGreaterThan(0);
-      const controls = row.getBoundingClientRect();
-      expect(controls.left).toBe(gridRow.left);
-      expect(controls.right).toBe(gridRow.right);
-      expect(controls.bottom).toBeLessThan(VIEWPORT_HEIGHT);
+        await pressSwitch("Space");
+        const gridRow = screen
+          .getByRole("row")
+          .element()
+          .getBoundingClientRect();
+        await pressSwitch("Space");
+        await expectOnlyOutline(row);
+        expect(stackingOrder(row)).toBeGreaterThan(0);
+        const controls = row.getBoundingClientRect();
+        expect(controls.left).toBe(gridRow.left);
+        expect(controls.right).toBe(gridRow.right);
+        expect(controls.bottom).toBeLessThan(height);
 
-      home.focus();
-      await pressSwitch("Enter");
-      await expectOnlyOutline(back);
-      expect(stackingOrder(back)).toBeGreaterThan(stackingOrder(home));
+        home.focus();
+        await pressSwitch("Enter");
+        await expectOnlyOutline(back);
+        const gap =
+          home.getBoundingClientRect().left -
+          back.getBoundingClientRect().right;
+        expect(gap).toBe(compact ? 0 : 6);
+        expect(stackingOrder(back)).toBeGreaterThan(stackingOrder(home));
 
-      back.focus();
-      await pressSwitch("Space");
-      await expectOnlyOutline(home);
-      expect(stackingOrder(home)).toBeGreaterThan(stackingOrder(back));
+        back.focus();
+        await pressSwitch("Space");
+        await expectOnlyOutline(home);
+        expect(stackingOrder(home)).toBeGreaterThan(stackingOrder(back));
 
-      await pressSwitch("Space");
-      await expectOnlyOutline(row, "dashed");
-    });
+        await pressSwitch("Space");
+        await expectOnlyOutline(row, "dashed");
+      },
+    );
 
     test("keeps cycling through a row's tiles until the exit step is selected", async () => {
       await renderCommunicationBoard(TWO_ROW_BOARD);
@@ -890,10 +904,10 @@ describe("switch scanning", () => {
       await screen.getByRole("button", { name: "big" }).click();
       await expect
         .poll(highlightedNames)
-        .toEqual(["Go home", "Backspace", "Speak message"]);
+        .toEqual(["Go home", "Delete", "Speak message"]);
       await expectOnlyOutline(scanGroupOf(home));
 
-      await screen.getByRole("button", { name: "Backspace" }).click();
+      await screen.getByRole("button", { name: "Delete" }).click();
       await expectOnlyOutline(home);
     });
 
@@ -906,9 +920,9 @@ describe("switch scanning", () => {
       );
       await screen.getByRole("button", { name: "big" }).click();
       await userEvent.keyboard("{Space}{Space}{Enter}{Space}");
-      await expect.poll(highlightedNames).toEqual(["Backspace"]);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
 
-      await screen.getByRole("button", { name: "Backspace" }).click();
+      await screen.getByRole("button", { name: "Delete" }).click();
 
       await expect.poll(highlightedNames).toEqual(["Go home"]);
     });
@@ -1039,7 +1053,7 @@ describe("switch scanning", () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       const yes = screen.getByRole("button", { name: "yes" }).element();
 
-      await userEvent.keyboard("{Tab>5/}");
+      await userEvent.keyboard("{Tab>4/}");
       await expect
         .element(screen.getByRole("button", { name: "yes" }))
         .toHaveFocus();
@@ -1058,7 +1072,7 @@ describe("switch scanning", () => {
       const message = screen.getByRole("list", { name: "Message" });
       const messageList = message.element();
 
-      await userEvent.keyboard("{Tab>5/}{Enter}");
+      await userEvent.keyboard("{Tab>4/}{Enter}");
       await expect.element(message.getByText("yes")).toBeVisible();
       messageList.focus();
 
