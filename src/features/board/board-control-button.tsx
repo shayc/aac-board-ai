@@ -1,8 +1,7 @@
-import Button, { type ButtonProps } from "@mui/material/Button";
+import Button, { buttonClasses, type ButtonProps } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { focusableDisabledProps } from "@shared/ui/focusable-disabled";
 import { mergeSx } from "@shared/ui/merge-sx";
 import {
   CONTROL_SIZES,
@@ -36,28 +35,33 @@ const SHAPE_SX = {
 
 export type BoardControlShape = keyof typeof SHAPE_SX;
 
-interface BoardControlButtonProps extends Omit<
-  ButtonProps,
-  "size" | "variant"
-> {
+interface BoardControlButtonProps extends Omit<ButtonProps, "size"> {
   shape?: BoardControlShape;
 }
 
 export function BoardControlButton({
+  className,
   color = "inherit",
+  variant = "contained",
   disabled = false,
   shape = "pill",
   onClick,
   sx,
   ...props
 }: BoardControlButtonProps) {
+  // A control that disables itself must retain keyboard focus.
+  const disabledClass = className
+    ? `${className} ${buttonClasses.disabled}`
+    : buttonClasses.disabled;
+
   return (
     <Button
       {...props}
-      {...focusableDisabledProps(disabled, props.className)}
+      aria-disabled={disabled || undefined}
+      className={disabled ? disabledClass : className}
       size="large"
       color={color}
-      variant="contained"
+      variant={variant}
       onClick={disabled ? undefined : onClick}
       sx={mergeSx(SHAPE_SX[shape], sx)}
     />

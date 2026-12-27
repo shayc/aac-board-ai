@@ -1,15 +1,14 @@
-import IconButton, { iconButtonClasses } from "@mui/material/IconButton";
+import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
-import { focusableDisabledProps } from "@shared/ui/focusable-disabled";
 import { BackspaceIcon } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { mergeProps, useLongPress, usePress } from "react-aria";
+import { BoardControlButton } from "../board-control-button";
 import {
   BACKSPACE_SIZE,
-  controlIconSx,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "../board-control-sizes";
@@ -45,16 +44,17 @@ export function BackspaceButton({
 
   return (
     <ShortcutTooltip action={t(m.messageClear)} keys={shortcutLabels.clear}>
-      <IconButton
+      <BoardControlButton
         {...mergeProps(pressProps, longPressProps)}
-        {...focusableDisabledProps(disabled)}
+        disabled={disabled}
+        variant="text"
         aria-label={t(m.messageBackspace)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
         data-pressed={isPressed || undefined}
         sx={backspaceSx}
       >
-        <BackspaceIcon fontSize="inherit" sx={flipForRTL} />
-      </IconButton>
+        <BackspaceIcon sx={flipForRTL} />
+      </BoardControlButton>
     </ShortcutTooltip>
   );
 }
@@ -67,13 +67,14 @@ function backspaceSx(theme: Theme) {
   const fill = theme.alpha(primary.main, action.activatedOpacity);
 
   return {
+    p: 0,
     flexShrink: 0,
     width: BACKSPACE_SIZE,
     height: BACKSPACE_SIZE,
     [NARROW_LANDSCAPE]: narrowControlSx,
-    ...controlIconSx(theme),
+
     color: grey[800],
-    [`&, &.${iconButtonClasses.disabled}`]: {
+    [`&, &.${buttonClasses.disabled}`]: {
       backgroundColor: fill,
     },
     // Touch and Space can start a press without matching :active.
@@ -81,7 +82,7 @@ function backspaceSx(theme: Theme) {
       opacity: action.activatedOpacity,
       transitionDuration: "0ms",
     },
-    [`&:hover:not(.${iconButtonClasses.disabled})`]: {
+    [`&:hover:not(.${buttonClasses.disabled})`]: {
       backgroundColor: theme.alpha(
         primary.main,
         `${action.activatedOpacity} + ${action.hoverOpacity}`,
@@ -91,7 +92,7 @@ function backspaceSx(theme: Theme) {
         backgroundColor: fill,
       },
     },
-    [`&.${iconButtonClasses.disabled}`]: {
+    [`&.${buttonClasses.disabled}`]: {
       ...theme.applyStyles("dark", { color: theme.vars.palette.text.disabled }),
       // aria-disabled keeps focus but doesn't get the native disabled color.
       "@media (forced-colors: active)": { color: "GrayText" },
