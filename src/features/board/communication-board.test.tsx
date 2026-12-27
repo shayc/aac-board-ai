@@ -317,10 +317,10 @@ describe("CommunicationBoard", () => {
     test.each([
       [360, 640],
       [600, 900],
-      [650, 900],
-      [700, 900],
       [744, 900],
       [768, 900],
+      [799, 900],
+      [800, 900],
     ])(
       "fits all three default suggestions at %i × %i with full-size targets",
       async (width, height) => {

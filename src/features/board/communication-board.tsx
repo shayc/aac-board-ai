@@ -52,7 +52,7 @@ export function CommunicationBoard({
     useCommunicationLanguage();
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const hasRoomForSuggestions = useMediaQuery((theme) =>
-    theme.breakpoints.up(768),
+    theme.breakpoints.up(800),
   );
   const isShortLandscape = useMediaQuery(shortLandscape);
 
