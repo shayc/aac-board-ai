@@ -45,7 +45,8 @@ export function tileColorStyle({
 export function tileSx(theme: Theme) {
   const background = tileBackground(theme);
   const borderColor = dim("var(--tile-border-color, transparent)");
-  const labelFontSize = `clamp(${theme.typography.body2.fontSize}, 12cqmin, ${theme.typography.h6.fontSize})`;
+  // Limit truncation on narrow tiles and leave room for the symbol on short ones.
+  const labelFontSize = `clamp(${theme.typography.body2.fontSize}, min(12cqi, 0.625rem + 7cqb), ${theme.typography.h4.fontSize})`;
 
   return {
     [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: labelFontSize,

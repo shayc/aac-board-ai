@@ -483,11 +483,12 @@ describe("Tile", () => {
 
   test.each([
     { size: "a small tile", width: 96, height: 96, fontSize: "14px" },
-    { size: "a wide, short tile", width: 460, height: 120, fontSize: "14px" },
-    { size: "a mid-sized tile", width: 224, height: 174, fontSize: "18px" },
-    { size: "a large tile", width: 460, height: 260, fontSize: "20px" },
+    { size: "a narrow, tall tile", width: 141, height: 224, fontSize: "15px" },
+    { size: "a wide, short tile", width: 460, height: 124, fontSize: "17px" },
+    { size: "a wide, tall tile", width: 460, height: 224, fontSize: "24px" },
+    { size: "a large tile", width: 460, height: 400, fontSize: "34px" },
   ])(
-    "sizes its label to the shorter side of $size",
+    "sizes the symbol label to fit $size",
     async ({ width, height, fontSize }) => {
       const screen = await render(
         <ThemeProvider>
