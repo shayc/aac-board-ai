@@ -3,6 +3,7 @@ import {
   createTheme,
   ThemeProvider as MUIThemeProvider,
 } from "@mui/material/styles";
+import { assertDefined } from "@shared/testing/assert-defined";
 import {
   contrastRatio,
   paint,
@@ -64,8 +65,8 @@ function channelDistance(
   );
 }
 
-function styleOf(tile: Locator, pseudoElement?: string): CSSStyleDeclaration {
-  return getComputedStyle(tile.element(), pseudoElement);
+function styleOf(tile: Locator): CSSStyleDeclaration {
+  return getComputedStyle(tile.element());
 }
 
 function backgroundLuminance(tile: Locator): number {
@@ -206,15 +207,18 @@ describe("Tile", () => {
   });
 
   test.each([
-    { placement: "top", edge: "bottom", fold: "borderTopWidth" },
-    { placement: "bottom", edge: "top", fold: "borderBottomWidth" },
-    { placement: "hidden", edge: "top", fold: "borderBottomWidth" },
+    { placement: "top", direction: "ltr" },
+    { placement: "top", direction: "rtl" },
+    { placement: "bottom", direction: "ltr" },
+    { placement: "bottom", direction: "rtl" },
+    { placement: "hidden", direction: "ltr" },
+    { placement: "hidden", direction: "rtl" },
   ] as const)(
-    "folds the $edge corner when label placement is $placement",
-    async ({ placement, edge, fold }) => {
+    "points the folder chevron toward the trailing edge in $direction with $placement labels",
+    async ({ placement, direction }) => {
       setTileLabelPlacement(placement);
       const screen = await renderInTheme(
-        <div style={{ width: 88, height: 96 }}>
+        <div dir={direction} style={{ width: 88, height: 96 }}>
           {tileElement({
             label: "Activities",
             linkedBoardId: "activities",
@@ -223,10 +227,26 @@ describe("Tile", () => {
         </div>,
       );
       const folder = screen.getByRole("button", { name: "Activities" });
-      const corner = styleOf(folder, "::after");
+      const icon = folder.element().querySelector("svg");
+      assertDefined(icon);
+      const tile = folder.element().getBoundingClientRect();
+      const path = icon.querySelector("path");
+      assertDefined(path);
+      const chevron = path.getBoundingClientRect();
 
-      expect(parseFloat(corner[edge])).toBeLessThanOrEqual(0);
-      expect(parseFloat(corner[fold])).toBeGreaterThan(0);
+      expect(chevron.left).toBeGreaterThan(tile.left);
+      expect(chevron.right).toBeLessThan(tile.right);
+      expect(chevron.top).toBeGreaterThan(tile.top);
+      expect(chevron.bottom).toBeLessThan(tile.bottom);
+      expect(chevron.left < tile.left + tile.width / 2).toBe(
+        direction === "rtl",
+      );
+      expect(chevron.top > tile.top + tile.height / 2).toBe(
+        placement === "top",
+      );
+      expect(getComputedStyle(icon).transform).toBe(
+        direction === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none",
+      );
     },
   );
 
@@ -273,7 +293,7 @@ describe("Tile", () => {
       areBordersVisible: false,
     },
   ])(
-    "contrasts the folder corner on $description tiles (borders=$areBordersVisible)",
+    "contrasts the folder chevron on $description tiles (borders=$areBordersVisible)",
     async ({ backgroundColor, areBordersVisible }) => {
       setTileBordersVisible(areBordersVisible);
       const screen = await renderInTheme(
@@ -287,20 +307,23 @@ describe("Tile", () => {
         </Unhoverable>,
       );
       const folder = screen.getByRole("button", { name: "Folder" });
-      const corner = styleOf(folder, "::after");
+      const icon = folder.element().querySelector("svg");
+      assertDefined(icon);
       const background = styleOf(folder).backgroundColor;
 
-      expect(corner.content).not.toBe("none");
+      expect(icon.getAttribute("aria-hidden")).toBe("true");
       expect(
         contrastRatio(
-          paint(background, corner.borderInlineEndColor),
+          paint(background, getComputedStyle(icon).color),
           paint(background),
         ),
       ).toBeGreaterThan(WCAG_NON_TEXT_CONTRAST);
       expect(
-        styleOf(screen.getByRole("button", { name: "Word" }), "::after")
-          .content,
-      ).toBe("none");
+        screen
+          .getByRole("button", { name: "Word" })
+          .element()
+          .querySelector("svg"),
+      ).toBeNull();
     },
   );
 

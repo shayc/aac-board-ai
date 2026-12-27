@@ -2,10 +2,11 @@ import type { BoardAction, BoardButton } from "@features/library";
 import Button from "@mui/material/Button";
 import { m } from "@paraglide/messages.js";
 import { type Translate, useTranslate } from "@shared/language/use-translate";
+import { ChevronRightIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
 import { AACSymbol } from "../aac-symbol";
 import { gridTabStopProps } from "../board-focus-targets";
-import { folderTileSx, tileColorStyle, tileSx } from "./tile-appearance";
+import { folderChevronSx, tileColorStyle, tileSx } from "./tile-appearance";
 import { useTilePreferences } from "./tile-preferences-store";
 
 interface TileProps {
@@ -38,16 +39,18 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
       tabIndex={tabIndex}
       style={colorStyle}
       onClick={() => onActivate(button)}
-      sx={[
-        tileSx,
-        isFolder && ((theme) => folderTileSx(theme, labelPlacement)),
-      ]}
+      sx={tileSx}
     >
       <AACSymbol
         label={button.label}
         imageSrc={button.imageSrc}
         labelPlacement={labelPlacement}
       />
+      {isFolder && (
+        <ChevronRightIcon
+          sx={(theme) => folderChevronSx(theme, labelPlacement)}
+        />
+      )}
     </Button>
   );
 }
