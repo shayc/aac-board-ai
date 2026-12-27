@@ -3,7 +3,6 @@ import {
   contrastRatio,
   paint,
   type Rgb,
-  WCAG_NON_TEXT_CONTRAST,
   WCAG_TEXT_CONTRAST,
 } from "@shared/testing/contrast";
 import {
@@ -75,8 +74,8 @@ function barWithBackspace(disabled: boolean) {
   );
 }
 
-// The icon and ring are measured against the button's fill over the bar.
-async function measureContrasts(mode: ColorMode, disabled: boolean) {
+// The icon is measured against the button's fill over the bar.
+async function measureContrast(mode: ColorMode, disabled: boolean) {
   const screen = await renderInColorMode(barWithBackspace(disabled), mode);
 
   const button = screen.getByRole("button", { name: "Backspace" }).element();
@@ -86,17 +85,11 @@ async function measureContrasts(mode: ColorMode, disabled: boolean) {
   const barColor = getComputedStyle(bar).backgroundColor;
   const fillColor = getComputedStyle(button).backgroundColor;
   const iconColor = getComputedStyle(button).color;
-  const ring = button.querySelector("circle");
-  assertDefined(ring);
-  const ringColor = getComputedStyle(ring).stroke;
   await screen.unmount();
 
   const ground = paint(barColor, fillColor);
 
-  return {
-    icon: contrastRatio(paint(barColor, fillColor, iconColor), ground),
-    ring: contrastRatio(paint(barColor, fillColor, ringColor), ground),
-  };
+  return contrastRatio(paint(barColor, fillColor, iconColor), ground);
 }
 
 function brightness([red, green, blue]: Rgb) {
@@ -141,35 +134,30 @@ describe("BackspaceButton", () => {
     expect(handlers.onPress).not.toHaveBeenCalled();
   });
 
-  test("fills the ring while held and empties it on release", async () => {
-    const screen = await renderWithProviders(
-      <BackspaceButton
-        shortcutLabels={SHORTCUT_LABELS}
-        {...createHandlers()}
-      />,
-    );
-    const button = screen.getByRole("button", { name: "Backspace" }).element();
-    const ring = button.querySelector<HTMLElement>("[role=progressbar]");
-    assertDefined(ring);
-
-    pressDown(button);
-
-    await expect.element(ring).toHaveAttribute("aria-valuenow", "100");
-
-    button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
-
-    await expect.element(ring).toHaveAttribute("aria-valuenow", "0");
+  test("clears at 600 ms, disabling the control before release", async () => {
+    const screen = await renderWithProviders(<ClearableBackspace />);
+    const button = screen.getByRole("button", { name: "Backspace" });
+    pressDown(button.element());
+    await vi.advanceTimersByTimeAsync(599);
+    await expect.element(button).not.toHaveAttribute("aria-disabled");
+    await vi.advanceTimersByTimeAsync(1);
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
+    button
+      .element()
+      .dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
   });
 
-  test("empties the ring when a hold clears the message", async () => {
-    const screen = await renderWithProviders(<ClearableBackspace />);
+  test("canceling a hold keeps the message intact", async () => {
+    const handlers = createHandlers();
+    const screen = await renderWithProviders(
+      <BackspaceButton shortcutLabels={SHORTCUT_LABELS} {...handlers} />,
+    );
     const button = screen.getByRole("button", { name: "Backspace" }).element();
-    const ring = button.querySelector<HTMLElement>("[role=progressbar]");
-    assertDefined(ring);
-
-    longPress(button);
-
-    await expect.element(ring).toHaveAttribute("aria-valuenow", "0");
+    pressDown(button);
+    button.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+    vi.advanceTimersByTime(700);
+    expect(handlers.onLongPress).not.toHaveBeenCalled();
+    expect(handlers.onPress).not.toHaveBeenCalled();
   });
 
   test("stays focusable and ignores presses while disabled", async () => {
@@ -287,24 +275,15 @@ describe("BackspaceButton colors", () => {
   test.each(["light", "dark"] as const)(
     "draws the icon in %s mode with text-level contrast",
     async (mode) => {
-      const { icon } = await measureContrasts(mode, false);
+      const icon = await measureContrast(mode, false);
 
       expect(icon).toBeGreaterThan(WCAG_TEXT_CONTRAST);
     },
   );
 
-  test.each(["light", "dark"] as const)(
-    "draws the hold ring in %s mode with non-text contrast",
-    async (mode) => {
-      const { ring } = await measureContrasts(mode, false);
-
-      expect(ring).toBeGreaterThan(WCAG_NON_TEXT_CONTRAST);
-    },
-  );
-
   test("keeps the disabled icon in dark mode at least as visible as in light mode", async () => {
-    const { icon: light } = await measureContrasts("light", true);
-    const { icon: dark } = await measureContrasts("dark", true);
+    const light = await measureContrast("light", true);
+    const dark = await measureContrast("dark", true);
 
     expect(dark).toBeGreaterThanOrEqual(light);
   });
@@ -349,21 +328,17 @@ describe("BackspaceButton in the message bar", () => {
     await expect.poll(readShade).toBeLessThan(restShade);
   });
 
-  test("traces its touch target with the ring, evenly inset in the bar's end", async () => {
+  test("keeps its touch target evenly inset in the bar's end", async () => {
     const screen = await renderWithProviders(barWithBackspace(false));
     const button = screen.getByRole("button", { name: "Backspace" }).element();
     const bar = button.parentElement;
     assertDefined(bar);
-    const ring = button.querySelector("[role=progressbar]");
-    assertDefined(ring);
 
     const target = button.getBoundingClientRect();
     const barEdges = bar.getBoundingClientRect();
-    const ringEdges = ring.getBoundingClientRect();
     const gap = target.top - barEdges.top;
 
     expect(target.width).toBe(72);
-    expect(ringEdges.toJSON()).toEqual(target.toJSON());
     expect(barEdges.bottom - target.bottom).toBeCloseTo(gap, 0);
     expect(barEdges.right - target.right).toBeCloseTo(gap, 0);
   });
