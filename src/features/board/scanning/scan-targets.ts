@@ -15,7 +15,7 @@ export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
 export const SCAN_GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
 export const SCAN_HIGHLIGHTED_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}]`;
 export const SCAN_HIGHLIGHTED_EXIT_SELECTOR = `[${HIGHLIGHT_ATTRIBUTE}='exit']`;
-export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is(${SCAN_HIGHLIGHTED_SELECTOR}, ${SCAN_HIGHLIGHTED_SELECTOR} *):not(${SCAN_HIGHLIGHTED_SELECTOR} ${SCAN_GROUP_SELECTOR} *)`;
+export const SCAN_HIGHLIGHTED_ITEM_SELECTOR = `${ITEM_SELECTOR}:is(${SCAN_HIGHLIGHTED_SELECTOR}, ${SCAN_HIGHLIGHTED_SELECTOR} *)`;
 
 // Clipping containers must leave room for the scan outline.
 export const SCAN_OUTLINE_WIDTH_PX = 4;
@@ -52,9 +52,9 @@ function listScanItems(container: HTMLElement): HTMLElement[] {
 }
 
 export function clearScanHighlight(scope: HTMLElement) {
-  scope
-    .querySelector(SCAN_HIGHLIGHTED_SELECTOR)
-    ?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  for (const target of scope.querySelectorAll(SCAN_HIGHLIGHTED_SELECTOR)) {
+    target.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  }
 }
 
 export function trackScanTarget(
@@ -71,7 +71,15 @@ export function trackScanTarget(
     }
 
     clearScanHighlight(scope);
-    highlighted.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
+    // Outlining a shared row would also enclose controls that scan separately.
+    const targets =
+      highlighted === position.container &&
+      highlighted.querySelector(SCAN_GROUP_SELECTOR)
+        ? items
+        : [highlighted];
+    for (const target of targets) {
+      target.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
+    }
     highlighted.scrollIntoView({ block: "nearest", inline: "nearest" });
     // A wide group can be in view while its first enabled item is scrolled out.
     if (highlighted === position.container) {

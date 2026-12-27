@@ -8,7 +8,7 @@ const GRID_GAP_PX = spacingUnitsToPx(1);
 const GRID_GAP = formatPx(GRID_GAP_PX);
 
 // Narrower than the height so wide boards fit more columns before scrolling.
-export const MIN_CELL_WIDTH_PX = 88;
+const MIN_CELL_WIDTH_PX = 88;
 // A tile's symbol and label need the extra height.
 const MIN_CELL_HEIGHT_PX = 96;
 

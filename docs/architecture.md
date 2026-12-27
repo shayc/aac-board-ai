@@ -318,7 +318,9 @@ One line per flow, each linked to where it starts in the code.
   other phrasings. Selecting a suggestion replaces the message as one undoable
   edit without speaking. The row keeps its height while composing so tiles
   stay in place. Switch scanning reaches suggestions last. Turning off
-  **Show suggestions** removes the row and gives that space to the grid.
+  **Show suggestions** returns space to the grid when suggestions have their
+  own row. On tablets and desktops, controls stay anchored on either side of
+  the space for suggestions.
 
 ## Current limitations
 

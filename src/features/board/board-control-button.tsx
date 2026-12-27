@@ -3,10 +3,19 @@ import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { mergeSx } from "@shared/ui/merge-sx";
 import {
-  CONTROL_SIZES,
+  COMPACT_ROW_HEIGHT_PX,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "./board-control-sizes";
+
+const compactSx = {
+  p: 0,
+  flexShrink: 0,
+  width: COMPACT_ROW_HEIGHT_PX,
+  height: COMPACT_ROW_HEIGHT_PX,
+  [`& .${svgIconClasses.root}`]: { fontSize: 32 },
+  [NARROW_LANDSCAPE]: narrowControlSx,
+} as const;
 
 interface BoardControlButtonProps extends Omit<ButtonProps, "size"> {
   label?: string;
@@ -50,15 +59,6 @@ export function BoardControlButton({
     </Button>
   );
 }
-
-const compactSx = {
-  p: 0,
-  flexShrink: 0,
-  width: CONTROL_SIZES.compactDiameter,
-  height: CONTROL_SIZES.compactDiameter,
-  [`& .${svgIconClasses.root}`]: { fontSize: 32 },
-  [NARROW_LANDSCAPE]: narrowControlSx,
-} as const;
 
 function actionSx(theme: Theme) {
   return {

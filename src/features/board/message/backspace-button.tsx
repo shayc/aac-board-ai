@@ -8,7 +8,8 @@ import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { mergeProps, useLongPress, usePress } from "react-aria";
 import { BoardControlButton } from "../board-control-button";
 import {
-  BACKSPACE_SIZE,
+  BACKSPACE_INSET_PX,
+  COMPACT_ROW_HEIGHT_PX,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "../board-control-sizes";
@@ -16,6 +17,7 @@ import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
 const LONG_PRESS_THRESHOLD_MS = 600;
+const BACKSPACE_SIZE = COMPACT_ROW_HEIGHT_PX - 2 * BACKSPACE_INSET_PX;
 
 interface BackspaceButtonProps {
   compact?: boolean;
@@ -79,8 +81,6 @@ function backspaceSx(theme: Theme) {
   const fill = theme.alpha(primary.main, action.activatedOpacity);
 
   return {
-    p: 0,
-    flexShrink: 0,
     width: BACKSPACE_SIZE,
     height: BACKSPACE_SIZE,
     [NARROW_LANDSCAPE]: narrowControlSx,

@@ -10,6 +10,7 @@ import {
   renderInColorMode,
 } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { setTestViewport } from "@shared/testing/viewport";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -330,6 +331,7 @@ describe("BackspaceButton in the message bar", () => {
   });
 
   test("keeps its touch target evenly inset in the bar's end", async () => {
+    await setTestViewport(844, 390);
     const screen = await renderWithProviders(barWithBackspace(false));
     const button = screen.getByRole("button", { name: "Backspace" }).element();
     const bar = button.parentElement;
@@ -339,7 +341,8 @@ describe("BackspaceButton in the message bar", () => {
     const barEdges = bar.getBoundingClientRect();
     const gap = target.top - barEdges.top;
 
-    expect(target.width).toBe(72);
+    expect(target.width).toBe(64);
+    expect(gap).toBe(8);
     expect(barEdges.bottom - target.bottom).toBeCloseTo(gap, 0);
     expect(barEdges.right - target.right).toBeCloseTo(gap, 0);
   });

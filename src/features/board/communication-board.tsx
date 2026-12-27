@@ -116,7 +116,6 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
-  const canBackspace = hasMessage;
   const canPlayOrStop = hasMessage || playback.isMessagePlaying;
 
   const navigationButtons = (
@@ -132,7 +131,7 @@ export function CommunicationBoard({
   const backspaceButton = (
     <BackspaceButton
       compact={isShortLandscape}
-      disabled={!canBackspace}
+      disabled={!hasMessage}
       shortcutLabels={shortcutLabels}
       onPress={message.backspace}
       onLongPress={message.clear}
@@ -167,10 +166,9 @@ export function CommunicationBoard({
       direction="row"
       sx={(theme) => ({
         alignItems: "center",
-        gap: 1.5,
-        [theme.breakpoints.down(980)]: { gap: 0.75 },
+        gap: { xs: 0.75, sm: 2 },
         ...(areControlsBelowGrid && {
-          mx: PAGE_MARGIN.xs,
+          mx: pageMargin,
           mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
         }),
       })}
@@ -234,7 +232,7 @@ export function CommunicationBoard({
         >
           <Stack
             sx={{
-              gap: hasInlineSuggestions ? 2 : pageMargin,
+              gap: 2,
               pt: headerGap,
               px: pageMargin,
             }}

@@ -31,29 +31,21 @@ async function measureDisabledGlyphContrasts(
   mode: ColorMode,
   compact: boolean,
 ) {
+  const backspaceButton = (
+    <BackspaceButton
+      compact={compact}
+      disabled
+      shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
+      onPress={vi.fn()}
+      onLongPress={vi.fn()}
+    />
+  );
   const screen = await renderInColorMode(
     <>
       {compact ? (
-        <MessageBar
-          parts={[]}
-          isWordOpen={false}
-          endAction={
-            <BackspaceButton
-              compact
-              disabled
-              shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
-              onPress={vi.fn()}
-              onLongPress={vi.fn()}
-            />
-          }
-        />
+        <MessageBar parts={[]} isWordOpen={false} endAction={backspaceButton} />
       ) : (
-        <BackspaceButton
-          disabled
-          shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
-          onPress={vi.fn()}
-          onLongPress={vi.fn()}
-        />
+        backspaceButton
       )}
       <PlayButton
         disabled
