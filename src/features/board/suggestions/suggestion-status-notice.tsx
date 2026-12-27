@@ -29,6 +29,7 @@ export function SuggestionStatusNotice({
         <Button
           variant="outlined"
           size="large"
+          data-board-control="enable"
           onClick={onEnable}
           sx={enableButtonSx}
         >

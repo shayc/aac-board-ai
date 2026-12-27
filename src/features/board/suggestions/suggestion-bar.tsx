@@ -78,6 +78,7 @@ export function SuggestionBar({
           {phrases.map((phrase) => (
             <Button
               key={phrase}
+              data-board-control={`phrase-${phrase}`}
               {...suggestionFocusProps}
               lang={language}
               size="large"

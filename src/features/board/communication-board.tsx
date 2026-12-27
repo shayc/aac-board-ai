@@ -54,6 +54,7 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const focusedControl = useRef<HTMLElement | null>(null);
   const keyboardEditSource = useRef<HTMLButtonElement | "suggestion" | null>(
     null,
   );
@@ -109,6 +110,28 @@ export function CommunicationBoard({
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
   const hasInlineSuggestions = !isNarrowScreen && !isShortLandscape;
+
+  // Moving the action row replaces its buttons, including the focused one.
+  useLayoutEffect(() => {
+    const previous = focusedControl.current;
+    if (
+      !previous ||
+      previous.isConnected ||
+      document.activeElement !== document.body
+    ) {
+      return;
+    }
+    focusedControl.current = null;
+    const control = previous.dataset.boardControl;
+    if (control) {
+      boardRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-board-control="${CSS.escape(control)}"]`,
+        )
+        ?.focus();
+    }
+  }, [areControlsBelowGrid, hasInlineSuggestions]);
+
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
   const headerGap = isShortLandscape ? HEADER_GAP.xs : HEADER_GAP;
   const scrollClearance = isShortLandscape
@@ -218,6 +241,12 @@ export function CommunicationBoard({
       <ScanningScope isNavigating={navigation.isNavigating}>
         <Stack
           ref={boardRef}
+          onFocusCapture={({ target }) => {
+            focusedControl.current = target;
+          }}
+          onBlurCapture={() => {
+            focusedControl.current = null;
+          }}
           onPointerDownCapture={() => {
             keyboardEditSource.current = null;
           }}

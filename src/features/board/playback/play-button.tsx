@@ -50,6 +50,7 @@ export function PlayButton({
   return (
     <ShortcutTooltip action={label} keys={shortcutKeys}>
       <BoardControlButton
+        data-board-control="play"
         aria-label={label}
         aria-keyshortcuts={ariaKeyShortcuts}
         label={compact ? undefined : action}

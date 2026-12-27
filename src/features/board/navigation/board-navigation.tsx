@@ -24,6 +24,7 @@ export function BoardNavigation({
 
   const back = (
     <BoardControlButton
+      data-board-control="back"
       aria-label={t(m.navBack)}
       label={compact ? undefined : t(m.boardBack)}
       disabled={!canGoBack}
@@ -35,6 +36,7 @@ export function BoardNavigation({
   );
   const home = (
     <BoardControlButton
+      data-board-control="home"
       aria-label={t(m.navHome)}
       label={compact ? undefined : t(m.boardHome)}
       disabled={!canGoHome}

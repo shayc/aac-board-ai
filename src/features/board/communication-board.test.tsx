@@ -149,6 +149,46 @@ describe("CommunicationBoard", () => {
       `);
     });
 
+    test.each([
+      ["Go back to the previous board", "Go back to the previous board"],
+      ["Go home", "Go home"],
+      ["Delete", "Backspace"],
+      ["Speak message", "Speak message"],
+      ["One moment", "One moment"],
+    ])(
+      "keeps focus on %s as controls move between layouts",
+      async (name, compactName) => {
+        await setTestViewport(820, 1180);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const button = screen.getByRole("button", { name });
+        const original = button.element();
+        original.focus();
+
+        await setTestViewport(390, 844);
+        await expect.poll(() => original.isConnected).toBe(false);
+        await expect.element(button).toHaveFocus();
+        await setTestViewport(844, 390);
+        await expect
+          .element(screen.getByRole("button", { name: compactName }))
+          .toHaveFocus();
+        await setTestViewport(820, 1180);
+        await expect.element(button).toHaveFocus();
+      },
+    );
+
+    test("does not reclaim focus after the user leaves the controls", async () => {
+      await setTestViewport(820, 1180);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const button = screen.getByRole("button", { name: "Delete" }).element();
+      button.focus();
+      button.blur();
+      await setTestViewport(390, 844);
+      await expect.poll(() => button.isConnected).toBe(false);
+      await expect
+        .element(screen.getByRole("button", { name: "Delete" }))
+        .not.toHaveFocus();
+    });
+
     test("names the tile grid with the board's name", async () => {
       const namedBoard: OBFBoard = { ...TWO_BUTTON_BOARD, name: "Core words" };
 

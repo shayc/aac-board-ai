@@ -52,6 +52,7 @@ export function BackspaceButton({
         {...mergeProps(pressProps, longPressProps)}
         disabled={disabled}
         variant="text"
+        data-board-control="delete"
         aria-label={t(m.messageBackspace)}
         label={compact ? undefined : t(m.boardDelete)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
