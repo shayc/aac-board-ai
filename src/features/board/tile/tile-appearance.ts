@@ -12,6 +12,7 @@ import {
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
   "--tile-border-color"?: string;
+  "--tile-border-width": string;
   "--tile-brightness"?: number;
 };
 
@@ -37,14 +38,19 @@ export function tileColorStyle({
       backgroundColor &&
       scaleChroma(flattenOntoWhite(backgroundColor), saturation),
     "--tile-border-color":
-      visibleBorderColor && scaleChroma(visibleBorderColor, saturation),
+      visibleBorderColor && dim(scaleChroma(visibleBorderColor, saturation)),
+    "--tile-border-width": visibleBorderColor ? "4px" : "1px",
     "--tile-brightness": brightness,
   };
 }
 
 export function tileSx(theme: Theme, isCharacterKey: boolean) {
-  const background = tileBackground(theme);
-  const borderColor = dim("var(--tile-border-color, transparent)");
+  const fill = tileBackground(theme);
+  const background = dim(fill);
+  // Fade in a hairline on near-white tiles. Use the original fill so dimming
+  // scales the edge with the rest of the tile.
+  const edge = `oklch(from ${fill} 0 0 0 / calc((l - 0.96) * 5))`;
+  const borderColor = `var(--tile-border-color, light-dark(${edge}, transparent))`;
   // Limit truncation on narrow tiles and leave room for the symbol on short ones.
   const labelFontSize = `clamp(${theme.typography.body2.fontSize}, min(12cqi, 0.625rem + 7cqb), ${theme.typography.h4.fontSize})`;
 
@@ -57,14 +63,14 @@ export function tileSx(theme: Theme, isCharacterKey: boolean) {
     justifyContent: "stretch",
     width: "100%",
     height: "100%",
-    py: 1,
-    px: 0.5,
+    // Keep content and chevrons fixed when board-defined borders are enabled.
+    py: "calc(12px - var(--tile-border-width))",
+    px: "calc(8px - var(--tile-border-width))",
     overflow: "hidden",
     color: `contrast-color(${background})`,
     backgroundColor: background,
-    border: `4px solid ${borderColor}`,
+    border: `var(--tile-border-width) solid ${borderColor}`,
     borderRadius: theme.vars.shape.borderRadiusSm,
-    boxShadow: theme.vars.shadows[1],
     [`& .${typographyClasses.h5}`]: {
       fontSize: isCharacterKey
         ? "clamp(1.5rem, 1rem + 30cqmin, 4rem)"
@@ -98,13 +104,15 @@ export function folderChevronSx(
   theme: Theme,
   labelPlacement: SymbolLabelPlacement,
 ) {
+  const offset = "calc(-1px - var(--tile-border-width))";
+
   return {
     position: "absolute",
     // Offset the SVG's wider side padding and keep the label edge clear.
-    insetInlineEnd: -7,
-    ...(labelPlacement === "top" ? { bottom: -5 } : { top: -5 }),
+    insetInlineEnd: "calc(-3px - var(--tile-border-width))",
+    ...(labelPlacement === "top" ? { bottom: offset } : { top: offset }),
     fontSize: "clamp(24px, 16cqi, 32px)",
-    color: mixWithTextColor(tileBackground(theme), "75%"),
+    color: mixWithTextColor(dim(tileBackground(theme)), "75%"),
     "@media (forced-colors: active)": { color: "ButtonText" },
     pointerEvents: "none",
     ...flipForRTL,
@@ -126,9 +134,7 @@ function scaleChroma(color: string, factor: number): string {
 }
 
 function tileBackground(theme: Theme): string {
-  return dim(
-    `var(--tile-background-color, ${theme.vars.palette.background.paper})`,
-  );
+  return `var(--tile-background-color, ${theme.vars.palette.background.paper})`;
 }
 
 // Match the symbol's CSS brightness filter.
