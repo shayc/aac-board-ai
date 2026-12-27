@@ -51,6 +51,9 @@ export function CommunicationBoard({
   const { language: communicationLanguage, direction } =
     useCommunicationLanguage();
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
+  const hasRoomForSuggestions = useMediaQuery((theme) =>
+    theme.breakpoints.up(768),
+  );
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
@@ -109,7 +112,8 @@ export function CommunicationBoard({
   }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
-  const hasInlineSuggestions = !isNarrowScreen && !isShortLandscape;
+  const areControlsAboveGrid = !isNarrowScreen && !isShortLandscape;
+  const hasInlineSuggestions = hasRoomForSuggestions && !isShortLandscape;
 
   // Moving the action row replaces its buttons, including the focused one.
   useLayoutEffect(() => {
@@ -130,7 +134,7 @@ export function CommunicationBoard({
         )
         ?.focus();
     }
-  }, [areControlsBelowGrid, hasInlineSuggestions]);
+  }, [areControlsBelowGrid, areControlsAboveGrid, hasInlineSuggestions]);
 
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
   const headerGap = isShortLandscape ? HEADER_GAP.xs : HEADER_GAP;
@@ -203,8 +207,8 @@ export function CommunicationBoard({
         {...(areControlsBelowGrid && scanGroupProps)}
         sx={{
           display: "flex",
-          flex: { xs: 1, sm: "none" },
-          minWidth: 0,
+          flex: { xs: "1 1 auto", sm: "none" },
+          minWidth: 48,
           marginInlineStart: "auto",
         }}
       >
@@ -287,7 +291,8 @@ export function CommunicationBoard({
               />
               {isShortLandscape && playButton}
             </Stack>
-            {hasInlineSuggestions ? actions : suggestions}
+            {areControlsAboveGrid && actions}
+            {!hasInlineSuggestions && suggestions}
           </Stack>
 
           <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>

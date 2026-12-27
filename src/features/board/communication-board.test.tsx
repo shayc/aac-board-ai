@@ -315,7 +315,7 @@ describe("CommunicationBoard", () => {
     );
 
     test.each([
-      [320, 568],
+      [360, 640],
       [600, 900],
       [650, 900],
       [700, 900],
@@ -336,6 +336,28 @@ describe("CommunicationBoard", () => {
         }
       },
     );
+
+    test("keeps full suggestion padding and scrolls the last phrase into view on a small phone", async () => {
+      await setTestViewport(320, 568);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const phrases = screen.getByRole("group", { name: "Suggestions" });
+      const row = phrases.element();
+      for (const button of phrases.getByRole("button").all()) {
+        const bounds = button.element().getBoundingClientRect();
+        expect(bounds.width).toBeGreaterThanOrEqual(48);
+        expect(bounds.height).toBeGreaterThanOrEqual(48);
+        const label = button.element().querySelector("span");
+        assertDefined(label);
+        expect(getComputedStyle(label).paddingInline).toBe("20px");
+      }
+      const last = screen.getByRole("button", { name: "Thank you" }).element();
+      screen.getByRole("button", { name: "One moment" }).element().focus();
+      await userEvent.tab();
+      expect(last).toHaveFocus();
+      await expect
+        .poll(() => last.getBoundingClientRect().right)
+        .toBeLessThanOrEqual(row.getBoundingClientRect().right);
+    });
 
     test("a default replaces the draft silently and Undo restores the original tile", async () => {
       setMessagePlayTiles(false);
@@ -962,6 +984,12 @@ describe("CommunicationBoard", () => {
         expect(home.left).toBeGreaterThan(back.right);
         expect(remove.left).toBeGreaterThan(home.right);
         expect(play.left).toBeGreaterThan(remove.right);
+        const label = screen
+          .getByText("Speak")
+          .element()
+          .getBoundingClientRect();
+        expect(label.left - play.left).toBeGreaterThanOrEqual(30);
+        expect(label.right).toBeLessThan(play.right);
         expect(play.right).toBeCloseTo(width - 16, 0);
         for (const control of [back, home, remove]) {
           expect(control.width).toBeGreaterThanOrEqual(48);
