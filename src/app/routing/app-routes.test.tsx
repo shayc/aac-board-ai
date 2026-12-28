@@ -378,6 +378,21 @@ describe("app flow", () => {
     expect(await response.text()).toBe("recording");
   });
 
+  test("restores the latest draft after a missing board unmounts the player", async () => {
+    const { router, screen } = await renderAppPastOnboarding();
+    await screen.getByRole("button", { name: "want", exact: true }).click();
+    const boardPath = router.state.location.pathname;
+    await router.navigate(boardPath + "-missing");
+    await expect
+      .element(screen.getByRole("heading", { name: "Board not found" }))
+      .toBeVisible();
+
+    await router.navigate(-1);
+    await expect
+      .element(screen.getByRole("list", { name: "Message" }))
+      .toHaveTextContent("want");
+  });
+
   test("restores the draft and its recording on reload", async () => {
     await seedRecordedAudioSet();
     const first = await renderAppPastOnboarding();
@@ -597,7 +612,7 @@ describe("app flow", () => {
       .not.toBeInTheDocument();
   });
 
-  test("reuses the board list when navigating within a board set", async () => {
+  test("reuses the board list and initial draft when navigating within a board set", async () => {
     await seedFoodSet();
 
     const { router, screen } = await renderAppPastOnboarding(

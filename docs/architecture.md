@@ -131,7 +131,7 @@ State has distinct owners and lifetimes:
 | Navigation history    | React Router                          | Browser history of the boards visited                                                                  |
 | Reactive shared state | `createExternalStore`                 | Board-set library, board-set downloads, board translation status, voice catalog, and playback progress |
 | Persisted preferences | `createPersistedStore` + localStorage | Language, speech, display, switch scanning, suggestion instructions, onboarding                        |
-| Message draft         | `useMessage` + localStorage           | The message being composed, restored by the board loader when the board opens again                    |
+| Message draft         | `useMessage` + localStorage           | The message being composed, restored by the board set loader when the set opens                        |
 | Interaction state     | Local React state                     | Message undo history and remembered grid focus                                                         |
 
 Stored boards retain their OBF structure for AAC compatibility, preserving
