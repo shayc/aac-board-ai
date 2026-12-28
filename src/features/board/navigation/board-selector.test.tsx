@@ -43,7 +43,11 @@ beforeEach(async () => {
       name: "Set",
       rootBoardId: "root",
       boards: [
-        makeOBFBoard({ id: "root", name: "Home" }),
+        makeOBFBoard({
+          id: "root",
+          name: "Home",
+          strings: { he: { Home: "בַּיִת" } },
+        }),
         makeOBFBoard({ id: "animals", name: "Animals" }),
         makeOBFBoard({ id: "food", name: "Food" }),
       ],
@@ -195,6 +199,24 @@ describe("BoardSelector", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/animals");
+  });
+
+  test("ignores niqqud in Hebrew searches while displaying the original name", async () => {
+    setCommunicationLanguage("he");
+    const { screen } = await renderSelector("set-1", "animals");
+
+    await screen.getByRole("button", { name: "Animals" }).click();
+    const search = screen.getByRole("combobox");
+    const home = screen.getByRole("option", { name: "בַּיִת" });
+
+    await search.fill("בית");
+    await expect.element(home).toBeVisible();
+    await expect
+      .element(screen.getByRole("option", { name: "Animals" }))
+      .not.toBeInTheDocument();
+
+    await search.fill("בַית");
+    await expect.element(home).toBeVisible();
   });
 
   test("updates the search label and empty results when the locale changes", async () => {
