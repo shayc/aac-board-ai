@@ -140,9 +140,9 @@ function VoiceSelect() {
         <Tooltip title={t(m.speechPreviewVoice)} placement="top">
           <IconButton
             aria-label={t(m.speechPreviewVoice)}
-            edge="end"
             size="large"
             onClick={handlePreviewVoice}
+            sx={{ marginInlineEnd: -1 }}
           >
             <PlayArrowFilledIcon />
           </IconButton>

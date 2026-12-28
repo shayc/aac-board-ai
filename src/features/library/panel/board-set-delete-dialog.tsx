@@ -8,6 +8,7 @@ import { m } from "@paraglide/messages.js";
 import { useLastNonNull } from "@shared/hooks/use-last-non-null";
 import { useTranslate } from "@shared/language/use-translate";
 import { useId, useRef } from "react";
+import { boardSetDialogActionsSx } from "./board-set-dialog-actions";
 
 interface BoardSetDeleteDialogProps {
   boardSetName: string | null;
@@ -43,7 +44,7 @@ export function BoardSetDeleteDialog({
         </DialogContentText>
       </DialogContent>
 
-      <DialogActions>
+      <DialogActions sx={boardSetDialogActionsSx}>
         <Button ref={cancelButtonRef} onClick={onClose}>
           {t(m.libraryCancel)}
         </Button>

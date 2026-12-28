@@ -180,14 +180,6 @@ const themeOptions = {
         elevation: 0,
       },
     },
-    MuiToolbar: {
-      styleOverrides: {
-        gutters: ({ theme }) => ({
-          paddingLeft: theme.spacing(3),
-          paddingRight: theme.spacing(3),
-        }),
-      },
-    },
     MuiDrawer: {
       styleOverrides: {
         paper: ({ theme }) => {
@@ -307,7 +299,7 @@ const themeOptions = {
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
-          borderRadius: theme.vars.shape.borderRadiusFull,
+          borderRadius: 16,
           "@media (hover: none)": {
             [IDLE_TOUCH_HOVER_OUTLINE]: {
               borderColor: theme.vars.palette.outline,

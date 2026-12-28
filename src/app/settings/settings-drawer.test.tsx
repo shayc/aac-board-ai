@@ -311,6 +311,7 @@ describe("SettingsDrawer", () => {
   });
 
   test("keeps the backdrop transparent and calls onClose on outside clicks", async () => {
+    await setTestViewport(1024, 768);
     const onClose = vi.fn();
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={onClose} />,
@@ -327,8 +328,7 @@ describe("SettingsDrawer", () => {
 
     expect(getComputedStyle(backdrop).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 
-    // The drawer covers the backdrop's center in a narrow test viewport.
-    await userEvent.click(backdrop, { position: { x: 4, y: 4 } });
+    await userEvent.click(backdrop);
 
     expect(onClose).toHaveBeenCalledOnce();
   });

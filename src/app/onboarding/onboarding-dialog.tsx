@@ -126,7 +126,19 @@ export function OnboardingDialog({ open, onClose }: OnboardingDialogProps) {
       </Box>
 
       <DialogActions sx={actionsSx}>
-        <Button fullWidth variant="contained" size="large" onClick={onClose}>
+        <Button
+          fullWidth
+          variant="contained"
+          size="large"
+          onClick={onClose}
+          sx={(theme) => ({
+            minHeight: 52,
+            fontSize: theme.typography.pxToRem(17),
+            lineHeight: 24 / 17,
+            fontWeight: "fontWeightBold",
+            [shortLandscape(theme)]: { maxWidth: 328 },
+          })}
+        >
           {t(m.onboardingContinue)}
         </Button>
       </DialogActions>
@@ -162,16 +174,11 @@ function introductionSx(theme: Theme) {
 
 function actionsSx(theme: Theme) {
   return {
+    justifyContent: "center",
     px: 3,
     pt: 5,
     pb: 4,
-    [shortLandscape(theme)]: {
-      width: "100%",
-      maxWidth: theme.breakpoints.values.md,
-      mx: "auto",
-      px: 6,
-      py: 1,
-    },
+    [shortLandscape(theme)]: { px: 6, py: 1 },
   };
 }
 

@@ -180,7 +180,6 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
   return (
     <Stack
       sx={(theme) => ({
-        px: 3,
         pt: 1,
         pb: 2,
         gap: 2.5,
@@ -260,7 +259,6 @@ function SectionContent({ section }: SectionContentProps) {
       aria-label={t(title)}
       spacing={2}
       sx={{
-        px: 3,
         pt: 1,
         pb: 3,
         overflowWrap: "anywhere",
