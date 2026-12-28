@@ -10,6 +10,7 @@ import {
 } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { setTestViewport } from "@shared/testing/viewport";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -105,6 +106,19 @@ describe("BoardSelector", () => {
     await expect
       .element(screen.getByRole("option", { name: "Home" }))
       .toHaveAttribute("aria-selected", "true");
+  });
+
+  test("keeps board targets at least 48px tall on wide screens", async () => {
+    await setTestViewport(1280, 800);
+    const { screen } = await renderSelector("set-1", "root");
+
+    await screen.getByRole("button", { name: "Home" }).click();
+
+    const options = screen.getByRole("option");
+    await expect.element(options.first()).toBeVisible();
+    for (const option of options.elements()) {
+      expect(option.clientHeight).toBeGreaterThanOrEqual(48);
+    }
   });
 
   test("marks only the current board with a check", async () => {

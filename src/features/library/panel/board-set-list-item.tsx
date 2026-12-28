@@ -5,7 +5,8 @@ import Tooltip from "@mui/material/Tooltip";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { useEndSide } from "@shared/theme/rtl";
-import { drawerRowSx, selectedOptionSx } from "@shared/ui/drawer-layout";
+import { selectedOptionStyle } from "@shared/theme/selected-option";
+import { drawerRowSx } from "@shared/ui/drawer-layout";
 import { CheckIcon, GridOnIcon, MoreVertIcon } from "@shared/ui/icons";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
@@ -38,7 +39,10 @@ export function BoardSetListItem({
   }, [isFocusRequested]);
 
   return (
-    <ListItem disablePadding sx={[drawerRowSx, isActive && selectedOptionSx]}>
+    <ListItem
+      disablePadding
+      sx={[drawerRowSx, isActive && selectedOptionStyle]}
+    >
       <ListItemButton
         ref={linkRef}
         aria-current={isActive ? "true" : undefined}

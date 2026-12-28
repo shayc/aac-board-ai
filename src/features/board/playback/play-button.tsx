@@ -3,14 +3,11 @@ import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
 import { GraphicEQIcon, StopFilledIcon } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import { BoardControlButton } from "../board-control-button";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
-
-const CORNER_TRANSITION = "border-radius 150ms ease-out";
 
 interface PlayButtonProps {
   disabled?: boolean;
@@ -67,16 +64,8 @@ export function PlayButton({
             fontSize: theme.typography.pxToRem(14),
             [`& .${svgIconClasses.root}`]: { fontSize: 24 },
           },
-          "@media (prefers-reduced-motion: no-preference)": {
-            transition: `${buttonFeedbackTransition(theme, ["background-color", "color"])}, ${CORNER_TRANSITION}`,
-            // Keep touch and press feedback instant while the corners change.
-            "@media (hover: none)": { transition: CORNER_TRANSITION },
-            "&:active": { transition: CORNER_TRANSITION },
-          },
-          ...(isPlaying && {
-            borderRadius: theme.vars.shape.borderRadiusSm,
-            ...playbackFill("#b33136"),
-          }),
+          "@media (forced-colors: active)": { border: "1px solid ButtonText" },
+          ...(isPlaying && playbackFill("#b33136")),
           ...theme.applyStyles(
             "dark",
             playbackFill(

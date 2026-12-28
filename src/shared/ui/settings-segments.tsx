@@ -5,8 +5,8 @@ import ToggleButtonGroup, {
   toggleButtonGroupClasses,
 } from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
+import { selectedOptionStyle } from "@shared/theme/selected-option";
 import { type MouseEvent, type ReactNode, useId, useState } from "react";
-import { selectedOptionSx } from "./drawer-layout";
 import { CheckIcon } from "./icons";
 
 interface SettingsSegmentsProps<Value extends string> {
@@ -161,7 +161,7 @@ function settingsSegmentSx(theme: Theme, isStacked: boolean) {
       "&:hover": { bgcolor: "action.selected" },
     },
     '&[aria-pressed="true"]': {
-      ...selectedOptionSx(theme),
+      ...selectedOptionStyle(theme),
       "@media (hover: hover)": {
         "&:hover": {
           bgcolor: theme.alpha(accent, 0.43),

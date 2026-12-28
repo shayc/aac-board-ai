@@ -27,15 +27,3 @@ export function drawerRowSx(theme: Theme) {
     },
   };
 }
-
-export function selectedOptionSx(theme: Theme) {
-  const { primary, text } = theme.vars.palette;
-  const accent = theme.colorSchemes.dark?.palette.primary.main ?? primary.main;
-
-  return {
-    fontWeight: 600,
-    color: `color-mix(in srgb, ${primary.main} 85%, ${text.primary})`,
-    bgcolor: theme.alpha(accent, 0.34),
-    ...theme.applyStyles("dark", { bgcolor: theme.alpha(accent, 0.22) }),
-  };
-}

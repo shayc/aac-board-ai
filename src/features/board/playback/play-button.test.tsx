@@ -94,8 +94,9 @@ describe("PlayButton", () => {
         .getByRole("button", { name: "Stop speaking" })
         .element();
 
-      expect(getComputedStyle(speak).borderTopLeftRadius).toBe("16px");
-      expect(getComputedStyle(stop).borderTopLeftRadius).toBe("12px");
+      expect(getComputedStyle(stop).borderRadius).toBe(
+        getComputedStyle(speak).borderRadius,
+      );
       expect(getComputedStyle(stop).backgroundColor).not.toBe(
         getComputedStyle(speak).backgroundColor,
       );

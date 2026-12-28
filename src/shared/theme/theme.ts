@@ -6,7 +6,6 @@ import { outlinedInputClasses } from "@mui/material/OutlinedInput";
 import {
   createTheme,
   type Shadows,
-  type Theme,
   type ThemeOptions,
 } from "@mui/material/styles";
 import {
@@ -15,6 +14,7 @@ import {
   instantFeedbackOnTouch,
 } from "./button-feedback";
 import { safeAreaInset } from "./safe-area";
+import { selectedOptionStyle } from "./selected-option";
 import { BACKGROUND_DARK, BACKGROUND_LIGHT } from "./theme-colors";
 
 declare module "@mui/material/styles" {
@@ -161,6 +161,13 @@ const themeOptions = {
           // MUI's dark elevation overlay would add surface steps beyond
           // background.default and background.paper.
           backgroundImage: "none",
+          // Forced colors remove both elevation shadows and surface tints.
+          "@media (forced-colors: active), (prefers-contrast: more)": {
+            '&[role="dialog"]': {
+              outline: "1px solid currentColor",
+              outlineOffset: -1,
+            },
+          },
         },
       },
     },
@@ -329,7 +336,12 @@ const themeOptions = {
     },
     MuiMenuItem: {
       styleOverrides: {
-        root: ({ theme }) => menuRowStyle(theme),
+        root: ({ theme }) => ({
+          marginInline: 4,
+          borderRadius: theme.vars.shape.borderRadiusSm,
+          // MUI drops the 48px touch row from sm up, so tablets would get desktop rows.
+          "@media (pointer: coarse)": { minHeight: 48 },
+        }),
       },
     },
     MuiAutocomplete: {
@@ -338,20 +350,25 @@ const themeOptions = {
         // these rules come after MUI's.
         listbox: ({ theme }) => ({
           [`& .${autocompleteClasses.option}`]: {
-            ...menuRowStyle(theme),
+            minHeight: 48,
+            marginInline: theme.spacing(1),
+            borderRadius: theme.vars.shape.borderRadiusSm,
             // Enter picks the highlighted option, so it shows on every device.
             [`&.${autocompleteClasses.focused}`]: {
-              backgroundColor: theme.vars.palette.action.selected,
+              backgroundColor: theme.vars.palette.action.hover,
             },
             [`&.${autocompleteClasses.focusVisible}`]: {
               backgroundColor: "transparent",
             },
-            [`&[aria-selected="true"].${autocompleteClasses.focused}`]: {
-              backgroundColor: theme.alpha(
-                theme.vars.palette.primary.main,
-                `${theme.vars.palette.action.selectedOpacity} + ${theme.vars.palette.action.hoverOpacity}`,
-              ),
+            "@media (forced-colors: active), (prefers-contrast: more)": {
+              [`&.${autocompleteClasses.focused}:not(.${autocompleteClasses.focusVisible})`]:
+                {
+                  outline: "1px dashed currentColor",
+                  outlineOffset: -2,
+                },
             },
+            [`&[aria-selected="true"], &[aria-selected="true"].${autocompleteClasses.focused}`]:
+              selectedOptionStyle(theme),
           },
         }),
       },
@@ -400,12 +417,3 @@ export const rtlTheme = createTheme({
   ...themeOptions,
   direction: "rtl",
 });
-
-function menuRowStyle(theme: Theme) {
-  return {
-    marginInline: 4,
-    borderRadius: theme.vars.shape.borderRadiusSm,
-    // MUI drops the 48px touch row from sm up, so tablets would get desktop rows.
-    "@media (pointer: coarse)": { minHeight: 48 },
-  };
-}

@@ -102,7 +102,7 @@ export function BoardSelector({ boards, compact = false }: BoardSelectorProps) {
           paper: {
             role: "dialog",
             "aria-label": t(m.boardSelectorLabel),
-            sx: { width: 320, mt: 0.5, pb: compact ? 0.5 : 0 },
+            sx: { width: 320, mt: 0.5, pb: 1 },
           },
         }}
         onClose={handleClose}
@@ -191,11 +191,12 @@ function BoardSearch({
           {...slotProps.input}
           inputRef={searchFieldRef}
           placeholder={t(m.boardSelectorSearch)}
-          sx={(theme) =>
-            theme.applyStyles("light", {
+          sx={(theme) => ({
+            minHeight: 48,
+            ...theme.applyStyles("light", {
               "--mui-opacity-inputPlaceholder": 0.7,
-            })
-          }
+            }),
+          })}
           size={size}
           fullWidth={fullWidth}
           startAdornment={
@@ -213,9 +214,17 @@ function BoardSearch({
       )}
       renderOption={({ key, ...optionProps }, option, { selected }) => (
         <li key={key} {...optionProps}>
-          <Typography sx={{ flex: 1 }}>{option.name}</Typography>
+          <Typography
+            component="span"
+            variant="inherit"
+            sx={{ flex: 1, overflowWrap: "anywhere" }}
+          >
+            <bdi>{option.name}</bdi>
+          </Typography>
 
-          {selected && <CheckIcon fontSize="small" sx={{ ml: 1 }} />}
+          {selected && (
+            <CheckIcon fontSize="small" sx={{ marginInlineStart: 1 }} />
+          )}
         </li>
       )}
       sx={{ p: 1 }}
