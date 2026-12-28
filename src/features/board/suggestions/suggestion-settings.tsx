@@ -25,17 +25,18 @@ export function SuggestionSettings() {
   const { language } = useCommunicationLanguage();
   const { areSuggestionsVisible } = useSuggestionPreferences();
   const support = useSuggestionSupport({ language });
-  const isAvailable = canSuggest(support);
   const noticeId = useId();
+  const isUnavailable = !canSuggest(support);
+  const isDisabled = support === "checking" || isUnavailable;
 
   return (
     <>
       <SettingsSwitch
         label={t(m.showSuggestions)}
         // The saved preference applies again where AI is available.
-        checked={isAvailable && areSuggestionsVisible}
-        disabled={!isAvailable}
-        aria-describedby={isAvailable ? undefined : noticeId}
+        checked={!isDisabled && areSuggestionsVisible}
+        disabled={isDisabled}
+        aria-describedby={isUnavailable ? noticeId : undefined}
         onChange={setSuggestionsVisible}
       />
       <SupportDetails
