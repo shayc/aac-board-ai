@@ -11,6 +11,15 @@ export const drawerListSx = {
   hyphens: "auto",
 } as const;
 
+export function drawerSectionHeadingSx(theme: Theme) {
+  return {
+    color: "text.secondary",
+    fontWeight: 600,
+    mb: 1,
+    [shortScreen(theme)]: { mb: 0.5 },
+  };
+}
+
 export function drawerRowSx(theme: Theme) {
   return {
     minHeight: 56,

@@ -7,6 +7,7 @@ import ToggleButtonGroup, {
 import Typography from "@mui/material/Typography";
 import { selectedOptionStyle } from "@shared/theme/selected-option";
 import { type MouseEvent, type ReactNode, useId, useState } from "react";
+import { drawerSectionHeadingSx } from "./drawer-layout";
 import { CheckIcon } from "./icons";
 
 const MIN_ROW_WIDTH_EM = 13;
@@ -75,9 +76,7 @@ export function SettingsSegments<Value extends string>({
         component={isHeading ? "h3" : "div"}
         variant={isHeading ? "subtitle2" : "body1"}
         id={labelId}
-        sx={
-          isHeading ? { fontWeight: 600, color: "text.secondary" } : undefined
-        }
+        sx={isHeading ? drawerSectionHeadingSx : { mb: 1 }}
       >
         {label}
       </Typography>
@@ -91,7 +90,6 @@ export function SettingsSegments<Value extends string>({
         fullWidth
         onChange={handleChange}
         sx={(theme) => ({
-          mt: 1,
           fontSize: isHeading
             ? theme.typography.subtitle2.fontSize
             : theme.typography.body1.fontSize,

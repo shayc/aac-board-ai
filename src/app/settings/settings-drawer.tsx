@@ -17,7 +17,11 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
 import { shortScreen } from "@shared/theme/short-landscape";
-import { drawerListSx, drawerRowSx } from "@shared/ui/drawer-layout";
+import {
+  drawerListSx,
+  drawerRowSx,
+  drawerSectionHeadingSx,
+} from "@shared/ui/drawer-layout";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
   ChatIcon,
@@ -137,12 +141,7 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
         <Typography
           component="h3"
           variant="subtitle2"
-          sx={(theme) => ({
-            color: "text.secondary",
-            fontWeight: 600,
-            mb: 1,
-            [shortScreen(theme)]: { mb: 0.5 },
-          })}
+          sx={drawerSectionHeadingSx}
         >
           {label}
         </Typography>
