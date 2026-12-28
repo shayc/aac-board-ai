@@ -72,6 +72,14 @@ export function PlayButton({
               fontSize: theme.typography.pxToRem(14),
               [`& .${svgIconClasses.root}`]: { fontSize: 24 },
             },
+            // Leave enough contrast for the press overlay on top of hover.
+            ...theme.applyStyles("dark", {
+              "@media (hover: hover)": {
+                "&:hover:not([aria-disabled='true'])": {
+                  backgroundColor: `color-mix(in srgb, ${theme.vars.palette.primary.main} 92%, black)`,
+                },
+              },
+            }),
           }),
           [`&.${buttonClasses.disabled}`]: disabledSx(theme, compact),
         })}
