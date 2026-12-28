@@ -62,6 +62,9 @@ const grey = {
   A700: "#5e6167",
 };
 
+const PRIMARY_LIGHT = "#14657e";
+export const FOCUS_OUTLINE_COLOR = `light-dark(${PRIMARY_LIGHT}, #ffdd82)`;
+
 const OUTLINE = {
   light: "rgba(0, 0, 0, 0.5)",
   dark: "rgba(255, 255, 255, 0.42)",
@@ -89,7 +92,7 @@ const IDLE_TOUCH_HOVER_OUTLINE = `&:hover:not(.${outlinedInputClasses.focused}, 
 export const LIGHT_SCHEME_CLASS = "light";
 
 const themeOptions = {
-  focusVisible: true,
+  focusVisible: { outlineColor: FOCUS_OUTLINE_COLOR },
   shadows,
   // Explicit lengths prevent sx from multiplying these radii by the base radius.
   shape: {
@@ -106,9 +109,9 @@ const themeOptions = {
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: "#14657e" },
+        primary: { main: PRIMARY_LIGHT },
         // MUI's default info blue would be the only blue in the app.
-        info: { main: "#14657e" },
+        info: { main: PRIMARY_LIGHT },
         grey,
         background: { default: BACKGROUND_LIGHT, paper: "#ffffff" },
         Button: {

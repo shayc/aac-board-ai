@@ -99,7 +99,7 @@ export function BoardSetLibrary() {
         <Stack
           direction="row"
           sx={{
-            mb: 0.5,
+            py: 1,
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
