@@ -5,6 +5,7 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { setTestViewport } from "@shared/testing/viewport";
+import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -453,6 +454,42 @@ describe("MessageBar", () => {
   );
 
   describe("scroll-into-view", () => {
+    test.each(["en", "he"])(
+      "preserves review and follows the end after edits in %s",
+      async (language) => {
+        setCommunicationLanguage(language);
+        await setTestViewport(420, 600);
+        const screen = await renderWithProviders(
+          <MessageBar parts={SCROLL_PARTS} isWordOpen={false} />,
+        );
+        const scroller = getScrollContainer(screen.container);
+        await waitForFocusScroll();
+        const initialOffset = Math.abs(scroller.scrollLeft);
+        expect(initialOffset).toBeGreaterThan(0);
+        await setTestViewport(380, 600);
+        await expect
+          .poll(() => Math.abs(scroller.scrollLeft))
+          .toBeGreaterThan(initialOffset);
+        scroller.scrollLeft = 0;
+        await waitForFocusScroll();
+
+        await setTestViewport(320, 600);
+        await waitForFocusScroll();
+        expect(scroller.scrollLeft).toBe(0);
+
+        await screen.rerender(
+          <MessageBar parts={SCROLL_PARTS.slice(0, -1)} isWordOpen={false} />,
+        );
+        const lastPart = scroller.lastElementChild;
+        assertDefined(lastPart);
+        const edge = language === "he" ? "left" : "right";
+        expect(lastPart.getBoundingClientRect()[edge]).toBeCloseTo(
+          scroller.getBoundingClientRect()[edge],
+          0,
+        );
+      },
+    );
+
     test("scrolls the newest part to the trailing edge when a part is added", async () => {
       const props = createProps();
       const screen = await renderWithProviders(

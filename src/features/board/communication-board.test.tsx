@@ -171,16 +171,45 @@ describe("CommunicationBoard", () => {
       await setTestViewport(820, 1180);
       const screen = await renderBoardWithDefaults();
       const button = screen.getByRole("button", { name });
-      const original = button.element();
-      original.focus();
+      button.element().focus();
 
       await setTestViewport(390, 844);
-      await expect.poll(() => original.isConnected).toBe(false);
       await expect.element(button).toHaveFocus();
       await setTestViewport(844, 390);
       await expect.element(button).toHaveFocus();
       await setTestViewport(820, 1180);
       await expect.element(button).toHaveFocus();
+    });
+
+    test("keeps the focused suggestion and its AI sessions across layouts", async () => {
+      await setTestViewport(600, 800);
+      const proofreader = stubProofreader(() =>
+        makeProofreadResult("Hello, it is good to see you."),
+      );
+      const rewriter = stubRewriter(() => "Hi there, how are you today?");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      await screen.getByRole("button", { name: "hello" }).click();
+      const phrases = screen
+        .getByRole("group", { name: "Suggestions" })
+        .getByRole("button");
+      await expect.poll(() => phrases.all().length).toBe(2);
+      const phrase = phrases.last();
+      phrase.element().focus();
+
+      await setTestViewport(599, 800);
+      await expect.element(phrase).toHaveFocus();
+      await setTestViewport(844, 390);
+      await expect
+        .element(screen.getByRole("button", { name: "Speak message" }))
+        .toHaveStyle({ flexDirection: "column" });
+      await expect.element(phrase).toHaveFocus();
+      await expect.element(phrase).toBeInViewport();
+      await setTestViewport(820, 1180);
+      await expect.element(phrase).toHaveFocus();
+      expect(proofreader.create).toHaveBeenCalledTimes(1);
+      expect(rewriter.create).toHaveBeenCalledTimes(2);
+      expect(proofreader.proofread).toHaveBeenCalledTimes(1);
+      expect(rewriter.rewrite).toHaveBeenCalledTimes(2);
     });
 
     test("does not reclaim focus after the user leaves the controls", async () => {

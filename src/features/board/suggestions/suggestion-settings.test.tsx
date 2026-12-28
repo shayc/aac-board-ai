@@ -59,7 +59,7 @@ describe("SuggestionSettings", () => {
 
     const screen = await renderWithProviders(<SuggestionSettings />);
     await expect
-      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות בינה מלאכותית לא זמינות בשפה זו."))
       .toBeVisible();
 
     await expectNoA11yViolations(screen.container);
@@ -181,7 +181,7 @@ describe("SuggestionSettings", () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
-      .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
+      .element(screen.getByText("הצעות בינה מלאכותית לא זמינות בשפה זו."))
       .toBeVisible();
     await expect.element(screen.getByRole("switch")).toBeDisabled();
     await expect.element(screen.getByRole("switch")).not.toBeChecked();

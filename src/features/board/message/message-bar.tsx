@@ -34,6 +34,7 @@ interface MessageBarProps {
 export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
   const t = useTranslate();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isFollowingEnd = useRef(true);
 
   const playingPartId = usePlayingMessagePartId();
   const { areImagesVisible, isHighlightingEnabled } = useMessagePreferences();
@@ -42,7 +43,9 @@ export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
   const scrollCurrentPartIntoView = useEffectEvent(() => {
     const scroller = scrollContainerRef.current;
     if (highlightedPartId === null) {
-      scrollPartIntoView(scroller?.lastElementChild, "end");
+      if (isFollowingEnd.current) {
+        scrollPartIntoView(scroller?.lastElementChild, "end");
+      }
       return;
     }
 
@@ -55,6 +58,7 @@ export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
   });
 
   useLayoutEffect(() => {
+    isFollowingEnd.current = true;
     scrollPartIntoView(scrollContainerRef.current?.lastElementChild, "end");
   }, [parts, isWordOpen]);
 
@@ -72,7 +76,13 @@ export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
       return;
     }
 
-    const observer = new ResizeObserver(() => scrollCurrentPartIntoView());
+    const observer = new ResizeObserver(() => {
+      if (scroller.scrollWidth <= scroller.clientWidth) {
+        isFollowingEnd.current = true;
+        return;
+      }
+      scrollCurrentPartIntoView();
+    });
     observer.observe(scroller);
     return () => observer.disconnect();
   }, []);
@@ -86,6 +96,15 @@ export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
       <Stack
         {...messageFocusProps}
         ref={scrollContainerRef}
+        onScroll={({ currentTarget }) => {
+          // The newest part aligns with the edge, leaving the trailing padding offscreen.
+          const { scrollWidth, clientWidth, scrollLeft } = currentTarget;
+          const padding = parseFloat(
+            getComputedStyle(currentTarget).paddingInlineEnd,
+          );
+          isFollowingEnd.current =
+            scrollWidth - clientWidth - Math.abs(scrollLeft) <= padding + 1;
+        }}
         // A live region would repeat the tile's spoken feedback.
         role="list"
         aria-label={t(m.messageLabel)}
