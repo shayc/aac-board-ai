@@ -16,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
+import { shortScreen } from "@shared/theme/short-landscape";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
   ChatIcon,
@@ -31,8 +32,6 @@ import { version } from "../../../package.json";
 import { LanguageSettings } from "./language-settings";
 import { SpeechSettings } from "./speech-settings";
 import { ThemeSettings } from "./theme-settings";
-
-const SHORT_SCREEN = "@media (max-height: 600px)";
 
 const SECTIONS = {
   languageAndVoice: {
@@ -138,12 +137,12 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
         <Typography
           component="h3"
           variant="subtitle2"
-          sx={{
+          sx={(theme) => ({
             color: "text.secondary",
             fontWeight: 600,
             mb: 1,
-            [SHORT_SCREEN]: { mb: 0.5 },
-          }}
+            [shortScreen(theme)]: { mb: 0.5 },
+          })}
         >
           {label}
         </Typography>
@@ -174,11 +173,11 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
       >
         <ListItemButton
           component="button"
-          sx={{
+          sx={(theme) => ({
             minHeight: 56,
             borderRadius: "inherit",
-            [SHORT_SCREEN]: { minHeight: 48 },
-          }}
+            [shortScreen(theme)]: { minHeight: 48 },
+          })}
           ref={returnTo === section ? returnButtonRef : undefined}
           onClick={() => onSelect(section)}
         >
@@ -197,14 +196,14 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
 
   return (
     <Stack
-      sx={{
+      sx={(theme) => ({
         px: 3,
         pt: 1,
         pb: 2,
         gap: 2.5,
         overflowWrap: "anywhere",
-        [SHORT_SCREEN]: { pt: 0.5, gap: 1.5 },
-      }}
+        [shortScreen(theme)]: { pt: 0.5, gap: 1.5 },
+      })}
     >
       {renderGroup(t(m.settingsGroupCommunication), [
         "languageAndVoice",

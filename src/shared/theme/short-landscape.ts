@@ -13,8 +13,10 @@ export const landscapeHeaderSx = {
   },
 } as const;
 
-export function shortLandscape(theme: Theme): string {
-  const maxHeight = theme.breakpoints.values.sm - 0.05;
+export function shortScreen(theme: Theme): string {
+  return `@media (height < ${theme.breakpoints.values.sm}px)`;
+}
 
-  return `@media (orientation: landscape) and (max-height:${maxHeight}px)`;
+export function shortLandscape(theme: Theme): string {
+  return `${shortScreen(theme)} and (orientation: landscape)`;
 }
