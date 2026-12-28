@@ -197,14 +197,14 @@ describe("SettingsDrawer", () => {
     await expect.element(light).toHaveAttribute("aria-pressed", "true");
 
     await screen.getByRole("button", { name: "Board" }).click();
-    const top = screen.getByRole("radio", { name: "Top" });
-    const bottom = screen.getByRole("radio", { name: "Bottom" });
+    const top = screen.getByRole("button", { name: "Above" });
+    const bottom = screen.getByRole("button", { name: "Below" });
     expect(bottom.element().getBoundingClientRect().top).toBeGreaterThan(
       top.element().getBoundingClientRect().bottom,
     );
     top.element().focus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(bottom).toBeChecked();
+    await userEvent.keyboard("{ArrowDown} ");
+    await expect.element(bottom).toHaveAttribute("aria-pressed", "true");
   });
 
   test("reaches switch scanning by keyboard and backs out one level at a time", async () => {

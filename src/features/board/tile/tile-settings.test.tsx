@@ -6,7 +6,6 @@ import { readStoredPreferences } from "@shared/testing/stored-preferences";
 import { tabToNextControl } from "@shared/testing/tab-to-next-control";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { setTileLabelPlacement } from "./tile-preferences-store";
 import { TileSettings } from "./tile-settings";
 
 describe("TileSettings", () => {
@@ -44,14 +43,14 @@ describe("TileSettings", () => {
 
     await expect.element(bordersSwitch).not.toBeChecked();
     await expect
-      .element(screen.getByRole("radio", { name: "Top" }))
-      .toBeChecked();
+      .element(screen.getByRole("button", { name: "Above" }))
+      .toHaveAttribute("aria-pressed", "true");
     await expect
-      .element(screen.getByRole("radio", { name: "Bottom" }))
-      .not.toBeChecked();
+      .element(screen.getByRole("button", { name: "Below" }))
+      .toHaveAttribute("aria-pressed", "false");
     await expect
-      .element(screen.getByRole("radio", { name: "Hidden" }))
-      .not.toBeChecked();
+      .element(screen.getByRole("button", { name: "Hidden" }))
+      .toHaveAttribute("aria-pressed", "false");
   });
 
   test("formats color intensity in the UI locale when the language has no UI translation", async () => {
@@ -65,34 +64,35 @@ describe("TileSettings", () => {
   });
 
   test.each([
-    { placement: "top", name: "Top" },
-    { placement: "bottom", name: "Bottom" },
-    { placement: "hidden", name: "Hidden" },
-  ] as const)(
-    "shows one focus outline and a visible symbol in the $name label preview",
-    async ({ placement, name }) => {
-      setTileLabelPlacement(placement);
+    { keys: "{Home}", name: "Above" },
+    { keys: "{ArrowRight}", name: "Below" },
+    { keys: "{End}", name: "Hidden" },
+  ])(
+    "shows focus around the selected $name segment",
+    async ({ keys, name }) => {
       const screen = await renderWithProviders(<TileSettings />);
-
       await tabToNextControl();
+      await userEvent.keyboard(keys + " ");
 
-      const radio = screen.getByRole("radio", { name });
-      await expect.element(radio).toHaveFocus();
-      const option = radio.element().parentElement;
-      assertDefined(option);
-      const preview = option.querySelector("span");
-      assertDefined(preview);
-      const symbol = preview.querySelector("svg");
-      assertDefined(symbol);
-
-      await expect.element(symbol).toBeVisible();
-      await expect.element(preview).toHaveStyle({ outlineStyle: "solid" });
-      await expect.element(option).toHaveStyle({ outlineStyle: "none" });
-      await expect
-        .element(symbol)
-        .toHaveStyle({ outlineStyle: "none", boxShadow: "none" });
+      const option = screen.getByRole("button", { name });
+      await expect.element(option).toHaveFocus();
+      await expect.element(option).toHaveStyle({ outlineStyle: "solid" });
+      await expect.element(option.getByTestId("CheckIcon")).toBeVisible();
     },
   );
+
+  test("moves left to Below in RTL and saves the new placement", async () => {
+    setCommunicationLanguage("he");
+    const screen = await renderWithProviders(<TileSettings />);
+    await tabToNextControl();
+    await userEvent.keyboard("{ArrowLeft}{Enter}");
+    await expect
+      .element(screen.getByRole("button", { name: "מתחת" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(readStoredPreferences("tile-preferences")).toMatchObject({
+      labelPlacement: "bottom",
+    });
+  });
 
   test("persists tile border visibility when toggled", async () => {
     const screen = await renderWithProviders(<TileSettings />);
@@ -176,7 +176,7 @@ describe("TileSettings", () => {
       </>,
     );
 
-    const groups = screen.getByRole("radiogroup", { name: "Labels" }).all();
+    const groups = screen.getByRole("group", { name: "Tile labels" }).all();
     expect(groups).toHaveLength(2);
     expect(
       new Set(
@@ -187,15 +187,15 @@ describe("TileSettings", () => {
     const [firstGroup] = groups;
     assertDefined(firstGroup);
 
-    const bottomRadio = firstGroup.getByRole("radio", { name: "Bottom" });
+    const below = firstGroup.getByRole("button", { name: "Below" });
 
-    await expect.element(bottomRadio).not.toBeChecked();
-    await bottomRadio.click();
+    await expect.element(below).toHaveAttribute("aria-pressed", "false");
+    await below.click();
 
     for (const group of groups) {
       await expect
-        .element(group.getByRole("radio", { name: "Bottom" }))
-        .toBeChecked();
+        .element(group.getByRole("button", { name: "Below" }))
+        .toHaveAttribute("aria-pressed", "true");
     }
 
     expect(readStoredPreferences("tile-preferences")).toMatchObject({

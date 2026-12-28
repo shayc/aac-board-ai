@@ -1,7 +1,9 @@
 import Button from "@mui/material/Button";
+import { setCommunicationLanguage } from "@shared/language/language-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ThemeSettings } from "./theme-settings";
 
 describe("ThemeSettings", () => {
@@ -13,6 +15,20 @@ describe("ThemeSettings", () => {
     await expect.element(darkButton).toHaveAttribute("aria-pressed", "true");
 
     await expectNoA11yViolations(screen.container);
+  });
+
+  test("moves left from System to Light in RTL and selects with Space", async () => {
+    setCommunicationLanguage("he");
+    const screen = await renderWithProviders(<ThemeSettings />);
+    const system = screen.getByRole("button", { name: "לפי המערכת" });
+    const light = screen.getByRole("button", { name: "בהיר" });
+
+    system.element().focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(light).toHaveFocus();
+    await expect.element(system).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard(" ");
+    await expect.element(light).toHaveAttribute("aria-pressed", "true");
   });
 
   test("keeps repeated theme controls synchronized", async () => {

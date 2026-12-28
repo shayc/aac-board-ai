@@ -4,8 +4,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import FormLabel from "@mui/material/FormLabel";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
-import type { SxProps, Theme } from "@mui/material/styles";
-import { Fragment, type ReactNode, useId } from "react";
+import { useId } from "react";
 
 interface SettingsRadioOption<Value extends string> {
   value: Value;
@@ -18,8 +17,6 @@ interface SettingsRadioGroupProps<Value extends string> {
   value: Value;
   onChange: (value: Value) => void;
   options: readonly SettingsRadioOption<Value>[];
-  renderOption?: (option: SettingsRadioOption<Value>) => ReactNode;
-  optionsSx?: SxProps<Theme>;
 }
 
 export function SettingsRadioGroup<Value extends string>({
@@ -28,8 +25,6 @@ export function SettingsRadioGroup<Value extends string>({
   value,
   onChange,
   options,
-  renderOption = renderRadioOption,
-  optionsSx,
 }: SettingsRadioGroupProps<Value>) {
   const labelId = useId();
   const helperTextId = useId();
@@ -52,10 +47,15 @@ export function SettingsRadioGroup<Value extends string>({
         aria-describedby={helperText ? helperTextId : undefined}
         value={value}
         onChange={(event) => selectOption(event.target.value)}
-        sx={optionsSx}
       >
         {options.map((option) => (
-          <Fragment key={option.value}>{renderOption(option)}</Fragment>
+          <FormControlLabel
+            key={option.value}
+            value={option.value}
+            control={<Radio />}
+            label={option.label}
+            sx={{ minHeight: 48, mr: 0 }}
+          />
         ))}
       </RadioGroup>
 
@@ -65,16 +65,5 @@ export function SettingsRadioGroup<Value extends string>({
         </FormHelperText>
       )}
     </FormControl>
-  );
-}
-
-function renderRadioOption({ value, label }: SettingsRadioOption<string>) {
-  return (
-    <FormControlLabel
-      value={value}
-      control={<Radio />}
-      label={label}
-      sx={{ minHeight: 48, mr: 0 }}
-    />
   );
 }

@@ -7,6 +7,7 @@ import {
   landscapeHeaderSx,
 } from "@shared/theme/short-landscape";
 import type { ReactNode } from "react";
+import { BOARD_CONTROL_RADIUS } from "./board-control-sizes";
 import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
 import { BoardSelector } from "./navigation/board-selector";
 import {
@@ -43,6 +44,7 @@ export function BoardLayout({
       direction="row"
       sx={(theme) => ({
         alignItems: "center",
+        borderRadius: BOARD_CONTROL_RADIUS,
         gap: { xs: 0.75, sm: 2 },
         ...(areControlsBelowGrid && {
           mx: PAGE_MARGIN,
@@ -57,6 +59,7 @@ export function BoardLayout({
         {...(areControlsBelowGrid && scanGroupProps)}
         sx={{
           display: "flex",
+          borderRadius: BOARD_CONTROL_RADIUS,
           flex: { xs: "1 1 auto", sm: "none" },
           minWidth: 48,
           marginInlineStart: "auto",
@@ -150,6 +153,7 @@ const headerSideSx = {
 } as const;
 
 const railSx = {
+  borderRadius: BOARD_CONTROL_RADIUS,
   width: LANDSCAPE_RAIL_WIDTH,
   justifyContent: "space-between",
   "& > button": {

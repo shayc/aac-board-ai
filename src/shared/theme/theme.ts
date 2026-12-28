@@ -9,7 +9,6 @@ import {
   type Theme,
   type ThemeOptions,
 } from "@mui/material/styles";
-import { toggleButtonClasses } from "@mui/material/ToggleButton";
 import {
   buttonFeedbackTiming,
   buttonFeedbackTransition,
@@ -379,28 +378,6 @@ const themeOptions = {
         markActive: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.default,
         }),
-      },
-    },
-    MuiToggleButton: {
-      styleOverrides: {
-        root: ({ theme }) => {
-          const selectedBackground = `color-mix(in srgb, ${theme.vars.palette.primary.main} 20%, transparent)`;
-
-          return {
-            borderColor: theme.vars.palette.outline,
-            [`&.${toggleButtonClasses.selected}`]: {
-              color: theme.vars.palette.text.primary,
-              backgroundColor: selectedBackground,
-              "&:hover": {
-                backgroundColor: `color-mix(in srgb, ${theme.vars.palette.primary.main} 28%, transparent)`,
-                // Touch keeps :hover after a tap.
-                "@media (hover: none)": {
-                  backgroundColor: selectedBackground,
-                },
-              },
-            },
-          };
-        },
       },
     },
     MuiTooltip: {

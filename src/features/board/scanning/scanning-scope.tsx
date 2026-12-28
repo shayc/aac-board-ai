@@ -3,7 +3,6 @@ import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import type { Theme } from "@mui/material/styles";
 import { type ReactNode, useRef } from "react";
 import {
-  SCAN_GROUP_SELECTOR,
   SCAN_HIGHLIGHTED_EXIT_SELECTOR,
   SCAN_HIGHLIGHTED_SELECTOR,
   SCAN_OUTLINE_OFFSET_PX,
@@ -49,9 +48,6 @@ function scopeSx(theme: Theme) {
       // On phones the outlines above and below the grid extend into its scroll area.
       zIndex: 1,
       [`&${SCAN_HIGHLIGHTED_EXIT_SELECTOR}`]: { outlineStyle: "dashed" },
-    },
-    [`& ${SCAN_GROUP_SELECTOR}${SCAN_HIGHLIGHTED_SELECTOR}`]: {
-      borderRadius: theme.vars.shape.borderRadiusFull,
       "&[role='row']": { borderRadius: theme.vars.shape.borderRadiusSm },
     },
     // Adjacent phone navigation buttons have only 6px between them.

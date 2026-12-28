@@ -1,7 +1,5 @@
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Radio from "@mui/material/Radio";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
-import { describe, expect, test, vi } from "vitest";
+import { assert, describe, expect, test, vi } from "vitest";
 import { SettingsRadioGroup } from "./settings-radio-group";
 
 type Size = "small" | "large";
@@ -36,17 +34,13 @@ describe("SettingsRadioGroup", () => {
         value="small"
         onChange={onChange}
         options={SIZE_OPTIONS}
-        renderOption={({ value, label }) => (
-          <FormControlLabel
-            value={value === "large" ? "huge" : value}
-            control={<Radio />}
-            label={label}
-          />
-        )}
       />,
     );
 
-    await screen.getByRole("radio", { name: "Large" }).click();
+    const large = screen.getByRole("radio", { name: "Large" }).element();
+    assert(large instanceof HTMLInputElement);
+    large.value = "huge";
+    large.click();
 
     expect(onChange).not.toHaveBeenCalled();
   });
