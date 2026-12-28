@@ -1,4 +1,3 @@
-import { type Message, restoreMessageDraft } from "@features/board";
 import {
   type Board,
   BoardNotFoundError,
@@ -9,36 +8,17 @@ import { ROUTE_ERROR_CODES, routeErrorResponse } from "../errors/route-error";
 
 export const BOARD_ROUTE_ID = "board";
 
-interface BoardRouteData {
-  board: Board;
-  restoredMessage: Message;
-}
-
 export async function boardLoader({
   params,
   request,
-}: LoaderFunctionArgs): Promise<BoardRouteData> {
+}: LoaderFunctionArgs): Promise<Board> {
   const { boardSetId, boardId } = params;
   if (!boardSetId || !boardId) {
     throw routeErrorResponse(ROUTE_ERROR_CODES.boardNotFound);
   }
 
-  // Restored here so the board opens with the draft and no edit comes first.
-  const [board, restoredMessage] = await Promise.all([
-    loadBoard(boardSetId, boardId, request.signal),
-    restoreMessageDraft(),
-  ]);
-
-  return { board, restoredMessage };
-}
-
-async function loadBoard(
-  boardSetId: string,
-  boardId: string,
-  signal: AbortSignal,
-): Promise<Board> {
   try {
-    return await loadStoredBoard({ boardSetId, boardId }, signal);
+    return await loadStoredBoard({ boardSetId, boardId }, request.signal);
   } catch (error) {
     if (error instanceof BoardNotFoundError) {
       throw routeErrorResponse(ROUTE_ERROR_CODES.boardNotFound);

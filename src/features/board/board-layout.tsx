@@ -1,24 +1,24 @@
-import type { BoardSummary } from "@features/library";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { maxSafeAreaGutter } from "@shared/theme/safe-area";
 import {
+  LANDSCAPE_HEADER_SIDE_WIDTH,
   LANDSCAPE_RAIL_WIDTH,
   landscapeHeaderSx,
 } from "@shared/theme/short-landscape";
 import type { ReactNode } from "react";
 import { BOARD_CONTROL_RADIUS } from "./board-control-sizes";
 import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
-import { BoardSelector } from "./navigation/board-selector";
 import {
   SCAN_OUTLINE_REACH_PX,
   scanGroupProps,
   scanLastGroupProps,
 } from "./scanning/scan-targets";
 
+export type BoardLayoutMode = "inline" | "bottom" | "rails";
+
 interface BoardLayoutProps {
-  landscapeBoards?: readonly BoardSummary[];
-  areControlsBelowGrid: boolean;
+  layout: BoardLayoutMode;
   messageBar: ReactNode;
   suggestions: ReactNode;
   navigation: ReactNode;
@@ -28,8 +28,7 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({
-  landscapeBoards,
-  areControlsBelowGrid,
+  layout,
   messageBar,
   suggestions,
   navigation,
@@ -37,13 +36,13 @@ export function BoardLayout({
   playButton,
   children,
 }: BoardLayoutProps) {
-  const landscape = Boolean(landscapeBoards);
-  const areControlsInline = !landscape && !areControlsBelowGrid;
+  const hasRails = layout === "rails";
+  const areControlsInline = layout === "inline";
 
   // Keep Delete independently selectable after Speak on portrait phones.
   const deleteControl = (
     <Box
-      {...(areControlsBelowGrid && scanGroupProps)}
+      {...(layout === "bottom" && scanGroupProps)}
       sx={{
         display: "flex",
         borderRadius: BOARD_CONTROL_RADIUS,
@@ -58,26 +57,21 @@ export function BoardLayout({
 
   // Only move the controls. Suggestions keep their focus and AI sessions across layouts.
   return (
-    <Stack sx={landscape ? landscapeSx : { height: "100%" }}>
-      <Box sx={landscape ? landscapeHeaderSx : undefined}>
+    <Stack sx={hasRails ? landscapeSx : { height: "100%" }}>
+      <Box sx={hasRails ? landscapeHeaderSx : undefined}>
         <Stack
-          direction={landscape ? "row" : "column"}
+          direction={hasRails ? "row" : "column"}
           sx={
-            landscape
+            hasRails
               ? landscapeMessageSx
               : { width: "100%", gap: 2, pt: HEADER_GAP, px: PAGE_MARGIN }
           }
         >
-          {landscapeBoards && (
-            <Box sx={headerSideSx}>
-              <BoardSelector boards={landscapeBoards} compact />
-            </Box>
-          )}
           {messageBar}
           <Stack
             {...(areControlsInline && scanLastGroupProps)}
             direction="row"
-            sx={landscape ? headerSideSx : actionRowSx}
+            sx={hasRails ? headerSideSx : actionRowSx}
           >
             {areControlsInline && navigation}
             {suggestions}
@@ -89,20 +83,20 @@ export function BoardLayout({
 
       <Stack
         direction="row"
-        sx={{ flex: 1, minHeight: landscape ? 160 : 0, gap: 1 }}
+        sx={{ flex: 1, minHeight: hasRails ? 160 : 0, gap: 1 }}
       >
         <Box
           sx={{
             flex: 1,
             minWidth: 0,
-            ...(landscape
+            ...(hasRails
               ? { m: `-${SCAN_OUTLINE_REACH_PX}px` }
               : { py: SCROLL_CLEARANCE }),
           }}
         >
           {children}
         </Box>
-        {landscape && (
+        {hasRails && (
           <>
             <Stack {...scanGroupProps} sx={{ ...railSx, order: -1 }}>
               {navigation}
@@ -114,7 +108,7 @@ export function BoardLayout({
           </>
         )}
       </Stack>
-      {areControlsBelowGrid && (
+      {layout === "bottom" && (
         <Stack
           {...scanGroupProps}
           direction="row"
@@ -148,17 +142,19 @@ const landscapeSx = {
   gap: 1,
 } as const;
 
+const headerSideSx = {
+  width: LANDSCAPE_HEADER_SIDE_WIDTH,
+  flexShrink: 0,
+} as const;
+
 const landscapeMessageSx = {
+  // Reserve the picker's column in the shared header row.
+  "&::before": { content: '""', ...headerSideSx },
+  "& > :last-child:empty": { display: "none" },
   gridColumn: 2,
   alignItems: "center",
   gap: 1,
   minWidth: 0,
-} as const;
-
-const headerSideSx = {
-  width: "clamp(56px, 25%, 204px)",
-  flexShrink: 0,
-  "&:empty": { display: "none" },
 } as const;
 
 const railSx = {

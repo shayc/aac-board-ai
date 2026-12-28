@@ -1,3 +1,4 @@
+import { type Message, restoreMessageDraft } from "@features/board";
 import {
   type BoardSummary,
   getBoardSetRecord,
@@ -12,6 +13,7 @@ interface BoardSetRouteData {
   /** Undefined for a set that isn't stored; the board loader reports it. */
   rootBoardId: string | undefined;
   boards: BoardSummary[];
+  restoredMessage: Message;
 }
 
 export async function boardSetLoader({
@@ -22,10 +24,12 @@ export async function boardSetLoader({
     throw routeErrorResponse(ROUTE_ERROR_CODES.boardSetNotFound);
   }
 
-  const [boardSet, boards] = await Promise.all([
+  // The message stays mounted between boards in the same set.
+  const [boardSet, boards, restoredMessage] = await Promise.all([
     getBoardSetRecord(boardSetId),
     listBoardSummaries(boardSetId),
+    restoreMessageDraft(),
   ]);
 
-  return { rootBoardId: boardSet?.rootBoardId, boards };
+  return { rootBoardId: boardSet?.rootBoardId, boards, restoredMessage };
 }

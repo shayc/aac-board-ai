@@ -1,4 +1,4 @@
-import type { Board, BoardButton, BoardSummary } from "@features/library";
+import type { Board, BoardButton } from "@features/library";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
@@ -13,7 +13,7 @@ import {
   MESSAGE_FOCUS_SELECTOR,
   SUGGESTION_FOCUS_SELECTOR,
 } from "./board-focus-targets";
-import { BoardLayout } from "./board-layout";
+import { BoardLayout, type BoardLayoutMode } from "./board-layout";
 import { Grid, type GridItemProps } from "./grid/grid";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
@@ -40,7 +40,6 @@ interface CommunicationBoardProps {
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
   initialMessage?: Message;
-  boards?: readonly BoardSummary[];
 }
 
 export function CommunicationBoard({
@@ -48,13 +47,11 @@ export function CommunicationBoard({
   boardLanguage,
   rootBoardId,
   initialMessage,
-  boards = [],
 }: CommunicationBoardProps) {
   const t = useTranslate();
   const { language: communicationLanguage, direction } =
     useCommunicationLanguage();
-  const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
-  const isLandscapeBoard = useMediaQuery(shortLandscape);
+  const layout = useBoardLayoutMode();
 
   const boardRef = useRef<HTMLDivElement>(null);
   const focusedControl = useRef<HTMLElement | null>(null);
@@ -116,8 +113,6 @@ export function CommunicationBoard({
     fallback?.focus();
   }, [message.parts]);
 
-  const areControlsBelowGrid = isNarrowScreen && !isLandscapeBoard;
-
   // Moving the action row replaces its buttons, including the focused one.
   useLayoutEffect(() => {
     const previous = focusedControl.current;
@@ -137,14 +132,15 @@ export function CommunicationBoard({
         )
         ?.focus();
     }
-  }, [areControlsBelowGrid, isLandscapeBoard]);
+  }, [layout]);
 
+  const hasRails = layout === "rails";
   const hasMessage = message.parts.length > 0;
   const canPlayOrStop = hasMessage || playback.isMessagePlaying;
 
   const navigationButtons = (
     <BoardNavigation
-      homeFirst={isLandscapeBoard}
+      homeFirst={hasRails}
       canGoBack={navigation.canGoBack}
       canGoHome={navigation.canGoHome}
       onBack={navigation.goBack}
@@ -207,7 +203,7 @@ export function CommunicationBoard({
 
   const grid = (
     <Grid<BoardButton>
-      compact={isLandscapeBoard}
+      compact={hasRails}
       aria-label={board.name || t(m.boardGridLabel)}
       items={board.buttons}
       order={board.grid.order}
@@ -243,17 +239,16 @@ export function CommunicationBoard({
           direction="column"
           sx={{
             height: "100%",
-            pl: isLandscapeBoard
+            pl: hasRails
               ? safeAreaInset("left")
               : { sm: safeAreaInset("left") },
-            pr: isLandscapeBoard
+            pr: hasRails
               ? safeAreaInset("right")
               : { sm: safeAreaInset("right") },
           }}
         >
           <BoardLayout
-            landscapeBoards={isLandscapeBoard ? boards : undefined}
-            areControlsBelowGrid={areControlsBelowGrid}
+            layout={layout}
             messageBar={messageBar}
             suggestions={suggestions}
             navigation={navigationButtons}
@@ -266,4 +261,14 @@ export function CommunicationBoard({
       </ScanningScope>
     </DirectionalThemeProvider>
   );
+}
+
+function useBoardLayoutMode(): BoardLayoutMode {
+  const isShortLandscape = useMediaQuery(shortLandscape);
+  const isNarrow = useMediaQuery((theme) => theme.breakpoints.down("sm"));
+
+  if (isShortLandscape) {
+    return "rails";
+  }
+  return isNarrow ? "bottom" : "inline";
 }

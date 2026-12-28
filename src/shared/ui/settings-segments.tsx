@@ -9,6 +9,12 @@ import { selectedOptionStyle } from "@shared/theme/selected-option";
 import { type MouseEvent, type ReactNode, useId, useState } from "react";
 import { CheckIcon } from "./icons";
 
+const MIN_ROW_WIDTH_EM = 13;
+const SEGMENT_GAP_PX = 2;
+const BORDER_PX = 1;
+const INLINE_PADDING_PX = 4;
+const CHECK_GAP_PX = 4;
+
 interface SettingsSegmentsProps<Value extends string> {
   label: string;
   isHeading?: boolean;
@@ -34,18 +40,17 @@ export function SettingsSegments<Value extends string>({
       return;
     }
 
-    const labels = group.querySelectorAll<HTMLElement>("[data-segment-label]");
+    const labels = Array.from(
+      group.querySelectorAll<HTMLElement>("[data-segment-label]"),
+    );
     const measure = () => {
-      const fontSize = parseFloat(getComputedStyle(group).fontSize);
-      const widest = Math.max(
-        0,
-        ...Array.from(labels, (label) => label.offsetWidth),
-      );
-      // Checkmark, gap and horizontal padding.
-      const optionWidth = widest + 2.25 * fontSize;
+      const minWidth =
+        MIN_ROW_WIDTH_EM * parseFloat(getComputedStyle(group).fontSize);
+      const requiredWidth = labels.length
+        ? textRowWidth(group, labels, options.length)
+        : 0;
       setIsStacked(
-        group.clientWidth <
-          Math.max(13 * fontSize, options.length * optionWidth),
+        group.getBoundingClientRect().width < Math.max(minWidth, requiredWidth),
       );
     };
     measure();
@@ -90,7 +95,7 @@ export function SettingsSegments<Value extends string>({
           fontSize: isHeading
             ? theme.typography.subtitle2.fontSize
             : theme.typography.body1.fontSize,
-          gap: "2px",
+          gap: `${SEGMENT_GAP_PX}px`,
           [`& .${toggleButtonGroupClasses.grouped}`]: settingsSegmentSx(
             theme,
             isStacked,
@@ -107,7 +112,7 @@ export function SettingsSegments<Value extends string>({
               lineHeight: 1.2,
               hyphens: "auto",
               overflowWrap: "anywhere",
-              gap: 0.5,
+              gap: `${CHECK_GAP_PX}px`,
               ...(!option.icon && {
                 typography: "body1",
                 color: "text.primary",
@@ -121,7 +126,7 @@ export function SettingsSegments<Value extends string>({
                 : {
                     flex: 1,
                     flexDirection: option.icon ? "column" : "row",
-                    px: 0.5,
+                    px: `${INLINE_PADDING_PX}px`,
                   }),
             }}
           >
@@ -142,13 +147,31 @@ export function SettingsSegments<Value extends string>({
   );
 }
 
+function textRowWidth(
+  group: HTMLElement,
+  labels: readonly HTMLElement[],
+  count: number,
+) {
+  const check = group.querySelector('[aria-pressed="true"] svg');
+  const checkWidth = check?.getBoundingClientRect().width ?? 0;
+  const widestLabel = Math.max(
+    ...labels.map((label) => label.getBoundingClientRect().width),
+  );
+  const segmentWidth =
+    2 * (BORDER_PX + INLINE_PADDING_PX) +
+    checkWidth +
+    CHECK_GAP_PX +
+    widestLabel;
+  return count * segmentWidth + (count - 1) * SEGMENT_GAP_PX;
+}
+
 function settingsSegmentSx(theme: Theme, isStacked: boolean) {
   const { primary } = theme.vars.palette;
   const accent = theme.colorSchemes.dark?.palette.primary.main ?? primary.main;
 
   return {
     m: 0,
-    border: "1px solid transparent",
+    border: `${BORDER_PX}px solid transparent`,
     borderRadius: "4px",
     "&:first-of-type": {
       borderRadius: isStacked ? "16px 16px 4px 4px" : "16px 4px 4px 16px",

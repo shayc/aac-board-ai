@@ -37,9 +37,6 @@ export function communicationBoardTree(
       <div style={{ height: "100vh" }}>
         <CommunicationBoard
           board={board}
-          boards={[
-            { id: board.id, name: board.name || board.id, translatedNames: {} },
-          ]}
           boardLanguage={obfBoard.locale}
           rootBoardId={rootBoardId}
         />
