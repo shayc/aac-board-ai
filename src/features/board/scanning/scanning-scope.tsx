@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import type { Theme } from "@mui/material/styles";
+import { FOCUS_OUTLINE_COLOR } from "@shared/theme/theme";
 import { type ReactNode, useRef } from "react";
 import {
   SCAN_HIGHLIGHTED_EXIT_SELECTOR,
@@ -43,7 +44,7 @@ function scopeSx(theme: Theme) {
     display: "contents",
     // Doubled so the highlight also wins on a control that has keyboard focus.
     [`&& ${SCAN_HIGHLIGHTED_SELECTOR}`]: {
-      outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${theme.vars.palette.primary.main}`,
+      outline: `${SCAN_OUTLINE_WIDTH_PX}px solid ${FOCUS_OUTLINE_COLOR}`,
       outlineOffset: SCAN_OUTLINE_OFFSET_PX,
       // On phones the outlines above and below the grid extend into its scroll area.
       zIndex: 1,
