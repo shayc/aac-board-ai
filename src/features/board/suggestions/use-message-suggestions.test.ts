@@ -220,7 +220,7 @@ describe("useMessageSuggestions", () => {
     await rerender({ language: "he" });
 
     await vi.waitFor(() => {
-      expect(result.current.status).toEqual({ kind: "idle" });
+      expect(result.current.status).toEqual({ kind: "pending" });
     });
   });
 

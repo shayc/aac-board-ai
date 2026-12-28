@@ -83,6 +83,11 @@ describe("SuggestionSettings", () => {
     const toggle = screen.getByRole("switch", { name: "Show suggestions" });
     await expect.element(toggle).toBeDisabled();
     await expect.element(toggle).not.toBeChecked();
+    await expect
+      .element(toggle)
+      .toHaveAccessibleDescription(
+        "AI suggestions are unavailable in this browser.",
+      );
     await expect.element(helpLink).toBeVisible();
     await expect
       .element(helpLink)
@@ -98,6 +103,18 @@ describe("SuggestionSettings", () => {
 
     setSuggestionsVisible(false);
     await expect.element(helpLink).toBeVisible();
+  });
+
+  test("disables the switch until the support check settles", async () => {
+    const availability = Promise.withResolvers<Availability>();
+    stubRewriter().availability.mockReturnValue(availability.promise);
+    const screen = await renderWithProviders(<SuggestionSettings />);
+    const toggle = screen.getByRole("switch", { name: "Show suggestions" });
+    await expect.element(toggle).toBeDisabled();
+
+    availability.resolve("available");
+    await expect.element(toggle).toBeEnabled();
+    await expect.element(toggle).toBeChecked();
   });
 
   test("turns suggestions off and on where AI is available", async () => {

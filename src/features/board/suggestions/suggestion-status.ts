@@ -29,8 +29,11 @@ export function deriveSuggestionStatus({
   const availableSources = sources.filter(({ engineStatus }) =>
     isAvailableEngineStatus(engineStatus),
   );
+  // An engine stays in "checking" while its downloaded model loads.
+  const isEngineLoading =
+    hasText && sources.some(({ engineStatus }) => engineStatus === "checking");
   if (availableSources.length === 0) {
-    return { kind: "idle" };
+    return { kind: isEngineLoading ? "pending" : "idle" };
   }
 
   // Engines in error require an explicit prepare() retry.
@@ -46,7 +49,10 @@ export function deriveSuggestionStatus({
     return { kind: "downloading", percent: percent === 0 ? null : percent };
   }
 
-  if (availableSources.some(({ isRequestPending }) => isRequestPending)) {
+  if (
+    isEngineLoading ||
+    availableSources.some(({ isRequestPending }) => isRequestPending)
+  ) {
     return { kind: "pending" };
   }
 

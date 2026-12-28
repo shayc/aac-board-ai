@@ -276,12 +276,19 @@ describe("CommunicationBoard", () => {
       expect(speak.getBoundingClientRect().left).toBe(24);
     });
 
-    test.each(["unsupported", "unavailable"])(
+    test.each(["unsupported", "unavailable", "unavailable in this language"])(
       "leaves no suggestions or empty row when AI is %s",
       async (status) => {
         await setTestViewport(375, 667);
         if (status === "unavailable") {
           stubRewriter().availability.mockResolvedValue("unavailable");
+        }
+        if (status === "unavailable in this language") {
+          stubRewriter().availability.mockImplementation((options) =>
+            Promise.resolve(
+              options?.expectedInputLanguages ? "unavailable" : "available",
+            ),
+          );
         }
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
         const grid = screen.getByRole("grid").element();
@@ -299,6 +306,19 @@ describe("CommunicationBoard", () => {
         expect(gridTop() - messageBottom).toBeLessThan(48);
       },
     );
+
+    test("shows the pending dots while the model loads for a message", async () => {
+      stubRewriter().create.mockReturnValue(new Promise(() => undefined));
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const dots = screen.getByTestId("suggestions-pending");
+      await expect
+        .element(screen.getByRole("button", { name: "Hi" }))
+        .toBeVisible();
+      await expect.element(dots).not.toBeInTheDocument();
+
+      await screen.getByRole("button", { name: "hello" }).click();
+      await expect.element(dots).toBeInTheDocument();
+    });
 
     test("keeps tiles in place while checking for AI and composing", async () => {
       await setTestViewport(375, 667);

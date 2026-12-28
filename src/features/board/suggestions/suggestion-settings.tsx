@@ -24,6 +24,7 @@ export function SuggestionSettings() {
   const { support, isChecking, canSuggest } = useSuggestionSupport({
     language,
   });
+  const noticeId = useId();
 
   return (
     <>
@@ -31,11 +32,13 @@ export function SuggestionSettings() {
         label={t(m.showSuggestions)}
         // The saved preference applies again where AI is available.
         checked={canSuggest && areSuggestionsVisible}
-        disabled={!canSuggest}
+        disabled={isChecking || !canSuggest}
+        aria-describedby={canSuggest ? undefined : noticeId}
         onChange={setSuggestionsVisible}
       />
       {!isChecking && (
         <SupportDetails
+          noticeId={noticeId}
           support={support}
           areSuggestionsVisible={areSuggestionsVisible}
         />
@@ -45,11 +48,13 @@ export function SuggestionSettings() {
 }
 
 interface SupportDetailsProps {
+  noticeId: string;
   support: SuggestionLanguageSupport | undefined;
   areSuggestionsVisible: boolean;
 }
 
 function SupportDetails({
+  noticeId,
   support,
   areSuggestionsVisible,
 }: SupportDetailsProps) {
@@ -58,19 +63,19 @@ function SupportDetails({
   switch (support) {
     case "suggestions-only":
       return (
-        <UnavailableNotice hasEnableHelp>
+        <UnavailableNotice messageId={noticeId} hasEnableHelp>
           {t(m.suggestionsCustomInstructionsUnsupported)}
         </UnavailableNotice>
       );
     case "language-unavailable":
       return (
-        <UnavailableNotice>
+        <UnavailableNotice messageId={noticeId}>
           {t(m.suggestionsLanguageUnavailable)}
         </UnavailableNotice>
       );
     case "device-unavailable":
       return (
-        <UnavailableNotice hasEnableHelp>
+        <UnavailableNotice messageId={noticeId} hasEnableHelp>
           {t(m.suggestionsUnsupported)}
         </UnavailableNotice>
       );
@@ -83,11 +88,13 @@ function SupportDetails({
 }
 
 interface UnavailableNoticeProps {
+  messageId: string;
   hasEnableHelp?: boolean;
   children: ReactNode;
 }
 
 function UnavailableNotice({
+  messageId,
   hasEnableHelp = false,
   children,
 }: UnavailableNoticeProps) {
@@ -95,7 +102,7 @@ function UnavailableNotice({
 
   return (
     <Alert role="note" severity="info" variant="outlined">
-      {children}
+      <span id={messageId}>{children}</span>
 
       {hasEnableHelp && (
         <>

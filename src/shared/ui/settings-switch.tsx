@@ -9,6 +9,7 @@ interface SettingsSwitchProps {
   helperText?: string;
   checked: boolean;
   disabled?: boolean;
+  "aria-describedby"?: string;
   onChange: (checked: boolean) => void;
 }
 
@@ -17,6 +18,7 @@ export function SettingsSwitch({
   helperText,
   checked,
   disabled,
+  "aria-describedby": describedBy,
   onChange,
 }: SettingsSwitchProps) {
   const helperTextId = useId();
@@ -30,7 +32,7 @@ export function SettingsSwitch({
             edge="end"
             slotProps={{
               input: {
-                "aria-describedby": helperText ? helperTextId : undefined,
+                "aria-describedby": helperText ? helperTextId : describedBy,
               },
             }}
             checked={checked}
