@@ -1,4 +1,4 @@
-import type { Board, BoardButton, BoardSummary } from "@features/library";
+import type { Board, BoardButton } from "@features/library";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
@@ -40,7 +40,6 @@ interface CommunicationBoardProps {
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
   initialMessage?: Message;
-  boards?: readonly BoardSummary[];
 }
 
 export function CommunicationBoard({
@@ -48,7 +47,6 @@ export function CommunicationBoard({
   boardLanguage,
   rootBoardId,
   initialMessage,
-  boards = [],
 }: CommunicationBoardProps) {
   const t = useTranslate();
   const { language: communicationLanguage, direction } =
@@ -251,7 +249,6 @@ export function CommunicationBoard({
         >
           <BoardLayout
             mode={layout}
-            boards={boards}
             messageBar={messageBar}
             suggestions={suggestions}
             navigation={navigationButtons}

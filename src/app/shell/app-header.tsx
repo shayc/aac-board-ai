@@ -11,10 +11,12 @@ import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
+import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { useEndSide, useStartSide } from "@shared/theme/rtl";
 import { maxSafeAreaGutter, safeAreaGutter } from "@shared/theme/safe-area";
 import {
+  LANDSCAPE_HEADER_SIDE_WIDTH,
   landscapeHeaderSx,
   shortLandscape,
 } from "@shared/theme/short-landscape";
@@ -28,6 +30,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
   const t = useTranslate();
+  const { direction } = useCommunicationLanguage();
   const startSide = useStartSide();
   const endSide = useEndSide();
   const isShortLandscape = useMediaQuery(shortLandscape);
@@ -42,7 +45,7 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           gridArea: "1 / 1",
           alignSelf: "start",
           mt: maxSafeAreaGutter(8, "top"),
-          // Leave the center available to the board picker, message and suggestions.
+          // Leave the center available to the message and suggestions.
           pointerEvents: "none",
         },
       })}
@@ -78,8 +81,20 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           </IconButton>
         </Tooltip>
 
-        <Box sx={{ minWidth: 0 }}>
-          {boards && !isShortLandscape && <BoardSelector boards={boards} />}
+        <Box
+          dir={isShortLandscape ? direction : undefined}
+          sx={{
+            minWidth: 0,
+            pointerEvents: "auto",
+            ...(isShortLandscape && {
+              width: LANDSCAPE_HEADER_SIDE_WIDTH,
+              justifySelf: "self-start",
+            }),
+          }}
+        >
+          {boards && (
+            <BoardSelector boards={boards} compact={isShortLandscape} />
+          )}
         </Box>
 
         <Tooltip title={t(m.settingsOpen)} placement={startSide}>

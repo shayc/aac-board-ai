@@ -21,7 +21,6 @@ export function BoardPage() {
         board={board}
         boardLanguage={boardLanguage}
         rootBoardId={boardSet?.rootBoardId}
-        boards={boardSet?.boards}
         initialMessage={restoredMessage}
       />
     </>

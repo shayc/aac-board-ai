@@ -2,6 +2,8 @@ import type { Theme } from "@mui/material/styles";
 
 export const LANDSCAPE_RAIL_WIDTH = "clamp(64px, 9vw, 88px)";
 
+export const LANDSCAPE_HEADER_SIDE_WIDTH = "clamp(56px, 25%, 204px)";
+
 export const landscapeHeaderSx = {
   display: "grid",
   gridTemplateColumns: `${LANDSCAPE_RAIL_WIDTH} minmax(0, 1fr) ${LANDSCAPE_RAIL_WIDTH}`,

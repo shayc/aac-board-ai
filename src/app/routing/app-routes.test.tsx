@@ -616,6 +616,45 @@ describe("app flow", () => {
     expect(router.state.loaderData[BOARD_SET_ROUTE_ID]).toBe(boardSetData);
   });
 
+  test.each(["en", "he", "ur"])(
+    "keeps board search and focus across rotation in %s",
+    async (language) => {
+      setCommunicationLanguage(language);
+      await setTestViewport(844, 390);
+      await seedFoodSet();
+      const { screen } = await renderAppPastOnboarding(
+        "/sets/food/boards/home",
+      );
+      const picker = screen
+        .getByRole("heading", { level: 1, name: "Home" })
+        .getByRole("button");
+      await expect.element(picker).toBeVisible();
+      const bounds = picker.element().getBoundingClientRect();
+      const message = screen
+        .getByRole("list")
+        .element()
+        .getBoundingClientRect();
+      const gap =
+        language === "en"
+          ? message.left - bounds.right
+          : bounds.left - message.right;
+      expect(gap).toBeGreaterThan(0);
+      await picker.click();
+      const search = screen.getByRole("combobox");
+      await search.fill("fru");
+
+      await page.viewport(390, 844);
+      await expect.element(search).toHaveFocus();
+      await expect.element(search).toHaveValue("fru");
+      await page.viewport(844, 390);
+      await expect.element(search).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .element(screen.getByRole("grid", { name: "Fruit" }))
+        .toBeVisible();
+    },
+  );
+
   test("opens a board from the header and returns with keyboard focus on Back", async () => {
     await seedFoodSet();
 
