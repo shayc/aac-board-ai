@@ -75,7 +75,7 @@ export function PlayButton({
           },
           ...(isPlaying && {
             borderRadius: theme.vars.shape.borderRadiusSm,
-            ...playbackFill("#ba1a1a"),
+            ...playbackFill("#b33136"),
           }),
           ...theme.applyStyles(
             "dark",
