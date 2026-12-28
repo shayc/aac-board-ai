@@ -70,6 +70,13 @@ export function AppDrawer({
               containerType: back ? "size" : undefined,
             },
             hasInvisibleBackdrop && innerEdgeSx(anchor),
+            {
+              "@media (width < 480px) and (orientation: portrait)": {
+                width: "100%",
+                border: 0,
+                borderRadius: 0,
+              },
+            },
           ],
         },
       }}
@@ -86,7 +93,7 @@ export function AppDrawer({
       >
         <ErrorBoundary
           fallback={
-            <Box sx={{ height: "100%", px: 2 }}>
+            <Box sx={{ height: "100%" }}>
               <ErrorState icon={null} title={errorTitle} />
             </Box>
           }
@@ -140,7 +147,9 @@ function AppDrawerContent({
     <>
       <Toolbar
         component="header"
+        disableGutters
         sx={{
+          px: 2,
           flexShrink: 0,
           borderBottom: 1,
           borderColor: isScrolled ? "divider" : "transparent",
@@ -163,9 +172,8 @@ function AppDrawerContent({
               aria-label={back.label}
               aria-describedby={headingId}
               size="large"
-              edge="start"
               onClick={back.onClick}
-              sx={{ mr: 1 }}
+              sx={{ marginInlineStart: -1, marginInlineEnd: 1 }}
             >
               <ArrowBackIcon sx={flipForRTL} />
             </IconButton>
@@ -198,8 +206,8 @@ function AppDrawerContent({
           <IconButton
             aria-label={closeLabel}
             size="large"
-            edge="end"
             onClick={onClose}
+            sx={{ marginInlineEnd: -1 }}
           >
             <CloseIcon />
           </IconButton>
@@ -211,6 +219,7 @@ function AppDrawerContent({
         sx={{
           flexGrow: 1,
           minHeight: 0,
+          px: 2,
           overflow: "auto",
           // Let the whole drawer scroll when a wrapped title could fill the screen.
           "@container (height < 16rem)": { flexShrink: 0, overflow: "visible" },

@@ -180,14 +180,6 @@ const themeOptions = {
         elevation: 0,
       },
     },
-    MuiToolbar: {
-      styleOverrides: {
-        gutters: ({ theme }) => ({
-          paddingLeft: theme.spacing(3),
-          paddingRight: theme.spacing(3),
-        }),
-      },
-    },
     MuiDrawer: {
       styleOverrides: {
         paper: ({ theme }) => {

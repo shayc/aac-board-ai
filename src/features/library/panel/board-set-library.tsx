@@ -79,7 +79,7 @@ export function BoardSetLibrary() {
 
   if (isLoading) {
     return (
-      <Box sx={{ height: "100%", px: 2 }}>
+      <Box sx={{ height: "100%" }}>
         <LoadingState message={t(m.libraryLoading)} />
       </Box>
     );
@@ -87,7 +87,7 @@ export function BoardSetLibrary() {
 
   if (error && boardSets.length === 0) {
     return (
-      <Box sx={{ height: "100%", px: 2 }}>
+      <Box sx={{ height: "100%" }}>
         <ErrorState icon={null} title={t(m.libraryLoadFailed)} />
       </Box>
     );
@@ -95,7 +95,7 @@ export function BoardSetLibrary() {
 
   return (
     <>
-      <Box component="nav" aria-labelledby={headingId} sx={{ px: 3, pb: 2 }}>
+      <Box component="nav" aria-labelledby={headingId} sx={{ pb: 2 }}>
         <Stack
           direction="row"
           sx={{

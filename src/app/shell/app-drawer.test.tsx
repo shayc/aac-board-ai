@@ -126,6 +126,7 @@ describe("AppDrawer", () => {
   ] as const)(
     "marks the $innerSide edge of an undimmed start drawer in $language",
     async ({ language, innerSide, outerSide }) => {
+      await setTestViewport(480, 800);
       setCommunicationLanguage(language);
       const screen = await renderWithProviders(
         <AppDrawer
@@ -151,6 +152,21 @@ describe("AppDrawer", () => {
       expect(panelStyle.getPropertyValue(`border-${outerSide}-width`)).toBe(
         "0px",
       );
+    },
+  );
+
+  test.each([
+    { width: 479, height: 800, expectedWidth: 479 },
+    { width: 480, height: 800, expectedWidth: 360 },
+    { width: 479, height: 320, expectedWidth: 360 },
+  ])(
+    "sizes the drawer at $width × $height",
+    async ({ width, height, expectedWidth }) => {
+      await setTestViewport(width, height);
+      const screen = await renderWithProviders(renderDrawer(true));
+      const panel = screen.getByRole("dialog", { name: "Panel" });
+
+      expect(panel.element().getBoundingClientRect().width).toBe(expectedWidth);
     },
   );
 
