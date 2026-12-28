@@ -3,6 +3,7 @@ import type { Theme } from "@mui/material/styles";
 import { typographyClasses } from "@mui/material/Typography";
 import { buttonFeedbackTransition } from "@shared/theme/button-feedback";
 import { flipForRTL } from "@shared/theme/rtl";
+import { shortLandscape } from "@shared/theme/short-landscape";
 import type { CSSProperties } from "react";
 import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
@@ -66,6 +67,11 @@ export function tileSx(theme: Theme, isCharacterKey: boolean) {
     // Keep content and chevrons fixed when board-defined borders are enabled.
     py: "calc(12px - var(--tile-border-width))",
     px: "calc(8px - var(--tile-border-width))",
+    [shortLandscape(theme)]: {
+      minWidth: 0,
+      p: "calc(4px - var(--tile-border-width))",
+      "& > span": { gap: "2px" },
+    },
     overflow: "hidden",
     color: `contrast-color(${background})`,
     backgroundColor: background,
@@ -110,6 +116,7 @@ export function folderChevronSx(
     insetInlineEnd: "calc(-3px - var(--tile-border-width))",
     ...(labelPlacement === "top" ? { bottom: offset } : { top: offset }),
     fontSize: "clamp(24px, 16cqi, 32px)",
+    [shortLandscape(theme)]: { fontSize: 20 },
     color: mixWithTextColor(dim(tileBackground(theme)), "75%"),
     "@media (forced-colors: active)": { color: "ButtonText" },
     pointerEvents: "none",

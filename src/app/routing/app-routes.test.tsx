@@ -227,6 +227,56 @@ describe("app flow", () => {
     await resetBoardsDB();
   });
 
+  test.each([
+    [568, 320],
+    [884, 505],
+  ])(
+    "keeps landscape header controls in place as the board loads at %i × %i",
+    async (width, height) => {
+      await setTestViewport(width, height);
+      const download = Promise.withResolvers<void>();
+      const fetchBoard = globalThis.fetch;
+      vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (...args) => {
+        await download.promise;
+        return fetchBoard(...args);
+      });
+      onTestFinished(() => download.resolve());
+
+      const { screen } = await renderAppPastOnboarding();
+      const library = screen.getByRole("button", { name: "Open library" });
+      const settings = screen.getByRole("button", { name: "Open settings" });
+      const controls = [library, settings];
+      const bounds = () =>
+        controls.map((control) => {
+          const { x, y, width, height } = control
+            .element()
+            .getBoundingClientRect();
+          return { x, y, width, height };
+        });
+      await expect.element(library).toBeVisible();
+      expect(screen.getByRole("grid").query()).toBeNull();
+      const before = bounds();
+      settings.element().focus();
+
+      download.resolve();
+      await expect.element(screen.getByRole("grid")).toBeVisible();
+      await expect.element(settings).toHaveFocus();
+      expect(bounds()).toEqual(before);
+    },
+  );
+
+  test("keeps the focused tile visible when rotating to a narrower board", async () => {
+    await setTestViewport(844, 390);
+    const { screen } = await renderAppPastOnboarding();
+    const tile = screen.getByRole("grid").getByRole("button").last();
+    await expect.element(tile).toBeInViewport({ ratio: 1 });
+    tile.element().focus();
+
+    await setTestViewport(390, 844);
+    await expect.element(tile).toHaveFocus();
+    await expect.element(tile).toBeInViewport({ ratio: 1 });
+  });
+
   test("speaks a message built across the starter board and Eat", async () => {
     const { screen } = await renderApp();
 
@@ -621,7 +671,7 @@ describe("app flow", () => {
     }
   });
 
-  test("keeps the message row outline below the header on a narrow landscape screen", async () => {
+  test("keeps the message controls outline below the header on a narrow landscape screen", async () => {
     await setTestViewport(320, 256);
     const { screen } = await renderAppPastOnboarding();
     await enableScanning(screen);
@@ -629,7 +679,7 @@ describe("app flow", () => {
       "{Space}{Enter}{Enter}{Space}{Space}{Space}{Space}",
     );
 
-    const backspace = screen.getByRole("button", { name: "Backspace" });
+    const backspace = screen.getByRole("button", { name: "Delete" });
     const row = backspace.element().closest("[data-scan-group]");
     assert(row);
     await expect
@@ -655,10 +705,19 @@ describe("app flow", () => {
 
     const time = await scanToTimeBoard(screen);
     await expectScanGroupInView(time, time.getByRole("row").last());
-    const everyday = await scanHome(screen);
+    await userEvent.keyboard("{Space}{Enter}");
+    await expect
+      .element(screen.getByRole("button", { name: "Go home" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    const everyday = screen.getByRole("grid", { name: "Everyday 24" });
+    await expect.element(everyday).toBeVisible();
+    // At the root the navigation group is disabled. Scanning resumes on the grid.
+    await expectScanGroupInView(everyday, everyday.getByRole("row").first());
+    await userEvent.keyboard("{Space}{Space}{Space}{Space}");
     await expectScanGroupInView(
       everyday,
-      screen.getByRole("button", { name: "Backspace" }),
+      screen.getByRole("button", { name: "Delete" }),
     );
   });
 

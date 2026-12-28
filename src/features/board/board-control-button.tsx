@@ -2,23 +2,9 @@ import Button, { buttonClasses, type ButtonProps } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { mergeSx } from "@shared/ui/merge-sx";
-import {
-  COMPACT_ROW_HEIGHT_PX,
-  NARROW_LANDSCAPE,
-  narrowControlSx,
-} from "./board-control-sizes";
-
-const compactSx = {
-  p: 0,
-  flexShrink: 0,
-  width: COMPACT_ROW_HEIGHT_PX,
-  height: COMPACT_ROW_HEIGHT_PX,
-  [`& .${svgIconClasses.root}`]: { fontSize: 32 },
-  [NARROW_LANDSCAPE]: narrowControlSx,
-} as const;
 
 interface BoardControlButtonProps extends Omit<ButtonProps, "size"> {
-  label?: string;
+  label: string;
 }
 
 export function BoardControlButton({
@@ -36,10 +22,9 @@ export function BoardControlButton({
   const disabledClass = className
     ? `${className} ${buttonClasses.disabled}`
     : buttonClasses.disabled;
-  // A short translation can use different wording from the icon-only name.
+  // Keep the visible label in the accessible name in every translation.
   const name = props["aria-label"];
-  const useShortName =
-    label && !name?.toLowerCase().includes(label.toLowerCase());
+  const useShortName = !name?.toLowerCase().includes(label.toLowerCase());
 
   return (
     <Button
@@ -50,12 +35,12 @@ export function BoardControlButton({
       size="large"
       color={color}
       variant={variant}
-      disableElevation={Boolean(label)}
+      disableElevation
       onClick={disabled ? undefined : onClick}
-      sx={mergeSx(label ? actionSx : compactSx, sx)}
+      sx={mergeSx(actionSx, sx)}
     >
       {children}
-      {label && <span>{label}</span>}
+      <span>{label}</span>
     </Button>
   );
 }

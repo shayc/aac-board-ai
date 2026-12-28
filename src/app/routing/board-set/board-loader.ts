@@ -7,6 +7,8 @@ import {
 import type { LoaderFunctionArgs } from "react-router";
 import { ROUTE_ERROR_CODES, routeErrorResponse } from "../errors/route-error";
 
+export const BOARD_ROUTE_ID = "board";
+
 interface BoardRouteData {
   board: Board;
   restoredMessage: Message;

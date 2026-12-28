@@ -550,10 +550,8 @@ describe("switch scanning", () => {
         const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
         await screen.getByRole("button", { name: "big" }).click();
         const backspace = screen
-          .getByRole("button", { name: height < 600 ? "Backspace" : "Delete" })
+          .getByRole("button", { name: "Delete" })
           .element();
-        const bar = backspace.parentElement;
-        assertDefined(bar);
 
         // Portrait phones retain direct access to Speak and then Delete.
         await userEvent.keyboard(
@@ -564,10 +562,7 @@ describe("switch scanning", () => {
         const reach =
           parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
         const bounds = backspace.getBoundingClientRect();
-        const edges =
-          height < 600
-            ? bar.getBoundingClientRect()
-            : { top: 0, left: 0, right: width, bottom: height };
+        const edges = { top: 0, left: 0, right: width, bottom: height };
         const clearance = Math.min(
           bounds.top - edges.top,
           bounds.left - edges.left,
@@ -801,11 +796,11 @@ describe("switch scanning", () => {
     });
 
     test.each([
-      { width: PHONE_WIDTH, height: VIEWPORT_HEIGHT, compact: false },
-      { width: 844, height: 390, compact: true },
+      { width: PHONE_WIDTH, height: VIEWPORT_HEIGHT, landscape: false },
+      { width: 844, height: 390, landscape: true },
     ])(
       "keeps the navigation row and each focused outline visible at $width × $height",
-      async ({ width, height, compact }) => {
+      async ({ width, height, landscape }) => {
         await setTestViewport(width, height);
         const screen = await renderCommunicationBoard(
           ONE_ROW_BOARD,
@@ -829,7 +824,7 @@ describe("switch scanning", () => {
           .element()
           .getBoundingClientRect();
         await pressSwitch("Space");
-        const targets = compact ? [row] : [back, home];
+        const targets = landscape ? [row] : [back, home];
         await expectOutlines(targets);
         for (const target of targets) {
           expect(stackingOrder(target)).toBeGreaterThan(0);
@@ -840,29 +835,28 @@ describe("switch scanning", () => {
             parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
           );
         };
-        const backEdge =
-          back.getBoundingClientRect().right + outlineReach(back);
-        const homeEdge = home.getBoundingClientRect().left - outlineReach(home);
-        expect(backEdge).toBeLessThanOrEqual(homeEdge);
-
         const controls = row.getBoundingClientRect();
-        expect(controls.left).toBe(gridRow.left);
-        expect(controls.right).toBe(gridRow.right);
+        const [first, second] = landscape ? [home, back] : [back, home];
+        const firstEnd =
+          first.getBoundingClientRect()[landscape ? "bottom" : "right"];
+        const secondStart =
+          second.getBoundingClientRect()[landscape ? "top" : "left"];
+        expect(firstEnd + outlineReach(first)).toBeLessThanOrEqual(
+          secondStart - outlineReach(second),
+        );
+        const gridGap = landscape
+          ? gridRow.left - controls.right
+          : controls.top - gridRow.bottom;
+        expect(gridGap).toBeGreaterThanOrEqual(outlineReach(row));
         expect(controls.bottom).toBeLessThan(height);
-
-        home.focus();
+        second.focus();
         await pressSwitch("Enter");
-        await expectOutlines(back);
-        const gap =
-          home.getBoundingClientRect().left -
-          back.getBoundingClientRect().right;
-        expect(gap).toBe(compact ? 0 : 6);
-        expect(stackingOrder(back)).toBeGreaterThan(stackingOrder(home));
-
-        back.focus();
+        await expectOutlines(first);
+        expect(stackingOrder(first)).toBeGreaterThan(stackingOrder(second));
+        first.focus();
         await pressSwitch("Space");
-        await expectOutlines(home);
-        expect(stackingOrder(home)).toBeGreaterThan(stackingOrder(back));
+        await expectOutlines(second);
+        expect(stackingOrder(second)).toBeGreaterThan(stackingOrder(first));
 
         await pressSwitch("Space");
         await expectOutlines(targets, "dashed");

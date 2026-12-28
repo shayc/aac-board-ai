@@ -1,5 +1,9 @@
 import { OnboardingDialog } from "@app/onboarding/onboarding-dialog";
 import { useOnboarding } from "@app/onboarding/use-onboarding";
+import {
+  BOARD_ROUTE_ID,
+  type boardLoader,
+} from "@app/routing/board-set/board-loader";
 import { useRevalidateBoardSet } from "@app/routing/board-set/use-revalidate-board-set";
 import { SettingsDrawer } from "@app/settings/settings-drawer";
 import {
@@ -10,9 +14,10 @@ import {
   useTranslateBoardSets,
 } from "@features/library";
 import Box from "@mui/material/Box";
+import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import { useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useRouteLoaderData } from "react-router";
 import { AppHeader } from "./app-header";
 import { LibraryDrawer } from "./library-drawer";
 
@@ -20,6 +25,7 @@ type Drawer = "library" | "settings";
 
 export function AppShell() {
   const [openDrawer, setOpenDrawer] = useState<Drawer | null>(null);
+  const board = useRouteLoaderData<typeof boardLoader>(BOARD_ROUTE_ID);
   const onboarding = useOnboarding();
   const fileDrop = useBoardFileDrop();
   const activeBoardSetId = useActiveBoardSetId();
@@ -38,7 +44,17 @@ export function AppShell() {
   return (
     <Box
       {...fileDrop.rootProps}
-      sx={{ display: "flex", flexDirection: "column", height: "100svh" }}
+      sx={(theme) => ({
+        display: "flex",
+        flexDirection: "column",
+        height: "100svh",
+        // The landscape board and header share the top row and scroll together.
+        [shortLandscape(theme)]: board && {
+          display: "grid",
+          gridTemplate: "100% / minmax(0, 1fr)",
+          overflow: "auto",
+        },
+      })}
     >
       <AppHeader
         onOpenLibrary={() => setOpenDrawer("library")}
@@ -49,6 +65,8 @@ export function AppShell() {
         component="main"
         sx={(theme) => ({
           flexGrow: 1,
+          gridArea: "1 / 1",
+          [shortLandscape(theme)]: board && { overflow: "visible" },
           overflow: "auto",
           // Leave room for the outline around a row when a button scrolls into view.
           scrollPaddingBlock: theme.spacing(2),

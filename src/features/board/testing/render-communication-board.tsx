@@ -31,11 +31,15 @@ export function communicationBoardTree(
   initialEntries: InitialEntry[] = ["/"],
   rootBoardId?: string,
 ) {
+  const board = obfToBoard(obfBoard);
   return withBoardRouter(
     <AppProviders>
       <div style={{ height: "100vh" }}>
         <CommunicationBoard
-          board={obfToBoard(obfBoard)}
+          board={board}
+          boards={[
+            { id: board.id, name: board.name || board.id, translatedNames: {} },
+          ]}
           boardLanguage={obfBoard.locale}
           rootBoardId={rootBoardId}
         />

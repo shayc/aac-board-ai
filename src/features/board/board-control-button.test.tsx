@@ -5,7 +5,6 @@ import {
 } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
-import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { BoardControlButton } from "./board-control-button";
 
@@ -35,10 +34,8 @@ async function measureFill(
 
 describe("BoardControlButton", () => {
   test("keeps the caller's class when the button is enabled", async () => {
-    const screen = await render(
-      <BoardControlButton className="custom-control">
-        Go home
-      </BoardControlButton>,
+    const screen = await renderWithProviders(
+      <BoardControlButton className="custom-control" label="Go home" />,
     );
 
     const button = screen.getByRole("button", { name: "Go home" });
@@ -47,29 +44,30 @@ describe("BoardControlButton", () => {
     await expect.element(button).not.toHaveClass(buttonClasses.disabled);
   });
 
-  test("applies a caller's sx array without losing its own width", async () => {
-    const screen = await render(
+  test("applies a caller's sx array without losing its own height", async () => {
+    const screen = await renderWithProviders(
       <BoardControlButton
+        label="Go home"
         sx={[{ mt: 1 }, (theme) => ({ mb: theme.spacing(2) })]}
-      >
-        Go home
-      </BoardControlButton>,
+      />,
     );
 
     const button = screen.getByRole("button", { name: "Go home" });
 
     await expect.element(button).toHaveStyle({
-      width: "80px",
+      height: "56px",
       marginTop: "8px",
       marginBottom: "16px",
     });
   });
 
   test("preserves the caller's class when the button is disabled", async () => {
-    const screen = await render(
-      <BoardControlButton className="custom-control" disabled>
-        Go home
-      </BoardControlButton>,
+    const screen = await renderWithProviders(
+      <BoardControlButton
+        className="custom-control"
+        disabled
+        label="Go home"
+      />,
     );
 
     const button = screen.getByRole("button", { name: "Go home" });
@@ -82,9 +80,7 @@ describe("BoardControlButton", () => {
   test("stays focusable but inert while disabled", async () => {
     const onClick = vi.fn();
     const screen = await renderWithProviders(
-      <BoardControlButton disabled onClick={onClick}>
-        Go home
-      </BoardControlButton>,
+      <BoardControlButton disabled onClick={onClick} label="Go home" />,
     );
     const button = screen.getByRole("button", { name: "Go home" });
 
