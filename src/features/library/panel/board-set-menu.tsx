@@ -5,6 +5,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
+import { drawerMenuItemSx } from "@shared/ui/drawer-layout";
 import { DeleteIcon, FileExportIcon, InfoIcon } from "@shared/ui/icons";
 
 interface BoardSetMenuProps {
@@ -33,14 +34,14 @@ export function BoardSetMenu({
       onClose={onClose}
       anchorEl={anchorElement}
     >
-      <MenuItem onClick={onShowInfo}>
+      <MenuItem onClick={onShowInfo} sx={drawerMenuItemSx}>
         <ListItemIcon>
           <InfoIcon fontSize="small" />
         </ListItemIcon>
         <ListItemText>{t(m.libraryInfo)}</ListItemText>
       </MenuItem>
 
-      <MenuItem onClick={onExport}>
+      <MenuItem onClick={onExport} sx={drawerMenuItemSx}>
         <ListItemIcon>
           <FileExportIcon fontSize="small" />
         </ListItemIcon>
@@ -49,7 +50,10 @@ export function BoardSetMenu({
 
       <Divider />
 
-      <MenuItem onClick={onRequestDelete} sx={{ color: "error.main" }}>
+      <MenuItem
+        onClick={onRequestDelete}
+        sx={{ ...drawerMenuItemSx, color: "error.main" }}
+      >
         <ListItemIcon sx={{ color: "inherit" }}>
           <DeleteIcon fontSize="small" />
         </ListItemIcon>
