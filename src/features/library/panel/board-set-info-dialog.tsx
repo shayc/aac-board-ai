@@ -1,4 +1,3 @@
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -26,30 +25,32 @@ export function BoardSetInfoDialog({
 
   return (
     <Dialog open={boardSet !== null} onClose={onClose} fullWidth maxWidth="sm">
-      <Box sx={{ px: 3, py: 2 }}>
-        <DialogTitle sx={{ p: 0 }}>{shownBoardSet?.name}</DialogTitle>
-
-        {shownBoardSet?.author && (
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {t(m.libraryByAuthor, { author: shownBoardSet.author })}
-          </Typography>
-        )}
-      </Box>
+      <DialogTitle sx={{ pb: 0, overflowWrap: "anywhere" }}>
+        <bdi>{shownBoardSet?.name}</bdi>
+      </DialogTitle>
 
       <DialogContent
         sx={{
-          pt: 0,
-          overflowX: "hidden",
-          overflowY: "auto",
+          pb: 1,
+          overflowWrap: "anywhere",
           // The app disables selection globally; descriptions carry URLs and
           // credits people need to copy.
           userSelect: "text",
         }}
       >
+        {shownBoardSet?.author && (
+          <Typography variant="body2" sx={{ mt: 0.5, color: "text.secondary" }}>
+            {t(m.libraryByAuthor, { author: shownBoardSet.author })}
+          </Typography>
+        )}
+
         {facts.length > 0 && <FactLine facts={facts} />}
 
         {shownBoardSet?.description && (
-          <Typography variant="body1" sx={{ mt: 2, whiteSpace: "pre-line" }}>
+          <Typography
+            variant="body1"
+            sx={{ mt: 2.5, whiteSpace: "pre-line", unicodeBidi: "plaintext" }}
+          >
             {shownBoardSet.description}
           </Typography>
         )}
@@ -95,7 +96,7 @@ function FactLine({ facts }: FactLineProps) {
         </Typography>
       }
       useFlexGap
-      sx={{ flexWrap: "wrap", columnGap: 1, color: "text.secondary" }}
+      sx={{ mt: 0.5, flexWrap: "wrap", columnGap: 1, color: "text.secondary" }}
     >
       {facts.map((fact) => (
         <Typography key={fact} variant="body2">
