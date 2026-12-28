@@ -81,6 +81,31 @@ describe("TileSettings", () => {
     },
   );
 
+  test.each([
+    ["fr", "Masqués"],
+    ["de", "Ausgeblendet"],
+  ])("keeps the selected label intact in %s", async (locale, label) => {
+    setCommunicationLanguage(locale);
+    const screen = await renderWithProviders(
+      <div style={{ width: 311 }}>
+        <TileSettings />
+      </div>,
+    );
+    const hidden = screen.getByRole("button", { name: label });
+    const initialWidth = hidden.element().clientWidth;
+    await hidden.click();
+    await expect.element(hidden).toHaveAttribute("aria-pressed", "true");
+    const button = hidden.element();
+    expect(button.clientWidth).toBe(initialWidth);
+    const range = document.createRange();
+    assertDefined(button.lastChild);
+    range.selectNodeContents(button.lastChild);
+    expect(range.getBoundingClientRect().height).toBeLessThanOrEqual(
+      parseFloat(getComputedStyle(button).lineHeight),
+    );
+    expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+  });
+
   test("moves left to Below in RTL and saves the new placement", async () => {
     setCommunicationLanguage("he");
     const screen = await renderWithProviders(<TileSettings />);

@@ -26,18 +26,33 @@ export function SettingsSegments<Value extends string>({
   const labelId = useId();
   const [isStacked, setIsStacked] = useState(false);
 
-  // MUI uses orientation for arrow keys as well as layout. Measure the label,
-  // whose size is independent of the direction of the buttons below it.
-  function measureLabel(label: HTMLElement | null) {
-    if (!label) {
+  // Match MUI's arrow keys to the layout. Reserve room for the check on every
+  // text option so changing the selection never moves the buttons.
+  function measureOptions(group: HTMLDivElement | null) {
+    if (!group) {
       return;
     }
 
-    const observer = new ResizeObserver(() => {
-      const fontSize = parseFloat(getComputedStyle(label).fontSize);
-      setIsStacked(label.clientWidth < 13 * fontSize);
-    });
-    observer.observe(label);
+    const labels = group.querySelectorAll<HTMLElement>("[data-segment-label]");
+    const measure = () => {
+      const fontSize = parseFloat(getComputedStyle(group).fontSize);
+      const widest = Math.max(
+        0,
+        ...Array.from(labels, (label) => label.offsetWidth),
+      );
+      // Checkmark, gap and horizontal padding.
+      const optionWidth = widest + 2.25 * fontSize;
+      setIsStacked(
+        group.clientWidth <
+          Math.max(13 * fontSize, options.length * optionWidth),
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(group);
+    for (const label of labels) {
+      observer.observe(label);
+    }
     return () => observer.disconnect();
   }
 
@@ -53,7 +68,6 @@ export function SettingsSegments<Value extends string>({
       <Typography
         component={isHeading ? "h3" : "div"}
         variant={isHeading ? "subtitle2" : "body1"}
-        ref={measureLabel}
         id={labelId}
         sx={
           isHeading ? { fontWeight: 600, color: "text.secondary" } : undefined
@@ -63,6 +77,7 @@ export function SettingsSegments<Value extends string>({
       </Typography>
 
       <ToggleButtonGroup
+        ref={measureOptions}
         aria-labelledby={labelId}
         orientation={isStacked ? "vertical" : "horizontal"}
         value={value}
@@ -71,6 +86,9 @@ export function SettingsSegments<Value extends string>({
         onChange={handleChange}
         sx={(theme) => ({
           mt: 1,
+          fontSize: isHeading
+            ? theme.typography.subtitle2.fontSize
+            : theme.typography.body1.fontSize,
           gap: "2px",
           [`& .${toggleButtonGroupClasses.grouped}`]: settingsSegmentSx(
             theme,
@@ -92,6 +110,10 @@ export function SettingsSegments<Value extends string>({
               ...(!option.icon && {
                 typography: "body1",
                 color: "text.primary",
+                "& [data-segment-label]": {
+                  fontWeight: 500,
+                  flexShrink: isStacked ? 1 : 0,
+                },
               }),
               ...(isStacked
                 ? { justifyContent: "flex-start", textAlign: "start", gap: 1.5 }
@@ -107,7 +129,11 @@ export function SettingsSegments<Value extends string>({
             ) : (
               option.icon
             )}
-            {option.label}
+            {option.icon ? (
+              option.label
+            ) : (
+              <span data-segment-label="">{option.label}</span>
+            )}
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
