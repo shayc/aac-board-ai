@@ -103,7 +103,6 @@ test("deleting the last board set offline restores the starter board set", async
   await context.setOffline(true);
 
   await page.getByRole("button", { name: "Open library" }).click();
-  await page.getByRole("link", { name: "Everyday 24" }).hover();
   await page
     .getByRole("button", { name: "More options for Everyday 24" })
     .click();
@@ -133,7 +132,7 @@ test("an offline file import error leaves tile selection working on the current 
   await page.getByRole("button", { name: "Open library" }).click();
   await expect(page.getByRole("button", { name: /^Download / })).toHaveCount(0);
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Import board files" }).click();
+  await page.getByRole("button", { name: "Import boards" }).click();
   await (
     await chooser
   ).setFiles({

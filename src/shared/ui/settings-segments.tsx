@@ -6,6 +6,7 @@ import ToggleButtonGroup, {
 } from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { type MouseEvent, type ReactNode, useId, useState } from "react";
+import { selectedOptionSx } from "./drawer-layout";
 import { CheckIcon } from "./icons";
 
 interface SettingsSegmentsProps<Value extends string> {
@@ -142,7 +143,7 @@ export function SettingsSegments<Value extends string>({
 }
 
 function settingsSegmentSx(theme: Theme, isStacked: boolean) {
-  const { primary, text } = theme.vars.palette;
+  const { primary } = theme.vars.palette;
   const accent = theme.colorSchemes.dark?.palette.primary.main ?? primary.main;
 
   return {
@@ -160,10 +161,7 @@ function settingsSegmentSx(theme: Theme, isStacked: boolean) {
       "&:hover": { bgcolor: "action.selected" },
     },
     '&[aria-pressed="true"]': {
-      fontWeight: 600,
-      color: `color-mix(in srgb, ${primary.main} 85%, ${text.primary})`,
-      bgcolor: theme.alpha(accent, 0.34),
-      ...theme.applyStyles("dark", { bgcolor: theme.alpha(accent, 0.22) }),
+      ...selectedOptionSx(theme),
       "@media (hover: hover)": {
         "&:hover": {
           bgcolor: theme.alpha(accent, 0.43),

@@ -31,7 +31,6 @@ interface AppDrawerProps {
   onClose: () => void;
   back?: DrawerBackAction;
   anchor: "left" | "right";
-  baseWidth?: number;
   hasInvisibleBackdrop?: boolean;
   children: ReactNode;
 }
@@ -44,7 +43,6 @@ export function AppDrawer({
   onClose,
   back,
   anchor,
-  baseWidth = 320,
   hasInvisibleBackdrop = false,
   children,
 }: AppDrawerProps) {
@@ -65,7 +63,7 @@ export function AppDrawer({
           "aria-label": title,
           sx: [
             {
-              width: safeAreaGutter(baseWidth, anchor),
+              width: safeAreaGutter(360, anchor),
               maxWidth: "100%",
               // Only views with Back need the narrow layout: their header has two
               // actions, and their controls query the drawer too.

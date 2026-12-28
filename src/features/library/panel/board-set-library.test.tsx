@@ -39,8 +39,7 @@ function listedBoardSetNames(screen: RenderResult) {
     .getByRole("navigation", { name: "Board sets" })
     .getByRole("listitem")
     .elements()
-    .map((row) => row.textContent)
-    .filter((name) => name !== "Board sets");
+    .map((row) => row.textContent);
 }
 
 describe("BoardSetLibrary", () => {
@@ -71,7 +70,7 @@ describe("BoardSetLibrary", () => {
       const screen = await renderBoardSetLibrary();
 
       await expect
-        .element(screen.getByRole("button", { name: "Import board files" }))
+        .element(screen.getByRole("button", { name: "Import boards" }))
         .toBeInTheDocument();
       await expect
         .element(

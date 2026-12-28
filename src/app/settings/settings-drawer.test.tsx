@@ -65,6 +65,18 @@ describe("SettingsDrawer", () => {
     await expectNoA11yViolations(document.body);
   });
 
+  test("compacts settings rows only below the short-screen breakpoint", async () => {
+    await setTestViewport(830, 600);
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    const row = screen.getByRole("button", { name: "Board" });
+    expect(row.element().getBoundingClientRect().height).toBe(56);
+
+    await setTestViewport(830, 599);
+    expect(row.element().getBoundingClientRect().height).toBe(48);
+  });
+
   test("keeps all five destinations in view on a landscape phone", async () => {
     await setTestViewport(844, 390);
     const screen = await renderWithProviders(

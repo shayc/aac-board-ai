@@ -16,6 +16,8 @@ import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
+import { shortScreen } from "@shared/theme/short-landscape";
+import { drawerListSx, drawerRowSx } from "@shared/ui/drawer-layout";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
   ChatIcon,
@@ -31,8 +33,6 @@ import { version } from "../../../package.json";
 import { LanguageSettings } from "./language-settings";
 import { SpeechSettings } from "./speech-settings";
 import { ThemeSettings } from "./theme-settings";
-
-const SHORT_SCREEN = "@media (max-height: 600px)";
 
 const SECTIONS = {
   languageAndVoice: {
@@ -104,7 +104,6 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       open={open}
       onClose={onClose}
       anchor="right"
-      baseWidth={360}
       hasInvisibleBackdrop
     >
       {section === null ? (
@@ -138,20 +137,16 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
         <Typography
           component="h3"
           variant="subtitle2"
-          sx={{
+          sx={(theme) => ({
             color: "text.secondary",
             fontWeight: 600,
             mb: 1,
-            [SHORT_SCREEN]: { mb: 0.5 },
-          }}
+            [shortScreen(theme)]: { mb: 0.5 },
+          })}
         >
           {label}
         </Typography>
-        <List
-          aria-label={label}
-          disablePadding
-          sx={{ display: "grid", gap: "2px", hyphens: "auto" }}
-        >
+        <List aria-label={label} disablePadding sx={drawerListSx}>
           {sections.map(renderRow)}
         </List>
       </Box>
@@ -162,23 +157,10 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
     const { title, Icon } = SECTIONS[section];
 
     return (
-      <ListItem
-        key={section}
-        disablePadding
-        sx={{
-          bgcolor: "action.hover",
-          borderRadius: "4px",
-          "&:first-child": { borderRadius: "16px 16px 4px 4px" },
-          "&:last-child": { borderRadius: "4px 4px 16px 16px" },
-        }}
-      >
+      <ListItem key={section} disablePadding sx={drawerRowSx}>
         <ListItemButton
           component="button"
-          sx={{
-            minHeight: 56,
-            borderRadius: "inherit",
-            [SHORT_SCREEN]: { minHeight: 48 },
-          }}
+          sx={{ minHeight: "inherit", borderRadius: "inherit" }}
           ref={returnTo === section ? returnButtonRef : undefined}
           onClick={() => onSelect(section)}
         >
@@ -197,14 +179,14 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
 
   return (
     <Stack
-      sx={{
+      sx={(theme) => ({
         px: 3,
         pt: 1,
         pb: 2,
         gap: 2.5,
         overflowWrap: "anywhere",
-        [SHORT_SCREEN]: { pt: 0.5, gap: 1.5 },
-      }}
+        [shortScreen(theme)]: { pt: 0.5, gap: 1.5 },
+      })}
     >
       {renderGroup(t(m.settingsGroupCommunication), [
         "languageAndVoice",
