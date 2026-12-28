@@ -64,6 +64,7 @@ export function PlayButton({
             fontSize: theme.typography.pxToRem(14),
             [`& .${svgIconClasses.root}`]: { fontSize: 24 },
           },
+          "@media (forced-colors: active)": { border: "1px solid ButtonText" },
           ...(isPlaying && playbackFill("#b33136")),
           ...theme.applyStyles(
             "dark",

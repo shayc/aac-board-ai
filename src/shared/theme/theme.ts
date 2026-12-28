@@ -161,6 +161,13 @@ const themeOptions = {
           // MUI's dark elevation overlay would add surface steps beyond
           // background.default and background.paper.
           backgroundImage: "none",
+          // Forced colors remove both elevation shadows and surface tints.
+          "@media (forced-colors: active), (prefers-contrast: more)": {
+            '&[role="dialog"]': {
+              outline: "1px solid currentColor",
+              outlineOffset: -1,
+            },
+          },
         },
       },
     },
@@ -352,6 +359,13 @@ const themeOptions = {
             },
             [`&.${autocompleteClasses.focusVisible}`]: {
               backgroundColor: "transparent",
+            },
+            "@media (forced-colors: active), (prefers-contrast: more)": {
+              [`&.${autocompleteClasses.focused}:not(.${autocompleteClasses.focusVisible})`]:
+                {
+                  outline: "1px dashed currentColor",
+                  outlineOffset: -2,
+                },
             },
             [`&[aria-selected="true"], &[aria-selected="true"].${autocompleteClasses.focused}`]:
               selectedOptionStyle(theme),
