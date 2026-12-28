@@ -992,13 +992,13 @@ describe("CommunicationBoard", () => {
         .toBeInViewport({ ratio: 1 });
     });
 
-    test("keeps the latest symbol visible when landscape controls grow", async () => {
-      await setTestViewport(439, 320);
+    test("keeps the latest symbol visible when the landscape header narrows", async () => {
+      await setTestViewport(399, 320);
       const screen = await renderCommunicationBoard(SYMBOL_BOARD);
       await screen.getByRole("button", { name: "hello" }).click();
       await screen.getByRole("button", { name: "world" }).click();
 
-      await setTestViewport(440, 320);
+      await setTestViewport(400, 320);
 
       await expect
         .element(getMessageItems(screen).last())

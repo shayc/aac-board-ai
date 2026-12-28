@@ -56,7 +56,7 @@ const GRID_CELL_HEIGHT = `var(${AXES.block.cellSizeProperty})`;
 export const gridRowSx = {
   flex: 1,
   minHeight: GRID_CELL_HEIGHT,
-  gap: GRID_GAP,
+  gap: "inherit",
   scrollSnapAlign: "start none",
 } as const;
 
@@ -106,16 +106,14 @@ export function gridContentSx(
   { rowCount, columnCount, compact }: GridDimensions,
 ) {
   if (compact) {
-    const gap = formatPx(COMPACT_GAP_PX);
     return {
       "--grid-cell-width": formatPx(COMPACT_CELL_PX),
       "--grid-cell-height": formatPx(COMPACT_CELL_PX),
       p: formatPx(SCAN_OUTLINE_REACH_PX),
-      gap,
+      gap: formatPx(COMPACT_GAP_PX),
       height: "100%",
       minHeight: compactExtent(rowCount),
       minWidth: compactExtent(columnCount),
-      "& [role=row]": { gap },
     };
   }
 

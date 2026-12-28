@@ -140,7 +140,6 @@ const landscapeMessageSx = {
   gridColumn: 2,
   alignItems: "center",
   gap: 1,
-  flex: 1,
   minWidth: 0,
 } as const;
 
@@ -153,7 +152,7 @@ const headerSideSx = {
 const railSx = {
   width: LANDSCAPE_RAIL_WIDTH,
   justifyContent: "space-between",
-  "& button": {
+  "& > button": {
     width: "100%",
     minWidth: 0,
     height: "min(44%, 104px)",
