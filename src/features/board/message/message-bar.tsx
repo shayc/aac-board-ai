@@ -150,7 +150,7 @@ function messageBarSx(theme: Theme, hasEndAction: boolean) {
     borderRadius: hasEndAction
       ? theme.vars.shape.borderRadiusFull
       : theme.vars.shape.borderRadius,
-    bgcolor: "#eff1f7",
+    bgcolor: "#e5eaf2",
     // Imported symbols are drawn for a light ground, so the bar stays light.
     colorScheme: "light",
     userSelect: "text",
