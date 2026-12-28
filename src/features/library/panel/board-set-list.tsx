@@ -1,9 +1,6 @@
-import Box from "@mui/material/Box";
 import List from "@mui/material/List";
-import ListSubheader from "@mui/material/ListSubheader";
-import { m } from "@paraglide/messages.js";
 import { useUILocale } from "@shared/language/language-store";
-import { useTranslate } from "@shared/language/use-translate";
+import { drawerListSx } from "@shared/ui/drawer-layout";
 import { useEffect, useId, useState } from "react";
 import { rootBoardPath } from "../board-paths";
 import type { CatalogBoardSet } from "../catalog/board-set-catalog";
@@ -34,10 +31,8 @@ export function BoardSetList({
   onExport,
   onRequestDelete,
 }: BoardSetListProps) {
-  const t = useTranslate();
   const uiLocale = useUILocale();
   const menuId = useId();
-  const subheaderId = useId();
   const [menuAnchor, setMenuAnchor] = useState<{
     element: HTMLElement;
     boardSet: BoardSetRecord;
@@ -89,21 +84,9 @@ export function BoardSetList({
 
   return (
     <>
-      <Box aria-labelledby={subheaderId} component="nav">
-        <List
-          subheader={
-            <ListSubheader
-              id={subheaderId}
-              sx={{ bgcolor: "background.default" }}
-            >
-              {t(m.libraryBoardSets)}
-            </ListSubheader>
-          }
-          sx={{ px: 1 }}
-        >
-          {entries.map(renderEntry)}
-        </List>
-      </Box>
+      <List disablePadding sx={drawerListSx}>
+        {entries.map(renderEntry)}
+      </List>
 
       <BoardSetMenu
         id={menuId}

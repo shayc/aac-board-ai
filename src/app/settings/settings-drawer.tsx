@@ -17,6 +17,7 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
 import { shortScreen } from "@shared/theme/short-landscape";
+import { drawerListSx, drawerRowSx } from "@shared/ui/drawer-layout";
 import { ExternalLink } from "@shared/ui/external-link";
 import {
   ChatIcon,
@@ -103,7 +104,6 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       open={open}
       onClose={onClose}
       anchor="right"
-      baseWidth={360}
       hasInvisibleBackdrop
     >
       {section === null ? (
@@ -146,11 +146,7 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
         >
           {label}
         </Typography>
-        <List
-          aria-label={label}
-          disablePadding
-          sx={{ display: "grid", gap: "2px", hyphens: "auto" }}
-        >
+        <List aria-label={label} disablePadding sx={drawerListSx}>
           {sections.map(renderRow)}
         </List>
       </Box>
@@ -161,23 +157,10 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
     const { title, Icon } = SECTIONS[section];
 
     return (
-      <ListItem
-        key={section}
-        disablePadding
-        sx={{
-          bgcolor: "action.hover",
-          borderRadius: "4px",
-          "&:first-child": { borderRadius: "16px 16px 4px 4px" },
-          "&:last-child": { borderRadius: "4px 4px 16px 16px" },
-        }}
-      >
+      <ListItem key={section} disablePadding sx={drawerRowSx}>
         <ListItemButton
           component="button"
-          sx={(theme) => ({
-            minHeight: 56,
-            borderRadius: "inherit",
-            [shortScreen(theme)]: { minHeight: 48 },
-          })}
+          sx={{ minHeight: "inherit", borderRadius: "inherit" }}
           ref={returnTo === section ? returnButtonRef : undefined}
           onClick={() => onSelect(section)}
         >

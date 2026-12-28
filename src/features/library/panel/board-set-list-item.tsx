@@ -1,13 +1,12 @@
 import IconButton from "@mui/material/IconButton";
-import ListItem, { listItemClasses } from "@mui/material/ListItem";
+import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import type { Theme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { useEndSide } from "@shared/theme/rtl";
-import { MoreVertIcon } from "@shared/ui/icons";
+import { drawerRowSx, selectedOptionSx } from "@shared/ui/drawer-layout";
+import { CheckIcon, GridOnIcon, MoreVertIcon } from "@shared/ui/icons";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 
@@ -39,57 +38,39 @@ export function BoardSetListItem({
   }, [isFocusRequested]);
 
   return (
-    <ListItem
-      secondaryAction={
-        <Tooltip title={t(m.libraryMoreOptions)} placement={endSide}>
-          <IconButton
-            aria-label={t(m.libraryMoreOptionsFor, { name })}
-            aria-controls={openMenuId}
-            aria-haspopup="menu"
-            aria-expanded={openMenuId !== undefined ? "true" : undefined}
-            edge="end"
-            onClick={(event) => onMenuOpen(event.currentTarget)}
-          >
-            <MoreVertIcon />
-          </IconButton>
-        </Tooltip>
-      }
-      disablePadding
-      sx={secondaryActionRevealSx}
-    >
+    <ListItem disablePadding sx={[drawerRowSx, isActive && selectedOptionSx]}>
       <ListItemButton
         ref={linkRef}
         aria-current={isActive ? "true" : undefined}
         component={Link}
         to={to}
-        selected={isActive}
+        sx={{
+          minHeight: "inherit",
+          alignSelf: "stretch",
+          borderRadius: "inherit",
+          gap: 1.5,
+          paddingInlineStart: 2,
+          paddingInlineEnd: 1,
+          overflowWrap: "anywhere",
+          fontWeight: "inherit",
+        }}
       >
-        <ListItemText
-          primary={name}
-          slotProps={{ primary: { noWrap: true } }}
-        />
+        {isActive ? <CheckIcon /> : <GridOnIcon color="action" />}
+        <bdi>{name}</bdi>
       </ListItemButton>
+      <Tooltip title={t(m.libraryMoreOptions)} placement={endSide}>
+        <IconButton
+          size="large"
+          sx={{ marginInlineEnd: 0.25 }}
+          aria-label={t(m.libraryMoreOptionsFor, { name })}
+          aria-controls={openMenuId}
+          aria-haspopup="menu"
+          aria-expanded={openMenuId !== undefined ? "true" : undefined}
+          onClick={(event) => onMenuOpen(event.currentTarget)}
+        >
+          <MoreVertIcon />
+        </IconButton>
+      </Tooltip>
     </ListItem>
   );
-}
-
-function secondaryActionRevealSx(theme: Theme) {
-  return {
-    "@media (hover: hover)": {
-      [theme.breakpoints.up("md")]: {
-        [`& .${listItemClasses.secondaryAction}`]: {
-          opacity: 0,
-          pointerEvents: "none",
-          transition: theme.transitions.create("opacity", {
-            duration: theme.transitions.duration.shortest,
-          }),
-          "@media (prefers-reduced-motion: reduce)": {
-            transition: "none",
-          },
-        },
-        [`&:is(:hover, :focus-within, :has([aria-expanded="true"])) .${listItemClasses.secondaryAction}`]:
-          { opacity: 1, pointerEvents: "auto" },
-      },
-    },
-  };
 }

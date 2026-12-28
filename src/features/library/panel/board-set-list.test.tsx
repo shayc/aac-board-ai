@@ -62,7 +62,7 @@ describe("BoardSetList", () => {
     await expect.element(links.nth(1)).toHaveAccessibleName("Words 10");
   });
 
-  test("keeps labels, menus, and info actions associated with their list", async () => {
+  test("keeps menus and info actions associated with their list", async () => {
     const boardSets = [
       makeBoardSetRecord({ id: "core", name: "Core Words" }),
       makeBoardSetRecord({ id: "animals", name: "Animals" }),
@@ -84,26 +84,16 @@ describe("BoardSetList", () => {
       </>,
     );
 
-    const navigations = screen
-      .getByRole("navigation", { name: "Board sets" })
-      .all();
-    expect(navigations).toHaveLength(2);
-
-    const labelIds = navigations.map((navigation) => {
-      const element = navigation.element();
-      const labelId = element.getAttribute("aria-labelledby") ?? "";
-      expect(element.contains(document.getElementById(labelId))).toBe(true);
-
-      return labelId;
-    });
-    expect(new Set(labelIds).size).toBe(2);
+    const lists = screen.getByRole("list");
+    expect(lists.all()).toHaveLength(2);
 
     const menuIds: string[] = [];
 
     for (const [index, boardSet] of boardSets.entries()) {
-      const trigger = screen.getByRole("button", {
+      const trigger = lists.nth(index).getByRole("button", {
         name: `More options for ${boardSet.name}`,
       });
+      await expect.element(trigger).toBeVisible();
       const button = trigger.element();
       await trigger.click();
 

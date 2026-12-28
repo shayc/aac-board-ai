@@ -4,13 +4,14 @@ import CircularProgress, {
 } from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
 import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useUILocale } from "@shared/language/language-store";
 import { type Translate, useTranslate } from "@shared/language/use-translate";
 import { useEndSide } from "@shared/theme/rtl";
-import { DownloadIcon, StopFilledIcon } from "@shared/ui/icons";
+import { drawerRowSx } from "@shared/ui/drawer-layout";
+import { DownloadIcon, GridOnIcon, StopFilledIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
 import { useId } from "react";
 import type { DownloadPhase } from "../catalog/board-set-downloads";
@@ -38,23 +39,24 @@ export function DownloadableBoardSetListItem({
 
   return (
     <ListItem
-      secondaryAction={
-        <DownloadButton
-          statusId={status ? statusId : undefined}
-          name={name}
-          phase={phase}
-          onDownload={() => void download()}
-          onCancel={cancel}
-        />
-      }
+      disablePadding
+      sx={[drawerRowSx, { paddingInlineStart: 2, gap: 1.5 }]}
     >
-      <ListItemText
-        primary={name}
-        slotProps={{
-          primary: { noWrap: true, sx: { color: "text.secondary" } },
-        }}
+      <GridOnIcon color="action" />
+      <Typography
+        component="bdi"
+        color="text.secondary"
+        sx={{ flex: 1, overflowWrap: "anywhere" }}
+      >
+        {name}
+      </Typography>
+      <DownloadButton
+        statusId={status ? statusId : undefined}
+        name={name}
+        phase={phase}
+        onDownload={() => void download()}
+        onCancel={cancel}
       />
-
       {status && (
         <span id={statusId} hidden>
           {status}
@@ -95,7 +97,8 @@ function DownloadButton({
         aria-label={label}
         aria-describedby={statusId}
         aria-disabled={isImporting}
-        edge="end"
+        size="large"
+        sx={{ marginInlineEnd: 0.25 }}
         onClick={isImporting ? undefined : handleClick}
       >
         <DownloadButtonIcon phase={phase} />

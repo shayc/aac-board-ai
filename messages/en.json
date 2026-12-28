@@ -15,7 +15,7 @@
   "boardSelectorNoOptions": "No matching boards",
   "libraryLoading": "Loading board sets…",
   "libraryLoadFailed": "Couldn't load library",
-  "libraryImportBoardFiles": "Import board files",
+  "libraryImportBoardFiles": "Import boards",
   "libraryBoardSets": "Board sets",
   "libraryImportingBoardFiles": [
     {
