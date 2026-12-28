@@ -1,8 +1,8 @@
 import FormControl from "@mui/material/FormControl";
-import FormLabel from "@mui/material/FormLabel";
 import { useColorScheme } from "@mui/material/styles";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import {
@@ -29,7 +29,7 @@ export function ThemeSettings() {
 
   // MUI uses orientation for arrow keys as well as layout. Measure the label,
   // whose size is independent of the direction of the buttons below it.
-  function measureLabel(label: HTMLLabelElement | null) {
+  function measureLabel(label: HTMLHeadingElement | null) {
     if (!label) {
       return;
     }
@@ -55,9 +55,15 @@ export function ThemeSettings() {
 
   return (
     <FormControl fullWidth>
-      <FormLabel ref={measureLabel} id={labelId} sx={{ color: "text.primary" }}>
+      <Typography
+        component="h3"
+        variant="subtitle2"
+        ref={measureLabel}
+        id={labelId}
+        sx={{ fontWeight: 600, color: "text.secondary" }}
+      >
         {t(m.themeLabel)}
-      </FormLabel>
+      </Typography>
 
       <ToggleButtonGroup
         aria-labelledby={labelId}

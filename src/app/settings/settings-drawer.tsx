@@ -6,7 +6,6 @@ import {
   TileSettings,
 } from "@features/board";
 import Box from "@mui/material/Box";
-import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -33,6 +32,8 @@ import { LanguageSettings } from "./language-settings";
 import { SpeechSettings } from "./speech-settings";
 import { ThemeSettings } from "./theme-settings";
 
+const SHORT_SCREEN = "@media (max-height: 600px)";
+
 const SECTIONS = {
   languageAndVoice: {
     title: m.settingsSectionLanguageVoice,
@@ -44,7 +45,7 @@ const SECTIONS = {
     Icon: SwitchAccessIcon,
     Controls: ScanningSettings,
   },
-  boardAppearance: {
+  board: {
     title: m.settingsSectionBoard,
     Icon: GridViewIcon,
     Controls: TileSettings,
@@ -103,6 +104,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       open={open}
       onClose={onClose}
       anchor="right"
+      baseWidth={360}
       hasInvisibleBackdrop
     >
       {section === null ? (
@@ -130,49 +132,92 @@ function SettingsMenu({ returnTo, onSelect }: SettingsMenuProps) {
     returnButtonRef.current?.focus();
   }, []);
 
+  function renderGroup(label: string, sections: Section[]) {
+    return (
+      <Box>
+        <Typography
+          component="h3"
+          variant="subtitle2"
+          sx={{
+            color: "text.secondary",
+            fontWeight: 600,
+            mb: 1,
+            [SHORT_SCREEN]: { mb: 0.5 },
+          }}
+        >
+          {label}
+        </Typography>
+        <List
+          aria-label={label}
+          disablePadding
+          sx={{ display: "grid", gap: "2px", hyphens: "auto" }}
+        >
+          {sections.map(renderRow)}
+        </List>
+      </Box>
+    );
+  }
+
   function renderRow(section: Section) {
     const { title, Icon } = SECTIONS[section];
 
     return (
       <ListItem
+        key={section}
         disablePadding
-        sx={{ flexDirection: "column", alignItems: "stretch" }}
+        sx={{
+          bgcolor: "action.hover",
+          borderRadius: "4px",
+          "&:first-child": { borderRadius: "16px 16px 4px 4px" },
+          "&:last-child": { borderRadius: "4px 4px 16px 16px" },
+        }}
       >
         <ListItemButton
           component="button"
+          sx={{
+            minHeight: 56,
+            borderRadius: "inherit",
+            [SHORT_SCREEN]: { minHeight: 48 },
+          }}
           ref={returnTo === section ? returnButtonRef : undefined}
           onClick={() => onSelect(section)}
         >
           <ListItemIcon>
-            <Icon />
+            <Icon sx={{ fontSize: 24 }} />
           </ListItemIcon>
           <ListItemText primary={t(title)} />
-          <ChevronRightIcon color="action" fontSize="small" sx={flipForRTL} />
+          <ChevronRightIcon
+            color="action"
+            sx={{ fontSize: 20, ...flipForRTL }}
+          />
         </ListItemButton>
-        {section === "boardAppearance" && (
-          <Divider aria-hidden sx={{ mx: 2, my: 1 }} />
-        )}
       </ListItem>
     );
   }
 
   return (
-    <Box sx={{ p: 1, overflowWrap: "anywhere" }}>
-      <List disablePadding sx={{ hyphens: "auto", textWrap: "balance" }}>
-        {renderRow("languageAndVoice")}
-        {renderRow("switchAccess")}
-        {renderRow("boardAppearance")}
-        {renderRow("message")}
-        {renderRow("suggestions")}
-      </List>
-
-      <Stack spacing={2} sx={{ mx: 2, mt: 1 }}>
-        <Divider />
-        <ThemeSettings />
-        <Divider />
-        <About />
-      </Stack>
-    </Box>
+    <Stack
+      sx={{
+        px: 3,
+        pt: 1,
+        pb: 2,
+        gap: 2.5,
+        overflowWrap: "anywhere",
+        [SHORT_SCREEN]: { pt: 0.5, gap: 1.5 },
+      }}
+    >
+      {renderGroup(t(m.settingsGroupCommunication), [
+        "languageAndVoice",
+        "message",
+        "suggestions",
+      ])}
+      {renderGroup(t(m.settingsGroupAppearanceAccess), [
+        "board",
+        "switchAccess",
+      ])}
+      <ThemeSettings />
+      <About />
+    </Stack>
   );
 }
 
@@ -184,7 +229,7 @@ function About() {
       <Typography
         component="h3"
         variant="subtitle2"
-        sx={{ color: "text.secondary" }}
+        sx={{ color: "text.secondary", fontWeight: 600 }}
       >
         {t(m.settingsSectionAbout)}
       </Typography>

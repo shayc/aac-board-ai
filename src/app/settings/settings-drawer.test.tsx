@@ -18,25 +18,35 @@ import { userEvent } from "vitest/browser";
 import { SettingsDrawer } from "./settings-drawer";
 
 describe("SettingsDrawer", () => {
-  test("shows the five sections in order with Theme and About inline", async () => {
+  test("groups the five sections by task with Theme and About inline", async () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
     await expect
       .element(screen.getByRole("heading", { name: "Settings" }))
       .toBeVisible();
-    const list = screen.getByRole("list");
-    expect(list.getByRole("listitem").elements()).toHaveLength(5);
-    const buttons = list.getByRole("button").elements();
-    expect(buttons.map((button) => button.textContent)).toEqual([
+    const communication = screen.getByRole("list", { name: "Communication" });
+    const appearance = screen.getByRole("list", {
+      name: "Appearance & access",
+    });
+    expect(screen.getByRole("listitem").elements()).toHaveLength(5);
+    const communicationButtons = communication.getByRole("button").elements();
+    const appearanceButtons = appearance.getByRole("button").elements();
+    expect(communicationButtons.map((button) => button.textContent)).toEqual([
       "Language & voice",
-      "Switch access",
-      "Board appearance",
-      "Message",
+      "Message bar",
       "Suggestions",
     ]);
+    expect(appearanceButtons.map((button) => button.textContent)).toEqual([
+      "Board",
+      "Switch access",
+    ]);
     const close = screen.getByRole("button", { name: "Close settings" });
-    for (const button of [close.element(), ...buttons]) {
+    for (const button of [
+      close.element(),
+      ...communicationButtons,
+      ...appearanceButtons,
+    ]) {
       expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
     }
     await expect
@@ -55,6 +65,19 @@ describe("SettingsDrawer", () => {
     await expectNoA11yViolations(document.body);
   });
 
+  test("keeps all five destinations in view on a landscape phone", async () => {
+    await setTestViewport(844, 390);
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+
+    const access = screen.getByRole("button", { name: "Switch access" });
+    await expect.element(access).toBeInViewport({ ratio: 1 });
+    expect(
+      access.element().getBoundingClientRect().height,
+    ).toBeGreaterThanOrEqual(48);
+  });
+
   test("opens each section as a named dialog and returns to its button", async () => {
     stubProofreader();
     stubRewriter();
@@ -71,12 +94,9 @@ describe("SettingsDrawer", () => {
         "Switch access",
         screen.getByRole("switch", { name: "Enable switch scanning" }),
       ],
+      ["Board", screen.getByRole("slider", { name: "Color intensity" })],
       [
-        "Board appearance",
-        screen.getByRole("slider", { name: "Color intensity" }),
-      ],
-      [
-        "Message",
+        "Message bar",
         screen.getByRole("switch", { name: "Highlight while speaking" }),
       ],
       [
@@ -103,10 +123,10 @@ describe("SettingsDrawer", () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
-    await screen.getByRole("button", { name: "Message" }).click();
+    await screen.getByRole("button", { name: "Message bar" }).click();
 
     const rows = screen
-      .getByRole("group", { name: "Message" })
+      .getByRole("group", { name: "Message bar" })
       .getByRole("switch")
       .elements()
       .map((toggle) => {
@@ -176,7 +196,7 @@ describe("SettingsDrawer", () => {
     await userEvent.keyboard("{ArrowDown} ");
     await expect.element(light).toHaveAttribute("aria-pressed", "true");
 
-    await screen.getByRole("button", { name: "Board appearance" }).click();
+    await screen.getByRole("button", { name: "Board" }).click();
     const top = screen.getByRole("radio", { name: "Top" });
     const bottom = screen.getByRole("radio", { name: "Bottom" });
     expect(bottom.element().getBoundingClientRect().top).toBeGreaterThan(
@@ -197,7 +217,15 @@ describe("SettingsDrawer", () => {
     await expect
       .element(screen.getByRole("button", { name: "Close settings" }))
       .toHaveFocus();
-    await tabToNextControl();
+    for (const name of [
+      "Language & voice",
+      "Message bar",
+      "Suggestions",
+      "Board",
+    ]) {
+      await tabToNextControl();
+      await expect.element(screen.getByRole("button", { name })).toHaveFocus();
+    }
     await tabToNextControl();
     const access = screen.getByRole("button", { name: "Switch access" });
     await expect.element(access).toHaveFocus();
@@ -275,7 +303,7 @@ describe("SettingsDrawer", () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={onClose} />,
     );
-    await screen.getByRole("button", { name: "Board appearance" }).click();
+    await screen.getByRole("button", { name: "Board" }).click();
     await expect
       .element(screen.getByRole("slider", { name: "Brightness" }))
       .toBeInTheDocument();
@@ -298,27 +326,27 @@ describe("SettingsDrawer", () => {
       <SettingsDrawer open onClose={vi.fn()} />,
     );
 
-    await screen.getByRole("button", { name: "Board appearance" }).click();
+    await screen.getByRole("button", { name: "Board" }).click();
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Board appearance" })
+          .getByRole("group", { name: "Board" })
           .getByRole("slider", { name: "Color intensity" }),
       )
       .toBeInTheDocument();
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Board appearance" })
+          .getByRole("group", { name: "Board" })
           .getByRole("switch", { name: "Show borders" }),
       )
       .toBeInTheDocument();
     await screen.getByRole("button", { name: "Back to settings" }).click();
-    await screen.getByRole("button", { name: "Message" }).click();
+    await screen.getByRole("button", { name: "Message bar" }).click();
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Message" })
+          .getByRole("group", { name: "Message bar" })
           .getByRole("switch", { name: "Highlight while speaking" }),
       )
       .toBeInTheDocument();
