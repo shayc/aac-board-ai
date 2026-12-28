@@ -131,7 +131,7 @@ describe("AppShell", () => {
       .element(screen.getByRole("dialog", { name: "Settings" }))
       .toHaveFocus();
 
-    await screen.getByRole("button", { name: "Message" }).click();
+    await screen.getByRole("button", { name: "Message bar" }).click();
     await screen.getByRole("button", { name: "Close settings" }).click();
 
     await expect
@@ -140,14 +140,14 @@ describe("AppShell", () => {
     await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
     await screen.getByRole("button", { name: "Open settings" }).click();
     await expect
-      .element(screen.getByRole("button", { name: "Message" }))
+      .element(screen.getByRole("button", { name: "Message bar" }))
       .toBeVisible();
   });
 
   test("reopens Settings at the menu when Enter interrupts the exit animation", async () => {
     const screen = await renderAppShellPastOnboarding();
     await screen.getByRole("button", { name: "Open settings" }).click();
-    await screen.getByRole("button", { name: "Message" }).click();
+    await screen.getByRole("button", { name: "Message bar" }).click();
     screen.getByRole("button", { name: "Close settings" }).element().focus();
 
     // The first Enter restores focus to the opener. The second activates it.
@@ -157,7 +157,7 @@ describe("AppShell", () => {
       .element(screen.getByRole("dialog", { name: "Settings" }))
       .toHaveFocus();
     await expect
-      .element(screen.getByRole("button", { name: "Message" }))
+      .element(screen.getByRole("button", { name: "Message bar" }))
       .toBeVisible();
   });
 
@@ -212,7 +212,20 @@ describe("AppShell", () => {
 
     await screen.getByRole("button", { name: "חזרה להגדרות" }).click();
     await expect
-      .element(screen.getByRole("button", { name: "שפה וקול" }))
+      .element(
+        screen
+          .getByRole("list", { name: "תקשורת" })
+          .getByRole("button", { name: "שפה וקול" }),
+      )
+      .toHaveFocus();
+    const appearance = screen.getByRole("list", { name: "מראה ונגישות" });
+    await appearance.getByRole("button", { name: "לוח", exact: true }).click();
+    await expect
+      .element(screen.getByRole("dialog", { name: "לוח" }))
+      .toBeVisible();
+    await screen.getByRole("button", { name: "סגירת ההגדרות" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "פתיחת ההגדרות" }))
       .toHaveFocus();
   });
 
