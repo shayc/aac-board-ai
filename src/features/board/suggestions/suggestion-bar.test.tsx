@@ -176,6 +176,54 @@ describe("SuggestionBar", () => {
     await expect.element(suggestions.getByRole("button")).toHaveLength(2);
   });
 
+  test.each(["ltr", "rtl"])(
+    "lets the row scroll through long phrases and focuses their start in %s",
+    async (dir) => {
+      const phrases =
+        dir === "rtl"
+          ? ["אני רוצה יוגורט עם תותים", "אני רוצה יוגורט עם אוכמניות"]
+          : [
+              "I want yogurt with strawberries.",
+              "I want yogurt with blueberries.",
+            ];
+      const screen = await renderWithProviders(
+        <div dir={dir} style={{ width: 120 }}>
+          <SuggestionBar {...makeProps({ phrases })} />
+        </div>,
+      );
+      const group = screen
+        .getByRole("group", { name: "Suggestions" })
+        .element();
+      const buttons = screen.getByRole("button");
+      const first = buttons.first();
+      const second = buttons.last();
+      const viewport = group.getBoundingClientRect();
+      const start = dir === "rtl" ? "right" : "left";
+      const initial = first.element().getBoundingClientRect();
+      expect(initial.width).toBeGreaterThan(viewport.width);
+
+      first.element().focus();
+      await userEvent.tab();
+      await expect.element(second).toHaveFocus();
+      const bounds = second.element().getBoundingClientRect();
+      expect(bounds.width).toBeGreaterThan(viewport.width);
+      expect(bounds[start]).toBeCloseTo(initial[start], 0);
+
+      second.element().scrollIntoView({ inline: "end" });
+      const end = dir === "rtl" ? "left" : "right";
+      const edge = second.element().getBoundingClientRect()[end];
+      expect(edge).toBeGreaterThanOrEqual(viewport.left);
+      expect(edge).toBeLessThanOrEqual(viewport.right);
+
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      await expect.element(first).toHaveFocus();
+      expect(first.element().getBoundingClientRect()[start]).toBeCloseTo(
+        initial[start],
+        0,
+      );
+    },
+  );
+
   test.each([266, 288])(
     "keeps the full focus ring visible when tabbing between phrases in a %ipx row",
     async (width) => {

@@ -358,7 +358,22 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test.each([320, 360, 820])(
+    test("shows every default suggestion label at 320 px", async () => {
+      await setTestViewport(320, 900);
+      const screen = await renderBoardWithDefaults();
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      // Wider system fonts can push the outer padding offscreen.
+      const label = document.createRange();
+      const viewport = suggestions.element().getBoundingClientRect();
+      for (const button of suggestions.getByRole("button").all()) {
+        label.selectNodeContents(button.element());
+        const rect = label.getBoundingClientRect();
+        expect(rect.left).toBeGreaterThanOrEqual(viewport.left);
+        expect(rect.right).toBeLessThanOrEqual(viewport.right);
+      }
+    });
+
+    test.each([360, 820])(
       "fits the default suggestions at %i px",
       async (width) => {
         await setTestViewport(width, 900);

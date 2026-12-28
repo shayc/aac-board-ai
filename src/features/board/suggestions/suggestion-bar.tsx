@@ -2,12 +2,14 @@ import Box from "@mui/material/Box";
 import Button, { buttonClasses } from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { keyframes, type Theme } from "@mui/material/styles";
-import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
-import { suggestionFocusProps } from "../board-focus-targets";
+import {
+  scrollBoardTargetIntoView,
+  suggestionFocusProps,
+} from "../board-focus-targets";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
@@ -80,9 +82,7 @@ export function SuggestionBar({
             onClick={() => onPhraseSelect(phrase, language)}
             sx={phraseButtonSx}
           >
-            <Typography component="span" variant="inherit" noWrap>
-              {phrase}
-            </Typography>
+            {phrase}
           </Button>
         ))}
         {ai && <SuggestionStatusNotice {...ai} />}
@@ -96,7 +96,7 @@ export function SuggestionBar({
 
 function handleControlFocus({ target }: FocusEvent) {
   if (target.matches(":focus-visible")) {
-    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    scrollBoardTargetIntoView(target);
   }
 }
 
@@ -110,7 +110,7 @@ function phraseButtonSx(theme: Theme) {
   return {
     flexShrink: 0,
     minWidth: 48,
-    maxWidth: "100%",
+    whiteSpace: "nowrap",
     height: SUGGESTION_ROW_HEIGHT_PX,
     py: 0,
     px: 1.5,
