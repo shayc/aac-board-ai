@@ -112,13 +112,6 @@ describe("SuggestionBar", () => {
 
       await userEvent.tab();
       await expect
-        .element(screen.getByRole("button", { name: "Enable AI suggestions" }))
-        .toHaveFocus();
-      await userEvent.keyboard(`{${key}}`);
-      expect(props.ai.onEnable).toHaveBeenCalledOnce();
-
-      await userEvent.tab();
-      await expect
         .element(screen.getByRole("button", { name: "Hello" }))
         .toHaveFocus();
       await userEvent.keyboard(`{${key}}`);
@@ -126,6 +119,43 @@ describe("SuggestionBar", () => {
         "Hello",
         "en",
       );
+
+      await userEvent.tab();
+      await expect
+        .element(screen.getByRole("button", { name: "Enable AI suggestions" }))
+        .toHaveFocus();
+      await userEvent.keyboard(`{${key}}`);
+      expect(props.ai.onEnable).toHaveBeenCalledOnce();
+    },
+  );
+
+  test.each(["ltr", "rtl"])(
+    "keeps the first phrase visible before Enable and scrolls to Enable on Tab in %s",
+    async (dir) => {
+      const props = makeAIProps({ kind: "not-enabled" }, ["I want it."]);
+      const screen = await renderWithProviders(
+        <div dir={dir} style={{ width: 164 }}>
+          <SuggestionBar {...props} />
+        </div>,
+      );
+      const group = screen.getByRole("group", { name: "Suggestions" });
+      const phrase = group
+        .getByRole("button", { name: "I want it." })
+        .element();
+      const enable = group.getByRole("button", {
+        name: "Enable AI suggestions",
+      });
+      const viewport = group.element().getBoundingClientRect();
+      const initial = phrase.getBoundingClientRect();
+      expect(initial.left).toBeGreaterThanOrEqual(viewport.left);
+      expect(initial.right).toBeLessThanOrEqual(viewport.right);
+
+      phrase.focus();
+      await userEvent.tab();
+      await expect.element(enable).toHaveFocus();
+      const bounds = enable.element().getBoundingClientRect();
+      expect(bounds.left).toBeGreaterThanOrEqual(viewport.left);
+      expect(bounds.right).toBeLessThanOrEqual(viewport.right);
     },
   );
 

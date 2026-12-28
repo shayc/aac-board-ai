@@ -52,59 +52,55 @@ export function SuggestionBar({
         alignItems: "center",
         minWidth: 0,
         minHeight: SUGGESTION_ROW_HEIGHT_PX,
-        gap: 2,
       }}
     >
-      {ai && <SuggestionStatusNotice {...ai} />}
-
-      {hasPhrases && (
-        <Box
-          // A live region would interrupt the tile's spoken feedback.
-          role="group"
-          aria-label={t(m.suggestionsLabel)}
-          onFocus={handlePhraseFocus}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            [NARROW_PHONE]: { gap: 1 },
-            p: OUTLINE_CLEARANCE,
-            m: `-${OUTLINE_CLEARANCE}`,
-            overflowX: "auto",
-            scrollPaddingInline: OUTLINE_CLEARANCE,
-          }}
-        >
-          {phrases.map((phrase) => (
-            <Button
-              key={phrase}
-              data-board-control={`phrase-${phrase}`}
-              {...suggestionFocusProps}
-              lang={language}
-              size="large"
-              color="inherit"
-              onClick={() => onPhraseSelect(phrase, language)}
-              sx={phraseButtonSx}
+      <Box
+        // A live region would interrupt the tile's spoken feedback.
+        role={hasPhrases ? "group" : undefined}
+        aria-label={hasPhrases ? t(m.suggestionsLabel) : undefined}
+        onFocus={handleControlFocus}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          [NARROW_PHONE]: { gap: 1 },
+          p: OUTLINE_CLEARANCE,
+          m: `-${OUTLINE_CLEARANCE}`,
+          overflowX: "auto",
+          scrollPaddingInline: OUTLINE_CLEARANCE,
+        }}
+      >
+        {phrases.map((phrase) => (
+          <Button
+            key={phrase}
+            data-board-control={`phrase-${phrase}`}
+            {...suggestionFocusProps}
+            lang={language}
+            size="large"
+            color="inherit"
+            onClick={() => onPhraseSelect(phrase, language)}
+            sx={phraseButtonSx}
+          >
+            <Typography
+              component="span"
+              variant="inherit"
+              noWrap
+              sx={{ px: 2.5 }}
             >
-              <Typography
-                component="span"
-                variant="inherit"
-                noWrap
-                sx={{ px: 2.5 }}
-              >
-                {phrase}
-              </Typography>
-            </Button>
-          ))}
-          {isPending && <PendingDots />}
-        </Box>
-      )}
-
-      {!hasPhrases && isPending && <PendingDots />}
+              {phrase}
+            </Typography>
+          </Button>
+        ))}
+        {ai && <SuggestionStatusNotice {...ai} />}
+        {isPending && (
+          <PendingDots key={hasPhrases ? "after-phrases" : "alone"} />
+        )}
+      </Box>
     </Stack>
   );
 }
 
-function handlePhraseFocus({ target }: FocusEvent) {
+function handleControlFocus({ target }: FocusEvent) {
   if (target.matches(":focus-visible")) {
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
