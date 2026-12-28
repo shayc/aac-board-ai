@@ -165,11 +165,15 @@ describe("BoardSelector", () => {
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/root");
   });
 
-  test("navigates with arrow keys and Enter", async () => {
+  test("keeps Tab in search so arrow keys and Enter navigate a scrollable board list", async () => {
+    await setTestViewport(640, 320);
     const { router, screen } = await renderSelector("set-1", "root");
 
     await screen.getByRole("button", { name: "Home" }).click();
-    await screen.getByRole("combobox").click();
+    const search = screen.getByRole("combobox");
+    await search.click();
+    await userEvent.tab();
+    await expect.element(search).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{Enter}");
 
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/animals");

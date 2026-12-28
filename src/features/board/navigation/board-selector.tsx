@@ -179,6 +179,8 @@ function BoardSearch({
         // Autocomplete labels its listbox by the TextField's visible label,
         // which the search field replaces with its aria-label.
         listbox: {
+          // Chromium otherwise adds a Tab stop when the list overflows.
+          tabIndex: -1,
           "aria-labelledby": undefined,
           "aria-label": t(m.boardSelectorLabel),
         },
