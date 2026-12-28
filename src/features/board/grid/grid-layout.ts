@@ -1,6 +1,7 @@
 import type { Theme } from "@mui/material/styles";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { GRID_PADDING } from "../board-spacing";
+import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 
 // Container-query thresholds require literal lengths for the theme's spacing unit.
 const GRID_SPACING_UNIT_PX = 8;
@@ -11,6 +12,8 @@ const GRID_GAP = formatPx(GRID_GAP_PX);
 const MIN_CELL_WIDTH_PX = 88;
 // A tile's symbol and label need the extra height.
 const MIN_CELL_HEIGHT_PX = 96;
+const COMPACT_CELL_PX = 48;
+const COMPACT_GAP_PX = 6;
 
 type Breakpoint = "xs" | "sm";
 
@@ -78,12 +81,7 @@ export function gridViewportSx(theme: Theme) {
     scrollSnapType: "both proximity",
     [theme.breakpoints.down("sm")]: buildScrollPadding("xs"),
     [theme.breakpoints.up("sm")]: buildScrollPadding("sm"),
-    // Declared last so it overrides the wide rules on a phone on its side.
-    [shortLandscape(theme)]: {
-      ...buildScrollPadding("xs"),
-      // Let the page scroll if a row and its outline cannot fit.
-      minHeight: MIN_CELL_HEIGHT_PX + scrollingInsetPx(AXES.block, "xs"),
-    },
+    [shortLandscape(theme)]: { scrollPadding: formatPx(SCAN_OUTLINE_REACH_PX) },
   };
 }
 
@@ -100,12 +98,27 @@ function buildScrollPadding(breakpoint: Breakpoint) {
 interface GridDimensions {
   rowCount: number;
   columnCount: number;
+  compact?: boolean;
 }
 
 export function gridContentSx(
   theme: Theme,
-  { rowCount, columnCount }: GridDimensions,
+  { rowCount, columnCount, compact }: GridDimensions,
 ) {
+  if (compact) {
+    const gap = formatPx(COMPACT_GAP_PX);
+    return {
+      "--grid-cell-width": formatPx(COMPACT_CELL_PX),
+      "--grid-cell-height": formatPx(COMPACT_CELL_PX),
+      p: formatPx(SCAN_OUTLINE_REACH_PX),
+      gap,
+      height: "100%",
+      minHeight: compactExtent(rowCount),
+      minWidth: compactExtent(columnCount),
+      "& [role=row]": { gap },
+    };
+  }
+
   function buildBreakpointRules(breakpoint: Breakpoint) {
     return {
       ...buildAxisRules({
@@ -121,8 +134,15 @@ export function gridContentSx(
     gap: GRID_GAP,
     [theme.breakpoints.down("sm")]: buildBreakpointRules("xs"),
     [theme.breakpoints.up("sm")]: buildBreakpointRules("sm"),
-    [shortLandscape(theme)]: buildBreakpointRules("xs"),
   };
+}
+
+function compactExtent(count: number) {
+  return (
+    count * COMPACT_CELL_PX +
+    (count - 1) * COMPACT_GAP_PX +
+    2 * SCAN_OUTLINE_REACH_PX
+  );
 }
 
 interface AxisLayout {

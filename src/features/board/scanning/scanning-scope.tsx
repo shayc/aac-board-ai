@@ -1,6 +1,5 @@
 import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
-import { buttonGroupClasses } from "@mui/material/ButtonGroup";
 import type { Theme } from "@mui/material/styles";
 import { type ReactNode, useRef } from "react";
 import {
@@ -50,8 +49,6 @@ function scopeSx(theme: Theme) {
       // On phones the outlines above and below the grid extend into its scroll area.
       zIndex: 1,
       [`&${SCAN_HIGHLIGHTED_EXIT_SELECTOR}`]: { outlineStyle: "dashed" },
-      // MUI raises a keyboard-focused sibling to 1, covering the shared edge.
-      [`&.${buttonGroupClasses.grouped}`]: { zIndex: 2 },
     },
     [`& ${SCAN_GROUP_SELECTOR}${SCAN_HIGHLIGHTED_SELECTOR}`]: {
       borderRadius: theme.vars.shape.borderRadiusFull,

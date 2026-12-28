@@ -4,8 +4,8 @@ import type { ReviewedIncomplete } from "@shared/testing/axe";
 import type { OBFBoard } from "@shayc/open-board-format";
 import type { InitialEntry } from "react-router";
 import { render } from "vitest-browser-react";
-import { CommunicationBoard } from "../communication-board";
 import { withBoardRouter } from "./board-router";
+import { TestBoard } from "./test-board";
 
 export const EMPTY_MESSAGE_REVIEW: ReviewedIncomplete = {
   rule: "aria-required-children",
@@ -34,7 +34,7 @@ export function communicationBoardTree(
   return withBoardRouter(
     <AppProviders>
       <div style={{ height: "100vh" }}>
-        <CommunicationBoard
+        <TestBoard
           board={obfToBoard(obfBoard)}
           boardLanguage={obfBoard.locale}
           rootBoardId={rootBoardId}

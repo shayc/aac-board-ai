@@ -5,16 +5,12 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { LIGHT_SCHEME_CLASS } from "@shared/theme/theme";
-import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import {
   AACSymbol,
   SYMBOL_IMAGE_SIZE_PROPERTY,
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
 } from "../aac-symbol";
-import {
-  BACKSPACE_INSET_PX,
-  COMPACT_ROW_HEIGHT_PX,
-} from "../board-control-sizes";
 import { messageFocusProps } from "../board-focus-targets";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
 import type { MessagePart } from "./message";
@@ -22,11 +18,10 @@ import { useMessagePreferences } from "./message-preferences-store";
 
 const BAR_SIZES = {
   regular: { height: 88, symbol: 54, label: 16 },
-  compact: { height: COMPACT_ROW_HEIGHT_PX, symbol: 48, label: 14 },
+  compact: { height: 64, symbol: 33, label: 14 },
 } as const;
 
 const BAR_BORDER_PX = 1;
-const MESSAGE_START_PADDING = 3;
 const PART_INLINE_PADDING = 1;
 
 const HIGHLIGHTED_PART_ANCHOR = "--highlighted-message-part";
@@ -34,10 +29,9 @@ const HIGHLIGHTED_PART_ANCHOR = "--highlighted-message-part";
 interface MessageBarProps {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
-  endAction?: ReactNode;
 }
 
-export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
+export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
   const t = useTranslate();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -88,11 +82,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   const caretPosition = isWordOpen ? "word-end" : "next-word";
 
   return (
-    <Stack
-      className={LIGHT_SCHEME_CLASS}
-      direction="row"
-      sx={(theme) => messageBarSx(theme, Boolean(endAction))}
-    >
+    <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
       <Stack
         {...messageFocusProps}
         ref={scrollContainerRef}
@@ -102,7 +92,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
         tabIndex={parts.length > 0 ? 0 : undefined}
         direction="row"
         sx={[
-          (theme) => scrollContainerSx(theme, Boolean(endAction)),
+          scrollContainerSx,
           highlightedPartId !== null && highlightedPartFillSx,
         ]}
       >
@@ -118,8 +108,6 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
           />
         ))}
       </Stack>
-
-      {endAction}
     </Stack>
   );
 }
@@ -131,25 +119,19 @@ function scrollPartIntoView(
   element?.scrollIntoView({ block: "nearest", inline, behavior: "instant" });
 }
 
-function messageBarSx(theme: Theme, hasEndAction: boolean) {
+function messageBarSx(theme: Theme) {
   return {
     ...barSizeProperties(theme, BAR_SIZES.regular),
     flexGrow: 1,
     alignItems: "center",
-    gap: 2,
     // Text-only parts and the caret share a size. Symbol labels size independently.
     fontSize: theme.typography.h5.fontSize,
     [`& .${typographyClasses.h5}`]: { fontSize: "inherit" },
-    paddingInlineEnd: hasEndAction
-      ? `${BACKSPACE_INSET_PX - BAR_BORDER_PX}px`
-      : 0,
     overflow: "hidden",
     color: "text.primary",
     border: BAR_BORDER_PX,
     borderColor: "transparent",
-    borderRadius: hasEndAction
-      ? theme.vars.shape.borderRadiusFull
-      : theme.vars.shape.borderRadius,
+    borderRadius: theme.vars.shape.borderRadius,
     bgcolor: "#e5eaf2",
     // Imported symbols are drawn for a light ground, so the bar stays light.
     colorScheme: "light",
@@ -157,7 +139,6 @@ function messageBarSx(theme: Theme, hasEndAction: boolean) {
     ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
     [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
-      gap: 1,
       fontSize: theme.typography.h6.fontSize,
     },
   } as const;
@@ -173,20 +154,15 @@ function barSizeProperties(theme: Theme, { height, symbol, label }: BarSize) {
   };
 }
 
-function scrollContainerSx(theme: Theme, hasEndAction: boolean) {
+function scrollContainerSx(theme: Theme) {
   return {
     position: "relative",
     isolation: "isolate",
     flexGrow: 1,
     alignSelf: "stretch",
     overflow: "auto",
-    ...(hasEndAction
-      ? {
-          paddingInlineStart: MESSAGE_START_PADDING,
-          borderStartStartRadius: "inherit",
-          borderEndStartRadius: "inherit",
-        }
-      : { paddingInline: PART_INLINE_PADDING, borderRadius: "inherit" }),
+    paddingInline: PART_INLINE_PADDING,
+    borderRadius: "inherit",
     "&:focus-visible": { ...theme.focusVisible, outlineOffset: -4 },
   };
 }

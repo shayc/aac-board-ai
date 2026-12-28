@@ -150,32 +150,42 @@ describe("CommunicationBoard", () => {
       `);
     });
 
-    test.each([
-      ["Go back to the previous board", "Go back to the previous board"],
-      ["Go home", "Go home"],
-      ["Delete", "Backspace"],
-      ["Speak message", "Speak message"],
-      ["One moment", "One moment"],
-    ])(
-      "keeps focus on %s as controls move between layouts",
-      async (name, compactName) => {
-        await setTestViewport(820, 1180);
-        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-        const button = screen.getByRole("button", { name });
-        const original = button.element();
-        original.focus();
+    test("keeps the active cell and message focused across rotation", async () => {
+      await setTestViewport(390, 844);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const tile = screen.getByRole("button", { name: "world" });
+      await tile.click();
+      tile.element().focus();
+      await setTestViewport(844, 390);
+      await expect.element(tile).toHaveFocus();
+      const message = screen.getByRole("list");
+      message.element().focus();
+      await setTestViewport(390, 844);
+      await expect.element(message).toHaveFocus();
+      await expect.element(tile).toHaveAttribute("tabindex", "0");
+    });
 
-        await setTestViewport(390, 844);
-        await expect.poll(() => original.isConnected).toBe(false);
-        await expect.element(button).toHaveFocus();
-        await setTestViewport(844, 390);
-        await expect
-          .element(screen.getByRole("button", { name: compactName }))
-          .toHaveFocus();
-        await setTestViewport(820, 1180);
-        await expect.element(button).toHaveFocus();
-      },
-    );
+    test.each([
+      "Go back to the previous board",
+      "Go home",
+      "Delete",
+      "Speak message",
+      "One moment",
+    ])("keeps focus on %s as controls move between layouts", async (name) => {
+      await setTestViewport(820, 1180);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const button = screen.getByRole("button", { name });
+      const original = button.element();
+      original.focus();
+
+      await setTestViewport(390, 844);
+      await expect.poll(() => original.isConnected).toBe(false);
+      await expect.element(button).toHaveFocus();
+      await setTestViewport(844, 390);
+      await expect.element(button).toHaveFocus();
+      await setTestViewport(820, 1180);
+      await expect.element(button).toHaveFocus();
+    });
 
     test("does not reclaim focus after the user leaves the controls", async () => {
       await setTestViewport(820, 1180);
@@ -686,60 +696,6 @@ describe("CommunicationBoard", () => {
         messageBarHeight: 88,
       },
       {
-        name: "a landscape phone with compact navigation and full margins",
-        width: 488,
-        height: 354,
-        pageMargin: 16,
-        clearance: 4,
-        overflowHint: 8,
-        wholeRows: 1,
-        isPlayBelowGrid: false,
-        playEnd: 16,
-        playHeight: 80,
-        navigationIconSize: 32,
-        backspaceIconSize: 32,
-        playIconSize: 32,
-        messageBarStart: 16 + 2 * 64 + 8,
-        messageBarEnd: 16 + 80 + 8,
-        messageBarHeight: 80,
-      },
-      {
-        name: "a phone on its side",
-        width: 874,
-        height: 354,
-        pageMargin: 16,
-        clearance: 4,
-        overflowHint: 8,
-        wholeRows: 1,
-        isPlayBelowGrid: false,
-        playEnd: 16,
-        playHeight: 80,
-        navigationIconSize: 32,
-        backspaceIconSize: 32,
-        playIconSize: 32,
-        messageBarStart: 16 + 2 * 80 + 16,
-        messageBarEnd: 16 + 80 + 16,
-        messageBarHeight: 80,
-      },
-      {
-        name: "a wide, short desktop window",
-        width: 1440,
-        height: 531,
-        pageMargin: 16,
-        clearance: 4,
-        overflowHint: 8,
-        wholeRows: 3,
-        isPlayBelowGrid: false,
-        playEnd: 16,
-        playHeight: 80,
-        navigationIconSize: 32,
-        backspaceIconSize: 32,
-        playIconSize: 32,
-        messageBarStart: 16 + 2 * 80 + 16,
-        messageBarEnd: 16 + 80 + 16,
-        messageBarHeight: 80,
-      },
-      {
         name: "a tablet",
         width: 1024,
         height: 704,
@@ -759,6 +715,72 @@ describe("CommunicationBoard", () => {
       },
     ];
 
+    test.each([
+      [320, 256],
+      [488, 354],
+      [874, 354],
+      [1016, 430],
+      [1440, 531],
+    ])(
+      "keeps labelled actions beside a scrollable landscape board at %i × %i",
+      async (width, height) => {
+        await setTestViewport(width, height);
+        const screen = await renderCommunicationBoard(LARGE_GRID_BOARD, [
+          "/sets/set-1/boards/large-grid-board",
+        ]);
+        const play = screen.getByRole("button", { name: "Speak message" });
+        const home = screen.getByRole("button", { name: "Go home" });
+        const back = screen.getByRole("button", {
+          name: "Go back to the previous board",
+        });
+        const del = screen.getByRole("button", { name: "Delete" });
+        const bar = screen.getByRole("list").element().parentElement;
+        assertDefined(bar);
+        const bounds = bar.getBoundingClientRect();
+        expect(bounds.height).toBe(64);
+        expect(bounds.left).toBeCloseTo(width - bounds.right, 0);
+        const grid = screen.getByRole("grid").element().parentElement;
+        assertDefined(grid);
+        const viewport = grid.getBoundingClientRect();
+        expect(grid.scrollHeight).toBeGreaterThan(grid.clientHeight);
+        const minimumGridWidth =
+          LARGE_GRID_SIZE * 48 + (LARGE_GRID_SIZE + 1) * 6;
+        expect(grid.scrollWidth > grid.clientWidth).toBe(
+          grid.clientWidth < minimumGridWidth,
+        );
+        expect(viewport.left).toBeGreaterThanOrEqual(
+          home.element().getBoundingClientRect().right,
+        );
+        expect(viewport.right).toBeLessThanOrEqual(
+          play.element().getBoundingClientRect().left,
+        );
+        const playIconSize = width < 375 ? 24 : 30;
+        for (const control of [home, back, del, play]) {
+          await expect.element(control).toBeInViewport({ ratio: 1 });
+          expect(control.element().textContent).not.toBe("");
+          expect(iconSize(control)).toBe(control === play ? playIconSize : 28);
+          expect(
+            control.element().getBoundingClientRect().height,
+          ).toBeGreaterThanOrEqual(48);
+        }
+        expect(home.element().getBoundingClientRect().top).toBe(
+          del.element().getBoundingClientRect().top,
+        );
+        expect(back.element().getBoundingClientRect().top).toBe(
+          play.element().getBoundingClientRect().top,
+        );
+        const cell = screen.getByRole("gridcell").first().element();
+        expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(48);
+        expect(cell.firstElementChild?.getBoundingClientRect().width).toBe(
+          cell.getBoundingClientRect().width,
+        );
+        setSuggestionsVisible(false);
+        await expect
+          .poll(() => bar.getBoundingClientRect().width)
+          .toBeGreaterThan(bounds.width);
+        expect(bar.getBoundingClientRect().left).toBe(bounds.left);
+      },
+    );
     test.each(LAYOUT_CASES)(
       "positions Play and spaces the message bar and grid on $name",
       async ({
@@ -809,7 +831,6 @@ describe("CommunicationBoard", () => {
       async ({
         width,
         height,
-        messageBarHeight,
         navigationIconSize,
         backspaceIconSize,
         playIconSize,
@@ -823,7 +844,7 @@ describe("CommunicationBoard", () => {
         });
         const home = screen.getByRole("button", { name: "Go home" });
         const backspace = screen.getByRole("button", {
-          name: height < 600 ? "Backspace" : "Delete",
+          name: "Delete",
         });
         const play = screen.getByRole("button", { name: "Speak message" });
         const backspaceSize = backspace.element().getBoundingClientRect();
@@ -839,18 +860,14 @@ describe("CommunicationBoard", () => {
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
-        const compact = height < 600;
+
         const bar = screen.getByRole("list").element().parentElement;
         assertDefined(bar);
-        expect(getComputedStyle(bar).borderTopLeftRadius).toBe(
-          compact ? "9999px" : "20px",
-        );
-        expect(backspaceSize.height).toBe(
-          compact ? messageBarHeight - 16 : playSize.height,
-        );
-        expect(backspaceSize.top).toBe(playSize.top + (compact ? 8 : 0));
+        expect(getComputedStyle(bar).borderTopLeftRadius).toBe("20px");
+        expect(backspaceSize.height).toBe(playSize.height);
+        expect(backspaceSize.top).toBe(playSize.top);
         expect(backspaceSize.right).toBeLessThan(playSize.left);
-        expect(play.element().textContent).toBe(compact ? "" : "Speak");
+        expect(play.element().textContent).toBe("Speak");
       },
     );
 
@@ -971,7 +988,7 @@ describe("CommunicationBoard", () => {
         .element(getMessageItems(screen).last())
         .toBeInViewport({ ratio: 1 });
       await expect
-        .element(screen.getByRole("button", { name: "Backspace" }))
+        .element(screen.getByRole("button", { name: "Delete" }))
         .toBeInViewport({ ratio: 1 });
     });
 
@@ -1472,7 +1489,7 @@ describe("CommunicationBoard", () => {
           SYMBOL_BOARD.id,
         );
         const backspace = screen.getByRole("button", {
-          name: height < 600 ? "Backspace" : "Delete",
+          name: "Delete",
         });
         const play = screen.getByRole("button", { name: "Speak message" });
 

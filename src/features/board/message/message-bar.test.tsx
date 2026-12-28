@@ -154,12 +154,12 @@ describe("MessageBar", () => {
   });
 
   test.each([
-    { width: 390, height: 844, textSize: 24, gap: 16 },
-    { width: 599, height: 320, textSize: 20, gap: 8 },
-    { width: 600, height: 320, textSize: 24, gap: 16 },
+    { width: 390, height: 844, textSize: 24 },
+    { width: 599, height: 320, textSize: 20 },
+    { width: 600, height: 320, textSize: 24 },
   ])(
     "sizes text and its caret together at $width × $height",
-    async ({ width, height, textSize, gap }) => {
+    async ({ width, height, textSize }) => {
       await setTestViewport(width, height);
       const parts: MessagePart[] = [
         { kind: "text", id: "a", label: "water", language: "en" },
@@ -169,12 +169,9 @@ describe("MessageBar", () => {
       );
       const text = screen.getByText("water").element();
       const item = screen.getByRole("listitem").element();
-      const bar = screen.getByRole("list").element().parentElement;
-      assertDefined(bar);
 
       expect(getComputedStyle(text).fontSize).toBe(`${textSize}px`);
       expect(getComputedStyle(item, "::after").fontSize).toBe(`${textSize}px`);
-      expect(getComputedStyle(bar).columnGap).toBe(`${gap}px`);
     },
   );
 
@@ -218,14 +215,14 @@ describe("MessageBar", () => {
       screen: "a small landscape phone",
       width: 488,
       height: 320,
-      symbolSize: 48,
+      symbolSize: 33,
       labelSize: 14,
     },
     {
       screen: "a phone on its side",
       width: 844,
       height: 390,
-      symbolSize: 48,
+      symbolSize: 33,
       labelSize: 14,
     },
     {

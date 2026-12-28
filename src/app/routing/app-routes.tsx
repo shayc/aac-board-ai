@@ -36,6 +36,7 @@ export const appRoutes: RouteObject[] = [
             children: [
               { index: true, loader: boardSetIndexLoader },
               {
+                id: "board",
                 path: BOARD_SEGMENT,
                 loader: boardLoader,
                 Component: BoardPage,

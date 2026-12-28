@@ -1,21 +1,18 @@
 import type { Board, BoardButton } from "@features/library";
-import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provider";
-import { maxSafeAreaGutter, safeAreaInset } from "@shared/theme/safe-area";
-import { shortLandscape } from "@shared/theme/short-landscape";
+import { safeAreaInset } from "@shared/theme/safe-area";
 import { useLayoutEffect, useRef } from "react";
-import { TIGHT_LANDSCAPE_MARGINS } from "./board-control-sizes";
 import {
   GRID_TAB_STOP_SELECTOR,
   MESSAGE_FOCUS_SELECTOR,
   SUGGESTION_FOCUS_SELECTOR,
 } from "./board-focus-targets";
-import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
+import { BoardLayout, type LandscapeControls } from "./board-layout";
 import { Grid, type GridItemProps } from "./grid/grid";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
@@ -26,7 +23,7 @@ import { BoardNavigation } from "./navigation/board-navigation";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
 import { PlayButton } from "./playback/play-button";
 import { useBoardPlayback } from "./playback/use-board-playback";
-import { scanGroupProps, scanLastGroupProps } from "./scanning/scan-targets";
+import { scanGroupProps } from "./scanning/scan-targets";
 import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
@@ -39,6 +36,7 @@ interface CommunicationBoardProps {
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
   initialMessage?: Message;
+  landscape?: LandscapeControls;
 }
 
 export function CommunicationBoard({
@@ -46,12 +44,13 @@ export function CommunicationBoard({
   boardLanguage,
   rootBoardId,
   initialMessage,
+  landscape,
 }: CommunicationBoardProps) {
   const t = useTranslate();
   const { language: communicationLanguage, direction } =
     useCommunicationLanguage();
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
-  const isShortLandscape = useMediaQuery(shortLandscape);
+  const isLandscapeBoard = Boolean(landscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const focusedControl = useRef<HTMLElement | null>(null);
@@ -108,8 +107,7 @@ export function CommunicationBoard({
     fallback?.focus();
   }, [message.parts]);
 
-  const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
-  const hasInlineSuggestions = !isNarrowScreen && !isShortLandscape;
+  const areControlsBelowGrid = isNarrowScreen && !isLandscapeBoard;
 
   // Moving the action row replaces its buttons, including the focused one.
   useLayoutEffect(() => {
@@ -130,20 +128,14 @@ export function CommunicationBoard({
         )
         ?.focus();
     }
-  }, [areControlsBelowGrid, hasInlineSuggestions]);
-
-  const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
-  const headerGap = isShortLandscape ? HEADER_GAP.xs : HEADER_GAP;
-  const scrollClearance = isShortLandscape
-    ? SCROLL_CLEARANCE.xs
-    : SCROLL_CLEARANCE;
+  }, [areControlsBelowGrid, isLandscapeBoard]);
 
   const hasMessage = message.parts.length > 0;
   const canPlayOrStop = hasMessage || playback.isMessagePlaying;
 
   const navigationButtons = (
     <BoardNavigation
-      compact={isShortLandscape}
+      homeFirst={isLandscapeBoard}
       canGoBack={navigation.canGoBack}
       canGoHome={navigation.canGoHome}
       onBack={navigation.goBack}
@@ -153,7 +145,6 @@ export function CommunicationBoard({
 
   const backspaceButton = (
     <BackspaceButton
-      compact={isShortLandscape}
       disabled={!hasMessage}
       shortcutLabels={shortcutLabels}
       onPress={message.backspace}
@@ -165,7 +156,6 @@ export function CommunicationBoard({
     <PlayButton
       disabled={!canPlayOrStop}
       isPlaying={playback.isMessagePlaying}
-      compact={isShortLandscape}
       shortcutLabels={shortcutLabels}
       onPlay={() => void message.play()}
       onStop={playback.stop}
@@ -179,39 +169,8 @@ export function CommunicationBoard({
       language={communicationLanguage}
       onRequestMessageFocus={focusMessage}
       onPhraseSelect={handlePhraseSelect}
-      inline={hasInlineSuggestions}
+      inline={!areControlsBelowGrid}
     />
-  );
-
-  const actions = (
-    <Stack
-      {...(areControlsBelowGrid ? scanGroupProps : scanLastGroupProps)}
-      direction="row"
-      sx={(theme) => ({
-        alignItems: "center",
-        gap: { xs: 0.75, sm: 2 },
-        ...(areControlsBelowGrid && {
-          mx: pageMargin,
-          mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
-        }),
-      })}
-    >
-      {navigationButtons}
-      {hasInlineSuggestions && suggestions}
-      {/* Keep Delete independently selectable after Speak on portrait phones. */}
-      <Box
-        {...(areControlsBelowGrid && scanGroupProps)}
-        sx={{
-          display: "flex",
-          flex: { xs: "1 1 auto", sm: "none" },
-          minWidth: 48,
-          marginInlineStart: "auto",
-        }}
-      >
-        {backspaceButton}
-      </Box>
-      {playButton}
-    </Stack>
   );
 
   // Pass individual members so message edits do not re-render every tile.
@@ -236,6 +195,21 @@ export function CommunicationBoard({
     />
   );
 
+  const grid = (
+    <Grid<BoardButton>
+      compact={isLandscapeBoard}
+      aria-label={board.name || t(m.boardGridLabel)}
+      items={board.buttons}
+      order={board.grid.order}
+      rowProps={scanGroupProps}
+      getItemKey={(button) => `${board.id}/${button.id}`}
+      renderItem={renderTile}
+    />
+  );
+  const messageBar = (
+    <MessageBar parts={message.parts} isWordOpen={message.isWordOpen} />
+  );
+
   return (
     <DirectionalThemeProvider direction={direction}>
       <ScanningScope isNavigating={navigation.isNavigating}>
@@ -247,6 +221,10 @@ export function CommunicationBoard({
           onBlurCapture={() => {
             focusedControl.current = null;
           }}
+          onKeyDownCapture={({ target }) => {
+            keyboardEditSource.current =
+              target instanceof HTMLButtonElement ? target : null;
+          }}
           onPointerDownCapture={() => {
             keyboardEditSource.current = null;
           }}
@@ -255,53 +233,25 @@ export function CommunicationBoard({
           direction="column"
           sx={{
             height: "100%",
-            pl: { sm: safeAreaInset("left") },
-            pr: { sm: safeAreaInset("right") },
+            pl: landscape
+              ? safeAreaInset("left")
+              : { sm: safeAreaInset("left") },
+            pr: landscape
+              ? safeAreaInset("right")
+              : { sm: safeAreaInset("right") },
           }}
         >
-          <Stack
-            sx={{
-              gap: 2,
-              pt: headerGap,
-              px: pageMargin,
-            }}
-            onKeyDownCapture={({ target }) => {
-              keyboardEditSource.current =
-                target instanceof HTMLButtonElement ? target : null;
-            }}
+          <BoardLayout
+            landscape={landscape}
+            areControlsBelowGrid={areControlsBelowGrid}
+            messageBar={messageBar}
+            suggestions={suggestions}
+            navigation={navigationButtons}
+            deleteButton={backspaceButton}
+            playButton={playButton}
           >
-            <Stack
-              {...(isShortLandscape && scanLastGroupProps)}
-              direction="row"
-              sx={{
-                alignItems: "center",
-                gap: { xs: 1, sm: 2 },
-                [TIGHT_LANDSCAPE_MARGINS]: { mx: -1 },
-              }}
-            >
-              {isShortLandscape && navigationButtons}
-              <MessageBar
-                parts={message.parts}
-                isWordOpen={message.isWordOpen}
-                endAction={isShortLandscape && backspaceButton}
-              />
-              {isShortLandscape && playButton}
-            </Stack>
-            {hasInlineSuggestions ? actions : suggestions}
-          </Stack>
-
-          <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>
-            <Grid<BoardButton>
-              aria-label={board.name || t(m.boardGridLabel)}
-              items={board.buttons}
-              order={board.grid.order}
-              rowProps={scanGroupProps}
-              getItemKey={(button) => `${board.id}/${button.id}`}
-              renderItem={renderTile}
-            />
-          </Box>
-
-          {areControlsBelowGrid && actions}
+            {grid}
+          </BoardLayout>
         </Stack>
       </ScanningScope>
     </DirectionalThemeProvider>

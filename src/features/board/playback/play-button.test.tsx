@@ -1,14 +1,13 @@
-import { assertDefined } from "@shared/testing/assert-defined";
 import { contrastRatio, paint } from "@shared/testing/contrast";
 import {
   type ColorMode,
   renderInColorMode,
 } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
+import { setTestViewport } from "@shared/testing/viewport";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { BackspaceButton } from "../message/backspace-button";
-import { MessageBar } from "../message/message-bar";
 import { PlayButton } from "./play-button";
 
 // Based on the lowest measured contrast across both themes.
@@ -27,13 +26,9 @@ function createHandlers() {
   };
 }
 
-async function measureDisabledGlyphContrasts(
-  mode: ColorMode,
-  compact: boolean,
-) {
+async function measureDisabledGlyphContrasts(mode: ColorMode) {
   const backspaceButton = (
     <BackspaceButton
-      compact={compact}
       disabled
       shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
       onPress={vi.fn()}
@@ -42,15 +37,11 @@ async function measureDisabledGlyphContrasts(
   );
   const screen = await renderInColorMode(
     <>
-      {compact ? (
-        <MessageBar parts={[]} isWordOpen={false} endAction={backspaceButton} />
-      ) : (
-        backspaceButton
-      )}
+      {backspaceButton}
       <PlayButton
         disabled
         isPlaying={false}
-        compact={compact}
+
         shortcutLabels={SHORTCUT_LABELS}
         {...createHandlers()}
       />
@@ -59,15 +50,11 @@ async function measureDisabledGlyphContrasts(
   );
 
   const play = screen.getByRole("button", { name: "Speak message" }).element();
-  const backspace = screen
-    .getByRole("button", { name: compact ? "Backspace" : "Delete" })
-    .element();
+  const backspace = screen.getByRole("button", { name: "Delete" }).element();
 
-  const bar = backspace.parentElement;
-  assertDefined(bar);
   const contrasts = {
     play: glyphContrast(play, document.body),
-    backspace: glyphContrast(backspace, compact ? bar : document.body),
+    backspace: glyphContrast(backspace, document.body),
   };
   await screen.unmount();
 
@@ -198,16 +185,17 @@ describe("PlayButton", () => {
   });
 });
 
-describe.each([true, false])(
-  "PlayButton with an empty message (compact=%s)",
-  (compact) => {
+describe.each([
+  { width: 844, height: 390 },
+  { width: 390, height: 844 },
+])(
+  "PlayButton with an empty message at $width × $height",
+  ({ width, height }) => {
     test.each(["light", "dark"] as const)(
       "keeps disabled icon contrast in %s mode with Play at least as clear as Backspace",
       async (mode) => {
-        const { play, backspace } = await measureDisabledGlyphContrasts(
-          mode,
-          compact,
-        );
+        await setTestViewport(width, height);
+        const { play, backspace } = await measureDisabledGlyphContrasts(mode);
 
         expect(play).toBeGreaterThanOrEqual(MIN_DISABLED_CONTRAST.play);
         expect(backspace).toBeGreaterThanOrEqual(

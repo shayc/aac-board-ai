@@ -15,7 +15,6 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { BackspaceButton } from "./backspace-button";
-import { MessageBar } from "./message-bar";
 
 const SHORTCUT_LABELS = { clear: "⌘⌫", spokenClear: "Command+Delete" };
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
@@ -59,32 +58,22 @@ function ClearableBackspace() {
   );
 }
 
-function barWithBackspace(disabled: boolean) {
+function deleteControl(disabled: boolean) {
   return (
-    <MessageBar
-      parts={[]}
-      isWordOpen={false}
-      endAction={
-        <BackspaceButton
-          compact
-          shortcutLabels={SHORTCUT_LABELS}
-          {...createHandlers()}
-          disabled={disabled}
-        />
-      }
+    <BackspaceButton
+      shortcutLabels={SHORTCUT_LABELS}
+      {...createHandlers()}
+      disabled={disabled}
     />
   );
 }
 
-// The icon is measured against the button's fill over the bar.
 async function measureContrast(mode: ColorMode, disabled: boolean) {
-  const screen = await renderInColorMode(barWithBackspace(disabled), mode);
+  const screen = await renderInColorMode(deleteControl(disabled), mode);
 
-  const button = screen.getByRole("button", { name: "Backspace" }).element();
+  const button = screen.getByRole("button", { name: "Delete" }).element();
 
-  const bar = button.parentElement;
-  assertDefined(bar);
-  const barColor = getComputedStyle(bar).backgroundColor;
+  const barColor = getComputedStyle(document.body).backgroundColor;
   const fillColor = getComputedStyle(button).backgroundColor;
   const iconColor = getComputedStyle(button).color;
   await screen.unmount();
@@ -291,10 +280,10 @@ describe("BackspaceButton colors", () => {
   });
 });
 
-describe("BackspaceButton in the message bar", () => {
+describe("Delete control", () => {
   test("shows the press overlay while Space is held and removes it on release", async () => {
-    const screen = await renderWithProviders(barWithBackspace(false));
-    const button = screen.getByRole("button", { name: "Backspace" }).element();
+    const screen = await renderWithProviders(deleteControl(false));
+    const button = screen.getByRole("button", { name: "Delete" }).element();
     const overlayOpacity = () =>
       Number(getComputedStyle(button, "::before").opacity);
 
@@ -306,44 +295,35 @@ describe("BackspaceButton in the message bar", () => {
     await expect.poll(overlayOpacity).toBe(0);
   });
 
-  test("keeps its fill while disabled and darkens it under the pointer", async () => {
-    const screen = await renderWithProviders(barWithBackspace(false));
-    const button = screen.getByRole("button", { name: "Backspace" });
+  test("shares the transparent action surface and darkens on hover", async () => {
+    const screen = await renderWithProviders(deleteControl(false));
+    const button = screen.getByRole("button", { name: "Delete" });
     const readFill = () => getComputedStyle(button.element()).backgroundColor;
-    const bar = button.element().parentElement;
-    assertDefined(bar);
-    const barColor = getComputedStyle(bar).backgroundColor;
+    const barColor = getComputedStyle(document.body).backgroundColor;
     const readShade = () => brightness(paint(barColor, readFill()));
 
-    await screen.getByRole("list", { name: "Message" }).hover();
-    await expect.poll(readFill).not.toBe(TRANSPARENT);
+    await expect.poll(readFill).toBe(TRANSPARENT);
     const restFill = readFill();
     const restShade = readShade();
 
-    await screen.rerender(barWithBackspace(true));
+    await screen.rerender(deleteControl(true));
 
     await expect.poll(readFill).toBe(restFill);
 
-    await screen.rerender(barWithBackspace(false));
+    await screen.rerender(deleteControl(false));
     await button.hover();
 
     await expect.poll(readShade).toBeLessThan(restShade);
   });
 
-  test("keeps its touch target evenly inset in the bar's end", async () => {
+  test("keeps a full touch target on landscape phones", async () => {
     await setTestViewport(844, 390);
-    const screen = await renderWithProviders(barWithBackspace(false));
-    const button = screen.getByRole("button", { name: "Backspace" }).element();
-    const bar = button.parentElement;
-    assertDefined(bar);
-
-    const target = button.getBoundingClientRect();
-    const barEdges = bar.getBoundingClientRect();
-    const gap = target.top - barEdges.top;
-
-    expect(target.width).toBe(64);
-    expect(gap).toBe(8);
-    expect(barEdges.bottom - target.bottom).toBeCloseTo(gap, 0);
-    expect(barEdges.right - target.right).toBeCloseTo(gap, 0);
+    const screen = await renderWithProviders(deleteControl(false));
+    const target = screen
+      .getByRole("button", { name: "Delete" })
+      .element()
+      .getBoundingClientRect();
+    expect(target.width).toBeGreaterThanOrEqual(48);
+    expect(target.height).toBeGreaterThanOrEqual(48);
   });
 });

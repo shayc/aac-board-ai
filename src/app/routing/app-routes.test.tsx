@@ -621,7 +621,7 @@ describe("app flow", () => {
     }
   });
 
-  test("keeps the message row outline below the header on a narrow landscape screen", async () => {
+  test("keeps the message controls outline below the header on a narrow landscape screen", async () => {
     await setTestViewport(320, 256);
     const { screen } = await renderAppPastOnboarding();
     await enableScanning(screen);
@@ -629,7 +629,7 @@ describe("app flow", () => {
       "{Space}{Enter}{Enter}{Space}{Space}{Space}{Space}",
     );
 
-    const backspace = screen.getByRole("button", { name: "Backspace" });
+    const backspace = screen.getByRole("button", { name: "Delete" });
     const row = backspace.element().closest("[data-scan-group]");
     assert(row);
     await expect
@@ -655,10 +655,19 @@ describe("app flow", () => {
 
     const time = await scanToTimeBoard(screen);
     await expectScanGroupInView(time, time.getByRole("row").last());
-    const everyday = await scanHome(screen);
+    await userEvent.keyboard("{Space}{Enter}");
+    await expect
+      .element(screen.getByRole("button", { name: "Go home" }))
+      .toHaveStyle({ outlineStyle: "solid" });
+    await userEvent.keyboard("{Enter}");
+    const everyday = screen.getByRole("grid", { name: "Everyday 24" });
+    await expect.element(everyday).toBeVisible();
+    // At the root the navigation group is disabled. Scanning resumes on the grid.
+    await expectScanGroupInView(everyday, everyday.getByRole("row").first());
+    await userEvent.keyboard("{Space}{Space}{Space}{Space}");
     await expectScanGroupInView(
       everyday,
-      screen.getByRole("button", { name: "Backspace" }),
+      screen.getByRole("button", { name: "Delete" }),
     );
   });
 

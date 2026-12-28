@@ -21,9 +21,10 @@ interface BoardOption {
 
 interface BoardSelectorProps {
   boards: readonly BoardSummary[];
+  compact?: boolean;
 }
 
-export function BoardSelector({ boards }: BoardSelectorProps) {
+export function BoardSelector({ boards, compact = false }: BoardSelectorProps) {
   const t = useTranslate();
   const { language } = useCommunicationLanguage();
   const { boardId, goToBoard } = useBoardNavigation();
@@ -45,7 +46,11 @@ export function BoardSelector({ boards }: BoardSelectorProps) {
 
   return (
     <>
-      <Typography component="h1" variant="h6">
+      <Typography
+        component="h1"
+        variant="h6"
+        sx={compact ? { fontSize: "0.9375rem" } : undefined}
+      >
         <Button
           aria-haspopup="dialog"
           aria-expanded={isOpen}
@@ -58,6 +63,17 @@ export function BoardSelector({ boards }: BoardSelectorProps) {
             pl: 2.5,
             pr: 1.5,
             font: "inherit",
+            ...(compact && {
+              width: "100%",
+              minHeight: 48,
+              minWidth: 0,
+              paddingInline: "12px 4px",
+              "@media (width < 400px)": { paddingInline: "8px 0" },
+              justifyContent: "space-between",
+              borderRadius: "16px",
+              bgcolor: "action.hover",
+              "&:hover, &[aria-expanded=true]": { bgcolor: "action.selected" },
+            }),
             [`& .${buttonClasses.endIcon}`]: { margin: 0 },
             [`& .${buttonClasses.endIcon} > *:nth-of-type(1)`]: {
               fontSize: 24,
@@ -88,7 +104,7 @@ export function BoardSelector({ boards }: BoardSelectorProps) {
           paper: {
             role: "dialog",
             "aria-label": t(m.boardSelectorLabel),
-            sx: { width: 320, mt: 0.5 },
+            sx: { width: 320, mt: 0.5, pb: compact ? 0.5 : 0 },
           },
         }}
         onClose={handleClose}

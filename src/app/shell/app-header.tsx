@@ -5,27 +5,19 @@ import {
 import { BoardSelector } from "@features/board";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
 import type { Theme } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
-import Tooltip from "@mui/material/Tooltip";
-import { m } from "@paraglide/messages.js";
-import { useTranslate } from "@shared/language/use-translate";
-import { useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { NewsstandIcon, SettingsIcon } from "@shared/ui/icons";
+import type { ReactNode } from "react";
 import { useRouteLoaderData } from "react-router";
 
-interface AppHeaderProps {
-  onOpenLibrary: () => void;
-  onOpenSettings: () => void;
+export interface AppHeaderProps {
+  libraryButton: ReactNode;
+  settingsButton: ReactNode;
 }
 
-export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
-  const t = useTranslate();
-  const startSide = useStartSide();
-  const endSide = useEndSide();
+export function AppHeader({ libraryButton, settingsButton }: AppHeaderProps) {
   const boards =
     useRouteLoaderData<typeof boardSetLoader>(BOARD_SET_ROUTE_ID)?.boards;
 
@@ -44,31 +36,13 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           [shortLandscape(theme)]: toolbarGutters(theme, 2),
         })}
       >
-        <Tooltip title={t(m.libraryOpen)} placement={endSide}>
-          <IconButton
-            aria-label={t(m.libraryOpen)}
-            size="large"
-            onClick={onOpenLibrary}
-            sx={{ justifySelf: "start" }}
-          >
-            <NewsstandIcon />
-          </IconButton>
-        </Tooltip>
+        {libraryButton}
 
         <Box sx={{ minWidth: 0 }}>
           {boards && <BoardSelector boards={boards} />}
         </Box>
 
-        <Tooltip title={t(m.settingsOpen)} placement={startSide}>
-          <IconButton
-            aria-label={t(m.settingsOpen)}
-            size="large"
-            onClick={onOpenSettings}
-            sx={{ justifySelf: "end" }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
+        {settingsButton}
       </Toolbar>
     </AppBar>
   );

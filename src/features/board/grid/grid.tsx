@@ -21,6 +21,7 @@ interface GridProps<Item extends { id: string }> {
   "aria-label": string;
   items: readonly Item[];
   order: GridOrder;
+  compact?: boolean;
   rowProps?: GridRowDataAttributes;
   /** For IDs that can name different items across renders, so each remounts. */
   getItemKey?: (item: Item) => string;
@@ -31,6 +32,7 @@ export function Grid<Item extends { id: string }>({
   "aria-label": ariaLabel,
   items,
   order,
+  compact,
   rowProps,
   getItemKey = getItemId,
   renderItem,
@@ -51,7 +53,7 @@ export function Grid<Item extends { id: string }>({
         role="grid"
         aria-label={ariaLabel}
         direction="column"
-        sx={(theme) => gridContentSx(theme, { rowCount, columnCount })}
+        sx={(theme) => gridContentSx(theme, { rowCount, columnCount, compact })}
       >
         {grid.map((row, rowIndex) => (
           <GridRow
