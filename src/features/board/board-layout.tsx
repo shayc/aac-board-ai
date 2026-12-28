@@ -2,6 +2,10 @@ import type { BoardSummary } from "@features/library";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { maxSafeAreaGutter } from "@shared/theme/safe-area";
+import {
+  LANDSCAPE_RAIL_WIDTH,
+  landscapeHeaderSx,
+} from "@shared/theme/short-landscape";
 import type { ReactNode } from "react";
 import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
 import { BoardSelector } from "./navigation/board-selector";
@@ -11,16 +15,8 @@ import {
   scanLastGroupProps,
 } from "./scanning/scan-targets";
 
-const RAIL_WIDTH = "clamp(64px, 9vw, 88px)";
-
-export interface LandscapeControls {
-  boards: readonly BoardSummary[];
-  libraryButton: ReactNode;
-  settingsButton: ReactNode;
-}
-
 interface BoardLayoutProps {
-  landscape?: LandscapeControls;
+  landscapeBoards?: readonly BoardSummary[];
   areControlsBelowGrid: boolean;
   messageBar: ReactNode;
   suggestions: ReactNode;
@@ -31,7 +27,7 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({
-  landscape,
+  landscapeBoards,
   areControlsBelowGrid,
   messageBar,
   suggestions,
@@ -40,6 +36,7 @@ export function BoardLayout({
   playButton,
   children,
 }: BoardLayoutProps) {
+  const landscape = Boolean(landscapeBoards);
   const actions = (
     <Stack
       {...(areControlsBelowGrid ? scanGroupProps : scanLastGroupProps)}
@@ -76,8 +73,7 @@ export function BoardLayout({
   // Keep the message and grid mounted so rotation preserves focus and the active cell.
   return (
     <Stack sx={landscape ? landscapeSx : { height: "100%" }}>
-      <Stack direction="row" sx={landscape ? landscapeHeaderSx : undefined}>
-        {landscape && <Box sx={utilitySx}>{landscape.libraryButton}</Box>}
+      <Box sx={landscape ? landscapeHeaderSx : undefined}>
         <Stack
           direction={landscape ? "row" : "column"}
           sx={
@@ -86,9 +82,9 @@ export function BoardLayout({
               : { width: "100%", gap: 2, pt: HEADER_GAP, px: PAGE_MARGIN }
           }
         >
-          {landscape && (
+          {landscapeBoards && (
             <Box sx={headerSideSx}>
-              <BoardSelector boards={landscape.boards} compact />
+              <BoardSelector boards={landscapeBoards} compact />
             </Box>
           )}
           {messageBar}
@@ -98,8 +94,7 @@ export function BoardLayout({
             belowMessage
           )}
         </Stack>
-        {landscape && <Box sx={utilitySx}>{landscape.settingsButton}</Box>}
-      </Stack>
+      </Box>
 
       <Stack
         direction="row"
@@ -141,24 +136,12 @@ const landscapeSx = {
   gap: 1,
 } as const;
 
-const landscapeHeaderSx = {
-  alignItems: "center",
-  gap: 1,
-  "@media (width < 400px)": { gap: 0 },
-} as const;
-
 const landscapeMessageSx = {
+  gridColumn: 2,
   alignItems: "center",
   gap: 1,
   flex: 1,
   minWidth: 0,
-} as const;
-
-const utilitySx = {
-  display: "flex",
-  justifyContent: "center",
-  width: RAIL_WIDTH,
-  "@media (width < 400px)": { width: 48 },
 } as const;
 
 const headerSideSx = {
@@ -168,7 +151,7 @@ const headerSideSx = {
 } as const;
 
 const railSx = {
-  width: RAIL_WIDTH,
+  width: LANDSCAPE_RAIL_WIDTH,
   justifyContent: "space-between",
   "& button": {
     width: "100%",

@@ -5,24 +5,48 @@ import {
 import { BoardSelector } from "@features/board";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import type { Theme } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
-import { safeAreaGutter } from "@shared/theme/safe-area";
-import { shortLandscape } from "@shared/theme/short-landscape";
-import type { ReactNode } from "react";
+import Tooltip from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { m } from "@paraglide/messages.js";
+import { useTranslate } from "@shared/language/use-translate";
+import { useEndSide, useStartSide } from "@shared/theme/rtl";
+import { maxSafeAreaGutter, safeAreaGutter } from "@shared/theme/safe-area";
+import {
+  landscapeHeaderSx,
+  shortLandscape,
+} from "@shared/theme/short-landscape";
+import { NewsstandIcon, SettingsIcon } from "@shared/ui/icons";
 import { useRouteLoaderData } from "react-router";
 
-export interface AppHeaderProps {
-  libraryButton: ReactNode;
-  settingsButton: ReactNode;
+interface AppHeaderProps {
+  onOpenLibrary: () => void;
+  onOpenSettings: () => void;
 }
 
-export function AppHeader({ libraryButton, settingsButton }: AppHeaderProps) {
+export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
+  const t = useTranslate();
+  const startSide = useStartSide();
+  const endSide = useEndSide();
+  const isShortLandscape = useMediaQuery(shortLandscape);
   const boards =
     useRouteLoaderData<typeof boardSetLoader>(BOARD_SET_ROUTE_ID)?.boards;
 
   return (
-    <AppBar position="static">
+    <AppBar
+      position="static"
+      sx={(theme) => ({
+        [shortLandscape(theme)]: {
+          gridArea: "1 / 1",
+          alignSelf: "start",
+          mt: maxSafeAreaGutter(8, "top"),
+          // Leave the center available to the board picker, message and suggestions.
+          pointerEvents: "none",
+        },
+      })}
+    >
       <Toolbar
         disableGutters
         sx={(theme) => ({
@@ -33,16 +57,44 @@ export function AppHeader({ libraryButton, settingsButton }: AppHeaderProps) {
           [theme.breakpoints.down(375)]: { gap: 1 },
           ...toolbarGutters(theme, 3),
           [theme.breakpoints.down("sm")]: toolbarGutters(theme, 2),
-          [shortLandscape(theme)]: toolbarGutters(theme, 2),
+          [shortLandscape(theme)]: {
+            ...landscapeHeaderSx,
+            ...toolbarGutters(theme, 1),
+            minHeight: 64,
+          },
         })}
       >
-        {libraryButton}
+        <Tooltip title={t(m.libraryOpen)} placement={endSide}>
+          <IconButton
+            aria-label={t(m.libraryOpen)}
+            size="large"
+            onClick={onOpenLibrary}
+            sx={{
+              justifySelf: isShortLandscape ? "center" : "start",
+              pointerEvents: "auto",
+            }}
+          >
+            <NewsstandIcon />
+          </IconButton>
+        </Tooltip>
 
         <Box sx={{ minWidth: 0 }}>
-          {boards && <BoardSelector boards={boards} />}
+          {boards && !isShortLandscape && <BoardSelector boards={boards} />}
         </Box>
 
-        {settingsButton}
+        <Tooltip title={t(m.settingsOpen)} placement={startSide}>
+          <IconButton
+            aria-label={t(m.settingsOpen)}
+            size="large"
+            onClick={onOpenSettings}
+            sx={{
+              justifySelf: isShortLandscape ? "center" : "end",
+              pointerEvents: "auto",
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </Tooltip>
       </Toolbar>
     </AppBar>
   );

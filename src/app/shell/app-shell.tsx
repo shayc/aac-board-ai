@@ -1,6 +1,9 @@
 import { OnboardingDialog } from "@app/onboarding/onboarding-dialog";
 import { useOnboarding } from "@app/onboarding/use-onboarding";
-import type { boardLoader } from "@app/routing/board-set/board-loader";
+import {
+  BOARD_ROUTE_ID,
+  type boardLoader,
+} from "@app/routing/board-set/board-loader";
 import { useRevalidateBoardSet } from "@app/routing/board-set/use-revalidate-board-set";
 import { SettingsDrawer } from "@app/settings/settings-drawer";
 import {
@@ -11,15 +14,8 @@ import {
   useTranslateBoardSets,
 } from "@features/library";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import { m } from "@paraglide/messages.js";
-import { useTranslate } from "@shared/language/use-translate";
-import { useEndSide, useStartSide } from "@shared/theme/rtl";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import { NewsstandIcon, SettingsIcon } from "@shared/ui/icons";
 import { useState } from "react";
 import { Outlet, useRouteLoaderData } from "react-router";
 import { AppHeader } from "./app-header";
@@ -29,11 +25,7 @@ type Drawer = "library" | "settings";
 
 export function AppShell() {
   const [openDrawer, setOpenDrawer] = useState<Drawer | null>(null);
-  const board = useRouteLoaderData<typeof boardLoader>("board");
-  const isShortLandscape = useMediaQuery(shortLandscape);
-  const t = useTranslate();
-  const startSide = useStartSide();
-  const endSide = useEndSide();
+  const board = useRouteLoaderData<typeof boardLoader>(BOARD_ROUTE_ID);
   const onboarding = useOnboarding();
   const fileDrop = useBoardFileDrop();
   const activeBoardSetId = useActiveBoardSetId();
@@ -45,34 +37,6 @@ export function AppShell() {
     onBoardsTranslated: revalidateBoardSet,
   });
 
-  const headerButtons = {
-    libraryButton: (
-      <Tooltip title={t(m.libraryOpen)} placement={endSide}>
-        <IconButton
-          aria-label={t(m.libraryOpen)}
-          size="large"
-          onClick={() => setOpenDrawer("library")}
-          sx={{ justifySelf: "start" }}
-        >
-          <NewsstandIcon />
-        </IconButton>
-      </Tooltip>
-    ),
-    settingsButton: (
-      <Tooltip title={t(m.settingsOpen)} placement={startSide}>
-        <IconButton
-          aria-label={t(m.settingsOpen)}
-          size="large"
-          onClick={() => setOpenDrawer("settings")}
-          sx={{ justifySelf: "end" }}
-        >
-          <SettingsIcon />
-        </IconButton>
-      </Tooltip>
-    ),
-  };
-  const landscape = board && isShortLandscape ? headerButtons : undefined;
-
   function handleDrawerClose() {
     setOpenDrawer(null);
   }
@@ -80,20 +44,35 @@ export function AppShell() {
   return (
     <Box
       {...fileDrop.rootProps}
-      sx={{ display: "flex", flexDirection: "column", height: "100svh" }}
+      sx={(theme) => ({
+        display: "flex",
+        flexDirection: "column",
+        height: "100svh",
+        // The landscape board and header share the top row and scroll together.
+        [shortLandscape(theme)]: board && {
+          display: "grid",
+          gridTemplate: "100% / minmax(0, 1fr)",
+          overflow: "auto",
+        },
+      })}
     >
-      {!landscape && <AppHeader {...headerButtons} />}
+      <AppHeader
+        onOpenLibrary={() => setOpenDrawer("library")}
+        onOpenSettings={() => setOpenDrawer("settings")}
+      />
 
       <Box
         component="main"
         sx={(theme) => ({
           flexGrow: 1,
+          gridArea: "1 / 1",
+          [shortLandscape(theme)]: board && { overflow: "visible" },
           overflow: "auto",
           // Leave room for the outline around a row when a button scrolls into view.
           scrollPaddingBlock: theme.spacing(2),
         })}
       >
-        <Outlet context={landscape} />
+        <Outlet />
       </Box>
 
       <LibraryDrawer

@@ -1,4 +1,4 @@
-import type { Board, BoardButton } from "@features/library";
+import type { Board, BoardButton, BoardSummary } from "@features/library";
 import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
@@ -6,13 +6,14 @@ import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { DirectionalThemeProvider } from "@shared/theme/directional-theme-provider";
 import { safeAreaInset } from "@shared/theme/safe-area";
+import { shortLandscape } from "@shared/theme/short-landscape";
 import { useLayoutEffect, useRef } from "react";
 import {
   GRID_TAB_STOP_SELECTOR,
   MESSAGE_FOCUS_SELECTOR,
   SUGGESTION_FOCUS_SELECTOR,
 } from "./board-focus-targets";
-import { BoardLayout, type LandscapeControls } from "./board-layout";
+import { BoardLayout } from "./board-layout";
 import { Grid, type GridItemProps } from "./grid/grid";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
@@ -36,7 +37,7 @@ interface CommunicationBoardProps {
   boardLanguage: string | undefined;
   rootBoardId: string | undefined;
   initialMessage?: Message;
-  landscape?: LandscapeControls;
+  boards?: readonly BoardSummary[];
 }
 
 export function CommunicationBoard({
@@ -44,13 +45,13 @@ export function CommunicationBoard({
   boardLanguage,
   rootBoardId,
   initialMessage,
-  landscape,
+  boards = [],
 }: CommunicationBoardProps) {
   const t = useTranslate();
   const { language: communicationLanguage, direction } =
     useCommunicationLanguage();
   const isNarrowScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
-  const isLandscapeBoard = Boolean(landscape);
+  const isLandscapeBoard = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const focusedControl = useRef<HTMLElement | null>(null);
@@ -233,16 +234,16 @@ export function CommunicationBoard({
           direction="column"
           sx={{
             height: "100%",
-            pl: landscape
+            pl: isLandscapeBoard
               ? safeAreaInset("left")
               : { sm: safeAreaInset("left") },
-            pr: landscape
+            pr: isLandscapeBoard
               ? safeAreaInset("right")
               : { sm: safeAreaInset("right") },
           }}
         >
           <BoardLayout
-            landscape={landscape}
+            landscapeBoards={isLandscapeBoard ? boards : undefined}
             areControlsBelowGrid={areControlsBelowGrid}
             messageBar={messageBar}
             suggestions={suggestions}

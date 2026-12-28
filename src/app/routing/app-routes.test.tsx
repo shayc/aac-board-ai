@@ -227,6 +227,41 @@ describe("app flow", () => {
     await resetBoardsDB();
   });
 
+  test.each([
+    [568, 320],
+    [884, 505],
+  ])(
+    "keeps landscape header controls in place as the board loads at %i × %i",
+    async (width, height) => {
+      await setTestViewport(width, height);
+      const download = Promise.withResolvers<void>();
+      const fetchBoard = globalThis.fetch;
+      vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (...args) => {
+        await download.promise;
+        return fetchBoard(...args);
+      });
+      onTestFinished(() => download.resolve());
+
+      const { screen } = await renderAppPastOnboarding();
+      const library = screen.getByRole("button", { name: "Open library" });
+      const settings = screen.getByRole("button", { name: "Open settings" });
+      const controls = [library, settings];
+      const bounds = () =>
+        controls.map((control) =>
+          control.element().getBoundingClientRect().toJSON(),
+        );
+      await expect.element(library).toBeVisible();
+      expect(screen.getByRole("grid").query()).toBeNull();
+      const before = bounds();
+      settings.element().focus();
+
+      download.resolve();
+      await expect.element(screen.getByRole("grid")).toBeVisible();
+      await expect.element(settings).toHaveFocus();
+      expect(bounds()).toEqual(before);
+    },
+  );
+
   test("speaks a message built across the starter board and Eat", async () => {
     const { screen } = await renderApp();
 

@@ -2,7 +2,7 @@ import { AppShell } from "@app/shell/app-shell";
 import { BOARD_SEGMENT, BOARD_SET_SEGMENT } from "@features/library";
 import { LoadingState } from "@shared/ui/loading-state";
 import type { RouteObject } from "react-router";
-import { boardLoader } from "./board-set/board-loader";
+import { BOARD_ROUTE_ID, boardLoader } from "./board-set/board-loader";
 import { BoardPage } from "./board-set/board-page";
 import { boardSetIndexLoader } from "./board-set/board-set-index-loader";
 import {
@@ -36,7 +36,7 @@ export const appRoutes: RouteObject[] = [
             children: [
               { index: true, loader: boardSetIndexLoader },
               {
-                id: "board",
+                id: BOARD_ROUTE_ID,
                 path: BOARD_SEGMENT,
                 loader: boardLoader,
                 Component: BoardPage,

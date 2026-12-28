@@ -4,8 +4,8 @@ import type { ReviewedIncomplete } from "@shared/testing/axe";
 import type { OBFBoard } from "@shayc/open-board-format";
 import type { InitialEntry } from "react-router";
 import { render } from "vitest-browser-react";
+import { CommunicationBoard } from "../communication-board";
 import { withBoardRouter } from "./board-router";
-import { TestBoard } from "./test-board";
 
 export const EMPTY_MESSAGE_REVIEW: ReviewedIncomplete = {
   rule: "aria-required-children",
@@ -31,11 +31,15 @@ export function communicationBoardTree(
   initialEntries: InitialEntry[] = ["/"],
   rootBoardId?: string,
 ) {
+  const board = obfToBoard(obfBoard);
   return withBoardRouter(
     <AppProviders>
       <div style={{ height: "100vh" }}>
-        <TestBoard
-          board={obfToBoard(obfBoard)}
+        <CommunicationBoard
+          board={board}
+          boards={[
+            { id: board.id, name: board.name || board.id, translatedNames: {} },
+          ]}
           boardLanguage={obfBoard.locale}
           rootBoardId={rootBoardId}
         />
