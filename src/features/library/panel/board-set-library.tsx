@@ -121,8 +121,8 @@ export function BoardSetLibrary() {
             sx={{
               minHeight: 48,
               py: 0.5,
-              px: 1.25,
-              marginInlineEnd: -1.25,
+              px: 1,
+              marginInlineEnd: -1,
               fontWeight: 500,
               borderRadius: "16px",
             }}

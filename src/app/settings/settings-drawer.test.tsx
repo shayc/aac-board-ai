@@ -65,16 +65,23 @@ describe("SettingsDrawer", () => {
     await expectNoA11yViolations(document.body);
   });
 
-  test("compacts settings rows only below the short-screen breakpoint", async () => {
+  test("compacts settings rows and theme spacing only below the short-screen breakpoint", async () => {
     await setTestViewport(830, 600);
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
     );
     const row = screen.getByRole("button", { name: "Board" });
+    const heading = screen.getByRole("heading", { name: "Theme" });
+    const group = screen.getByRole("group", { name: "Theme" });
+    const themeGap = () =>
+      group.element().getBoundingClientRect().top -
+      heading.element().getBoundingClientRect().bottom;
     expect(row.element().getBoundingClientRect().height).toBe(56);
+    expect(themeGap()).toBe(8);
 
     await setTestViewport(830, 599);
     expect(row.element().getBoundingClientRect().height).toBe(48);
+    expect(themeGap()).toBe(4);
   });
 
   test("keeps all five destinations in view on a landscape phone", async () => {
