@@ -122,7 +122,7 @@
   "tileSaturation": "色の濃さ",
   "tileBrightness": "明るさ",
   "tileBorders": "枠線を表示",
-  "tileLabelPlacement": "ラベル",
+  "tileLabelPlacement": "タイルのラベル",
   "tileLabelTop": "上",
   "tileLabelBottom": "下",
   "tileLabelHidden": "非表示",

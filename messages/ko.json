@@ -122,7 +122,7 @@
   "tileSaturation": "색상 강도",
   "tileBrightness": "밝기",
   "tileBorders": "테두리 표시",
-  "tileLabelPlacement": "레이블",
+  "tileLabelPlacement": "타일 레이블",
   "tileLabelTop": "상단",
   "tileLabelBottom": "하단",
   "tileLabelHidden": "숨김",
