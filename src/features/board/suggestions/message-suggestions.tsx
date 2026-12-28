@@ -35,12 +35,15 @@ export function MessageSuggestions({
     <Stack
       {...scanLastGroupProps}
       direction="row"
-      sx={{
+      sx={(theme) => ({
         height: SUGGESTION_ROW_HEIGHT_PX,
         ...(inline && { flex: 1, minWidth: 0 }),
         // The scroller extends past both ends to leave room for item outlines.
-        [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: { overflow: "clip" },
-      }}
+        [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: {
+          overflow: "clip",
+          borderRadius: theme.vars.shape.borderRadiusFull,
+        },
+      })}
     >
       {!isCheckingSupport && (
         <ErrorBoundary fallback={null}>

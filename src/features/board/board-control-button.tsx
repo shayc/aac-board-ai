@@ -2,6 +2,7 @@ import Button, { buttonClasses, type ButtonProps } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { mergeSx } from "@shared/ui/merge-sx";
+import { BOARD_CONTROL_RADIUS } from "./board-control-sizes";
 
 interface BoardControlButtonProps extends Omit<ButtonProps, "size"> {
   label: string;
@@ -53,7 +54,7 @@ function actionSx(theme: Theme) {
     flexShrink: 0,
     p: 0,
     gap: 0.75,
-    borderRadius: "16px",
+    borderRadius: BOARD_CONTROL_RADIUS,
     fontSize: theme.typography.pxToRem(15),
     fontWeight: 600,
     lineHeight: 1.3,

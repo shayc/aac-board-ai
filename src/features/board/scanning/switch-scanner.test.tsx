@@ -580,6 +580,26 @@ describe("switch scanning", () => {
       },
     );
 
+    test("matches the solid and dashed action group outlines to Speak", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      setSuggestionsVisible(false);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      await screen.getByRole("button", { name: "big" }).click();
+      const speak = screen
+        .getByRole("button", { name: "Speak message" })
+        .element();
+      const group = scanGroupOf(speak);
+      const radius = getComputedStyle(speak).borderRadius;
+
+      await userEvent.keyboard("{Space}{Space}");
+      await expectOutlines(group);
+      expect(getComputedStyle(group).borderRadius).toBe(radius);
+
+      await userEvent.keyboard("{Enter}{Space}{Space}");
+      await expectOutlines(group, "dashed");
+      expect(getComputedStyle(group).borderRadius).toBe(radius);
+    });
+
     test("scans AI suggestions last and keeps the full scan outline visible", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
       const rewrite = Promise.withResolvers<string>();
