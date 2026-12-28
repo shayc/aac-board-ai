@@ -105,18 +105,6 @@ describe("SuggestionSettings", () => {
     await expect.element(helpLink).toBeVisible();
   });
 
-  test("disables the switch until the support check settles", async () => {
-    const availability = Promise.withResolvers<Availability>();
-    stubRewriter().availability.mockReturnValue(availability.promise);
-    const screen = await renderWithProviders(<SuggestionSettings />);
-    const toggle = screen.getByRole("switch", { name: "Show suggestions" });
-    await expect.element(toggle).toBeDisabled();
-
-    availability.resolve("available");
-    await expect.element(toggle).toBeEnabled();
-    await expect.element(toggle).toBeChecked();
-  });
-
   test("turns suggestions off and on where AI is available", async () => {
     stubRewriter();
     const screen = await renderWithProviders(<SuggestionSettings />);

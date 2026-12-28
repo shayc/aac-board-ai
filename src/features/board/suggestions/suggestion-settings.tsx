@@ -9,7 +9,10 @@ import { ExternalLink } from "@shared/ui/external-link";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
-import type { SuggestionLanguageSupport } from "./sources/suggestion-support";
+import {
+  canSuggest,
+  type SuggestionSupport,
+} from "./sources/suggestion-support";
 import {
   setSuggestionCustomInstructions,
   setSuggestionsVisible,
@@ -21,9 +24,8 @@ export function SuggestionSettings() {
   const t = useTranslate();
   const { language } = useCommunicationLanguage();
   const { areSuggestionsVisible } = useSuggestionPreferences();
-  const { support, isChecking, canSuggest } = useSuggestionSupport({
-    language,
-  });
+  const support = useSuggestionSupport({ language });
+  const isAvailable = canSuggest(support);
   const noticeId = useId();
 
   return (
@@ -31,25 +33,23 @@ export function SuggestionSettings() {
       <SettingsSwitch
         label={t(m.showSuggestions)}
         // The saved preference applies again where AI is available.
-        checked={canSuggest && areSuggestionsVisible}
-        disabled={isChecking || !canSuggest}
-        aria-describedby={canSuggest ? undefined : noticeId}
+        checked={isAvailable && areSuggestionsVisible}
+        disabled={!isAvailable}
+        aria-describedby={isAvailable ? undefined : noticeId}
         onChange={setSuggestionsVisible}
       />
-      {!isChecking && (
-        <SupportDetails
-          noticeId={noticeId}
-          support={support}
-          areSuggestionsVisible={areSuggestionsVisible}
-        />
-      )}
+      <SupportDetails
+        noticeId={noticeId}
+        support={support}
+        areSuggestionsVisible={areSuggestionsVisible}
+      />
     </>
   );
 }
 
 interface SupportDetailsProps {
   noticeId: string;
-  support: SuggestionLanguageSupport | undefined;
+  support: SuggestionSupport;
   areSuggestionsVisible: boolean;
 }
 
@@ -61,6 +61,8 @@ function SupportDetails({
   const t = useTranslate();
 
   switch (support) {
+    case "checking":
+      return null;
     case "suggestions-only":
       return (
         <UnavailableNotice messageId={noticeId} hasEnableHelp>
@@ -80,7 +82,6 @@ function SupportDetails({
         </UnavailableNotice>
       );
     case "custom-instructions":
-    case undefined:
       return areSuggestionsVisible ? <CustomInstructionsField /> : null;
     default:
       return assertNever(support);

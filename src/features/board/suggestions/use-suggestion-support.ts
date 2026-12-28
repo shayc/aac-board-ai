@@ -2,7 +2,7 @@ import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import {
   areAISuggestionsSupported,
   checkSuggestionLanguageSupport,
-  type SuggestionLanguageSupport,
+  type SuggestionSupport,
 } from "./sources/suggestion-support";
 
 interface UseSuggestionSupportOptions {
@@ -10,18 +10,10 @@ interface UseSuggestionSupportOptions {
   isEnabled?: boolean;
 }
 
-interface UseSuggestionSupportReturn {
-  /** Undefined until the check settles, if it fails, or while disabled. */
-  support: SuggestionLanguageSupport | undefined;
-  isChecking: boolean;
-  /** Stays true while the check is pending or failed, so only a known gap hides the feature. */
-  canSuggest: boolean;
-}
-
 export function useSuggestionSupport({
   language,
   isEnabled = true,
-}: UseSuggestionSupportOptions): UseSuggestionSupportReturn {
+}: UseSuggestionSupportOptions): SuggestionSupport {
   const isSupported = areAISuggestionsSupported();
   const languageCheck = useLatestAsync({
     deps: [language],
@@ -30,12 +22,14 @@ export function useSuggestionSupport({
         ? () => checkSuggestionLanguageSupport(language)
         : undefined,
   });
-  const support = isSupported ? languageCheck.value : "device-unavailable";
 
-  return {
-    support,
-    isChecking: languageCheck.isPending,
-    canSuggest:
-      support !== "device-unavailable" && support !== "language-unavailable",
-  };
+  if (!isSupported) {
+    return "device-unavailable";
+  }
+  if (languageCheck.isPending) {
+    return "checking";
+  }
+
+  // A failed check proves nothing, and the engines offer their own retry.
+  return languageCheck.value ?? "custom-instructions";
 }
