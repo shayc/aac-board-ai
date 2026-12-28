@@ -16,9 +16,11 @@ import {
   scanLastGroupProps,
 } from "./scanning/scan-targets";
 
+export type BoardLayoutMode = "inline" | "bottom" | "rails";
+
 interface BoardLayoutProps {
-  landscapeBoards?: readonly BoardSummary[];
-  areControlsBelowGrid: boolean;
+  mode: BoardLayoutMode;
+  boards: readonly BoardSummary[];
   messageBar: ReactNode;
   suggestions: ReactNode;
   navigation: ReactNode;
@@ -28,8 +30,8 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({
-  landscapeBoards,
-  areControlsBelowGrid,
+  mode,
+  boards,
   messageBar,
   suggestions,
   navigation,
@@ -37,13 +39,13 @@ export function BoardLayout({
   playButton,
   children,
 }: BoardLayoutProps) {
-  const landscape = Boolean(landscapeBoards);
-  const areControlsInline = !landscape && !areControlsBelowGrid;
+  const hasRails = mode === "rails";
+  const areControlsInline = mode === "inline";
 
   // Keep Delete independently selectable after Speak on portrait phones.
   const deleteControl = (
     <Box
-      {...(areControlsBelowGrid && scanGroupProps)}
+      {...(mode === "bottom" && scanGroupProps)}
       sx={{
         display: "flex",
         borderRadius: BOARD_CONTROL_RADIUS,
@@ -58,26 +60,26 @@ export function BoardLayout({
 
   // Only move the controls. Suggestions keep their focus and AI sessions across layouts.
   return (
-    <Stack sx={landscape ? landscapeSx : { height: "100%" }}>
-      <Box sx={landscape ? landscapeHeaderSx : undefined}>
+    <Stack sx={hasRails ? landscapeSx : { height: "100%" }}>
+      <Box sx={hasRails ? landscapeHeaderSx : undefined}>
         <Stack
-          direction={landscape ? "row" : "column"}
+          direction={hasRails ? "row" : "column"}
           sx={
-            landscape
+            hasRails
               ? landscapeMessageSx
               : { width: "100%", gap: 2, pt: HEADER_GAP, px: PAGE_MARGIN }
           }
         >
-          {landscapeBoards && (
+          {hasRails && (
             <Box sx={headerSideSx}>
-              <BoardSelector boards={landscapeBoards} compact />
+              <BoardSelector boards={boards} compact />
             </Box>
           )}
           {messageBar}
           <Stack
             {...(areControlsInline && scanLastGroupProps)}
             direction="row"
-            sx={landscape ? headerSideSx : actionRowSx}
+            sx={hasRails ? headerSideSx : actionRowSx}
           >
             {areControlsInline && navigation}
             {suggestions}
@@ -89,20 +91,20 @@ export function BoardLayout({
 
       <Stack
         direction="row"
-        sx={{ flex: 1, minHeight: landscape ? 160 : 0, gap: 1 }}
+        sx={{ flex: 1, minHeight: hasRails ? 160 : 0, gap: 1 }}
       >
         <Box
           sx={{
             flex: 1,
             minWidth: 0,
-            ...(landscape
+            ...(hasRails
               ? { m: `-${SCAN_OUTLINE_REACH_PX}px` }
               : { py: SCROLL_CLEARANCE }),
           }}
         >
           {children}
         </Box>
-        {landscape && (
+        {hasRails && (
           <>
             <Stack {...scanGroupProps} sx={{ ...railSx, order: -1 }}>
               {navigation}
@@ -114,7 +116,7 @@ export function BoardLayout({
           </>
         )}
       </Stack>
-      {areControlsBelowGrid && (
+      {mode === "bottom" && (
         <Stack
           {...scanGroupProps}
           direction="row"
