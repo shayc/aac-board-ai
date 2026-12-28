@@ -24,7 +24,7 @@ const pendingPulse = keyframes`
 `;
 
 const PENDING_DOTS_DELAY_MS = 700;
-const NARROW_PHONE = "@media (width < 375px)";
+const PHRASE_GAP = 1.5;
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
@@ -62,8 +62,7 @@ export function SuggestionBar({
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 2,
-          [NARROW_PHONE]: { gap: 1 },
+          gap: PHRASE_GAP,
           p: OUTLINE_CLEARANCE,
           m: `-${OUTLINE_CLEARANCE}`,
           overflowX: "auto",
@@ -81,12 +80,7 @@ export function SuggestionBar({
             onClick={() => onPhraseSelect(phrase, language)}
             sx={phraseButtonSx}
           >
-            <Typography
-              component="span"
-              variant="inherit"
-              noWrap
-              sx={{ px: 2.5 }}
-            >
+            <Typography component="span" variant="inherit" noWrap>
               {phrase}
             </Typography>
           </Button>
@@ -118,9 +112,17 @@ function phraseButtonSx(theme: Theme) {
     minWidth: 48,
     maxWidth: "100%",
     height: SUGGESTION_ROW_HEIGHT_PX,
-    p: 0,
-    backgroundColor: theme.alpha(black, 0.06),
-    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),
+    py: 0,
+    px: 1.5,
+    "&:not(:first-of-type)::after": {
+      content: '""',
+      position: "absolute",
+      insetInlineStart: theme.spacing(-PHRASE_GAP / 2),
+      height: 20,
+      borderInlineStart: "1px solid currentColor",
+      opacity: 0.27,
+      pointerEvents: "none",
+    },
     "&:hover": {
       "@media (hover: hover)": highlightedFill,
     },

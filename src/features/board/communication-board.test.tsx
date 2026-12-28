@@ -358,7 +358,7 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test.each([360, 820])(
+    test.each([320, 360, 820])(
       "fits the default suggestions at %i px",
       async (width) => {
         await setTestViewport(width, 900);
@@ -418,7 +418,10 @@ describe("CommunicationBoard", () => {
         const bounds = next.element().getBoundingClientRect();
         const [left, right] =
           language === "he" ? [bounds, initial] : [initial, bounds];
-        expect(left.right).toBeLessThan(right.left);
+        expect(right.left - left.right).toBe(12);
+        expect(
+          getComputedStyle(next.element(), "::after").borderInlineStartWidth,
+        ).toBe("1px");
       },
     );
 
@@ -438,9 +441,7 @@ describe("CommunicationBoard", () => {
           const bounds = button.element().getBoundingClientRect();
           expect(bounds.width).toBeGreaterThanOrEqual(48);
           expect(bounds.height).toBeGreaterThanOrEqual(48);
-          const label = button.element().querySelector("span");
-          assertDefined(label);
-          expect(getComputedStyle(label).paddingInline).toBe("20px");
+          expect(getComputedStyle(button.element()).paddingInline).toBe("12px");
         }
 
         screen.getByRole("button", { name: "One moment" }).element().focus();

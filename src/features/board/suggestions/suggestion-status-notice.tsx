@@ -66,8 +66,7 @@ function enableButtonSx(theme: Theme) {
     maxWidth: "100%",
     height: SUGGESTION_ROW_HEIGHT_PX,
     py: 0,
-    // Account for the 1px border so the icon stays centered and the label
-    // has the same outer inset as a phrase button.
+    // Account for the 1px border to keep the icon centered and the label inset.
     paddingInlineStart: iconInset,
     paddingInlineEnd: `calc(${labelInset} - 1px)`,
     gap: `calc(${iconInset} + 1px)`,
