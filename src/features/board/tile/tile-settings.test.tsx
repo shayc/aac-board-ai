@@ -106,6 +106,31 @@ describe("TileSettings", () => {
     expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
   });
 
+  test("keeps focus and changes arrow direction when Hebrew labels fit again", async () => {
+    setCommunicationLanguage("he");
+    const panel = (width: number) => (
+      <div style={{ width }}>
+        <TileSettings />
+      </div>
+    );
+    const screen = await renderWithProviders(panel(230));
+    const above = screen.getByRole("button", { name: "מעל" });
+    const below = screen.getByRole("button", { name: "מתחת" });
+    above.element().focus();
+    await userEvent.keyboard("{ArrowDown} ");
+    await expect.element(below).toHaveAttribute("aria-pressed", "true");
+
+    await screen.rerender(panel(420));
+    await expect
+      .poll(() => below.element().getBoundingClientRect().top)
+      .toBe(above.element().getBoundingClientRect().top);
+    await expect.element(below).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft} ");
+    await expect
+      .element(screen.getByRole("button", { name: "בלי כיתוב" }))
+      .toHaveAttribute("aria-pressed", "true");
+  });
+
   test("moves left to Below in RTL and saves the new placement", async () => {
     setCommunicationLanguage("he");
     const screen = await renderWithProviders(<TileSettings />);
