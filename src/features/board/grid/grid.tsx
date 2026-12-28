@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useLayoutEffect } from "react";
 import { buildGrid, type GridOrder } from "./grid-cells";
 import {
   gridCellSx,
@@ -42,6 +42,14 @@ export function Grid<Item extends { id: string }>({
     grid,
     getItemKey,
   );
+
+  // Switching layouts can move the focused tile outside the scrollport.
+  useLayoutEffect(() => {
+    rootRef.current
+      ?.querySelector(":focus")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [compact, rootRef]);
+
   const rowCount = grid.length;
   const columnCount = grid[0]?.length ?? 0;
 

@@ -247,9 +247,12 @@ describe("app flow", () => {
       const settings = screen.getByRole("button", { name: "Open settings" });
       const controls = [library, settings];
       const bounds = () =>
-        controls.map((control) =>
-          control.element().getBoundingClientRect().toJSON(),
-        );
+        controls.map((control) => {
+          const { x, y, width, height } = control
+            .element()
+            .getBoundingClientRect();
+          return { x, y, width, height };
+        });
       await expect.element(library).toBeVisible();
       expect(screen.getByRole("grid").query()).toBeNull();
       const before = bounds();
@@ -261,6 +264,18 @@ describe("app flow", () => {
       expect(bounds()).toEqual(before);
     },
   );
+
+  test("keeps the focused tile visible when rotating to a narrower board", async () => {
+    await setTestViewport(844, 390);
+    const { screen } = await renderAppPastOnboarding();
+    const tile = screen.getByRole("grid").getByRole("button").last();
+    await expect.element(tile).toBeInViewport({ ratio: 1 });
+    tile.element().focus();
+
+    await setTestViewport(390, 844);
+    await expect.element(tile).toHaveFocus();
+    await expect.element(tile).toBeInViewport({ ratio: 1 });
+  });
 
   test("speaks a message built across the starter board and Eat", async () => {
     const { screen } = await renderApp();
