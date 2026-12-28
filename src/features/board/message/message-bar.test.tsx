@@ -480,9 +480,13 @@ describe("MessageBar", () => {
         await screen.rerender(
           <MessageBar parts={SCROLL_PARTS.slice(0, -1)} isWordOpen={false} />,
         );
-        await expect
-          .element(screen.getByRole("listitem").last())
-          .toBeInViewport({ ratio: 1 });
+        const lastPart = scroller.lastElementChild;
+        assertDefined(lastPart);
+        const edge = language === "he" ? "left" : "right";
+        expect(lastPart.getBoundingClientRect()[edge]).toBeCloseTo(
+          scroller.getBoundingClientRect()[edge],
+          0,
+        );
       },
     );
 
