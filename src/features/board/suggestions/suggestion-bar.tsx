@@ -153,7 +153,11 @@ function PendingDots() {
         alignItems: "center",
         gap: 0.75,
         paddingInline: 1.5,
-        animation: `${fadeIn} ${theme.transitions.duration.enteringScreen}ms ${theme.transitions.easing.easeOut} ${PENDING_DOTS_DELAY_MS}ms backwards`,
+        animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut} ${PENDING_DOTS_DELAY_MS}ms backwards`,
+        "@media (prefers-reduced-motion: reduce)": {
+          // Keep the delay so quick responses never flash the dots.
+          animationDuration: "0ms",
+        },
       })}
     >
       <PendingDot delayMs={0} />
@@ -175,7 +179,7 @@ function PendingDot({ delayMs }: PendingDotProps) {
         aspectRatio: "1",
         borderRadius: "50%",
         bgcolor: "text.secondary",
-        animation: `${pendingPulse} 1.4s ease-in-out ${delayMs}ms infinite`,
+        animation: `${pendingPulse} 1.4s ease-in-out ${PENDING_DOTS_DELAY_MS + delayMs}ms infinite backwards`,
         "@media (prefers-reduced-motion: reduce)": {
           animation: "none",
         },
