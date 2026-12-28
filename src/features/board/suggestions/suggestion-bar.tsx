@@ -10,7 +10,10 @@ import {
   scrollBoardTargetIntoView,
   suggestionFocusProps,
 } from "../board-focus-targets";
-import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
+import {
+  SCAN_HIGHLIGHTED_SELECTOR,
+  SCAN_OUTLINE_REACH_PX,
+} from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
   type SuggestionStatusNoticeProps,
@@ -60,6 +63,7 @@ export function SuggestionBar({
         // A live region would interrupt the tile's spoken feedback.
         role={hasPhrases ? "group" : undefined}
         aria-label={hasPhrases ? t(m.suggestionsLabel) : undefined}
+        ref={observeSuggestionRow}
         onFocus={handleControlFocus}
         sx={{
           display: "flex",
@@ -74,7 +78,6 @@ export function SuggestionBar({
         {phrases.map((phrase) => (
           <Button
             key={phrase}
-            data-board-control={`phrase-${phrase}`}
             {...suggestionFocusProps}
             lang={language}
             size="large"
@@ -92,6 +95,24 @@ export function SuggestionBar({
       </Box>
     </Stack>
   );
+}
+
+// A narrower row can hide the current phrase without firing another focus event.
+function observeSuggestionRow(row: HTMLDivElement | null) {
+  if (!row) {
+    return;
+  }
+
+  const observer = new ResizeObserver(() => {
+    const target =
+      row.querySelector(SCAN_HIGHLIGHTED_SELECTOR) ??
+      row.querySelector(":focus");
+    if (target) {
+      scrollBoardTargetIntoView(target);
+    }
+  });
+  observer.observe(row);
+  return () => observer.disconnect();
 }
 
 function handleControlFocus({ target }: FocusEvent) {

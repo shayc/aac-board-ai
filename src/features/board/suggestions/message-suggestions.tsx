@@ -13,7 +13,6 @@ import { SuggestionBar } from "./suggestion-bar";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
 interface MessageSuggestionsProps extends SuggestionsProps {
-  inline?: boolean;
   isCheckingSupport: boolean;
 }
 
@@ -26,7 +25,6 @@ interface SuggestionsProps {
 }
 
 export function MessageSuggestions({
-  inline = false,
   isCheckingSupport,
   ...suggestionsProps
 }: MessageSuggestionsProps) {
@@ -37,7 +35,8 @@ export function MessageSuggestions({
       direction="row"
       sx={(theme) => ({
         height: SUGGESTION_ROW_HEIGHT_PX,
-        ...(inline && { flex: 1, minWidth: 0 }),
+        flex: 1,
+        minWidth: 0,
         // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: {
           overflow: "clip",

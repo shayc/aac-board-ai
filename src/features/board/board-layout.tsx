@@ -38,42 +38,25 @@ export function BoardLayout({
   children,
 }: BoardLayoutProps) {
   const landscape = Boolean(landscapeBoards);
-  const actions = (
-    <Stack
-      {...(areControlsBelowGrid ? scanGroupProps : scanLastGroupProps)}
-      direction="row"
-      sx={(theme) => ({
-        alignItems: "center",
+  const areControlsInline = !landscape && !areControlsBelowGrid;
+
+  // Keep Delete independently selectable after Speak on portrait phones.
+  const deleteControl = (
+    <Box
+      {...(areControlsBelowGrid && scanGroupProps)}
+      sx={{
+        display: "flex",
         borderRadius: BOARD_CONTROL_RADIUS,
-        gap: { xs: 0.75, sm: 2 },
-        ...(areControlsBelowGrid && {
-          mx: PAGE_MARGIN,
-          mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
-        }),
-      })}
+        flex: { xs: "1 1 auto", sm: "none" },
+        minWidth: 48,
+        marginInlineStart: "auto",
+      }}
     >
-      {navigation}
-      {!areControlsBelowGrid && suggestions}
-      {/* Keep Delete independently selectable after Speak on portrait phones. */}
-      <Box
-        {...(areControlsBelowGrid && scanGroupProps)}
-        sx={{
-          display: "flex",
-          borderRadius: BOARD_CONTROL_RADIUS,
-          flex: { xs: "1 1 auto", sm: "none" },
-          minWidth: 48,
-          marginInlineStart: "auto",
-        }}
-      >
-        {deleteButton}
-      </Box>
-      {playButton}
-    </Stack>
+      {deleteButton}
+    </Box>
   );
 
-  const belowMessage = areControlsBelowGrid ? suggestions : actions;
-
-  // Keep the message and grid mounted so rotation preserves focus and the active cell.
+  // Only move the controls. Suggestions keep their focus and AI sessions across layouts.
   return (
     <Stack sx={landscape ? landscapeSx : { height: "100%" }}>
       <Box sx={landscape ? landscapeHeaderSx : undefined}>
@@ -91,11 +74,16 @@ export function BoardLayout({
             </Box>
           )}
           {messageBar}
-          {landscape ? (
-            <Box sx={headerSideSx}>{suggestions}</Box>
-          ) : (
-            belowMessage
-          )}
+          <Stack
+            {...(areControlsInline && scanLastGroupProps)}
+            direction="row"
+            sx={landscape ? headerSideSx : actionRowSx}
+          >
+            {areControlsInline && navigation}
+            {suggestions}
+            {areControlsInline && deleteControl}
+            {areControlsInline && playButton}
+          </Stack>
         </Stack>
       </Box>
 
@@ -126,10 +114,31 @@ export function BoardLayout({
           </>
         )}
       </Stack>
-      {areControlsBelowGrid && actions}
+      {areControlsBelowGrid && (
+        <Stack
+          {...scanGroupProps}
+          direction="row"
+          sx={(theme) => ({
+            ...actionRowSx,
+            mx: PAGE_MARGIN,
+            mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
+          })}
+        >
+          {navigation}
+          {deleteControl}
+          {playButton}
+        </Stack>
+      )}
     </Stack>
   );
 }
+
+const actionRowSx = {
+  alignItems: "center",
+  borderRadius: BOARD_CONTROL_RADIUS,
+  gap: { xs: 0.75, sm: 2 },
+  "&:empty": { display: "none" },
+} as const;
 
 const landscapeSx = {
   height: "100%",

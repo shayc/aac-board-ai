@@ -68,7 +68,6 @@ export function CommunicationBoard({
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
   const { areSuggestionsVisible } = useSuggestionPreferences();
-  // Rotation remounts the suggestion row, so the check stays with the board.
   const suggestionSupport = useSuggestionSupport({
     language: communicationLanguage,
     isEnabled: areSuggestionsVisible,
@@ -181,7 +180,6 @@ export function CommunicationBoard({
         language={communicationLanguage}
         onRequestMessageFocus={focusMessage}
         onPhraseSelect={handlePhraseSelect}
-        inline={!areControlsBelowGrid}
       />
     );
 
