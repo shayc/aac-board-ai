@@ -1,7 +1,9 @@
 import FormControl from "@mui/material/FormControl";
 import { useColorScheme } from "@mui/material/styles";
 import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButtonGroup, {
+  toggleButtonGroupClasses,
+} from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
@@ -11,6 +13,10 @@ import {
   DesktopWindowsIcon,
   LightModeIcon,
 } from "@shared/ui/icons";
+import {
+  settingsSegmentSx,
+  stackedSegmentSx,
+} from "@shared/ui/settings-segment";
 import { type MouseEvent, useId, useState } from "react";
 
 const THEME_OPTIONS = [
@@ -72,7 +78,14 @@ export function ThemeSettings() {
         exclusive
         fullWidth
         onChange={handleChange}
-        sx={{ mt: 1 }}
+        sx={(theme) => ({
+          mt: 1,
+          gap: "2px",
+          [`& .${toggleButtonGroupClasses.grouped}`]: {
+            ...settingsSegmentSx(theme),
+            ...(isStacked && stackedSegmentSx),
+          },
+        })}
       >
         {THEME_OPTIONS.map(({ value, message, Icon }) => (
           <ToggleButton
