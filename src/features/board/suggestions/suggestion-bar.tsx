@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import Button, { buttonClasses } from "@mui/material/Button";
+import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { keyframes, type Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
@@ -101,12 +101,6 @@ function handleControlFocus({ target }: FocusEvent) {
 }
 
 function phraseButtonSx(theme: Theme) {
-  const { black, white } = theme.palette.common;
-  const highlightedFill = {
-    backgroundColor: theme.alpha(black, 0.1),
-    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.12) }),
-  };
-
   return {
     flexShrink: 0,
     minWidth: 48,
@@ -123,10 +117,6 @@ function phraseButtonSx(theme: Theme) {
       opacity: 0.27,
       pointerEvents: "none",
     },
-    "&:hover": {
-      "@media (hover: hover)": highlightedFill,
-    },
-    [`&.${buttonClasses.focusVisible}`]: highlightedFill,
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },
   };
