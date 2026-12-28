@@ -177,6 +177,11 @@ function BoardSearch({
           {...slotProps.input}
           inputRef={searchFieldRef}
           placeholder={t(m.boardSelectorSearch)}
+          sx={(theme) =>
+            theme.applyStyles("light", {
+              "--mui-opacity-inputPlaceholder": 0.7,
+            })
+          }
           size={size}
           fullWidth={fullWidth}
           startAdornment={
