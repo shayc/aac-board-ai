@@ -1,21 +1,22 @@
 import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
+import { svgIconClasses } from "@mui/material/SvgIcon";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { PlayArrowFilledIcon, StopFilledIcon } from "@shared/ui/icons";
-import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
 import {
-  BoardControlButton,
-  type BoardControlShape,
-} from "../board-control-button";
-import { CONTROL_ICON_SIZE_PROPERTY } from "../board-control-sizes";
+  GraphicEQIcon,
+  PlayArrowFilledIcon,
+  StopFilledIcon,
+} from "@shared/ui/icons";
+import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
+import { BoardControlButton } from "../board-control-button";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
 interface PlayButtonProps {
   disabled?: boolean;
   isPlaying: boolean;
-  shape: BoardControlShape;
+  compact?: boolean;
   shortcutLabels: Pick<BoardShortcutLabels, "play" | "stop">;
   onPlay: () => void;
   onStop: () => void;
@@ -24,7 +25,7 @@ interface PlayButtonProps {
 export function PlayButton({
   disabled = false,
   isPlaying,
-  shape,
+  compact = false,
   shortcutLabels,
   onPlay,
   onStop,
@@ -35,21 +36,43 @@ export function PlayButton({
   const shortcutKeys = shortcutLabels[shortcut];
   const ariaKeyShortcuts = BOARD_SHORTCUT_ARIA_KEYS[shortcut];
   const handleClick = isPlaying ? onStop : onPlay;
-  const Icon = isPlaying ? StopFilledIcon : PlayArrowFilledIcon;
+  const PlayIcon = compact ? PlayArrowFilledIcon : GraphicEQIcon;
+  const Icon = isPlaying ? StopFilledIcon : PlayIcon;
+  const action = isPlaying ? t(m.boardStop) : t(m.boardSpeak);
 
   return (
     <ShortcutTooltip action={label} keys={shortcutKeys}>
       <BoardControlButton
+        data-board-control="play"
         aria-label={label}
         aria-keyshortcuts={ariaKeyShortcuts}
-        shape={shape}
+        label={compact ? undefined : action}
+        variant="contained"
         disabled={disabled}
         color="primary"
         onClick={handleClick}
         sx={(theme) => ({
-          // Play and Stop fill less of their viewBox than Home and Backspace.
-          [CONTROL_ICON_SIZE_PROPERTY]: "40px",
-          [`&.${buttonClasses.disabled}`]: disabledSx(theme),
+          ...(!compact && {
+            width: 160,
+            maxWidth: "none",
+            fontSize: theme.typography.pxToRem(17),
+            [`& .${svgIconClasses.root}`]: { fontSize: 30 },
+            [theme.breakpoints.down(980)]: {
+              width: 120,
+              flexDirection: "row",
+              gap: 0.5,
+            },
+            [theme.breakpoints.down("sm")]: {
+              flex: "1.65 1 84px",
+              minWidth: 100,
+              fontSize: theme.typography.pxToRem(16),
+              gap: 0.25,
+            },
+            [theme.breakpoints.down(375)]: {
+              fontSize: theme.typography.pxToRem(13),
+            },
+          }),
+          [`&.${buttonClasses.disabled}`]: disabledSx(theme, compact),
         })}
       >
         <Icon />
@@ -59,12 +82,17 @@ export function PlayButton({
 }
 
 // The darker Play fill needs a brighter icon to match Backspace's contrast.
-function disabledSx(theme: Theme) {
+function disabledSx(theme: Theme, compact: boolean) {
   const { primary, action } = theme.vars.palette;
 
   return {
-    color: theme.alpha(primary.main, 0.5),
-    backgroundColor: theme.alpha(primary.main, action.activatedOpacity),
-    ...theme.applyStyles("dark", { color: theme.alpha(primary.main, 0.55) }),
+    color: theme.alpha(primary.main, compact ? 0.5 : 0.7),
+    backgroundColor: theme.alpha(
+      primary.main,
+      compact ? action.activatedOpacity : 0.1,
+    ),
+    ...theme.applyStyles("dark", {
+      color: theme.alpha(primary.main, compact ? 0.55 : 0.9),
+    }),
   };
 }

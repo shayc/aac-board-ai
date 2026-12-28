@@ -15,12 +15,7 @@ import {
   MESSAGE_FOCUS_SELECTOR,
   SUGGESTION_FOCUS_SELECTOR,
 } from "./board-focus-targets";
-import {
-  BOTTOM_CONTROLS_INSET,
-  HEADER_GAP,
-  PAGE_MARGIN,
-  SCROLL_CLEARANCE,
-} from "./board-spacing";
+import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
 import { Grid, type GridItemProps } from "./grid/grid";
 import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
@@ -59,6 +54,7 @@ export function CommunicationBoard({
   const isShortLandscape = useMediaQuery(shortLandscape);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const focusedControl = useRef<HTMLElement | null>(null);
   const keyboardEditSource = useRef<HTMLButtonElement | "suggestion" | null>(
     null,
   );
@@ -113,7 +109,29 @@ export function CommunicationBoard({
   }, [message.parts]);
 
   const areControlsBelowGrid = isNarrowScreen && !isShortLandscape;
-  const controlShape = areControlsBelowGrid ? "pill" : "round";
+  const hasInlineSuggestions = !isNarrowScreen && !isShortLandscape;
+
+  // Moving the action row replaces its buttons, including the focused one.
+  useLayoutEffect(() => {
+    const previous = focusedControl.current;
+    if (
+      !previous ||
+      previous.isConnected ||
+      document.activeElement !== document.body
+    ) {
+      return;
+    }
+    focusedControl.current = null;
+    const control = previous.dataset.boardControl;
+    if (control) {
+      boardRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-board-control="${CSS.escape(control)}"]`,
+        )
+        ?.focus();
+    }
+  }, [areControlsBelowGrid, hasInlineSuggestions]);
+
   const pageMargin = isShortLandscape ? PAGE_MARGIN.xs : PAGE_MARGIN;
   const headerGap = isShortLandscape ? HEADER_GAP.xs : HEADER_GAP;
   const scrollClearance = isShortLandscape
@@ -121,12 +139,11 @@ export function CommunicationBoard({
     : SCROLL_CLEARANCE;
 
   const hasMessage = message.parts.length > 0;
-  const canBackspace = hasMessage;
   const canPlayOrStop = hasMessage || playback.isMessagePlaying;
 
   const navigationButtons = (
     <BoardNavigation
-      shape={controlShape}
+      compact={isShortLandscape}
       canGoBack={navigation.canGoBack}
       canGoHome={navigation.canGoHome}
       onBack={navigation.goBack}
@@ -136,7 +153,8 @@ export function CommunicationBoard({
 
   const backspaceButton = (
     <BackspaceButton
-      disabled={!canBackspace}
+      compact={isShortLandscape}
+      disabled={!hasMessage}
       shortcutLabels={shortcutLabels}
       onPress={message.backspace}
       onLongPress={message.clear}
@@ -147,11 +165,53 @@ export function CommunicationBoard({
     <PlayButton
       disabled={!canPlayOrStop}
       isPlaying={playback.isMessagePlaying}
-      shape={controlShape}
+      compact={isShortLandscape}
       shortcutLabels={shortcutLabels}
       onPlay={() => void message.play()}
       onStop={playback.stop}
     />
+  );
+
+  const suggestions = (
+    <MessageSuggestions
+      hasMessage={hasMessage}
+      messageText={message.labelText}
+      language={communicationLanguage}
+      onRequestMessageFocus={focusMessage}
+      onPhraseSelect={handlePhraseSelect}
+      inline={hasInlineSuggestions}
+    />
+  );
+
+  const actions = (
+    <Stack
+      {...(areControlsBelowGrid ? scanGroupProps : scanLastGroupProps)}
+      direction="row"
+      sx={(theme) => ({
+        alignItems: "center",
+        gap: { xs: 0.75, sm: 2 },
+        ...(areControlsBelowGrid && {
+          mx: pageMargin,
+          mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
+        }),
+      })}
+    >
+      {navigationButtons}
+      {hasInlineSuggestions && suggestions}
+      {/* Keep Delete independently selectable after Speak on portrait phones. */}
+      <Box
+        {...(areControlsBelowGrid && scanGroupProps)}
+        sx={{
+          display: "flex",
+          flex: { xs: "1 1 auto", sm: "none" },
+          minWidth: 48,
+          marginInlineStart: "auto",
+        }}
+      >
+        {backspaceButton}
+      </Box>
+      {playButton}
+    </Stack>
   );
 
   // Pass individual members so message edits do not re-render every tile.
@@ -181,6 +241,12 @@ export function CommunicationBoard({
       <ScanningScope isNavigating={navigation.isNavigating}>
         <Stack
           ref={boardRef}
+          onFocusCapture={({ target }) => {
+            focusedControl.current = target;
+          }}
+          onBlurCapture={() => {
+            focusedControl.current = null;
+          }}
           onPointerDownCapture={() => {
             keyboardEditSource.current = null;
           }}
@@ -194,14 +260,18 @@ export function CommunicationBoard({
           }}
         >
           <Stack
-            sx={{ gap: pageMargin, pt: headerGap, px: pageMargin }}
+            sx={{
+              gap: 2,
+              pt: headerGap,
+              px: pageMargin,
+            }}
             onKeyDownCapture={({ target }) => {
               keyboardEditSource.current =
                 target instanceof HTMLButtonElement ? target : null;
             }}
           >
             <Stack
-              {...scanLastGroupProps}
+              {...(isShortLandscape && scanLastGroupProps)}
               direction="row"
               sx={{
                 alignItems: "center",
@@ -209,24 +279,15 @@ export function CommunicationBoard({
                 [TIGHT_LANDSCAPE_MARGINS]: { mx: -1 },
               }}
             >
-              {!areControlsBelowGrid && navigationButtons}
-
+              {isShortLandscape && navigationButtons}
               <MessageBar
                 parts={message.parts}
                 isWordOpen={message.isWordOpen}
-                endAction={backspaceButton}
+                endAction={isShortLandscape && backspaceButton}
               />
-
-              {!areControlsBelowGrid && playButton}
+              {isShortLandscape && playButton}
             </Stack>
-
-            <MessageSuggestions
-              hasMessage={hasMessage}
-              messageText={message.labelText}
-              language={communicationLanguage}
-              onRequestMessageFocus={focusMessage}
-              onPhraseSelect={handlePhraseSelect}
-            />
+            {hasInlineSuggestions ? actions : suggestions}
           </Stack>
 
           <Box sx={{ flex: 1, minHeight: 0, py: scrollClearance }}>
@@ -240,23 +301,7 @@ export function CommunicationBoard({
             />
           </Box>
 
-          {areControlsBelowGrid && (
-            <Stack
-              {...scanGroupProps}
-              direction="row"
-              spacing={2}
-              sx={(theme) => ({
-                justifyContent: "space-between",
-                // Align the scan outline with the grid while keeping the thumb inset.
-                mx: PAGE_MARGIN.xs,
-                px: BOTTOM_CONTROLS_INSET - PAGE_MARGIN.xs,
-                mb: maxSafeAreaGutter(theme.spacing(PAGE_MARGIN.xs), "bottom"),
-              })}
-            >
-              {navigationButtons}
-              {playButton}
-            </Stack>
-          )}
+          {areControlsBelowGrid && actions}
         </Stack>
       </ScanningScope>
     </DirectionalThemeProvider>

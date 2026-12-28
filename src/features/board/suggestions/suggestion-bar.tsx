@@ -76,6 +76,7 @@ export function SuggestionBar({
           {phrases.map((phrase) => (
             <Button
               key={phrase}
+              data-board-control={`phrase-${phrase}`}
               {...suggestionFocusProps}
               lang={language}
               size="large"
@@ -87,7 +88,7 @@ export function SuggestionBar({
                 component="span"
                 variant="inherit"
                 noWrap
-                sx={{ px: 2.5, [NARROW_PHONE]: { px: 1 } }}
+                sx={{ px: 2.5 }}
               >
                 {phrase}
               </Typography>

@@ -327,6 +327,28 @@ describe("Tile", () => {
     },
   );
 
+  test("separates near-white tiles from the light board without outlining pastels", async () => {
+    const screen = await renderInTheme(
+      <div style={{ colorScheme: "light", pointerEvents: "none" }}>
+        {tileElement({ label: "White", backgroundColor: "#fff" })}
+        {tileElement({ label: "Uncolored" })}
+        {tileElement({ label: "Mint", backgroundColor: "#cef3e5" })}
+      </div>,
+    );
+
+    function edgeContrast(name: string) {
+      const tile = styleOf(screen.getByRole("button", { name }));
+      return contrastRatio(
+        paint(tile.backgroundColor),
+        paint(tile.backgroundColor, tile.borderTopColor),
+      );
+    }
+
+    expect(edgeContrast("White")).toBeGreaterThan(1);
+    expect(edgeContrast("Uncolored")).toBeGreaterThan(1);
+    expect(edgeContrast("Mint")).toBe(1);
+  });
+
   test("lightens a dark tile's background on hover", async () => {
     const { resting, hovered } = await measureLuminanceOnHover("#000000");
 

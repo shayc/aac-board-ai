@@ -7,7 +7,6 @@ import {
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import type { BoardControlShape } from "../board-control-button";
 import { BackspaceButton } from "../message/backspace-button";
 import { MessageBar } from "../message/message-bar";
 import { PlayButton } from "./play-button";
@@ -30,26 +29,28 @@ function createHandlers() {
 
 async function measureDisabledGlyphContrasts(
   mode: ColorMode,
-  shape: BoardControlShape,
+  compact: boolean,
 ) {
+  const backspaceButton = (
+    <BackspaceButton
+      compact={compact}
+      disabled
+      shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
+      onPress={vi.fn()}
+      onLongPress={vi.fn()}
+    />
+  );
   const screen = await renderInColorMode(
     <>
-      <MessageBar
-        parts={[]}
-        isWordOpen={false}
-        endAction={
-          <BackspaceButton
-            disabled
-            shortcutLabels={BACKSPACE_SHORTCUT_LABELS}
-            onPress={vi.fn()}
-            onLongPress={vi.fn()}
-          />
-        }
-      />
+      {compact ? (
+        <MessageBar parts={[]} isWordOpen={false} endAction={backspaceButton} />
+      ) : (
+        backspaceButton
+      )}
       <PlayButton
         disabled
         isPlaying={false}
-        shape={shape}
+        compact={compact}
         shortcutLabels={SHORTCUT_LABELS}
         {...createHandlers()}
       />
@@ -58,13 +59,15 @@ async function measureDisabledGlyphContrasts(
   );
 
   const play = screen.getByRole("button", { name: "Speak message" }).element();
-  const backspace = screen.getByRole("button", { name: "Backspace" }).element();
+  const backspace = screen
+    .getByRole("button", { name: compact ? "Backspace" : "Delete" })
+    .element();
 
   const bar = backspace.parentElement;
   assertDefined(bar);
   const contrasts = {
     play: glyphContrast(play, document.body),
-    backspace: glyphContrast(backspace, bar),
+    backspace: glyphContrast(backspace, compact ? bar : document.body),
   };
   await screen.unmount();
 
@@ -89,7 +92,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
-        shape="round"
+
         {...handlers}
       />,
     );
@@ -107,7 +110,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying
-        shape="round"
+
         {...handlers}
       />,
     );
@@ -124,7 +127,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
-        shape="round"
+
         {...handlers}
       />,
     );
@@ -137,7 +140,7 @@ describe("PlayButton", () => {
         shortcutLabels={SHORTCUT_LABELS}
         disabled
         isPlaying={false}
-        shape="round"
+
         {...handlers}
       />,
     );
@@ -155,7 +158,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying={false}
-        shape="round"
+
         {...createHandlers()}
       />,
     );
@@ -178,7 +181,7 @@ describe("PlayButton", () => {
       <PlayButton
         shortcutLabels={SHORTCUT_LABELS}
         isPlaying
-        shape="pill"
+
         {...createHandlers()}
       />,
     );
@@ -195,15 +198,15 @@ describe("PlayButton", () => {
   });
 });
 
-describe.each(["round", "pill"] as const)(
-  "%s PlayButton with an empty message",
-  (shape) => {
+describe.each([true, false])(
+  "PlayButton with an empty message (compact=%s)",
+  (compact) => {
     test.each(["light", "dark"] as const)(
       "keeps disabled icon contrast in %s mode with Play at least as clear as Backspace",
       async (mode) => {
         const { play, backspace } = await measureDisabledGlyphContrasts(
           mode,
-          shape,
+          compact,
         );
 
         expect(play).toBeGreaterThanOrEqual(MIN_DISABLED_CONTRAST.play);

@@ -132,7 +132,6 @@ describe("CommunicationBoard", () => {
       await expect.element(screen.container).toMatchAriaInlineSnapshot(`
         - /children: deep-equal
         - list "Message"
-        - button "Backspace" [disabled]
         - group "Suggestions":
           - button "Hi"
           - button "One moment"
@@ -143,11 +142,51 @@ describe("CommunicationBoard", () => {
               - button "hello"
             - gridcell "world":
               - button "world"
-        - group:
-          - button "Go back to the previous board" [disabled]
-          - button "Go home" [disabled]
-        - button "Speak message" [disabled]
+        - button "Go back to the previous board" [disabled]: Back
+        - button "Go home" [disabled]: Home
+        - button "Delete" [disabled]
+        - button "Speak message" [disabled]: Speak
       `);
+    });
+
+    test.each([
+      ["Go back to the previous board", "Go back to the previous board"],
+      ["Go home", "Go home"],
+      ["Delete", "Backspace"],
+      ["Speak message", "Speak message"],
+      ["One moment", "One moment"],
+    ])(
+      "keeps focus on %s as controls move between layouts",
+      async (name, compactName) => {
+        await setTestViewport(820, 1180);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const button = screen.getByRole("button", { name });
+        const original = button.element();
+        original.focus();
+
+        await setTestViewport(390, 844);
+        await expect.poll(() => original.isConnected).toBe(false);
+        await expect.element(button).toHaveFocus();
+        await setTestViewport(844, 390);
+        await expect
+          .element(screen.getByRole("button", { name: compactName }))
+          .toHaveFocus();
+        await setTestViewport(820, 1180);
+        await expect.element(button).toHaveFocus();
+      },
+    );
+
+    test("does not reclaim focus after the user leaves the controls", async () => {
+      await setTestViewport(820, 1180);
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const button = screen.getByRole("button", { name: "Delete" }).element();
+      button.focus();
+      button.blur();
+      await setTestViewport(390, 844);
+      await expect.poll(() => button.isConnected).toBe(false);
+      await expect
+        .element(screen.getByRole("button", { name: "Delete" }))
+        .not.toHaveFocus();
     });
 
     test("names the tile grid with the board's name", async () => {
@@ -207,6 +246,28 @@ describe("CommunicationBoard", () => {
       expect(grid.getBoundingClientRect().height).toBe(initialHeight);
     });
 
+    test("hiding inline suggestions keeps the RTL controls and grid anchored", async () => {
+      await setTestViewport(820, 1180);
+      setCommunicationLanguage("he");
+      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+      const speak = screen.getByRole("button", { name: "הקראה" }).element();
+      const home = screen
+        .getByRole("button", { name: "חזרה לעמוד הבית" })
+        .element();
+      const grid = screen.getByRole("grid").element();
+      const top = grid.getBoundingClientRect().top;
+      expect(speak.getBoundingClientRect().left).toBe(24);
+      expect(home.getBoundingClientRect().left).toBeGreaterThan(
+        speak.getBoundingClientRect().right,
+      );
+      setSuggestionsVisible(false);
+      await expect
+        .element(screen.getByRole("group", { name: "הצעות" }))
+        .not.toBeInTheDocument();
+      expect(grid.getBoundingClientRect().top).toBe(top);
+      expect(speak.getBoundingClientRect().left).toBe(24);
+    });
+
     test.each(["unsupported", "unavailable"])(
       "keeps defaults visible and tiles in place while composing with AI %s",
       async (status) => {
@@ -228,7 +289,7 @@ describe("CommunicationBoard", () => {
           bounds.toJSON(),
         );
 
-        await screen.getByRole("button", { name: "Backspace" }).click();
+        await screen.getByRole("button", { name: "Delete" }).click();
         await expect.element(suggestions.getByRole("button")).toHaveLength(3);
         expect(tile.element().getBoundingClientRect().toJSON()).toEqual(
           bounds.toJSON(),
@@ -253,18 +314,71 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test("fits all three default suggestions on a narrow phone with full-size targets", async () => {
-      await setTestViewport(320, 568);
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Suggestions" });
-      const row = phrases.element();
-      expect(row.scrollWidth).toBe(row.clientWidth);
-      for (const button of phrases.getByRole("button").all()) {
-        const { width, height } = button.element().getBoundingClientRect();
-        expect(width).toBeGreaterThanOrEqual(48);
-        expect(height).toBeGreaterThanOrEqual(48);
-      }
-    });
+    test.each([360, 820])(
+      "fits the default suggestions at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const row = screen
+          .getByRole("group", { name: "Suggestions" })
+          .element();
+        expect(row.scrollWidth).toBe(row.clientWidth);
+      },
+    );
+
+    test.each([600, 718, 768])(
+      "keeps suggestions in the action row at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const row = screen
+          .getByRole("group", { name: "Suggestions" })
+          .element()
+          .getBoundingClientRect();
+        const speak = screen
+          .getByRole("button", { name: "Speak message" })
+          .element()
+          .getBoundingClientRect();
+        expect(row.top + row.height / 2).toBeCloseTo(
+          speak.top + speak.height / 2,
+          0,
+        );
+      },
+    );
+
+    test.each([320, 600])(
+      "keeps padded suggestions reachable without moving the controls at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const phrases = screen.getByRole("group", { name: "Suggestions" });
+        const row = phrases.element();
+        const speak = screen
+          .getByRole("button", { name: "Speak message" })
+          .element();
+        const before = speak.getBoundingClientRect();
+
+        for (const button of phrases.getByRole("button").all()) {
+          const bounds = button.element().getBoundingClientRect();
+          expect(bounds.width).toBeGreaterThanOrEqual(48);
+          expect(bounds.height).toBeGreaterThanOrEqual(48);
+          const label = button.element().querySelector("span");
+          assertDefined(label);
+          expect(getComputedStyle(label).paddingInline).toBe("20px");
+        }
+
+        screen.getByRole("button", { name: "One moment" }).element().focus();
+        await userEvent.tab();
+        const last = screen
+          .getByRole("button", { name: "Thank you" })
+          .element();
+        expect(last).toHaveFocus();
+        await expect
+          .poll(() => last.getBoundingClientRect().right)
+          .toBeLessThanOrEqual(row.getBoundingClientRect().right);
+        expect(speak.getBoundingClientRect().left).toBe(before.left);
+      },
+    );
 
     test("a default replaces the draft silently and Undo restores the original tile", async () => {
       setMessagePlayTiles(false);
@@ -296,7 +410,7 @@ describe("CommunicationBoard", () => {
     test("the first Backspace edits the last word of a default suggestion", async () => {
       const screen = await renderCommunicationBoard(KEYBOARD_BOARD);
       await screen.getByRole("button", { name: "One moment" }).click();
-      await screen.getByRole("button", { name: "Backspace" }).click();
+      await screen.getByRole("button", { name: "Delete" }).click();
       const lastWord = getMessageItems(screen).last();
       expect(lastWord.element().textContent).toBe("momen");
       await screen.getByRole("button", { name: "C", exact: true }).click();
@@ -529,11 +643,11 @@ describe("CommunicationBoard", () => {
         overflowHint: 8,
         wholeRows: 4,
         isPlayBelowGrid: true,
-        playEnd: 32,
+        playEnd: 16,
         playHeight: 56,
-        navigationIconSize: 30,
-        backspaceIconSize: 36,
-        playIconSize: 40,
+        navigationIconSize: 28,
+        backspaceIconSize: 28,
+        playIconSize: 30,
         messageBarStart: 16,
         messageBarEnd: 16,
         messageBarHeight: 88,
@@ -602,12 +716,12 @@ describe("CommunicationBoard", () => {
         wholeRows: 4,
         isPlayBelowGrid: false,
         playEnd: 24,
-        playHeight: 88,
-        navigationIconSize: 32,
-        backspaceIconSize: 36,
-        playIconSize: 40,
-        messageBarStart: 24 + 2 * 88 + 16,
-        messageBarEnd: 24 + 88 + 16,
+        playHeight: 56,
+        navigationIconSize: 28,
+        backspaceIconSize: 28,
+        playIconSize: 30,
+        messageBarStart: 24,
+        messageBarEnd: 24,
         messageBarHeight: 88,
       },
     ];
@@ -641,7 +755,7 @@ describe("CommunicationBoard", () => {
         expect(atStart.messageBarEnd).toBeCloseTo(messageBarEnd, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
-        expect(atStart.messageToPhrases).toBeCloseTo(pageMargin, 0);
+        expect(atStart.messageToPhrases).toBeCloseTo(16, 0);
         expect(atStart.phraseBarHeight).toBeCloseTo(48, 0);
         expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
         expect(atStart.edgeAboveToFirstRow).toBeCloseTo(pageMargin, 0);
@@ -658,7 +772,7 @@ describe("CommunicationBoard", () => {
     );
 
     test.each(LAYOUT_CASES)(
-      "sizes the control icons and insets Backspace on $name",
+      "sizes and aligns the board controls on $name",
       async ({
         width,
         height,
@@ -675,7 +789,9 @@ describe("CommunicationBoard", () => {
           name: "Go back to the previous board",
         });
         const home = screen.getByRole("button", { name: "Go home" });
-        const backspace = screen.getByRole("button", { name: "Backspace" });
+        const backspace = screen.getByRole("button", {
+          name: height < 600 ? "Backspace" : "Delete",
+        });
         const play = screen.getByRole("button", { name: "Speak message" });
         const backspaceSize = backspace.element().getBoundingClientRect();
         const playSize = play.element().getBoundingClientRect();
@@ -690,8 +806,18 @@ describe("CommunicationBoard", () => {
         expect(home.element().getBoundingClientRect().height).toBe(
           playSize.height,
         );
-        expect(backspaceSize.width).toBe(messageBarHeight - 16);
-        expect(backspaceSize.height).toBe(backspaceSize.width);
+        const compact = height < 600;
+        const bar = screen.getByRole("list").element().parentElement;
+        assertDefined(bar);
+        expect(getComputedStyle(bar).borderTopLeftRadius).toBe(
+          compact ? "9999px" : "20px",
+        );
+        expect(backspaceSize.height).toBe(
+          compact ? messageBarHeight - 16 : playSize.height,
+        );
+        expect(backspaceSize.top).toBe(playSize.top + (compact ? 8 : 0));
+        expect(backspaceSize.right).toBeLessThan(playSize.left);
+        expect(play.element().textContent).toBe(compact ? "" : "Speak");
       },
     );
 
@@ -773,11 +899,18 @@ describe("CommunicationBoard", () => {
         messageBarHeight: bar.height,
         firstTileStart: firstColumn.left,
         phraseBarHeight: phraseBar.height,
-        messageToPhrases: phraseBar.top - bar.bottom,
+        messageToPhrases:
+          (controls.top >= bar.bottom
+            ? Math.min(controls.top, phraseBar.top)
+            : phraseBar.top) - bar.bottom,
         controlsToGrid: areControlsBelowGrid
           ? controls.top - viewport.bottom
-          : viewport.top - phraseBar.bottom,
-        edgeAboveToFirstRow: firstRow.top - phraseBar.bottom,
+          : viewport.top - Math.max(controls.bottom, phraseBar.bottom),
+        edgeAboveToFirstRow:
+          firstRow.top -
+          (areControlsBelowGrid
+            ? phraseBar.bottom
+            : Math.max(controls.bottom, phraseBar.bottom)),
         lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
         wholeRows: wholeRows.length,
         topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
@@ -846,7 +979,7 @@ describe("CommunicationBoard", () => {
     );
 
     test.each([{ width: 375 }, { width: 320 }])(
-      "pairs Back and Home and keeps Play separate at $width px",
+      "keeps four separate touch targets at $width px",
       async ({ width }) => {
         await setTestViewport(width, 755);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
@@ -864,13 +997,26 @@ describe("CommunicationBoard", () => {
           .element()
           .getBoundingClientRect();
 
-        expect(back.width).toBeCloseTo(72, 0);
-        expect(home.width).toBeCloseTo(72, 0);
-        expect(play.width).toBeCloseTo(88, 0);
-        expect(back.left).toBeCloseTo(32, 0);
-        expect(home.left).toBeCloseTo(back.right, 0);
-        expect(play.right).toBeCloseTo(width - 32, 0);
-        expect(play.left - home.right).toBeGreaterThanOrEqual(16 - 0.5);
+        const remove = screen
+          .getByRole("button", { name: "Delete" })
+          .element()
+          .getBoundingClientRect();
+        expect(back.left).toBeCloseTo(16, 0);
+        expect(home.left).toBeGreaterThan(back.right);
+        expect(remove.left).toBeGreaterThan(home.right);
+        expect(play.left).toBeGreaterThan(remove.right);
+        const label = screen
+          .getByText("Speak")
+          .element()
+          .getBoundingClientRect();
+        expect(label.left - play.left).toBeGreaterThanOrEqual(30);
+        expect(label.right).toBeLessThan(play.right);
+        expect(play.right).toBeCloseTo(width - 16, 0);
+        for (const control of [back, home, remove]) {
+          expect(control.width).toBeGreaterThanOrEqual(48);
+          expect(control.width).toBeLessThan(play.width);
+          expect(control.top).toBeCloseTo(play.top, 0);
+        }
       },
     );
   });
@@ -962,7 +1108,7 @@ describe("CommunicationBoard", () => {
         closableBoardTree({ isOpen: true, initialMessage: restoredMessage }),
       );
 
-      await screen.getByRole("button", { name: "Backspace" }).click();
+      await screen.getByRole("button", { name: "Delete" }).click();
       endUtterance(closedBoardUtterance);
       await expect
         .element(screen.getByRole("button", { name: "Speak message" }))
@@ -1026,7 +1172,7 @@ describe("CommunicationBoard", () => {
       const screen = await renderCommunicationBoard(SPEAK_THEN_CLEAR_BOARD);
 
       await screen.getByRole("button", { name: "Say then clear" }).click();
-      await screen.getByRole("button", { name: "Backspace" }).click();
+      await screen.getByRole("button", { name: "Delete" }).click();
       endUtterance(lastUtterance(speech.speak));
       await screen.getByRole("button", { name: "Speak message" }).click();
 
@@ -1087,7 +1233,7 @@ describe("CommunicationBoard", () => {
 
     test("keeps keyboard focus on Backspace when it removes the last part", async () => {
       const screen = await renderCommunicationBoard(SYMBOL_BOARD);
-      const backspace = screen.getByRole("button", { name: "Backspace" });
+      const backspace = screen.getByRole("button", { name: "Delete" });
 
       await screen.getByRole("button", { name: "hello" }).click();
       await expect.element(backspace).not.toHaveAttribute("aria-disabled");
@@ -1215,7 +1361,7 @@ describe("CommunicationBoard", () => {
         .element(screen.getByRole("button", { name: "Speak message" }))
         .toBeDisabled();
       await expect
-        .element(screen.getByRole("button", { name: "Backspace" }))
+        .element(screen.getByRole("button", { name: "Delete" }))
         .toBeDisabled();
     });
 
@@ -1292,7 +1438,9 @@ describe("CommunicationBoard", () => {
           [`/sets/set-1/boards/${SYMBOL_BOARD.id}`],
           SYMBOL_BOARD.id,
         );
-        const backspace = screen.getByRole("button", { name: "Backspace" });
+        const backspace = screen.getByRole("button", {
+          name: height < 600 ? "Backspace" : "Delete",
+        });
         const play = screen.getByRole("button", { name: "Speak message" });
 
         await expect
@@ -1365,7 +1513,7 @@ describe("CommunicationBoard", () => {
       await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
     });
 
-    test("keeps focus on Home and drops the shadow when navigation becomes unavailable", async () => {
+    test("keeps focus on the flat Home button when navigation becomes unavailable", async () => {
       const screen = await renderCommunicationBoard(
         TWO_BUTTON_BOARD,
         ["/sets/set-1/boards/child-board"],
@@ -1376,7 +1524,7 @@ describe("CommunicationBoard", () => {
       assertDefined(group);
 
       await expect.element(home).not.toHaveAttribute("aria-disabled");
-      expect(getComputedStyle(group).boxShadow).not.toBe("none");
+      expect(getComputedStyle(group).boxShadow).toBe("none");
       home.element().focus();
       await userEvent.keyboard("{Enter}");
 

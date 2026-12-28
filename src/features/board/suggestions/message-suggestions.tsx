@@ -15,6 +15,7 @@ import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
 interface MessageSuggestionsProps {
+  inline?: boolean;
   hasMessage: boolean;
   messageText: string;
   language: string;
@@ -53,6 +54,11 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
       direction="row"
       sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
+        ...(props.inline && {
+          flex: 1,
+          minWidth: 0,
+          "& > div": { justifyContent: "safe center" },
+        }),
         // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: { overflow: "clip" },
       }}

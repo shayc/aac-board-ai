@@ -7,26 +7,26 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import {
-  BoardControlButton,
-  type BoardControlShape,
-} from "./board-control-button";
+import { BoardControlButton } from "./board-control-button";
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
 async function measureFill(
-  shape: BoardControlShape,
+  primary: boolean,
   mode: ColorMode,
   disabled: boolean,
 ) {
   const screen = await renderInColorMode(
-    <BoardControlButton shape={shape} disabled={disabled}>
-      Go home
-    </BoardControlButton>,
+    <BoardControlButton
+      label="Home"
+      variant={primary ? "contained" : "text"}
+      color={primary ? "primary" : "inherit"}
+      disabled={disabled}
+    />,
     mode,
   );
 
-  const button = screen.getByRole("button", { name: "Go home" }).element();
+  const button = screen.getByRole("button", { name: "Home" }).element();
   const fill = getComputedStyle(button).backgroundColor;
   await screen.unmount();
 
@@ -59,7 +59,7 @@ describe("BoardControlButton", () => {
     const button = screen.getByRole("button", { name: "Go home" });
 
     await expect.element(button).toHaveStyle({
-      width: "88px",
+      width: "80px",
       marginTop: "8px",
       marginBottom: "16px",
     });
@@ -102,20 +102,20 @@ describe("BoardControlButton", () => {
   });
 });
 
-describe("BoardControlButton shapes", () => {
+describe("BoardControlButton actions", () => {
   test.each([
     { mode: "light", disabled: false },
     { mode: "light", disabled: true },
     { mode: "dark", disabled: false },
     { mode: "dark", disabled: true },
   ] as const)(
-    "matches round and pill button fills in $mode mode (disabled=$disabled)",
+    "distinguishes primary and secondary actions in $mode mode (disabled=$disabled)",
     async ({ mode, disabled }) => {
-      const round = await measureFill("round", mode, disabled);
-      const pill = await measureFill("pill", mode, disabled);
+      const primary = await measureFill(true, mode, disabled);
+      const secondary = await measureFill(false, mode, disabled);
 
-      expect(round).not.toBe(TRANSPARENT);
-      expect(round).toBe(pill);
+      expect(primary).not.toBe(TRANSPARENT);
+      expect(secondary).toBe(TRANSPARENT);
     },
   );
 });

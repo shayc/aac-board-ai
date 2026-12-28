@@ -113,7 +113,7 @@ describe("board keyboard shortcuts", () => {
       await screen.getByRole("button", { name: "hello" }).click();
       await screen.getByRole("button", { name: "world" }).click();
       const items = screen.getByRole("listitem");
-      const backspace = screen.getByRole("button", { name: "Backspace" });
+      const backspace = screen.getByRole("button", { name: "Delete" });
 
       speech.speak.mockClear();
       backspace.element().focus();
@@ -130,7 +130,7 @@ describe("board keyboard shortcuts", () => {
       await expect.element(items).toHaveTextContent("hello");
     });
 
-    test.each(["Backspace", "Stop speaking", "world"])(
+    test.each(["Delete", "Stop speaking", "world"])(
       "during playback neither restarts speech nor activates the focused %s button",
       async (name) => {
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);

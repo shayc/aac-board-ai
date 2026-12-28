@@ -1,32 +1,26 @@
-import CircularProgress, {
-  circularProgressClasses,
-} from "@mui/material/CircularProgress";
-import IconButton, { iconButtonClasses } from "@mui/material/IconButton";
+import { buttonClasses } from "@mui/material/Button";
 import type { Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { flipForRTL } from "@shared/theme/rtl";
-import { focusableDisabledProps } from "@shared/ui/focusable-disabled";
 import { BackspaceIcon } from "@shared/ui/icons";
 import { ShortcutTooltip } from "@shared/ui/shortcut-tooltip";
-import { useState } from "react";
 import { mergeProps, useLongPress, usePress } from "react-aria";
+import { BoardControlButton } from "../board-control-button";
 import {
-  BACKSPACE_SIZE,
-  controlIconSx,
+  BACKSPACE_INSET_PX,
+  COMPACT_ROW_HEIGHT_PX,
   NARROW_LANDSCAPE,
   narrowControlSx,
 } from "../board-control-sizes";
 import { BOARD_SHORTCUT_ARIA_KEYS } from "../shortcuts/resolve-board-shortcut";
 import type { BoardShortcutLabels } from "../shortcuts/use-board-shortcut-labels";
 
-const RING_DELAY_MS = 300;
-const RING_FILL_MS = 300;
-const LONG_PRESS_THRESHOLD_MS = RING_DELAY_MS + RING_FILL_MS;
-// MUI's default stroke would outweigh the icon's lines.
-const RING_THICKNESS = 2.2;
+const LONG_PRESS_THRESHOLD_MS = 600;
+const BACKSPACE_SIZE = COMPACT_ROW_HEIGHT_PX - 2 * BACKSPACE_INSET_PX;
 
 interface BackspaceButtonProps {
+  compact?: boolean;
   disabled?: boolean;
   shortcutLabels: Pick<BoardShortcutLabels, "clear" | "spokenClear">;
   onPress: () => void;
@@ -34,13 +28,13 @@ interface BackspaceButtonProps {
 }
 
 export function BackspaceButton({
+  compact = false,
   disabled = false,
   shortcutLabels,
   onPress,
   onLongPress,
 }: BackspaceButtonProps) {
   const t = useTranslate();
-  const [isHolding, setIsHolding] = useState(false);
   const { pressProps, isPressed } = usePress({ isDisabled: disabled, onPress });
 
   const { longPressProps } = useLongPress({
@@ -50,32 +44,32 @@ export function BackspaceButton({
     isDisabled: disabled,
     threshold: LONG_PRESS_THRESHOLD_MS,
     onLongPress,
-    onLongPressStart: () => setIsHolding(true),
-    onLongPressEnd: () => setIsHolding(false),
   });
 
   return (
     <ShortcutTooltip action={t(m.messageClear)} keys={shortcutLabels.clear}>
-      <IconButton
+      <BoardControlButton
         {...mergeProps(pressProps, longPressProps)}
-        {...focusableDisabledProps(disabled)}
+        disabled={disabled}
+        variant="text"
+        data-board-control="delete"
         aria-label={t(m.messageBackspace)}
+        label={compact ? undefined : t(m.boardDelete)}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.backspace}
         data-pressed={isPressed || undefined}
-        sx={backspaceSx}
+        sx={[
+          compact && backspaceSx,
+          (theme) => ({
+            // Touch and Space can start a press without matching :active.
+            "&[data-pressed]::before": {
+              opacity: theme.vars.palette.action.activatedOpacity,
+              transitionDuration: "0ms",
+            },
+          }),
+        ]}
       >
-        <BackspaceIcon fontSize="inherit" sx={flipForRTL} />
-
-        <CircularProgress
-          aria-hidden
-          color="inherit"
-          variant="determinate"
-          value={isHolding ? 100 : 0}
-          size="auto"
-          thickness={RING_THICKNESS}
-          sx={ringSx(isHolding)}
-        />
-      </IconButton>
+        <BackspaceIcon sx={flipForRTL} />
+      </BoardControlButton>
     </ShortcutTooltip>
   );
 }
@@ -88,21 +82,15 @@ function backspaceSx(theme: Theme) {
   const fill = theme.alpha(primary.main, action.activatedOpacity);
 
   return {
-    flexShrink: 0,
     width: BACKSPACE_SIZE,
     height: BACKSPACE_SIZE,
     [NARROW_LANDSCAPE]: narrowControlSx,
-    ...controlIconSx(theme),
+
     color: grey[800],
-    [`&, &.${iconButtonClasses.disabled}`]: {
+    [`&, &.${buttonClasses.disabled}`]: {
       backgroundColor: fill,
     },
-    // Touch and Space can start a press without matching :active.
-    "&[data-pressed]::before": {
-      opacity: action.activatedOpacity,
-      transitionDuration: "0ms",
-    },
-    [`&:hover:not(.${iconButtonClasses.disabled})`]: {
+    [`&:hover:not(.${buttonClasses.disabled})`]: {
       backgroundColor: theme.alpha(
         primary.main,
         `${action.activatedOpacity} + ${action.hoverOpacity}`,
@@ -112,25 +100,10 @@ function backspaceSx(theme: Theme) {
         backgroundColor: fill,
       },
     },
-    [`&.${iconButtonClasses.disabled}`]: {
+    [`&.${buttonClasses.disabled}`]: {
       ...theme.applyStyles("dark", { color: theme.vars.palette.text.disabled }),
       // aria-disabled keeps focus but doesn't get the native disabled color.
       "@media (forced-colors: active)": { color: "GrayText" },
-    },
-  } as const;
-}
-
-// The "auto" size stretches the ring over the whole touch target. The fill
-// waits out the delay so a quick tap never shows it.
-function ringSx(isHolding: boolean) {
-  const fillTransition = `stroke-dashoffset ${RING_FILL_MS}ms linear ${RING_DELAY_MS}ms`;
-
-  return {
-    position: "absolute",
-    inset: 0,
-    pointerEvents: "none",
-    [`& .${circularProgressClasses.circle}`]: {
-      transition: isHolding ? fillTransition : "none",
     },
   } as const;
 }

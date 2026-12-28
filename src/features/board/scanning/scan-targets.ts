@@ -43,13 +43,18 @@ export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
 function listScanItems(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(ITEM_SELECTOR),
-  ).filter((item) => item.checkVisibility({ visibilityProperty: true }));
+  ).filter(
+    (item) =>
+      // A separate Delete or suggestions group can share the same visual row.
+      item.closest(SCAN_GROUP_SELECTOR) === container &&
+      item.checkVisibility({ visibilityProperty: true }),
+  );
 }
 
 export function clearScanHighlight(scope: HTMLElement) {
-  scope
-    .querySelector(SCAN_HIGHLIGHTED_SELECTOR)
-    ?.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  for (const target of scope.querySelectorAll(SCAN_HIGHLIGHTED_SELECTOR)) {
+    target.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+  }
 }
 
 export function trackScanTarget(
@@ -66,7 +71,15 @@ export function trackScanTarget(
     }
 
     clearScanHighlight(scope);
-    highlighted.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
+    // Outlining a shared row would also enclose controls that scan separately.
+    const targets =
+      highlighted === position.container &&
+      highlighted.querySelector(SCAN_GROUP_SELECTOR)
+        ? items
+        : [highlighted];
+    for (const target of targets) {
+      target.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
+    }
     highlighted.scrollIntoView({ block: "nearest", inline: "nearest" });
     // A wide group can be in view while its first enabled item is scrolled out.
     if (highlighted === position.container) {

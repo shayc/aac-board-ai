@@ -267,7 +267,7 @@ describe("app flow", () => {
 
     await screen.getByRole("button", { name: "מים" }).click();
     speech.speak.mockClear();
-    await screen.getByRole("button", { name: "הקראת המסר" }).click();
+    await screen.getByRole("button", { name: "הקראה" }).click();
 
     await vi.waitFor(() => {
       expect(speech.spokenTexts()).toEqual(["אני רוצה מים"]);
@@ -675,7 +675,7 @@ describe("app flow", () => {
       .toHaveStyle({ outlineStyle: "solid" });
     await userEvent.keyboard("{Space}");
     await expect
-      .element(screen.getByRole("button", { name: "Backspace" }))
+      .element(screen.getByRole("button", { name: "Delete" }))
       .toHaveStyle({ outlineStyle: "solid" });
   });
 

@@ -13,8 +13,7 @@ import {
 } from "../aac-symbol";
 import {
   BACKSPACE_INSET_PX,
-  CONTROL_SIZES,
-  MESSAGE_BAR_HEIGHT_PROPERTY,
+  COMPACT_ROW_HEIGHT_PX,
 } from "../board-control-sizes";
 import { messageFocusProps } from "../board-focus-targets";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
@@ -22,8 +21,8 @@ import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
 
 const BAR_SIZES = {
-  regular: { height: CONTROL_SIZES.regularDiameter, symbol: 54, label: 16 },
-  compact: { height: CONTROL_SIZES.compactDiameter, symbol: 48, label: 14 },
+  regular: { height: 88, symbol: 54, label: 16 },
+  compact: { height: COMPACT_ROW_HEIGHT_PX, symbol: 48, label: 14 },
 } as const;
 
 const BAR_BORDER_PX = 1;
@@ -89,7 +88,11 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
   const caretPosition = isWordOpen ? "word-end" : "next-word";
 
   return (
-    <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
+    <Stack
+      className={LIGHT_SCHEME_CLASS}
+      direction="row"
+      sx={(theme) => messageBarSx(theme, Boolean(endAction))}
+    >
       <Stack
         {...messageFocusProps}
         ref={scrollContainerRef}
@@ -99,7 +102,7 @@ export function MessageBar({ parts, isWordOpen, endAction }: MessageBarProps) {
         tabIndex={parts.length > 0 ? 0 : undefined}
         direction="row"
         sx={[
-          scrollContainerSx,
+          (theme) => scrollContainerSx(theme, Boolean(endAction)),
           highlightedPartId !== null && highlightedPartFillSx,
         ]}
       >
@@ -128,7 +131,7 @@ function scrollPartIntoView(
   element?.scrollIntoView({ block: "nearest", inline, behavior: "instant" });
 }
 
-function messageBarSx(theme: Theme) {
+function messageBarSx(theme: Theme, hasEndAction: boolean) {
   return {
     ...barSizeProperties(theme, BAR_SIZES.regular),
     flexGrow: 1,
@@ -137,17 +140,20 @@ function messageBarSx(theme: Theme) {
     // Text-only parts and the caret share a size. Symbol labels size independently.
     fontSize: theme.typography.h5.fontSize,
     [`& .${typographyClasses.h5}`]: { fontSize: "inherit" },
-    paddingInlineEnd: `${BACKSPACE_INSET_PX - BAR_BORDER_PX}px`,
+    paddingInlineEnd: hasEndAction
+      ? `${BACKSPACE_INSET_PX - BAR_BORDER_PX}px`
+      : 0,
     overflow: "hidden",
     color: "text.primary",
     border: BAR_BORDER_PX,
     borderColor: "transparent",
-    borderRadius: theme.vars.shape.borderRadiusFull,
-    bgcolor: "background.paper",
+    borderRadius: hasEndAction
+      ? theme.vars.shape.borderRadiusFull
+      : theme.vars.shape.borderRadius,
+    bgcolor: "#eff1f7",
     // Imported symbols are drawn for a light ground, so the bar stays light.
     colorScheme: "light",
     userSelect: "text",
-    ...theme.applyStyles("light", { boxShadow: theme.vars.shadows[1] }),
     ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
     [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
@@ -162,22 +168,25 @@ type BarSize = (typeof BAR_SIZES)[keyof typeof BAR_SIZES];
 function barSizeProperties(theme: Theme, { height, symbol, label }: BarSize) {
   return {
     height,
-    [MESSAGE_BAR_HEIGHT_PROPERTY]: `${height}px`,
     [SYMBOL_IMAGE_SIZE_PROPERTY]: `${symbol}px`,
     [SYMBOL_LABEL_FONT_SIZE_PROPERTY]: theme.typography.pxToRem(label),
   };
 }
 
-function scrollContainerSx(theme: Theme) {
+function scrollContainerSx(theme: Theme, hasEndAction: boolean) {
   return {
     position: "relative",
     isolation: "isolate",
     flexGrow: 1,
     alignSelf: "stretch",
-    paddingInlineStart: MESSAGE_START_PADDING,
     overflow: "auto",
-    borderStartStartRadius: theme.vars.shape.borderRadiusFull,
-    borderEndStartRadius: theme.vars.shape.borderRadiusFull,
+    ...(hasEndAction
+      ? {
+          paddingInlineStart: MESSAGE_START_PADDING,
+          borderStartStartRadius: "inherit",
+          borderEndStartRadius: "inherit",
+        }
+      : { paddingInline: PART_INLINE_PADDING, borderRadius: "inherit" }),
     "&:focus-visible": { ...theme.focusVisible, outlineOffset: -4 },
   };
 }

@@ -57,7 +57,14 @@ function scopeSx(theme: Theme) {
       borderRadius: theme.vars.shape.borderRadiusFull,
       "&[role='row']": { borderRadius: theme.vars.shape.borderRadiusSm },
     },
-    // Two outlined controls would leave it unclear which one a switch selects.
+    // Adjacent phone navigation buttons have only 6px between them.
+    [theme.breakpoints.down("sm")]: {
+      [`&& ${SCAN_HIGHLIGHTED_SELECTOR}:has(+ ${SCAN_HIGHLIGHTED_SELECTOR}), && ${SCAN_HIGHLIGHTED_SELECTOR} + ${SCAN_HIGHLIGHTED_SELECTOR}`]:
+        {
+          outlineOffset: -2,
+        },
+    },
+    // Suppress keyboard focus outlines outside the current scan selection.
     [`&:has(${SCAN_HIGHLIGHTED_SELECTOR}) :is(.${buttonBaseClasses.focusVisible}, :focus-visible):not(${SCAN_HIGHLIGHTED_SELECTOR})`]:
       {
         outline: "none",
