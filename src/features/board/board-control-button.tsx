@@ -88,7 +88,7 @@ function actionSx(theme: Theme) {
       width: 68,
       minWidth: 48,
       maxWidth: "none",
-      fontSize: theme.typography.pxToRem(13),
+      fontSize: theme.typography.pxToRem(14),
       "& > span": { maxWidth: "100%" },
     },
     [theme.breakpoints.down("sm")]: { flex: "1 1 auto", width: "auto" },

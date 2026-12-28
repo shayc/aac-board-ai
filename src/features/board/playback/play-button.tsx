@@ -59,17 +59,18 @@ export function PlayButton({
             [`& .${svgIconClasses.root}`]: { fontSize: 30 },
             [theme.breakpoints.down(980)]: {
               width: 120,
+              fontSize: theme.typography.pxToRem(16),
               flexDirection: "row",
               gap: 0.5,
             },
             [theme.breakpoints.down("sm")]: {
               flex: "1.65 1 84px",
               minWidth: 100,
-              fontSize: theme.typography.pxToRem(16),
               gap: 0.25,
             },
             [theme.breakpoints.down(375)]: {
-              fontSize: theme.typography.pxToRem(13),
+              fontSize: theme.typography.pxToRem(14),
+              [`& .${svgIconClasses.root}`]: { fontSize: 24 },
             },
           }),
           [`&.${buttonClasses.disabled}`]: disabledSx(theme, compact),
