@@ -1,4 +1,8 @@
-import { contrastRatio, paint } from "@shared/testing/contrast";
+import {
+  contrastRatio,
+  paint,
+  WCAG_TEXT_CONTRAST,
+} from "@shared/testing/contrast";
 import {
   type ColorMode,
   renderInColorMode,
@@ -72,6 +76,33 @@ function glyphContrast(button: Element, surface: Element) {
 }
 
 describe("PlayButton", () => {
+  test.each(["light", "dark"] as const)(
+    "makes Stop distinct from Speak and keeps its label readable in %s mode",
+    async (mode) => {
+      const props = { shortcutLabels: SHORTCUT_LABELS, ...createHandlers() };
+      const screen = await renderInColorMode(
+        <>
+          <PlayButton {...props} isPlaying={false} />
+          <PlayButton {...props} isPlaying />
+        </>,
+        mode,
+      );
+      const speak = screen
+        .getByRole("button", { name: "Speak message" })
+        .element();
+      const stop = screen
+        .getByRole("button", { name: "Stop speaking" })
+        .element();
+
+      expect(getComputedStyle(stop).backgroundColor).not.toBe(
+        getComputedStyle(speak).backgroundColor,
+      );
+      expect(glyphContrast(stop, document.body)).toBeGreaterThanOrEqual(
+        WCAG_TEXT_CONTRAST,
+      );
+    },
+  );
+
   test("clicking Speak message calls onPlay while idle", async () => {
     const handlers = createHandlers();
 

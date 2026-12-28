@@ -64,14 +64,13 @@ export function PlayButton({
             fontSize: theme.typography.pxToRem(14),
             [`& .${svgIconClasses.root}`]: { fontSize: 24 },
           },
-          // Leave enough contrast for the press overlay on top of hover.
-          ...theme.applyStyles("dark", {
-            "@media (hover: hover)": {
-              "&:hover:not([aria-disabled='true'])": {
-                backgroundColor: `color-mix(in srgb, ${theme.vars.palette.primary.main} 92%, black)`,
-              },
-            },
-          }),
+          ...(isPlaying && playbackFill("#ba1a1a")),
+          ...theme.applyStyles(
+            "dark",
+            playbackFill(
+              isPlaying ? "#ffb4ab" : theme.vars.palette.primary.main,
+            ),
+          ),
           [`&.${buttonClasses.disabled}`]: disabledSx(theme),
         })}
       >
@@ -79,6 +78,18 @@ export function PlayButton({
       </BoardControlButton>
     </ShortcutTooltip>
   );
+}
+
+function playbackFill(backgroundColor: string) {
+  return {
+    backgroundColor,
+    // Leave enough contrast for the press overlay on top of hover.
+    "@media (hover: hover)": {
+      "&:hover:not([aria-disabled='true'])": {
+        backgroundColor: `color-mix(in srgb, ${backgroundColor} 92%, black)`,
+      },
+    },
+  };
 }
 
 // The darker Play fill needs a brighter icon to match Backspace's contrast.
