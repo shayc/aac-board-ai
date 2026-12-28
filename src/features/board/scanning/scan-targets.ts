@@ -1,6 +1,6 @@
 import { assertNever } from "@shared/utils/assert-never";
 import { scrollBoardTargetIntoView } from "../board-focus-targets";
-import type { ScanGroup, ScanPosition } from "./scan-sequence";
+import { type ScanGroup, type ScanPosition, startScan } from "./scan-sequence";
 
 const GROUP_ATTRIBUTE = "data-scan-group";
 const HIGHLIGHT_ATTRIBUTE = "data-scan-highlighted";
@@ -61,16 +61,22 @@ export function clearScanHighlight(scope: HTMLElement) {
 export function trackScanTarget(
   scope: HTMLElement,
   position: ScanPosition<HTMLElement>,
-  onUnavailable: () => void,
+  onUnavailable: (next: ScanPosition<HTMLElement> | null) => void,
 ): () => void {
+  let previousTargets: readonly HTMLElement[] = [];
+
   function refresh() {
     const items = listScanItems(position.container);
     const highlighted = findScanTarget(position, items);
     if (!highlighted) {
-      onUnavailable();
+      onUnavailable(
+        resumeScan(listScanGroups(scope), position, previousTargets),
+      );
       return;
     }
 
+    previousTargets =
+      highlighted === position.container ? items : [highlighted];
     clearScanHighlight(scope);
     // Outlining a shared row would also enclose controls that scan separately.
     const targets =
@@ -98,6 +104,42 @@ export function trackScanTarget(
   });
 
   return () => observer.disconnect();
+}
+
+// Actions can move between a shared row, separate groups and side rails.
+function resumeScan(
+  groups: ScanGroup<HTMLElement>[],
+  position: ScanPosition<HTMLElement>,
+  previousTargets: readonly HTMLElement[],
+): ScanPosition<HTMLElement> | null {
+  const controls = previousTargets
+    .map((target) => target.dataset.boardControl)
+    .filter(Boolean);
+  if (!controls.length) {
+    return startScan(groups, position.container);
+  }
+
+  for (const { container, items } of groups) {
+    const item = items.find((target) =>
+      controls.includes(target.dataset.boardControl),
+    );
+    if (!item) {
+      continue;
+    }
+    if (position.level === "exit") {
+      return { ...position, container };
+    }
+    if (controls.length === 1 && items.length > 1) {
+      return {
+        level: "items",
+        container,
+        item,
+        completedPasses: position.completedPasses,
+      };
+    }
+    return startScan(groups, container);
+  }
+  return startScan(groups, position.container);
 }
 
 function findScanTarget(

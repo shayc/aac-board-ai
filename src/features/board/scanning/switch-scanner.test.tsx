@@ -580,6 +580,46 @@ describe("switch scanning", () => {
       },
     );
 
+    test("keeps the scanned action when the controls move and regroup", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      await screen.getByRole("button", { name: "big" }).click();
+      await userEvent.keyboard("{Space}{Space}{Enter}");
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
+
+      const remove = screen.getByRole("button", { name: "Delete" });
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      await expect
+        .poll(() => remove.element().getBoundingClientRect().top)
+        .toBeGreaterThan(VIEWPORT_HEIGHT / 2);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
+      await setTestViewport(VIEWPORT_HEIGHT, PHONE_WIDTH);
+      await expect
+        .poll(() => remove.element().getBoundingClientRect().top)
+        .toBeLessThan(PHONE_WIDTH / 2);
+      await expect.poll(highlightedNames).toEqual(["Delete"]);
+      await pressSwitch("Enter");
+      await expect
+        .element(screen.getByRole("listitem"))
+        .not.toBeInTheDocument();
+    });
+
+    test("keeps the exit step safe when a control group splits", async () => {
+      await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      await screen.getByRole("button", { name: "big" }).click();
+      await userEvent.keyboard("{Space}{Space}{Enter}{Space}{Space}");
+      const speak = screen.getByRole("button", { name: "Speak message" });
+      await expectOutlines(scanGroupOf(speak.element()), "dashed");
+
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      await expect.poll(highlightedNames).toEqual(["Speak message"]);
+      await expectOutlines(speak.element(), "dashed");
+      await pressSwitch("Enter");
+      await expectOutlines(speak.element());
+      expect(speech.spokenTexts()).toEqual(["big"]);
+    });
+
     test("matches the solid and dashed action group outlines to Speak", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
       setSuggestionsVisible(false);

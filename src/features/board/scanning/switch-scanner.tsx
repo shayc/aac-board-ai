@@ -6,12 +6,7 @@ import {
   useLayoutEffect,
   useState,
 } from "react";
-import {
-  advanceScan,
-  type ScanPosition,
-  selectScan,
-  startScan,
-} from "./scan-sequence";
+import { advanceScan, type ScanPosition, selectScan } from "./scan-sequence";
 import {
   clearScanHighlight,
   listScanGroups,
@@ -114,9 +109,7 @@ export function SwitchScanner({
       return;
     }
 
-    return trackScanTarget(scope, position, () => {
-      setPosition(startScan(listScanGroups(scope), position.container));
-    });
+    return trackScanTarget(scope, position, setPosition);
   }, [scopeRef, position, isNavigating]);
 
   return null;
