@@ -18,7 +18,7 @@ import {
 export type BoardLayoutMode = "inline" | "bottom" | "rails";
 
 interface BoardLayoutProps {
-  mode: BoardLayoutMode;
+  layout: BoardLayoutMode;
   messageBar: ReactNode;
   suggestions: ReactNode;
   navigation: ReactNode;
@@ -28,7 +28,7 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({
-  mode,
+  layout,
   messageBar,
   suggestions,
   navigation,
@@ -36,13 +36,13 @@ export function BoardLayout({
   playButton,
   children,
 }: BoardLayoutProps) {
-  const hasRails = mode === "rails";
-  const areControlsInline = mode === "inline";
+  const hasRails = layout === "rails";
+  const areControlsInline = layout === "inline";
 
   // Keep Delete independently selectable after Speak on portrait phones.
   const deleteControl = (
     <Box
-      {...(mode === "bottom" && scanGroupProps)}
+      {...(layout === "bottom" && scanGroupProps)}
       sx={{
         display: "flex",
         borderRadius: BOARD_CONTROL_RADIUS,
@@ -108,7 +108,7 @@ export function BoardLayout({
           </>
         )}
       </Stack>
-      {mode === "bottom" && (
+      {layout === "bottom" && (
         <Stack
           {...scanGroupProps}
           direction="row"

@@ -248,7 +248,7 @@ export function CommunicationBoard({
           }}
         >
           <BoardLayout
-            mode={layout}
+            layout={layout}
             messageBar={messageBar}
             suggestions={suggestions}
             navigation={navigationButtons}
