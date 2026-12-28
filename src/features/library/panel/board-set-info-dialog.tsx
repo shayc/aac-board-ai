@@ -9,6 +9,7 @@ import { m } from "@paraglide/messages.js";
 import { useLastNonNull } from "@shared/hooks/use-last-non-null";
 import { type Translate, useTranslate } from "@shared/language/use-translate";
 import type { BoardSetRecord } from "../storage/board-set-storage";
+import { boardSetDialogActionsSx } from "./board-set-dialog-actions";
 
 interface BoardSetInfoDialogProps {
   boardSet: BoardSetRecord | null;
@@ -56,7 +57,7 @@ export function BoardSetInfoDialog({
         )}
       </DialogContent>
 
-      <DialogActions>
+      <DialogActions sx={boardSetDialogActionsSx}>
         <Button onClick={onClose}>{t(m.close)}</Button>
       </DialogActions>
     </Dialog>
