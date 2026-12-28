@@ -358,6 +358,21 @@ describe("CommunicationBoard", () => {
       },
     );
 
+    test("shows every default suggestion label at 320 px", async () => {
+      await setTestViewport(320, 900);
+      const screen = await renderBoardWithDefaults();
+      const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      // Wider system fonts can push the outer padding offscreen.
+      const label = document.createRange();
+      const viewport = suggestions.element().getBoundingClientRect();
+      for (const button of suggestions.getByRole("button").all()) {
+        label.selectNodeContents(button.element());
+        const rect = label.getBoundingClientRect();
+        expect(rect.left).toBeGreaterThanOrEqual(viewport.left);
+        expect(rect.right).toBeLessThanOrEqual(viewport.right);
+      }
+    });
+
     test.each([360, 820])(
       "fits the default suggestions at %i px",
       async (width) => {
@@ -418,7 +433,10 @@ describe("CommunicationBoard", () => {
         const bounds = next.element().getBoundingClientRect();
         const [left, right] =
           language === "he" ? [bounds, initial] : [initial, bounds];
-        expect(left.right).toBeLessThan(right.left);
+        expect(right.left - left.right).toBe(12);
+        expect(
+          getComputedStyle(next.element(), "::after").borderInlineStartWidth,
+        ).toBe("1px");
       },
     );
 
@@ -438,9 +456,7 @@ describe("CommunicationBoard", () => {
           const bounds = button.element().getBoundingClientRect();
           expect(bounds.width).toBeGreaterThanOrEqual(48);
           expect(bounds.height).toBeGreaterThanOrEqual(48);
-          const label = button.element().querySelector("span");
-          assertDefined(label);
-          expect(getComputedStyle(label).paddingInline).toBe("20px");
+          expect(getComputedStyle(button.element()).paddingInline).toBe("12px");
         }
 
         screen.getByRole("button", { name: "One moment" }).element().focus();

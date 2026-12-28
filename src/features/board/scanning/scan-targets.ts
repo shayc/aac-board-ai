@@ -1,4 +1,5 @@
 import { assertNever } from "@shared/utils/assert-never";
+import { scrollBoardTargetIntoView } from "../board-focus-targets";
 import type { ScanGroup, ScanPosition } from "./scan-sequence";
 
 const GROUP_ATTRIBUTE = "data-scan-group";
@@ -80,10 +81,10 @@ export function trackScanTarget(
     for (const target of targets) {
       target.setAttribute(HIGHLIGHT_ATTRIBUTE, position.level);
     }
-    highlighted.scrollIntoView({ block: "nearest", inline: "nearest" });
+    scrollBoardTargetIntoView(highlighted);
     // A wide group can be in view while its first enabled item is scrolled out.
-    if (highlighted === position.container) {
-      items[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (highlighted === position.container && items[0]) {
+      scrollBoardTargetIntoView(items[0]);
     }
   }
 

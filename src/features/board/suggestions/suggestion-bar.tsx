@@ -1,13 +1,15 @@
 import Box from "@mui/material/Box";
-import Button, { buttonClasses } from "@mui/material/Button";
+import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { keyframes, type Theme } from "@mui/material/styles";
-import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
-import { suggestionFocusProps } from "../board-focus-targets";
+import {
+  scrollBoardTargetIntoView,
+  suggestionFocusProps,
+} from "../board-focus-targets";
 import { SCAN_OUTLINE_REACH_PX } from "../scanning/scan-targets";
 import {
   SuggestionStatusNotice,
@@ -24,7 +26,7 @@ const pendingPulse = keyframes`
 `;
 
 const PENDING_DOTS_DELAY_MS = 700;
-const NARROW_PHONE = "@media (width < 375px)";
+const PHRASE_GAP = 1.5;
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
@@ -62,8 +64,7 @@ export function SuggestionBar({
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 2,
-          [NARROW_PHONE]: { gap: 1 },
+          gap: PHRASE_GAP,
           p: OUTLINE_CLEARANCE,
           m: `-${OUTLINE_CLEARANCE}`,
           overflowX: "auto",
@@ -81,14 +82,7 @@ export function SuggestionBar({
             onClick={() => onPhraseSelect(phrase, language)}
             sx={phraseButtonSx}
           >
-            <Typography
-              component="span"
-              variant="inherit"
-              noWrap
-              sx={{ px: 2.5 }}
-            >
-              {phrase}
-            </Typography>
+            {phrase}
           </Button>
         ))}
         {ai && <SuggestionStatusNotice {...ai} />}
@@ -102,29 +96,27 @@ export function SuggestionBar({
 
 function handleControlFocus({ target }: FocusEvent) {
   if (target.matches(":focus-visible")) {
-    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    scrollBoardTargetIntoView(target);
   }
 }
 
 function phraseButtonSx(theme: Theme) {
-  const { black, white } = theme.palette.common;
-  const highlightedFill = {
-    backgroundColor: theme.alpha(black, 0.1),
-    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.12) }),
-  };
-
   return {
     flexShrink: 0,
     minWidth: 48,
-    maxWidth: "100%",
+    whiteSpace: "nowrap",
     height: SUGGESTION_ROW_HEIGHT_PX,
-    p: 0,
-    backgroundColor: theme.alpha(black, 0.06),
-    ...theme.applyStyles("dark", { backgroundColor: theme.alpha(white, 0.08) }),
-    "&:hover": {
-      "@media (hover: hover)": highlightedFill,
+    py: 0,
+    px: 1.5,
+    "&:not(:first-of-type)::after": {
+      content: '""',
+      position: "absolute",
+      insetInlineStart: theme.spacing(-PHRASE_GAP / 2),
+      height: 20,
+      borderInlineStart: "1px solid currentColor",
+      opacity: 0.27,
+      pointerEvents: "none",
     },
-    [`&.${buttonClasses.focusVisible}`]: highlightedFill,
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },
   };
