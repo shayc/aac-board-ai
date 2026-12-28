@@ -11,6 +11,7 @@ import {
   stubRewriter,
 } from "@shared/testing/stub-built-in-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { setSuggestionsVisible } from "./suggestion-preferences-store";
 import { SuggestionSettings } from "./suggestion-settings";
 
 function availableWithoutLanguages(options?: Record<string, unknown>) {
@@ -64,7 +65,7 @@ describe("SuggestionSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
-  test("lets users turn suggestions off and on without AI support", async () => {
+  test("keeps the switch off and the support notice visible without AI", async () => {
     const screen = await renderWithProviders(<SuggestionSettings />);
 
     await expect
@@ -80,7 +81,8 @@ describe("SuggestionSettings", () => {
     });
 
     const toggle = screen.getByRole("switch", { name: "Show suggestions" });
-    await expect.element(toggle).toBeChecked();
+    await expect.element(toggle).toBeDisabled();
+    await expect.element(toggle).not.toBeChecked();
     await expect.element(helpLink).toBeVisible();
     await expect
       .element(helpLink)
@@ -94,14 +96,30 @@ describe("SuggestionSettings", () => {
       .element(screen.getByRole("textbox", { name: "Custom instructions" }))
       .not.toBeInTheDocument();
 
+    setSuggestionsVisible(false);
+    await expect.element(helpLink).toBeVisible();
+  });
+
+  test("turns suggestions off and on where AI is available", async () => {
+    stubRewriter();
+    const screen = await renderWithProviders(<SuggestionSettings />);
+    const toggle = screen.getByRole("switch", { name: "Show suggestions" });
+    const instructions = screen.getByRole("textbox", {
+      name: "Custom instructions",
+    });
+    await expect.element(toggle).toBeChecked();
+    await expect.element(instructions).toBeVisible();
+
     await toggle.click();
     await expect.element(toggle).not.toBeChecked();
+    await expect.element(instructions).not.toBeInTheDocument();
     expect(readStoredPreferences("suggestion-preferences")).toMatchObject({
       areSuggestionsVisible: false,
     });
-    await expect.element(screen.getByRole("note")).not.toBeInTheDocument();
+
     await toggle.click();
-    await expect.element(helpLink).toBeVisible();
+    await expect.element(toggle).toBeChecked();
+    await expect.element(instructions).toBeVisible();
   });
 
   test("marks only custom instructions unavailable with just the proofreader", async () => {
@@ -127,6 +145,11 @@ describe("SuggestionSettings", () => {
         }),
       )
       .toBeVisible();
+
+    const toggle = screen.getByRole("switch", { name: "Show suggestions" });
+    await toggle.click();
+    await expect.element(toggle).not.toBeChecked();
+    await expect.element(screen.getByRole("note")).toBeVisible();
   });
 
   test("hides custom instructions and flags an unsupported suggestion language", async () => {
@@ -141,7 +164,8 @@ describe("SuggestionSettings", () => {
     await expect
       .element(screen.getByText("הצעות של בינה מלאכותית לא זמינות בשפה הזו."))
       .toBeVisible();
-    await expect.element(screen.getByRole("switch")).toBeChecked();
+    await expect.element(screen.getByRole("switch")).toBeDisabled();
+    await expect.element(screen.getByRole("switch")).not.toBeChecked();
     await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link")).not.toBeInTheDocument();
   });

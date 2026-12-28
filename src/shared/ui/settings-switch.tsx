@@ -8,6 +8,7 @@ interface SettingsSwitchProps {
   label: string;
   helperText?: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }
 
@@ -15,12 +16,13 @@ export function SettingsSwitch({
   label,
   helperText,
   checked,
+  disabled,
   onChange,
 }: SettingsSwitchProps) {
   const helperTextId = useId();
 
   return (
-    <FormControl>
+    <FormControl disabled={disabled}>
       <FormControlLabel
         label={label}
         control={

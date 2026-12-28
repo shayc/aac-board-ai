@@ -313,11 +313,13 @@ One line per flow, each linked to where it starts in the code.
   `activateTile` opens a linked board, adds the tile to the message and plays
   it unless a message setting keeps tiles silent, or runs the tile's actions.
 - **[Suggest a message](../src/features/board/suggestions/message-suggestions.tsx):**
-  Three localized suggestions appear when the message is empty or neither
-  AI engine is available. Otherwise, the Proofreader and Rewriter can suggest
-  other phrasings. Selecting a suggestion replaces the message as one undoable
-  edit without speaking. The row keeps its height while composing so tiles
-  stay in place. Switch scanning reaches suggestions last. Turning off
+  Suggestions appear only where an AI engine supports the device and
+  language; elsewhere the row is absent, and settings disable
+  **Show suggestions** and explain why. An empty message offers three
+  localized suggestions, then the Proofreader and Rewriter can suggest other
+  phrasings. Selecting a suggestion replaces the message as one undoable
+  edit without speaking. The row keeps its height while composing and while
+  support is checked, so tiles stay in place. Switch scanning reaches suggestions last. Turning off
   **Show suggestions** returns space to the grid when suggestions have their
   own row. On tablets and desktops, controls stay anchored on either side of
   the space for suggestions.

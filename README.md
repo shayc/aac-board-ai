@@ -24,7 +24,7 @@ Board message:   "I want water"
 AI suggestion:   "Could I please have some water?"
 ```
 
-An empty message offers three suggestions. If AI is unavailable, those suggestions stay visible as you compose. Selecting a suggestion replaces the message. To give the board more space, turn off **Show suggestions** in **Settings → Suggestions**.
+Suggestions appear only where the browser’s built-in AI supports your device and language. An empty message offers three to start with. Selecting a suggestion replaces the message. To give the board more space, turn off **Show suggestions** in **Settings → Suggestions**.
 
 ## Core features
 

@@ -3,55 +3,58 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
-import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ExternalLink } from "@shared/ui/external-link";
 import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
-import {
-  areAISuggestionsSupported,
-  checkSuggestionLanguageSupport,
-} from "./sources/suggestion-support";
+import type { SuggestionLanguageSupport } from "./sources/suggestion-support";
 import {
   setSuggestionCustomInstructions,
   setSuggestionsVisible,
   useSuggestionPreferences,
 } from "./suggestion-preferences-store";
+import { useSuggestionSupport } from "./use-suggestion-support";
 
 export function SuggestionSettings() {
   const t = useTranslate();
+  const { language } = useCommunicationLanguage();
   const { areSuggestionsVisible } = useSuggestionPreferences();
+  const { support, isChecking, canSuggest } = useSuggestionSupport({
+    language,
+  });
 
   return (
     <>
       <SettingsSwitch
         label={t(m.showSuggestions)}
-        checked={areSuggestionsVisible}
+        // The saved preference applies again where AI is available.
+        checked={canSuggest && areSuggestionsVisible}
+        disabled={!canSuggest}
         onChange={setSuggestionsVisible}
       />
-      {areSuggestionsVisible && <AISuggestionSettings />}
+      {!isChecking && (
+        <SupportDetails
+          support={support}
+          areSuggestionsVisible={areSuggestionsVisible}
+        />
+      )}
     </>
   );
 }
 
-function AISuggestionSettings() {
+interface SupportDetailsProps {
+  support: SuggestionLanguageSupport | undefined;
+  areSuggestionsVisible: boolean;
+}
+
+function SupportDetails({
+  support,
+  areSuggestionsVisible,
+}: SupportDetailsProps) {
   const t = useTranslate();
-  const { language } = useCommunicationLanguage();
-  const isSupported = areAISuggestionsSupported();
-  const languageCheck = useLatestAsync({
-    deps: [language],
-    run: isSupported
-      ? () => checkSuggestionLanguageSupport(language)
-      : undefined,
-  });
 
-  if (languageCheck.isPending) {
-    return null;
-  }
-
-  const support = isSupported ? languageCheck.value : "device-unavailable";
   switch (support) {
     case "suggestions-only":
       return (
@@ -73,7 +76,7 @@ function AISuggestionSettings() {
       );
     case "custom-instructions":
     case undefined:
-      return <CustomInstructionsField />;
+      return areSuggestionsVisible ? <CustomInstructionsField /> : null;
     default:
       return assertNever(support);
   }
