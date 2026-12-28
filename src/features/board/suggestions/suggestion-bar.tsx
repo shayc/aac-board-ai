@@ -42,6 +42,7 @@ export function SuggestionBar({
 }: SuggestionBarProps) {
   const t = useTranslate();
   const hasPhrases = phrases.length > 0;
+  const isPending = ai?.status.kind === "pending";
 
   return (
     <Stack
@@ -94,12 +95,11 @@ export function SuggestionBar({
               </Typography>
             </Button>
           ))}
+          {isPending && <PendingDots />}
         </Box>
       )}
 
-      {ai?.status.kind === "pending" && (
-        <PendingDots key={hasPhrases ? "after-phrases" : "alone"} />
-      )}
+      {!hasPhrases && isPending && <PendingDots />}
     </Stack>
   );
 }

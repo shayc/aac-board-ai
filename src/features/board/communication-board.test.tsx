@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from "@shared/testing/axe";
 import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { stubAudio } from "@shared/testing/stub-audio";
 import {
+  makeProofreadResult,
   stubProofreader,
   stubRewriter,
 } from "@shared/testing/stub-built-in-ai";
@@ -343,6 +344,38 @@ describe("CommunicationBoard", () => {
           speak.top + speak.height / 2,
           0,
         );
+      },
+    );
+
+    test.each([
+      { language: "en", first: "Hi there", last: "Hello there" },
+      { language: "he", first: "שלום לך", last: "שלום לכולם" },
+    ])(
+      "keeps the first $language suggestion in place as results arrive",
+      async ({ language, first, last }) => {
+        await setTestViewport(1180, 820);
+        setCommunicationLanguage(language);
+        const correction = Promise.withResolvers<ProofreadResult>();
+        stubProofreader(() => correction.promise);
+        stubRewriter(() => first);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        await screen.getByRole("button", { name: "hello" }).click();
+
+        const suggestion = screen.getByRole("button", { name: first });
+        await expect.element(suggestion).toBeVisible();
+        const button = suggestion.element();
+        button.focus();
+        const initial = button.getBoundingClientRect();
+
+        correction.resolve(makeProofreadResult(last));
+        const next = screen.getByRole("button", { name: last });
+        await expect.element(next).toBeVisible();
+        expect(button).toHaveFocus();
+        expect(button.getBoundingClientRect().left).toBe(initial.left);
+        const bounds = next.element().getBoundingClientRect();
+        const [left, right] =
+          language === "he" ? [bounds, initial] : [initial, bounds];
+        expect(left.right).toBeLessThan(right.left);
       },
     );
 

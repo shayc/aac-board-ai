@@ -1,6 +1,10 @@
 import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useRewriter } from "@shayc/react-built-in-ai";
-import { type SuggestionSource, toSuggestionSource } from "./suggestion-source";
+import {
+  recordArrival,
+  type SuggestionSource,
+  toSuggestionSource,
+} from "./suggestion-source";
 import { rewriterLanguageOptions } from "./suggestion-support";
 
 const SUGGESTION_CONTEXT =
@@ -32,7 +36,7 @@ export function useRewriterSource({
   const request = useLatestAsync({
     deps: [text, sharedContext, language],
     run: canRewrite
-      ? (signal) => rewriter.rewrite(text, { signal })
+      ? (signal) => rewriter.rewrite(text, { signal }).then(recordArrival)
       : undefined,
   });
 

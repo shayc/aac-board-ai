@@ -61,7 +61,11 @@ export function useMessageSuggestions({
   );
   const phrases = selectSuggestionPhrases(
     text,
-    sources.map(({ candidate }) => candidate),
+    sources
+      .map(({ candidate }) => candidate)
+      .filter((candidate) => candidate !== undefined)
+      .sort((a, b) => a.arrival - b.arrival)
+      .map(({ text }) => text),
   );
   const status = deriveSuggestionStatus({
     sources,
