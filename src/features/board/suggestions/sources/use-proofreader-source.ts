@@ -1,6 +1,10 @@
 import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useProofreader } from "@shayc/react-built-in-ai";
-import { type SuggestionSource, toSuggestionSource } from "./suggestion-source";
+import {
+  recordArrival,
+  type SuggestionSource,
+  toSuggestionSource,
+} from "./suggestion-source";
 import { proofreaderLanguageOptions } from "./suggestion-support";
 
 interface UseProofreaderSourceOptions {
@@ -21,7 +25,7 @@ export function useProofreaderSource({
       ? (signal) =>
           proofreader
             .proofread(text, { signal })
-            .then((result) => result.correctedInput)
+            .then((result) => recordArrival(result.correctedInput))
       : undefined,
   });
 

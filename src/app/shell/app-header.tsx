@@ -11,10 +11,10 @@ import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { flipForLTR, useEndSide, useStartSide } from "@shared/theme/rtl";
+import { useEndSide, useStartSide } from "@shared/theme/rtl";
 import { safeAreaGutter } from "@shared/theme/safe-area";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { SettingsIcon, ViewSidebarIcon } from "@shared/ui/icons";
+import { NewsstandIcon, SettingsIcon } from "@shared/ui/icons";
 import { useRouteLoaderData } from "react-router";
 
 interface AppHeaderProps {
@@ -38,6 +38,7 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           gridTemplateColumns: "1fr minmax(0, auto) 1fr",
           alignItems: "center",
           gap: theme.spacing(2),
+          [theme.breakpoints.down(375)]: { gap: 1 },
           ...toolbarGutters(theme, 3),
           [theme.breakpoints.down("sm")]: toolbarGutters(theme, 2),
           [shortLandscape(theme)]: toolbarGutters(theme, 2),
@@ -50,7 +51,7 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
             onClick={onOpenLibrary}
             sx={{ justifySelf: "start" }}
           >
-            <ViewSidebarIcon sx={flipForLTR} />
+            <NewsstandIcon />
           </IconButton>
         </Tooltip>
 

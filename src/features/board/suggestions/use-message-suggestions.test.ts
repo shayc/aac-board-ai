@@ -24,23 +24,6 @@ function renderMessageSuggestions(
   );
 }
 
-function stubRewritesByTone(
-  rewrites: Pick<Record<RewriterTone, string>, "as-is" | "more-casual">,
-) {
-  const rewriter = stubRewriter();
-
-  rewriter.create.mockImplementation((options) => {
-    const tone = options?.tone as keyof typeof rewrites;
-
-    return Promise.resolve({
-      destroy: () => undefined,
-      rewrite: () => Promise.resolve(rewrites[tone]),
-    });
-  });
-
-  return rewriter;
-}
-
 async function clickToRun(action: () => void): Promise<void> {
   const trigger = document.createElement("button");
   trigger.textContent = "Run with user activation";
@@ -97,29 +80,28 @@ describe("useMessageSuggestions", () => {
     const { result } = await renderMessageSuggestions("want eat");
 
     await vi.waitFor(() => {
-      expect(result.current.phrases).toEqual([
+      expect([...result.current.phrases].sort()).toEqual([
         "I want to eat.",
         "I would like to eat.",
       ]);
     });
   });
 
-  test("orders suggestions as proofread, direct, then friendly", async () => {
-    stubProofreader(() => makeProofreadResult("Proofread message."));
-    stubRewritesByTone({
-      "as-is": "Direct message.",
-      "more-casual": "Friendly message.",
-    });
+  test("keeps the first spelling when a late correction duplicates a rewrite", async () => {
+    const correction = Promise.withResolvers<ProofreadResult>();
+    stubProofreader(() => correction.promise);
+    stubRewriter(() => "I want to eat.");
 
-    const { result } = await renderMessageSuggestions("message");
+    const { result } = await renderMessageSuggestions("want eat");
 
     await vi.waitFor(() => {
-      expect(result.current.phrases).toEqual([
-        "Proofread message.",
-        "Direct message.",
-        "Friendly message.",
-      ]);
+      expect(result.current.phrases).toEqual(["I want to eat."]);
+      expect(result.current.status.kind).toBe("pending");
     });
+
+    correction.resolve(makeProofreadResult("I want to eat"));
+    await vi.waitFor(() => expect(result.current.status.kind).toBe("idle"));
+    expect(result.current.phrases).toEqual(["I want to eat."]);
   });
 
   test("still suggests the rewrite when the proofread fails", async () => {
@@ -358,7 +340,7 @@ describe("useMessageSuggestions", () => {
     }
   });
 
-  test("returns from pending to idle when both rewrites arrive", async () => {
+  test("appends rewrites in completion order even when they arrive together", async () => {
     const resolvers: ((rewritten: string) => void)[] = [];
     stubRewriter(
       () => new Promise<string>((resolve) => resolvers.push(resolve)),
@@ -371,11 +353,11 @@ describe("useMessageSuggestions", () => {
     });
 
     await vi.waitFor(() => expect(resolvers).toHaveLength(2));
-    resolvers[0]?.("direct hi");
     resolvers[1]?.("friendly hi");
+    resolvers[0]?.("direct hi");
 
     await vi.waitFor(() => {
-      expect(result.current.phrases).toEqual(["direct hi", "friendly hi"]);
+      expect(result.current.phrases).toEqual(["friendly hi", "direct hi"]);
       expect(result.current.status).toEqual({ kind: "idle" });
     });
   });
