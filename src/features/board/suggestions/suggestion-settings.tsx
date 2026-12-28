@@ -3,7 +3,6 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
-import { useLatestAsync } from "@shared/hooks/use-latest-async";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ExternalLink } from "@shared/ui/external-link";
@@ -11,80 +10,92 @@ import { SettingsSwitch } from "@shared/ui/settings-switch";
 import { assertNever } from "@shared/utils/assert-never";
 import { type ReactNode, useId } from "react";
 import {
-  areAISuggestionsSupported,
-  checkSuggestionLanguageSupport,
+  canSuggest,
+  type SuggestionSupport,
 } from "./sources/suggestion-support";
 import {
   setSuggestionCustomInstructions,
   setSuggestionsVisible,
   useSuggestionPreferences,
 } from "./suggestion-preferences-store";
+import { useSuggestionSupport } from "./use-suggestion-support";
 
 export function SuggestionSettings() {
   const t = useTranslate();
+  const { language } = useCommunicationLanguage();
   const { areSuggestionsVisible } = useSuggestionPreferences();
+  const support = useSuggestionSupport({ language });
+  const isAvailable = canSuggest(support);
+  const noticeId = useId();
 
   return (
     <>
       <SettingsSwitch
         label={t(m.showSuggestions)}
-        checked={areSuggestionsVisible}
+        // The saved preference applies again where AI is available.
+        checked={isAvailable && areSuggestionsVisible}
+        disabled={!isAvailable}
+        aria-describedby={isAvailable ? undefined : noticeId}
         onChange={setSuggestionsVisible}
       />
-      {areSuggestionsVisible && <AISuggestionSettings />}
+      <SupportDetails
+        noticeId={noticeId}
+        support={support}
+        areSuggestionsVisible={areSuggestionsVisible}
+      />
     </>
   );
 }
 
-function AISuggestionSettings() {
+interface SupportDetailsProps {
+  noticeId: string;
+  support: SuggestionSupport;
+  areSuggestionsVisible: boolean;
+}
+
+function SupportDetails({
+  noticeId,
+  support,
+  areSuggestionsVisible,
+}: SupportDetailsProps) {
   const t = useTranslate();
-  const { language } = useCommunicationLanguage();
-  const isSupported = areAISuggestionsSupported();
-  const languageCheck = useLatestAsync({
-    deps: [language],
-    run: isSupported
-      ? () => checkSuggestionLanguageSupport(language)
-      : undefined,
-  });
 
-  if (languageCheck.isPending) {
-    return null;
-  }
-
-  const support = isSupported ? languageCheck.value : "device-unavailable";
   switch (support) {
+    case "checking":
+      return null;
     case "suggestions-only":
       return (
-        <UnavailableNotice hasEnableHelp>
+        <UnavailableNotice messageId={noticeId} hasEnableHelp>
           {t(m.suggestionsCustomInstructionsUnsupported)}
         </UnavailableNotice>
       );
     case "language-unavailable":
       return (
-        <UnavailableNotice>
+        <UnavailableNotice messageId={noticeId}>
           {t(m.suggestionsLanguageUnavailable)}
         </UnavailableNotice>
       );
     case "device-unavailable":
       return (
-        <UnavailableNotice hasEnableHelp>
+        <UnavailableNotice messageId={noticeId} hasEnableHelp>
           {t(m.suggestionsUnsupported)}
         </UnavailableNotice>
       );
     case "custom-instructions":
-    case undefined:
-      return <CustomInstructionsField />;
+      return areSuggestionsVisible ? <CustomInstructionsField /> : null;
     default:
       return assertNever(support);
   }
 }
 
 interface UnavailableNoticeProps {
+  messageId: string;
   hasEnableHelp?: boolean;
   children: ReactNode;
 }
 
 function UnavailableNotice({
+  messageId,
   hasEnableHelp = false,
   children,
 }: UnavailableNoticeProps) {
@@ -92,7 +103,7 @@ function UnavailableNotice({
 
   return (
     <Alert role="note" severity="info" variant="outlined">
-      {children}
+      <span id={messageId}>{children}</span>
 
       {hasEnableHelp && (
         <>

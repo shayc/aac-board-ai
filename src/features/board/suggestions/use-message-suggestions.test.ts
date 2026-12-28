@@ -42,35 +42,14 @@ describe("useMessageSuggestions", () => {
     setSuggestionCustomInstructions("");
   });
 
-  test("reports unavailable and stays empty when no Built-in AI is available", async () => {
-    const { result } = await renderMessageSuggestions("want eat");
-
-    await vi.waitFor(() => {
-      expect(result.current.isAvailable).toBe(false);
-    });
-    expect(result.current.phrases).toEqual([]);
-  });
-
-  test("stays available when only the proofreader is available", async () => {
-    stubProofreader();
+  test("suggests corrections when only the proofreader is available", async () => {
+    stubProofreader(() => makeProofreadResult("I want to eat."));
 
     const { result } = await renderMessageSuggestions("want eat");
 
     await vi.waitFor(() => {
-      expect(result.current.isAvailable).toBe(true);
+      expect(result.current.phrases).toEqual(["I want to eat."]);
     });
-  });
-
-  test("reports unavailable when no engine supports the language", async () => {
-    stubProofreader().availability.mockResolvedValue("unavailable");
-    stubRewriter().availability.mockResolvedValue("unavailable");
-
-    const { result } = await renderMessageSuggestions("שלום", "he");
-
-    await vi.waitFor(() => {
-      expect(result.current.isAvailable).toBe(false);
-    });
-    expect(result.current.status).toEqual({ kind: "idle" });
   });
 
   test("surfaces a proofread correction and deduplicated rewrites as suggestions", async () => {
@@ -241,7 +220,7 @@ describe("useMessageSuggestions", () => {
     await rerender({ language: "he" });
 
     await vi.waitFor(() => {
-      expect(result.current.status).toEqual({ kind: "idle" });
+      expect(result.current.status).toEqual({ kind: "pending" });
     });
   });
 

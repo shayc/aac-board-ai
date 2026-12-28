@@ -3,19 +3,21 @@ import { m } from "@paraglide/messages.js";
 import { resolveUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
 import {
   SCAN_HIGHLIGHTED_SELECTOR,
   scanLastGroupProps,
 } from "../scanning/scan-targets";
-import { areAISuggestionsSupported } from "./sources/suggestion-support";
 import { SuggestionBar } from "./suggestion-bar";
-import { useSuggestionPreferences } from "./suggestion-preferences-store";
 import { useMessageSuggestions } from "./use-message-suggestions";
 
-interface MessageSuggestionsProps {
+interface MessageSuggestionsProps extends SuggestionsProps {
   inline?: boolean;
+  isCheckingSupport: boolean;
+}
+
+interface SuggestionsProps {
   hasMessage: boolean;
   messageText: string;
   language: string;
@@ -23,30 +25,11 @@ interface MessageSuggestionsProps {
   onPhraseSelect: (phrase: string, language: string) => void;
 }
 
-interface AISuggestionsProps extends MessageSuggestionsProps {
-  fallback: ReactNode;
-}
-
-export function MessageSuggestions(props: MessageSuggestionsProps) {
-  const { areSuggestionsVisible } = useSuggestionPreferences();
-  const t = useTranslate();
-
-  if (!areSuggestionsVisible) {
-    return null;
-  }
-
-  const defaults = (
-    <SuggestionBar
-      phrases={[
-        t(m.suggestionHello),
-        t(m.suggestionWait),
-        t(m.suggestionThanks),
-      ]}
-      language={resolveUILocale(props.language)}
-      onPhraseSelect={props.onPhraseSelect}
-    />
-  );
-
+export function MessageSuggestions({
+  inline = false,
+  isCheckingSupport,
+  ...suggestionsProps
+}: MessageSuggestionsProps) {
   // Reserve the row even without suggestions so tiles stay in place.
   return (
     <Stack
@@ -54,34 +37,42 @@ export function MessageSuggestions(props: MessageSuggestionsProps) {
       direction="row"
       sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
-        ...(props.inline && { flex: 1, minWidth: 0 }),
+        ...(inline && { flex: 1, minWidth: 0 }),
         // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: { overflow: "clip" },
       }}
     >
-      {areAISuggestionsSupported() ? (
-        <ErrorBoundary fallback={defaults}>
-          <AISuggestions {...props} fallback={defaults} />
+      {!isCheckingSupport && (
+        <ErrorBoundary fallback={null}>
+          <Suggestions {...suggestionsProps} />
         </ErrorBoundary>
-      ) : (
-        defaults
       )}
     </Stack>
   );
 }
 
-function AISuggestions({
-  fallback,
+function Suggestions({
   hasMessage,
   messageText,
   language,
   onRequestMessageFocus,
   onPhraseSelect,
-}: AISuggestionsProps) {
+}: SuggestionsProps) {
+  const t = useTranslate();
   const suggestions = useMessageSuggestions({ messageText, language });
 
-  if (!hasMessage || !suggestions.isAvailable) {
-    return fallback;
+  if (!hasMessage) {
+    return (
+      <SuggestionBar
+        phrases={[
+          t(m.suggestionHello),
+          t(m.suggestionWait),
+          t(m.suggestionThanks),
+        ]}
+        language={resolveUILocale(language)}
+        onPhraseSelect={onPhraseSelect}
+      />
+    );
   }
 
   if (!messageText.trim()) {

@@ -29,6 +29,9 @@ import { ScanningScope } from "./scanning/scanning-scope";
 import { useBoardShortcutLabels } from "./shortcuts/use-board-shortcut-labels";
 import { useBoardShortcuts } from "./shortcuts/use-board-shortcuts";
 import { MessageSuggestions } from "./suggestions/message-suggestions";
+import { canSuggest } from "./suggestions/sources/suggestion-support";
+import { useSuggestionPreferences } from "./suggestions/suggestion-preferences-store";
+import { useSuggestionSupport } from "./suggestions/use-suggestion-support";
 import { Tile } from "./tile/tile";
 import { createTileActivator } from "./tile/tile-activation";
 
@@ -64,6 +67,12 @@ export function CommunicationBoard({
   const navigation = useBoardNavigation(rootBoardId);
   useBoardShortcuts({ scopeRef: boardRef, message, playback });
   const shortcutLabels = useBoardShortcutLabels();
+  const { areSuggestionsVisible } = useSuggestionPreferences();
+  // Rotation remounts the suggestion row, so the check stays with the board.
+  const suggestionSupport = useSuggestionSupport({
+    language: communicationLanguage,
+    isEnabled: areSuggestionsVisible,
+  });
 
   function focusMessage() {
     boardRef.current
@@ -163,16 +172,18 @@ export function CommunicationBoard({
     />
   );
 
-  const suggestions = (
-    <MessageSuggestions
-      hasMessage={hasMessage}
-      messageText={message.labelText}
-      language={communicationLanguage}
-      onRequestMessageFocus={focusMessage}
-      onPhraseSelect={handlePhraseSelect}
-      inline={!areControlsBelowGrid}
-    />
-  );
+  const suggestions = areSuggestionsVisible &&
+    canSuggest(suggestionSupport) && (
+      <MessageSuggestions
+        isCheckingSupport={suggestionSupport === "checking"}
+        hasMessage={hasMessage}
+        messageText={message.labelText}
+        language={communicationLanguage}
+        onRequestMessageFocus={focusMessage}
+        onPhraseSelect={handlePhraseSelect}
+        inline={!areControlsBelowGrid}
+      />
+    );
 
   // Pass individual members so message edits do not re-render every tile.
   const activateTile = createTileActivator({

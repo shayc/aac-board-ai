@@ -142,12 +142,17 @@ describe("deriveSuggestionStatus", () => {
     expect(deriveSuggestionStatus(input)).toEqual({ kind: "idle" });
   });
 
-  test("returns idle while an engine is still checking availability", () => {
-    const input = makeInput({
-      sources: makeSources("checking", "unavailable"),
-      hasText: true,
-    });
+  test.each(["unavailable", "ready"] as const)(
+    "returns pending for a message while one engine loads and another is %s",
+    (otherStatus) => {
+      const sources = makeSources("checking", otherStatus);
 
-    expect(deriveSuggestionStatus(input)).toEqual({ kind: "idle" });
-  });
+      expect(
+        deriveSuggestionStatus(makeInput({ sources, hasText: true })),
+      ).toEqual({ kind: "pending" });
+      expect(deriveSuggestionStatus(makeInput({ sources }))).toEqual({
+        kind: "idle",
+      });
+    },
+  );
 });

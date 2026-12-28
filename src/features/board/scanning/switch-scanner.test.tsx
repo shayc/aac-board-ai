@@ -136,6 +136,19 @@ async function pressSwitch(key: "Space" | "Enter" = "Space") {
   await userEvent.keyboard(`{${key}}`);
 }
 
+async function renderBoardWithDefaults(
+  rewrite?: string,
+  board: OBFBoard = TWO_ROW_BOARD,
+) {
+  stubRewriter(rewrite === undefined ? undefined : () => rewrite);
+  const screen = await renderCommunicationBoard(board);
+  await expect
+    .element(screen.getByRole("group", { name: "Suggestions" }))
+    .toBeVisible();
+
+  return screen;
+}
+
 // Assert each move before advancing again so React can schedule the next interval.
 async function advanceScanInterval() {
   await vi.advanceTimersByTimeAsync(SCAN_INTERVAL_MS);
@@ -233,16 +246,10 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
 
       await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
-
-      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
 
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["more", "stop"]);
-
-      await advanceScanInterval();
-      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
 
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual([]);
@@ -317,7 +324,7 @@ describe("switch scanning", () => {
 
     test("counts two full passes from the selected row, then starts fresh at the grid", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
-      await renderCommunicationBoard(TWO_ROW_BOARD);
+      await renderBoardWithDefaults("Good day");
 
       await pressSwitch();
       await advanceScanInterval();
@@ -335,7 +342,7 @@ describe("switch scanning", () => {
           .poll(highlightedNames)
           .toEqual(["Delete", "Speak message"]);
         await advanceScanInterval();
-        await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+        await expect.poll(highlightedNames).toEqual(["Good day"]);
         await advanceScanInterval();
         await expect.poll(highlightedNames).toEqual(["yes", "no"]);
         await advanceScanInterval();
@@ -398,7 +405,7 @@ describe("switch scanning", () => {
 
     test("scans backspace and play as one group on wider screens", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
-      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      const screen = await renderBoardWithDefaults("Good day", ONE_ROW_BOARD);
       const backspace = screen
         .getByRole("button", { name: "Delete" })
         .element();
@@ -645,9 +652,8 @@ describe("switch scanning", () => {
       });
     });
 
-    test("wraps to the first row after default suggestions when AI is available", async () => {
-      stubRewriter();
-      await renderCommunicationBoard(TWO_ROW_BOARD);
+    test("wraps to the first row after default suggestions", async () => {
+      await renderBoardWithDefaults();
 
       await pressSwitch();
       await pressSwitch();
@@ -657,9 +663,9 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
-    test("scans defaults last before and after selecting a phrase without speaking", async () => {
+    test("scans suggestions last before and after selecting a phrase without speaking", async () => {
       await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
-      const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
+      const screen = await renderBoardWithDefaults("Good day");
       const greeting = screen.getByRole("button", { name: "Hi" }).element();
 
       await pressSwitch();
@@ -681,9 +687,10 @@ describe("switch scanning", () => {
         .element(screen.getByRole("listitem"))
         .toHaveTextContent("Hi");
       expect(speech.spokenTexts()).toEqual([]);
-      await expectOutlines(row);
+      await expect
+        .element(screen.getByRole("button", { name: "Good day" }))
+        .toBeVisible();
 
-      await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
       await pressSwitch();
       await pressSwitch();
@@ -691,7 +698,7 @@ describe("switch scanning", () => {
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Delete"]);
       await pressSwitch();
-      await expect.poll(highlightedNames).toEqual(DEFAULT_SUGGESTIONS);
+      await expect.poll(highlightedNames).toEqual(["Good day"]);
     });
 
     test("returns to the same row to select another word with Enter", async () => {
@@ -907,6 +914,7 @@ describe("switch scanning", () => {
 
     test("highlights only the available row actions and excludes inline suggestions", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
+      stubRewriter(() => "Good day");
       const screen = await renderCommunicationBoard(
         ONE_ROW_BOARD,
         ["/sets/set-1/boards/child"],
@@ -1074,7 +1082,7 @@ describe("switch scanning", () => {
       const screen = await renderCommunicationBoard(TWO_ROW_BOARD);
       const yes = screen.getByRole("button", { name: "yes" }).element();
 
-      await userEvent.keyboard("{Tab>4/}");
+      await userEvent.keyboard("{Tab}");
       await expect
         .element(screen.getByRole("button", { name: "yes" }))
         .toHaveFocus();
@@ -1093,7 +1101,7 @@ describe("switch scanning", () => {
       const message = screen.getByRole("list", { name: "Message" });
       const messageList = message.element();
 
-      await userEvent.keyboard("{Tab>4/}{Enter}");
+      await userEvent.keyboard("{Tab}{Enter}");
       await expect.element(message.getByText("yes")).toBeVisible();
       messageList.focus();
 
@@ -1107,7 +1115,7 @@ describe("switch scanning", () => {
     });
 
     test("Space cycles through rows without pausing after two passes", async () => {
-      await renderCommunicationBoard(TWO_ROW_BOARD);
+      await renderBoardWithDefaults();
 
       await pressSwitch("Space");
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);

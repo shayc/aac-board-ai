@@ -151,10 +151,23 @@ test("an offline file import error leaves tile selection working on the current 
   await expectBoardUsable(page, "Everyday 24", "want");
 });
 
-test("default suggestions can replace a restored draft offline", async ({
+test("suggestions can replace a restored draft offline", async ({
   context,
   page,
 }) => {
+  // Playwright's Chromium has no built-in AI, so stand in for a downloaded model.
+  await page.addInitScript(() => {
+    Object.assign(globalThis, {
+      Rewriter: {
+        availability: () => Promise.resolve("available"),
+        create: () =>
+          Promise.resolve({
+            rewrite: () => Promise.resolve("Good day"),
+            destroy: () => undefined,
+          }),
+      },
+    });
+  });
   await openStarterBoardSetUnderServiceWorker(page);
   await context.setOffline(true);
   await page.reload();
@@ -168,9 +181,8 @@ test("default suggestions can replace a restored draft offline", async ({
   await suggestions.getByRole("button", { name: "One moment" }).click();
   const message = page.getByRole("list", { name: "Message" });
   await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
-  await expect(suggestions).toBeVisible();
   await page.reload();
   await expect(message.getByRole("listitem")).toHaveText(["One", "moment"]);
-  await suggestions.getByRole("button", { name: "Hi" }).click();
-  await expect(message.getByRole("listitem")).toHaveText(["Hi"]);
+  await suggestions.getByRole("button", { name: "Good day" }).click();
+  await expect(message.getByRole("listitem")).toHaveText(["Good", "day"]);
 });

@@ -8,6 +8,8 @@ interface SettingsSwitchProps {
   label: string;
   helperText?: string;
   checked: boolean;
+  disabled?: boolean;
+  "aria-describedby"?: string;
   onChange: (checked: boolean) => void;
 }
 
@@ -15,12 +17,14 @@ export function SettingsSwitch({
   label,
   helperText,
   checked,
+  disabled,
+  "aria-describedby": describedBy,
   onChange,
 }: SettingsSwitchProps) {
   const helperTextId = useId();
 
   return (
-    <FormControl>
+    <FormControl disabled={disabled}>
       <FormControlLabel
         label={label}
         control={
@@ -28,7 +32,7 @@ export function SettingsSwitch({
             edge="end"
             slotProps={{
               input: {
-                "aria-describedby": helperText ? helperTextId : undefined,
+                "aria-describedby": helperText ? helperTextId : describedBy,
               },
             }}
             checked={checked}

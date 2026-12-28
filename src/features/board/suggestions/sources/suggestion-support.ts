@@ -17,8 +17,14 @@ type SuggestionLanguageSupport =
   | "language-unavailable"
   | "device-unavailable";
 
+export type SuggestionSupport = SuggestionLanguageSupport | "checking";
+
 export function areAISuggestionsSupported(): boolean {
   return SUGGESTION_ENGINES.some((engine) => isSupported(engine));
+}
+
+export function canSuggest(support: SuggestionSupport): boolean {
+  return support !== "device-unavailable" && support !== "language-unavailable";
 }
 
 export function isAvailableEngineStatus(status: Status): boolean {
