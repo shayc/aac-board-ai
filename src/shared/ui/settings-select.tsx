@@ -3,7 +3,6 @@ import Select, { selectClasses } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { type ReactNode, useId } from "react";
-import { NARROW_DRAWER } from "./drawer-layout";
 
 const WRAP_LABEL = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 
@@ -51,17 +50,14 @@ export function SettingsSelect({
               list: { sx: { [`& .${menuItemClasses.root}`]: WRAP_LABEL } },
             },
           }}
-          sx={(theme) => ({
+          sx={{
             minWidth: 0,
             // Keep the current value legible even when there are no alternatives.
             [`& .${selectClasses.select}.${selectClasses.disabled}`]: {
               color: "text.secondary",
               WebkitTextFillColor: "currentColor",
             },
-            [NARROW_DRAWER]: {
-              borderRadius: theme.vars.shape.borderRadius,
-            },
-          })}
+          }}
         >
           {children}
         </Select>

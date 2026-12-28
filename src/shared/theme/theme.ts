@@ -299,7 +299,7 @@ const themeOptions = {
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme }) => ({
-          borderRadius: theme.vars.shape.borderRadiusFull,
+          borderRadius: 16,
           "@media (hover: none)": {
             [IDLE_TOUCH_HOVER_OUTLINE]: {
               borderColor: theme.vars.palette.outline,
