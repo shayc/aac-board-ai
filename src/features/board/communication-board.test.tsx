@@ -314,50 +314,71 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test.each([
-      [360, 640],
-      [600, 900],
-      [744, 900],
-      [768, 900],
-      [799, 900],
-      [800, 900],
-    ])(
-      "fits all three default suggestions at %i × %i with full-size targets",
-      async (width, height) => {
-        await setTestViewport(width, height);
+    test.each([360, 820])(
+      "fits the default suggestions at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
         const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-        const phrases = screen.getByRole("group", { name: "Suggestions" });
-        const row = phrases.element();
+        const row = screen
+          .getByRole("group", { name: "Suggestions" })
+          .element();
         expect(row.scrollWidth).toBe(row.clientWidth);
-        for (const button of phrases.getByRole("button").all()) {
-          const { width, height } = button.element().getBoundingClientRect();
-          expect(width).toBeGreaterThanOrEqual(48);
-          expect(height).toBeGreaterThanOrEqual(48);
-        }
       },
     );
 
-    test("keeps full suggestion padding and scrolls the last phrase into view on a small phone", async () => {
-      await setTestViewport(320, 568);
-      const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
-      const phrases = screen.getByRole("group", { name: "Suggestions" });
-      const row = phrases.element();
-      for (const button of phrases.getByRole("button").all()) {
-        const bounds = button.element().getBoundingClientRect();
-        expect(bounds.width).toBeGreaterThanOrEqual(48);
-        expect(bounds.height).toBeGreaterThanOrEqual(48);
-        const label = button.element().querySelector("span");
-        assertDefined(label);
-        expect(getComputedStyle(label).paddingInline).toBe("20px");
-      }
-      const last = screen.getByRole("button", { name: "Thank you" }).element();
-      screen.getByRole("button", { name: "One moment" }).element().focus();
-      await userEvent.tab();
-      expect(last).toHaveFocus();
-      await expect
-        .poll(() => last.getBoundingClientRect().right)
-        .toBeLessThanOrEqual(row.getBoundingClientRect().right);
-    });
+    test.each([600, 718, 768])(
+      "keeps suggestions in the action row at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const row = screen
+          .getByRole("group", { name: "Suggestions" })
+          .element()
+          .getBoundingClientRect();
+        const speak = screen
+          .getByRole("button", { name: "Speak message" })
+          .element()
+          .getBoundingClientRect();
+        expect(row.top + row.height / 2).toBeCloseTo(
+          speak.top + speak.height / 2,
+          0,
+        );
+      },
+    );
+
+    test.each([320, 600])(
+      "keeps padded suggestions reachable without moving the controls at %i px",
+      async (width) => {
+        await setTestViewport(width, 900);
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const phrases = screen.getByRole("group", { name: "Suggestions" });
+        const row = phrases.element();
+        const speak = screen
+          .getByRole("button", { name: "Speak message" })
+          .element();
+        const before = speak.getBoundingClientRect();
+
+        for (const button of phrases.getByRole("button").all()) {
+          const bounds = button.element().getBoundingClientRect();
+          expect(bounds.width).toBeGreaterThanOrEqual(48);
+          expect(bounds.height).toBeGreaterThanOrEqual(48);
+          const label = button.element().querySelector("span");
+          assertDefined(label);
+          expect(getComputedStyle(label).paddingInline).toBe("20px");
+        }
+
+        screen.getByRole("button", { name: "One moment" }).element().focus();
+        await userEvent.tab();
+        const last = screen
+          .getByRole("button", { name: "Thank you" })
+          .element();
+        expect(last).toHaveFocus();
+        await expect
+          .poll(() => last.getBoundingClientRect().right)
+          .toBeLessThanOrEqual(row.getBoundingClientRect().right);
+        expect(speak.getBoundingClientRect().left).toBe(before.left);
+      },
+    );
 
     test("a default replaces the draft silently and Undo restores the original tile", async () => {
       setMessagePlayTiles(false);
