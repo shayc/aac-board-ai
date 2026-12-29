@@ -311,16 +311,15 @@ describe("app flow", () => {
     await screen.getByRole("button", { name: "אֲנִי" }).click();
     await screen.getByRole("button", { name: "רוֹצֶה" }).click();
     await screen.getByRole("button", { name: "לֶאֱכוֹל" }).click();
-    await expect
-      .element(screen.getByRole("grid", { name: "לֶאֱכוֹל" }))
-      .toBeVisible();
 
-    await screen.getByRole("button", { name: "מַיִם" }).click();
+    const eatBoard = screen.getByRole("grid", { name: "לֶאֱכוֹל" });
+    await expect.element(eatBoard).toBeVisible();
+    await eatBoard.getByRole("button", { name: "לֶאֱכוֹל" }).click();
     speech.speak.mockClear();
     await screen.getByRole("button", { name: "הקראה" }).click();
 
     await vi.waitFor(() => {
-      expect(speech.spokenTexts()).toEqual(["אֲנִי רוֹצֶה מַיִם"]);
+      expect(speech.spokenTexts()).toEqual(["אֲנִי רוֹצֶה לֶאֱכוֹל"]);
     });
     expect(translator.create).not.toHaveBeenCalled();
   });
