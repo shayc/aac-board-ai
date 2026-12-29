@@ -1,11 +1,7 @@
 import { useColorScheme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import {
-  DarkModeIcon,
-  DesktopWindowsIcon,
-  LightModeIcon,
-} from "@shared/ui/icons";
+import { DarkModeIcon, DevicesIcon, LightModeIcon } from "@shared/ui/icons";
 import { SettingsSegments } from "@shared/ui/settings-segments";
 
 export function ThemeSettings() {
@@ -26,7 +22,7 @@ export function ThemeSettings() {
         {
           value: "system",
           label: t(m.themeSystem),
-          icon: <DesktopWindowsIcon />,
+          icon: <DevicesIcon />,
         },
         { value: "light", label: t(m.themeLight), icon: <LightModeIcon /> },
         { value: "dark", label: t(m.themeDark), icon: <DarkModeIcon /> },

@@ -19,9 +19,9 @@ import { locales } from "@paraglide/runtime";
 import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import {
+  LightbulbIcon,
   LockIcon,
   RecordVoiceOverIcon,
-  StarShineIcon,
   TranslateIcon,
 } from "@shared/ui/icons";
 import { AppIcon } from "./app-icon";
@@ -46,7 +46,7 @@ export function OnboardingDialog({ open, onClose }: OnboardingDialogProps) {
   const suggestionsOrLanguageHighlight: Highlight = areAISuggestionsSupported()
     ? {
         id: "suggestions",
-        Icon: StarShineIcon,
+        Icon: LightbulbIcon,
         title: t(m.onboardingSuggestionsTitle),
         description: t(m.onboardingSuggestionsDescription),
       }

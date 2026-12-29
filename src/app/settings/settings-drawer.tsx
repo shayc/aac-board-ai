@@ -27,9 +27,9 @@ import {
   ChatIcon,
   ChevronRightIcon,
   GridViewIcon,
+  LightbulbIcon,
   OpenInNewIcon,
   RecordVoiceOverIcon,
-  StarShineIcon,
   SwitchAccessIcon,
 } from "@shared/ui/icons";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -61,7 +61,7 @@ const SECTIONS = {
   },
   suggestions: {
     title: m.settingsSectionSuggestions,
-    Icon: StarShineIcon,
+    Icon: LightbulbIcon,
     Controls: SuggestionSettings,
   },
 } as const;
