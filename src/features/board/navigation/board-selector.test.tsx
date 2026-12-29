@@ -1,4 +1,8 @@
-import { listBoardSummaries } from "@features/library";
+import {
+  importBoardFileFromURL,
+  listBoardSummaries,
+  starterBoardSet,
+} from "@features/library";
 import {
   makeOBFBoard,
   resetBoardsDB,
@@ -43,11 +47,7 @@ beforeEach(async () => {
       name: "Set",
       rootBoardId: "root",
       boards: [
-        makeOBFBoard({
-          id: "root",
-          name: "Home",
-          strings: { he: { Home: "בַּיִת" } },
-        }),
+        makeOBFBoard({ id: "root", name: "Home" }),
         makeOBFBoard({ id: "animals", name: "Animals" }),
         makeOBFBoard({ id: "food", name: "Food" }),
       ],
@@ -201,22 +201,35 @@ describe("BoardSelector", () => {
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/animals");
   });
 
-  test("ignores niqqud in Hebrew searches while displaying the original name", async () => {
+  test("finds Everyday 24 boards by full Hebrew spelling and keeps niqqud on the results", async () => {
     setCommunicationLanguage("he");
-    const { screen } = await renderSelector("set-1", "animals");
+    const { id, rootBoardId } = await importBoardFileFromURL(
+      starterBoardSet.url,
+    );
+    const { screen } = await renderSelector(id, rootBoardId);
 
-    await screen.getByRole("button", { name: "Animals" }).click();
+    await screen.getByRole("button", { name: starterBoardSet.name }).click();
     const search = screen.getByRole("combobox");
-    const home = screen.getByRole("option", { name: "בַּיִת" });
-
-    await search.fill("בית");
-    await expect.element(home).toBeVisible();
-    await expect
-      .element(screen.getByRole("option", { name: "Animals" }))
-      .not.toBeInTheDocument();
-
-    await search.fill("בַית");
-    await expect.element(home).toBeVisible();
+    for (const [query, name] of [
+      ["בית", "בַּיִת"],
+      ["בַית", "בַּיִת"],
+      ["אוכל", "אוֹכֶל"],
+      ["ללמוד", "לִלְמוֹד"],
+      ["כיתה", "כִּיתָּה"],
+      ["שמיים", "שָׁמַיִים"],
+      ["לאכול", "לֶאֱכוֹל"],
+      ["ללבוש", "לִלְבּוֹשׁ"],
+      ["כיוונים", "כִּיוּוּנִים"],
+      ["מילים קטנות", "מִילִּים קְטַנּוֹת"],
+      ["עוד מילות זמן", "עוֹד מִילּוֹת זְמַן"],
+      ["לצפות בטלוויזיה", "לִצְפּוֹת בַּטֶּלֶווִיזְיָה"],
+      ["איברים פרטיים", "אֵיבָרִים פְּרָטִיִּים"],
+    ] as const) {
+      await search.fill(query);
+      await expect
+        .element(screen.getByRole("option"))
+        .toHaveAccessibleName(name);
+    }
   });
 
   test("updates the search label and empty results when the locale changes", async () => {

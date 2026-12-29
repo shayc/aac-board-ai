@@ -310,9 +310,9 @@ describe("app flow", () => {
 
     await screen.getByRole("button", { name: "אֲנִי" }).click();
     await screen.getByRole("button", { name: "רוֹצֶה" }).click();
-    await screen.getByRole("button", { name: "לֶאֱכֹל" }).click();
+    await screen.getByRole("button", { name: "לֶאֱכוֹל" }).click();
     await expect
-      .element(screen.getByRole("grid", { name: "לֶאֱכֹל" }))
+      .element(screen.getByRole("grid", { name: "לֶאֱכוֹל" }))
       .toBeVisible();
 
     await screen.getByRole("button", { name: "מַיִם" }).click();
