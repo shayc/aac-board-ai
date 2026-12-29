@@ -75,7 +75,6 @@ export function gridCellSx(theme: Theme) {
 
 export function gridViewportSx(theme: Theme) {
   return {
-    containerType: "size",
     height: "100%",
     overflow: "auto",
     scrollSnapType: "both proximity",

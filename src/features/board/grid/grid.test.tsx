@@ -95,7 +95,13 @@ function measureLayout(grid: Element, axis: Axis) {
   assertDefined(scroller);
 
   const { start, end, size, scrollSize, clientSize } = AXES[axis];
-  const viewport = scroller.getBoundingClientRect();
+  const { left, top } = scroller.getBoundingClientRect();
+  const viewport = new DOMRect(
+    left,
+    top,
+    scroller.clientWidth,
+    scroller.clientHeight,
+  );
   const cells = Array.from(grid.querySelectorAll("[role='gridcell']"), (cell) =>
     cell.getBoundingClientRect(),
   );
@@ -277,6 +283,32 @@ describe("Grid", () => {
   });
 
   describe("responsive sizing", () => {
+    test("keeps both overflow hints when scrollbars reduce the number of whole tiles that fit", async () => {
+      const items = Array.from({ length: 36 }, (_, i) => ({ id: String(i) }));
+      // Exactly three whole tiles plus a hint fit on each axis before scrollbars.
+      const screen = await renderWithProviders(
+        <div style={{ width: 312, height: 332 }}>
+          <style>{"::-webkit-scrollbar { display: block; }"}</style>
+          <Grid
+            aria-label="Board"
+            items={items}
+            order={rowMajorOrder(items, 6)}
+            renderItem={(item, props) => <button {...props}>{item.id}</button>}
+          />
+        </div>,
+      );
+      const grid = screen.getByRole("grid").element();
+
+      expect(measureLayout(grid, "columns").trailingHint).toBeCloseTo(
+        OVERFLOW_HINT_PX,
+        0,
+      );
+      expect(measureLayout(grid, "rows").trailingHint).toBeCloseTo(
+        OVERFLOW_HINT_PX,
+        0,
+      );
+    });
+
     const FIT_CASES = [
       { axis: "columns", containerSize: 1000, tracks: 20, visible: 10 },
       { axis: "columns", containerSize: 1000, tracks: 4, visible: 4 },
@@ -289,16 +321,15 @@ describe("Grid", () => {
     test.each(FIT_CASES)(
       "fits $visible whole $axis into $containerSize px for a $tracks-track board",
       async ({ axis, containerSize, tracks, visible }) => {
-        const layout = await renderAndMeasureTracks(
-          axis,
-          containerSize,
-          tracks,
-        );
+        const grid = await renderTracks(axis, containerSize, tracks);
+        const layout = measureLayout(grid, axis);
+        const otherAxis = axis === "columns" ? "rows" : "columns";
 
         expect(layout.visibleCellCount).toBe(visible);
         expect(layout.cellSize).toBeGreaterThanOrEqual(MIN_CELL_SIZES_PX[axis]);
         expect(layout.leadingSpace).toBeCloseTo(PADDING_PX[axis], 0);
         expect(layout.overflows).toBe(tracks > visible);
+        expect(measureLayout(grid, otherAxis).overflows).toBe(false);
 
         const expectedTrailingSpace = layout.overflows
           ? GAP_PX + OVERFLOW_HINT_PX
