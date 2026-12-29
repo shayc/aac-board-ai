@@ -11,9 +11,9 @@ export function useLanguageOptions(language: string) {
   ]);
 
   return [...languages]
-    .sort((a, b) => a.localeCompare(b))
     .map((code) => ({
       code,
       name: getNativeLanguageName(code),
-    }));
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
