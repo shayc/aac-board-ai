@@ -3,7 +3,7 @@ import type { Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
-import { StarShineFilledIcon } from "@shared/ui/icons";
+import { LightbulbFilledIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
 import type { MouseEventHandler, ReactNode } from "react";
 import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
@@ -32,7 +32,7 @@ export function SuggestionStatusNotice({
           onClick={onEnable}
           sx={enableButtonSx}
         >
-          <StarShineFilledIcon />
+          <LightbulbFilledIcon />
           <Typography component="span" variant="inherit" noWrap>
             {t(m.suggestionsEnable)}
           </Typography>
