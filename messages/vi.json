@@ -110,6 +110,7 @@
   "speechVoice": "Giọng nói",
   "speechDeviceDefault": "Giọng mặc định của thiết bị",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Trực tuyến)",
   "speechRate": "Tốc độ nói",
   "speechPitch": "Cao độ",
   "speechVolume": "Âm lượng",

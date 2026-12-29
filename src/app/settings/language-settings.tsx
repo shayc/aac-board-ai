@@ -3,7 +3,6 @@ import MenuItem from "@mui/material/MenuItem";
 import { m } from "@paraglide/messages.js";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
-import { drawerMenuItemSx } from "@shared/ui/drawer-layout";
 import { SettingsSelect } from "@shared/ui/settings-select";
 import { useLanguageOptions } from "./use-language-options";
 
@@ -20,7 +19,7 @@ export function LanguageSettings() {
         onChange={setLanguage}
       >
         {languageOptions.map(({ code, name }) => (
-          <MenuItem key={code} value={code} sx={drawerMenuItemSx}>
+          <MenuItem key={code} value={code}>
             {name}
           </MenuItem>
         ))}

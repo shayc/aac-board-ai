@@ -3,8 +3,12 @@ import Select, { selectClasses } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { type ReactNode, useId } from "react";
+import { drawerMenuItemSx } from "./drawer-layout";
 
 const WRAP_LABEL = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
+const menuListSx = {
+  [`& .${menuItemClasses.root}`]: { ...drawerMenuItemSx, ...WRAP_LABEL },
+};
 
 interface SettingsSelectProps {
   label: string;
@@ -45,11 +49,7 @@ export function SettingsSelect({
               paddingInlineEnd: "calc(1.5em + 8px)",
             },
           }}
-          MenuProps={{
-            slotProps: {
-              list: { sx: { [`& .${menuItemClasses.root}`]: WRAP_LABEL } },
-            },
-          }}
+          MenuProps={{ slotProps: { list: { sx: menuListSx } } }}
           sx={{
             minWidth: 0,
             // Keep the current value legible even when there are no alternatives.

@@ -110,6 +110,7 @@
   "speechVoice": "குரல்",
   "speechDeviceDefault": "சாதனத்தின் இயல்புக் குரல்",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (ஆன்லைன்)",
   "speechRate": "பேச்சு வேகம்",
   "speechPitch": "சுருதி",
   "speechVolume": "ஒலியளவு",

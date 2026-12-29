@@ -110,6 +110,7 @@
   "speechVoice": "Φωνή",
   "speechDeviceDefault": "Προεπιλογή συσκευής",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Σε σύνδεση)",
   "speechRate": "Ρυθμός ομιλίας",
   "speechPitch": "Τόνος φωνής",
   "speechVolume": "Ένταση",

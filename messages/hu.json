@@ -110,6 +110,7 @@
   "speechVoice": "Hang",
   "speechDeviceDefault": "Alapértelmezett hang",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Beszédsebesség",
   "speechPitch": "Hangmagasság",
   "speechVolume": "Hangerő",

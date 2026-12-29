@@ -177,6 +177,9 @@ describe("SettingsDrawer", () => {
 
     const heading = screen.getByRole("heading", { name: "Language & voice" });
     const controls = screen.getByRole("group", { name: "Language & voice" });
+    const panel = controls.element().parentElement;
+    assertDefined(panel);
+    expect(panel.scrollWidth).toBe(panel.clientWidth);
     const bounds = heading.element().getBoundingClientRect();
     expect(bounds.top).toBeGreaterThanOrEqual(0);
     expect(bounds.bottom).toBeLessThanOrEqual(
@@ -268,6 +271,23 @@ describe("SettingsDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("keeps language and voice options at least 48px tall on desktop", async () => {
+    await setTestViewport(1024, 768);
+    stubVoices([{ voiceURI: "us", name: "Samantha", lang: "en-US" }]);
+    const screen = await renderWithProviders(
+      <SettingsDrawer open onClose={vi.fn()} />,
+    );
+    await screen.getByRole("button", { name: "Language & voice" }).click();
+
+    for (const name of ["Language", "Voice"]) {
+      await screen.getByRole("combobox", { name }).click();
+      const option = screen.getByRole("option").first().element();
+      expect(option.clientHeight).toBeGreaterThanOrEqual(48);
+      await userEvent.keyboard("{Escape}");
+      await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+    }
   });
 
   test("Escape closes the language menu before leaving the section", async () => {

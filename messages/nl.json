@@ -110,6 +110,7 @@
   "speechVoice": "Stem",
   "speechDeviceDefault": "Standaardstem van apparaat",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Spreeksnelheid",
   "speechPitch": "Toonhoogte",
   "speechVolume": "Volume",

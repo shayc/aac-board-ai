@@ -55,6 +55,8 @@ export function SettingsSlider({
         max={max}
         step={step}
         marks={normalValue === undefined ? false : [{ value: normalValue }]}
+        // At either end, the thumb's 42px hit area extends past the drawer's 16px padding.
+        sx={{ width: "auto", marginInline: 1 }}
       />
     </Stack>
   );

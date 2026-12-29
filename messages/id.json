@@ -110,6 +110,7 @@
   "speechVoice": "Suara",
   "speechDeviceDefault": "Bawaan perangkat",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Daring)",
   "speechRate": "Kecepatan bicara",
   "speechPitch": "Tinggi nada",
   "speechVolume": "Volume",

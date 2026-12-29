@@ -110,6 +110,7 @@
   "speechVoice": "Ses",
   "speechDeviceDefault": "Cihazın varsayılan sesi",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Çevrimiçi)",
   "speechRate": "Konuşma hızı",
   "speechPitch": "Ses perdesi",
   "speechVolume": "Ses düzeyi",

@@ -110,6 +110,7 @@
   "speechVoice": "Voz",
   "speechDeviceDefault": "Voz padrão do dispositivo",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Velocidade da fala",
   "speechPitch": "Tom",
   "speechVolume": "Volume",

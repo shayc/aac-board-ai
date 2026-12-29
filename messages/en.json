@@ -110,6 +110,7 @@
   "speechVoice": "Voice",
   "speechDeviceDefault": "Device default",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Speech rate",
   "speechPitch": "Pitch",
   "speechVolume": "Volume",

@@ -110,6 +110,7 @@
   "speechVoice": "Голос",
   "speechDeviceDefault": "Голос по умолчанию",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Онлайн)",
   "speechRate": "Скорость речи",
   "speechPitch": "Высота тона",
   "speechVolume": "Громкость",

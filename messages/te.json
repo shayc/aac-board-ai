@@ -110,6 +110,7 @@
   "speechVoice": "వాయిస్",
   "speechDeviceDefault": "పరికరం డిఫాల్ట్ వాయిస్",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (ఆన్‌లైన్)",
   "speechRate": "మాట్లాడే వేగం",
   "speechPitch": "పిచ్",
   "speechVolume": "వాల్యూమ్",

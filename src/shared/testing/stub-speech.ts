@@ -75,6 +75,7 @@ interface StubVoice {
   voiceURI: string;
   name: string;
   lang: string;
+  localService?: boolean;
 }
 
 export function stubVoices(voices: StubVoice[]): void {

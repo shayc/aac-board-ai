@@ -110,6 +110,7 @@
   "speechVoice": "语音",
   "speechDeviceDefault": "设备默认语音",
   "speechVoiceVariant": "{name}（{number}）",
+  "speechVoiceOnline": "{name}（在线）",
   "speechRate": "语速",
   "speechPitch": "音调",
   "speechVolume": "音量",

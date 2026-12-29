@@ -110,6 +110,7 @@
   "speechVoice": "Глас",
   "speechDeviceDefault": "По подразбиране за устройството",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Онлайн)",
   "speechRate": "Скорост на речта",
   "speechPitch": "Височина на гласа",
   "speechVolume": "Сила на звука",
