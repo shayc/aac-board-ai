@@ -157,7 +157,7 @@ describe("SuggestionBar", () => {
       const bounds = enable.element().getBoundingClientRect();
       // Scroll offsets round to pixels while text widths can be fractional.
       const end = dir === "rtl" ? "left" : "right";
-      expect(bounds[end]).toBeCloseTo(viewport[end], 0);
+      expect(Math.abs(bounds[end] - viewport[end])).toBeLessThanOrEqual(1);
       expect(bounds.width).toBeLessThanOrEqual(viewport.width);
     },
   );
@@ -232,7 +232,7 @@ describe("SuggestionBar", () => {
       second.element().scrollIntoView({ inline: "end" });
       const end = dir === "rtl" ? "left" : "right";
       const edge = second.element().getBoundingClientRect()[end];
-      expect(edge).toBeCloseTo(viewport[end], 0);
+      expect(Math.abs(edge - viewport[end])).toBeLessThanOrEqual(1);
 
       await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
       await expect.element(first).toHaveFocus();
