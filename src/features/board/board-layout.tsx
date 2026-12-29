@@ -15,6 +15,8 @@ import {
   scanLastGroupProps,
 } from "./scanning/scan-targets";
 
+const PHONE_ACTION_GAP = 0.75;
+
 export type BoardLayoutMode = "inline" | "bottom" | "rails";
 
 interface BoardLayoutProps {
@@ -43,13 +45,26 @@ export function BoardLayout({
   const deleteControl = (
     <Box
       {...(layout === "bottom" && scanGroupProps)}
-      sx={{
+      sx={(theme) => ({
         display: "flex",
         borderRadius: BOARD_CONTROL_RADIUS,
         flex: { xs: "1 1 auto", sm: "none" },
         minWidth: 48,
         marginInlineStart: "auto",
-      }}
+        ...(layout === "bottom" && {
+          position: "relative",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            insetInlineStart: theme.spacing(-PHONE_ACTION_GAP / 2),
+            alignSelf: "center",
+            height: 28,
+            borderInlineStart: "1px solid currentColor",
+            opacity: 0.2,
+            pointerEvents: "none",
+          },
+        }),
+      })}
     >
       {deleteButton}
     </Box>
@@ -130,7 +145,7 @@ export function BoardLayout({
 const actionRowSx = {
   alignItems: "center",
   borderRadius: BOARD_CONTROL_RADIUS,
-  gap: { xs: 0.75, sm: 2 },
+  gap: { xs: PHONE_ACTION_GAP, sm: 2 },
   "&:empty": { display: "none" },
 } as const;
 
