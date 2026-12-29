@@ -98,7 +98,12 @@ export function BoardLayout({
 
       <Stack
         direction="row"
-        sx={{ flex: 1, minHeight: hasRails ? 160 : 0, gap: 1 }}
+        sx={{
+          // A 0% basis can leave an empty scrollbar in Chromium when the grid just fits.
+          flex: "1 1 0",
+          minHeight: hasRails ? 160 : 0,
+          gap: 1,
+        }}
       >
         <Box
           sx={{
