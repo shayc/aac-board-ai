@@ -1,5 +1,5 @@
 import type { BoardSummary } from "@features/library";
-import Autocomplete from "@mui/material/Autocomplete";
+import Autocomplete, { createFilterOptions } from "@mui/material/Autocomplete";
 import Button, { buttonClasses } from "@mui/material/Button";
 import InputAdornment from "@mui/material/InputAdornment";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -13,6 +13,10 @@ import { useTranslate } from "@shared/language/use-translate";
 import { ArrowDropDownIcon, CheckIcon, SearchIcon } from "@shared/ui/icons";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import { useBoardNavigation } from "./use-board-navigation";
+
+const filterBoards = createFilterOptions<BoardOption>({
+  stringify: (option) => withoutHebrewMarks(option.name),
+});
 
 interface BoardOption {
   id: string;
@@ -153,6 +157,12 @@ function BoardSearch({
     <Autocomplete
       noOptionsText={t(m.boardSelectorNoOptions)}
       options={options}
+      filterOptions={(boards, state) =>
+        filterBoards(boards, {
+          ...state,
+          inputValue: withoutHebrewMarks(state.inputValue),
+        })
+      }
       value={selectedOption}
       onChange={(_event, option) => onSelect(option.id)}
       inputValue={query}
@@ -232,6 +242,11 @@ function BoardSearch({
       sx={{ p: 1 }}
     />
   );
+}
+
+// MUI's default accent folding misses Hebrew niqqud.
+function withoutHebrewMarks(text: string) {
+  return text.replace(/[\p{Script=Hebrew}&&\p{Mark}]/gv, "");
 }
 
 // Keeps the options in the popover's flow, under the search field, where

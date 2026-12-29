@@ -1,4 +1,8 @@
-import { listBoardSummaries } from "@features/library";
+import {
+  importBoardFileFromURL,
+  listBoardSummaries,
+  starterBoardSet,
+} from "@features/library";
 import {
   makeOBFBoard,
   resetBoardsDB,
@@ -195,6 +199,37 @@ describe("BoardSelector", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/animals");
+  });
+
+  test("finds Everyday 24 boards by full Hebrew spelling and keeps niqqud on the results", async () => {
+    setCommunicationLanguage("he");
+    const { id, rootBoardId } = await importBoardFileFromURL(
+      starterBoardSet.url,
+    );
+    const { screen } = await renderSelector(id, rootBoardId);
+
+    await screen.getByRole("button", { name: starterBoardSet.name }).click();
+    const search = screen.getByRole("combobox");
+    for (const [query, name] of [
+      ["בית", "בַּיִת"],
+      ["בַית", "בַּיִת"],
+      ["אוכל", "אוֹכֶל"],
+      ["ללמוד", "לִלְמוֹד"],
+      ["כיתה", "כִּיתָּה"],
+      ["שמיים", "שָׁמַיִים"],
+      ["לאכול", "לֶאֱכוֹל"],
+      ["ללבוש", "לִלְבּוֹשׁ"],
+      ["כיוונים", "כִּיוּוּנִים"],
+      ["מילים קטנות", "מִילִּים קְטַנּוֹת"],
+      ["עוד מילות זמן", "עוֹד מִילּוֹת זְמַן"],
+      ["לצפות בטלוויזיה", "לִצְפּוֹת בַּטֶּלֶווִיזְיָה"],
+      ["איברים פרטיים", "אֵיבָרִים פְּרָטִיִּים"],
+    ] as const) {
+      await search.fill(query);
+      await expect
+        .element(screen.getByRole("option"))
+        .toHaveAccessibleName(name);
+    }
   });
 
   test("updates the search label and empty results when the locale changes", async () => {
