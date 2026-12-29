@@ -154,7 +154,13 @@ const themeOptions = {
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        html: { overscrollBehaviorY: "none" },
+        html: {
+          overscrollBehaviorY: "none",
+          scrollbarColor: `${grey[600]} transparent`,
+          "@media (forced-colors: active), (prefers-contrast: more)": {
+            scrollbarColor: "auto",
+          },
+        },
         body: { userSelect: "none" },
       },
     },

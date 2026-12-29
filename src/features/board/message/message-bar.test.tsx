@@ -6,10 +6,11 @@ import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { setTestViewport } from "@shared/testing/viewport";
 import { waitForFocusScroll } from "@shared/testing/wait-for-focus-scroll";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { useBoardPlayback } from "../playback/use-board-playback";
+import { showClassicScrollbars } from "../testing/show-classic-scrollbars";
 import type { MessagePart } from "./message";
 import { MessageBar } from "./message-bar";
 import { setMessageImagesVisible } from "./message-preferences-store";
@@ -84,15 +85,6 @@ async function renderPlaybackBar(
   }
 
   return renderWithProviders(<PlaybackExample />);
-}
-
-function SpaceTakingScrollbars({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <style>{"::-webkit-scrollbar { height: 15px; }"}</style>
-      {children}
-    </>
-  );
 }
 
 function getScrollContainer(container: Element): HTMLElement {
@@ -278,11 +270,10 @@ describe("MessageBar", () => {
   });
 
   test("keeps its height when the message outgrows the bar", async () => {
+    showClassicScrollbars();
     const props = createProps();
     const screen = await renderWithProviders(
-      <SpaceTakingScrollbars>
-        <ScrollableMessageBar {...props} />
-      </SpaceTakingScrollbars>,
+      <ScrollableMessageBar {...props} />,
     );
     const scroller = getScrollContainer(screen.container);
     const bar = scroller.parentElement;
@@ -290,9 +281,7 @@ describe("MessageBar", () => {
     const emptyHeight = bar.getBoundingClientRect().height;
 
     await screen.rerender(
-      <SpaceTakingScrollbars>
-        <ScrollableMessageBar {...props} parts={SCROLL_PARTS} />
-      </SpaceTakingScrollbars>,
+      <ScrollableMessageBar {...props} parts={SCROLL_PARTS} />,
     );
     await expect.element(screen.getByText("Part 10")).toBeVisible();
 

@@ -3,6 +3,7 @@ import { renderWithProviders } from "@shared/testing/render-with-providers";
 import type { ComponentProps } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { showClassicScrollbars } from "../testing/show-classic-scrollbars";
 import { SuggestionBar } from "./suggestion-bar";
 import type { SuggestionStatus } from "./suggestion-status";
 
@@ -154,8 +155,10 @@ describe("SuggestionBar", () => {
       await userEvent.tab();
       await expect.element(enable).toHaveFocus();
       const bounds = enable.element().getBoundingClientRect();
-      expect(bounds.left).toBeGreaterThanOrEqual(viewport.left);
-      expect(bounds.right).toBeLessThanOrEqual(viewport.right);
+      // Scroll offsets round to pixels while text widths can be fractional.
+      const end = dir === "rtl" ? "left" : "right";
+      expect(bounds[end]).toBeCloseTo(viewport[end], 0);
+      expect(bounds.width).toBeLessThanOrEqual(viewport.width);
     },
   );
 
@@ -174,6 +177,23 @@ describe("SuggestionBar", () => {
     const suggestions = screen.getByRole("group", { name: "Suggestions" });
 
     await expect.element(suggestions.getByRole("button")).toHaveLength(2);
+  });
+
+  test("fits three full touch targets and two grid gaps without scrolling", async () => {
+    const props = makeProps({ phrases: ["I", "a", "it"] });
+    const screen = await renderWithProviders(
+      <div style={{ width: 160 }}>
+        <SuggestionBar {...props} />
+      </div>,
+    );
+    const group = screen.getByRole("group", { name: "Suggestions" });
+    const row = group.element();
+    expect(row.scrollWidth).toBe(row.clientWidth);
+    for (const button of group.getByRole("button").all()) {
+      expect(
+        button.element().getBoundingClientRect().width,
+      ).toBeGreaterThanOrEqual(48);
+    }
   });
 
   test.each(["ltr", "rtl"])(
@@ -212,8 +232,7 @@ describe("SuggestionBar", () => {
       second.element().scrollIntoView({ inline: "end" });
       const end = dir === "rtl" ? "left" : "right";
       const edge = second.element().getBoundingClientRect()[end];
-      expect(edge).toBeGreaterThanOrEqual(viewport.left);
-      expect(edge).toBeLessThanOrEqual(viewport.right);
+      expect(edge).toBeCloseTo(viewport[end], 0);
 
       await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
       await expect.element(first).toHaveFocus();
@@ -221,12 +240,23 @@ describe("SuggestionBar", () => {
         initial[start],
         0,
       );
+
+      // WebKit needs the key held until native scrolling starts.
+      const arrow = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+      await userEvent.keyboard(`{${arrow}>}`);
+      try {
+        await expect.poll(() => Math.abs(group.scrollLeft)).toBeGreaterThan(0);
+        await expect.element(first).toHaveFocus();
+      } finally {
+        await userEvent.keyboard(`{/${arrow}}`);
+      }
     },
   );
 
   test.each([266, 288])(
     "keeps the full focus ring visible when tabbing between phrases in a %ipx row",
     async (width) => {
+      showClassicScrollbars();
       const props = makeProps({
         phrases: ["I want more.", "I'd like more.", "More, please."],
       });
@@ -246,11 +276,22 @@ describe("SuggestionBar", () => {
 
         await expect.element(button).toHaveFocus();
         const buttonBounds = button.element().getBoundingClientRect();
+        const { outlineWidth, outlineOffset } = getComputedStyle(
+          button.element(),
+        );
+        const reach = parseFloat(outlineWidth) + parseFloat(outlineOffset);
         const viewport = group.getBoundingClientRect();
-        expect(buttonBounds.left - viewport.left).toBeGreaterThanOrEqual(4);
-        expect(viewport.right - buttonBounds.right).toBeGreaterThanOrEqual(4);
-        expect(buttonBounds.top - viewport.top).toBeGreaterThanOrEqual(4);
-        expect(viewport.bottom - buttonBounds.bottom).toBeGreaterThanOrEqual(4);
+        expect(buttonBounds.height).toBe(48);
+        expect(parseFloat(outlineWidth)).toBeGreaterThanOrEqual(2);
+        expect(buttonBounds.left - viewport.left).toBeGreaterThanOrEqual(reach);
+        expect(viewport.right - buttonBounds.right).toBeGreaterThanOrEqual(
+          reach,
+        );
+        expect(buttonBounds.top - viewport.top).toBeGreaterThanOrEqual(reach);
+        const bottomGap =
+          viewport.top + group.clientHeight - buttonBounds.bottom;
+        expect(bottomGap).toBe(2);
+        expect(bottomGap).toBeGreaterThanOrEqual(reach);
       }
     },
   );

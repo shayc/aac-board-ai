@@ -37,10 +37,9 @@ export function MessageSuggestions({
         height: SUGGESTION_ROW_HEIGHT_PX,
         flex: 1,
         minWidth: 0,
-        // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: {
           overflow: "clip",
-          borderRadius: theme.vars.shape.borderRadiusFull,
+          borderRadius: theme.vars.shape.borderRadiusSm,
         },
       })}
     >

@@ -40,6 +40,7 @@ import {
   renderCommunicationBoard,
   TWO_BUTTON_BOARD,
 } from "./testing/render-communication-board";
+import { showClassicScrollbars } from "./testing/show-classic-scrollbars";
 import {
   setTileBrightness,
   setTileLabelPlacement,
@@ -284,6 +285,7 @@ describe("CommunicationBoard", () => {
 
     test("hiding inline suggestions keeps the RTL controls and grid anchored", async () => {
       await setTestViewport(820, 1180);
+      showClassicScrollbars();
       setCommunicationLanguage("he");
       stubRewriter();
       const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
@@ -391,18 +393,23 @@ describe("CommunicationBoard", () => {
       await setTestViewport(320, 900);
       const screen = await renderBoardWithDefaults();
       const suggestions = screen.getByRole("group", { name: "Suggestions" });
+      const bar = screen.getByRole("list").element().parentElement;
+      assertDefined(bar);
+      const message = bar.getBoundingClientRect();
+      const row = suggestions.element().getBoundingClientRect();
+      expect(row.left).toBe(message.left);
+      expect(row.right).toBe(message.right);
       // Wider system fonts can push the outer padding offscreen.
       const label = document.createRange();
-      const viewport = suggestions.element().getBoundingClientRect();
       for (const button of suggestions.getByRole("button").all()) {
         label.selectNodeContents(button.element());
         const rect = label.getBoundingClientRect();
-        expect(rect.left).toBeGreaterThanOrEqual(viewport.left);
-        expect(rect.right).toBeLessThanOrEqual(viewport.right);
+        expect(rect.left).toBeGreaterThanOrEqual(row.left);
+        expect(rect.right).toBeLessThanOrEqual(row.right);
       }
     });
 
-    test.each([360, 820])(
+    test.each([360, 700, 820])(
       "fits the default suggestions at %i px",
       async (width) => {
         await setTestViewport(width, 900);
@@ -415,19 +422,20 @@ describe("CommunicationBoard", () => {
     );
 
     test.each([600, 718, 768])(
-      "keeps suggestions in the action row at %i px",
+      "centers suggestion buttons with Speak at %i px",
       async (width) => {
         await setTestViewport(width, 900);
+        showClassicScrollbars();
         const screen = await renderBoardWithDefaults();
-        const row = screen
-          .getByRole("group", { name: "Suggestions" })
+        const phrase = screen
+          .getByRole("button", { name: "Hi", exact: true })
           .element()
           .getBoundingClientRect();
         const speak = screen
           .getByRole("button", { name: "Speak message" })
           .element()
           .getBoundingClientRect();
-        expect(row.top + row.height / 2).toBeCloseTo(
+        expect(phrase.top + phrase.height / 2).toBeCloseTo(
           speak.top + speak.height / 2,
           0,
         );
@@ -462,10 +470,65 @@ describe("CommunicationBoard", () => {
         const bounds = next.element().getBoundingClientRect();
         const [left, right] =
           language === "he" ? [bounds, initial] : [initial, bounds];
-        expect(right.left - left.right).toBe(12);
-        expect(
-          getComputedStyle(next.element(), "::after").borderInlineStartWidth,
-        ).toBe("1px");
+        expect(right.left - left.right).toBe(8);
+        expect(getComputedStyle(next.element()).backgroundColor).not.toBe(
+          "rgba(0, 0, 0, 0)",
+        );
+      },
+    );
+
+    test.each([390, 820])(
+      "balances native scrollbar space above and below suggestions at %i px",
+      async (width) => {
+        await setTestViewport(width, 700);
+        showClassicScrollbars();
+        const screen = await renderBoardWithDefaults();
+        const bar = screen.getByRole("list").element().parentElement;
+        assertDefined(bar);
+        const phrase = screen
+          .getByRole("button", { name: "Hi", exact: true })
+          .element()
+          .getBoundingClientRect();
+        const tile = screen.getByRole("gridcell").first().element();
+        const above = phrase.top - bar.getBoundingClientRect().bottom;
+        const below = tile.getBoundingClientRect().top - phrase.bottom;
+        expect(above).toBeCloseTo(below, 0);
+      },
+    );
+
+    test.each([
+      [390, 844],
+      [665, 800],
+      [844, 390],
+    ])(
+      "keeps suggestions and tiles in place when a scrollbar appears at %i × %i",
+      async (width, height) => {
+        await setTestViewport(width, height);
+        const correction = Promise.withResolvers<ProofreadResult>();
+        stubProofreader(() => correction.promise);
+        stubRewriter(() => "Hi there");
+        showClassicScrollbars();
+        const screen = await renderCommunicationBoard(TWO_BUTTON_BOARD);
+        const tile = screen.getByRole("button", { name: "hello" });
+        await tile.click();
+        const first = screen.getByRole("button", { name: "Hi there" });
+        await expect.element(first).toBeVisible();
+        const row = screen
+          .getByRole("group", { name: "Suggestions" })
+          .element();
+        expect(row.scrollWidth).toBe(row.clientWidth);
+        const initial = first.element().getBoundingClientRect();
+        const tileTop = tile.element().getBoundingClientRect().top;
+
+        const last = "Hello, it is very nice to see you again today.";
+        correction.resolve(makeProofreadResult(last));
+        await expect
+          .element(screen.getByRole("button", { name: last }))
+          .toBeVisible();
+        expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+        expect(first.element().getBoundingClientRect().top).toBe(initial.top);
+        expect(tile.element().getBoundingClientRect().top).toBe(tileTop);
+        expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(tileTop);
       },
     );
 
@@ -759,7 +822,6 @@ describe("CommunicationBoard", () => {
         width: 375,
         height: 756,
         pageMargin: 16,
-        clearance: 4,
         overflowHint: 8,
         wholeRows: 4,
         isPlayBelowGrid: true,
@@ -777,7 +839,6 @@ describe("CommunicationBoard", () => {
         width: 1024,
         height: 704,
         pageMargin: 24,
-        clearance: 8,
         overflowHint: 16,
         wholeRows: 4,
         isPlayBelowGrid: false,
@@ -862,13 +923,23 @@ describe("CommunicationBoard", () => {
         expect(bar.getBoundingClientRect().left).toBe(bounds.left);
       },
     );
+    test("keeps both overflow hints when scrollbars reduce the number of whole tiles that fit", async () => {
+      // Just enough room for six columns and four rows before scrollbars.
+      await setTestViewport(620, 648);
+      showClassicScrollbars();
+      const screen = await renderBoardWithDefaults(LARGE_GRID_BOARD);
+      const layout = measureBoardLayout(screen.container);
+
+      expect(layout.sideHint).toBeCloseTo(16, 0);
+      expect(layout.bottomHint).toBeCloseTo(16, 0);
+    });
+
     test.each(LAYOUT_CASES)(
       "positions Play and spaces the message bar and grid on $name",
       async ({
         width,
         height,
         pageMargin,
-        clearance,
         overflowHint,
         wholeRows,
         isPlayBelowGrid,
@@ -891,10 +962,10 @@ describe("CommunicationBoard", () => {
         expect(atStart.messageBarEnd).toBeCloseTo(messageBarEnd, 0);
         expect(atStart.messageBarHeight).toBeCloseTo(messageBarHeight, 0);
         expect(atStart.firstTileStart).toBeCloseTo(pageMargin, 0);
-        expect(atStart.messageToPhrases).toBeCloseTo(16, 0);
         expect(atStart.phraseBarHeight).toBeCloseTo(48, 0);
-        expect(atStart.controlsToGrid).toBeCloseTo(clearance, 0);
-        expect(atStart.edgeAboveToFirstRow).toBeCloseTo(pageMargin, 0);
+        expect(atStart.aboveToolbar).toBeGreaterThanOrEqual(16);
+        expect(atStart.belowToolbar).toBeCloseTo(atStart.aboveToolbar, 0);
+        expect(atStart.controlsToGrid).toBeGreaterThanOrEqual(10);
         expect(atStart.wholeRows).toBe(wholeRows);
         expect(atStart.bottomHint).toBeCloseTo(overflowHint, 0);
         expect(atStart.sideHint).toBeCloseTo(overflowHint, 0);
@@ -976,7 +1047,13 @@ describe("CommunicationBoard", () => {
         scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
       }
 
-      const viewport = scroller.getBoundingClientRect();
+      const bounds = scroller.getBoundingClientRect();
+      const viewport = new DOMRect(
+        bounds.left,
+        bounds.top,
+        scroller.clientWidth,
+        scroller.clientHeight,
+      );
       const bar = messageBar.getBoundingClientRect();
       const play = playButton.getBoundingClientRect();
       const controls = controlBar.getBoundingClientRect();
@@ -1005,13 +1082,15 @@ describe("CommunicationBoard", () => {
         (column) =>
           column.left < viewport.right && column.right > viewport.right + 0.5,
       );
-      const isPlayBelowGrid = play.top >= viewport.bottom - 0.5;
-      const areControlsBelowGrid = controls.top >= viewport.bottom - 0.5;
+      const isPlayBelowGrid = play.top >= bounds.bottom - 0.5;
+      const areControlsBelowGrid = controls.top >= bounds.bottom - 0.5;
       const phrases = container
         .querySelector("[aria-label='Suggestions']")
         ?.closest("[data-scan-group]");
       assertDefined(phrases);
       const phraseBar = phrases.getBoundingClientRect();
+      const toolbar = areControlsBelowGrid ? phraseBar : controls;
+      const scrollbarHeight = bounds.bottom - viewport.bottom;
       const edgeBelowTop = areControlsBelowGrid
         ? controls.top
         : window.innerHeight;
@@ -1030,19 +1109,12 @@ describe("CommunicationBoard", () => {
         messageBarHeight: bar.height,
         firstTileStart: firstColumn.left,
         phraseBarHeight: phraseBar.height,
-        messageToPhrases:
-          (controls.top >= bar.bottom
-            ? Math.min(controls.top, phraseBar.top)
-            : phraseBar.top) - bar.bottom,
+        aboveToolbar: toolbar.top - bar.bottom,
+        belowToolbar: firstRow.top - toolbar.bottom,
         controlsToGrid: areControlsBelowGrid
-          ? controls.top - viewport.bottom
-          : viewport.top - Math.max(controls.bottom, phraseBar.bottom),
-        edgeAboveToFirstRow:
-          firstRow.top -
-          (areControlsBelowGrid
-            ? phraseBar.bottom
-            : Math.max(controls.bottom, phraseBar.bottom)),
-        lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom,
+          ? controls.top - bounds.bottom
+          : bounds.top - controls.bottom,
+        lastRowToEdgeBelow: edgeBelowTop - lastRow.bottom - scrollbarHeight,
         wholeRows: wholeRows.length,
         topHint: rowAbove ? rowAbove.bottom - viewport.top : 0,
         bottomHint: rowBelow ? viewport.bottom - rowBelow.top : 0,

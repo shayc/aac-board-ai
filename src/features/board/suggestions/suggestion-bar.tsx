@@ -10,6 +10,7 @@ import {
   scrollBoardTargetIntoView,
   suggestionFocusProps,
 } from "../board-focus-targets";
+import { SUGGESTION_SCROLL_GAP } from "../board-spacing";
 import {
   SCAN_HIGHLIGHTED_SELECTOR,
   SCAN_OUTLINE_REACH_PX,
@@ -29,8 +30,6 @@ const pendingPulse = keyframes`
 `;
 
 const PENDING_DOTS_DELAY_MS = 700;
-const PHRASE_GAP = 1.5;
-const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
   phrases: readonly string[];
@@ -54,7 +53,7 @@ export function SuggestionBar({
       direction="row"
       sx={{
         flex: 1,
-        alignItems: "center",
+        alignItems: hasPhrases ? "flex-start" : "center",
         minWidth: 0,
         minHeight: SUGGESTION_ROW_HEIGHT_PX,
       }}
@@ -67,12 +66,17 @@ export function SuggestionBar({
         onFocus={handleControlFocus}
         sx={{
           display: "flex",
+          width: "100%",
           alignItems: "center",
-          gap: PHRASE_GAP,
-          p: OUTLINE_CLEARANCE,
-          m: `-${OUTLINE_CLEARANCE}`,
+          gap: 1,
+          py: SUGGESTION_SCROLL_GAP,
+          my: -SUGGESTION_SCROLL_GAP,
+          // Inset both rings so the scrollport can align with the message edges.
+          "& > button:focus-visible": { outlineOffset: -4 },
+          [`&& > button${SCAN_HIGHLIGHTED_SELECTOR}`]: {
+            outlineOffset: -SCAN_OUTLINE_REACH_PX,
+          },
           overflowX: "auto",
-          scrollPaddingInline: OUTLINE_CLEARANCE,
         }}
       >
         {phrases.map((phrase) => (
@@ -129,14 +133,10 @@ function phraseButtonSx(theme: Theme) {
     height: SUGGESTION_ROW_HEIGHT_PX,
     py: 0,
     px: 1.5,
-    "&:not(:first-of-type)::after": {
-      content: '""',
-      position: "absolute",
-      insetInlineStart: theme.spacing(-PHRASE_GAP / 2),
-      height: 20,
-      borderInlineStart: "1px solid currentColor",
-      opacity: 0.27,
-      pointerEvents: "none",
+    borderRadius: theme.vars.shape.borderRadiusSm,
+    bgcolor: "action.hover",
+    "@media (hover: hover)": {
+      "&:hover": { bgcolor: "action.selected" },
     },
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },

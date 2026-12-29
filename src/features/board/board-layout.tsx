@@ -8,7 +8,13 @@ import {
 } from "@shared/theme/short-landscape";
 import type { ReactNode } from "react";
 import { BOARD_CONTROL_RADIUS } from "./board-control-sizes";
-import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
+import {
+  GRID_BOTTOM_CLEARANCE,
+  GRID_PADDING,
+  HEADER_GAP,
+  PAGE_MARGIN,
+  SUGGESTION_SCROLL_GAP,
+} from "./board-spacing";
 import {
   SCAN_OUTLINE_REACH_PX,
   scanGroupProps,
@@ -40,6 +46,23 @@ export function BoardLayout({
 }: BoardLayoutProps) {
   const hasRails = layout === "rails";
   const areControlsInline = layout === "inline";
+  const hasToolbar = areControlsInline || Boolean(suggestions);
+
+  // Inline controls extend half a spacing unit above and below the suggestions.
+  const suggestionInset = areControlsInline ? 0.5 : 0;
+  // A hidden scroller reserves the native scrollbar height before phrases arrive.
+  // Mirror the gap above and below the toolbar, counting the inline inset only once.
+  const toolbarGap = (
+    <Box
+      sx={(theme) => ({
+        minHeight: theme.spacing(1 + suggestionInset),
+        mb: hasRails ? 0 : SUGGESTION_SCROLL_GAP - suggestionInset,
+        flexShrink: 0,
+        visibility: "hidden",
+        overflowX: hasToolbar ? "scroll" : undefined,
+      })}
+    />
+  );
 
   // Keep Delete independently selectable after Speak on portrait phones.
   const deleteControl = (
@@ -79,14 +102,19 @@ export function BoardLayout({
           sx={
             hasRails
               ? landscapeMessageSx
-              : { width: "100%", gap: 2, pt: HEADER_GAP, px: PAGE_MARGIN }
+              : { width: "100%", pt: HEADER_GAP, px: PAGE_MARGIN }
           }
         >
           {messageBar}
+          {!hasRails && hasToolbar && toolbarGap}
           <Stack
             {...(areControlsInline && scanLastGroupProps)}
             direction="row"
-            sx={hasRails ? headerSideSx : actionRowSx}
+            sx={
+              hasRails
+                ? headerSideSx
+                : { ...actionRowSx, mt: GRID_PADDING.block }
+            }
           >
             {areControlsInline && navigation}
             {suggestions}
@@ -95,6 +123,8 @@ export function BoardLayout({
           </Stack>
         </Stack>
       </Box>
+
+      {toolbarGap}
 
       <Stack
         direction="row"
@@ -106,7 +136,7 @@ export function BoardLayout({
             minWidth: 0,
             ...(hasRails
               ? { m: `-${SCAN_OUTLINE_REACH_PX}px` }
-              : { py: SCROLL_CLEARANCE }),
+              : { pb: GRID_BOTTOM_CLEARANCE }),
           }}
         >
           {children}
@@ -145,7 +175,7 @@ export function BoardLayout({
 const actionRowSx = {
   alignItems: "center",
   borderRadius: BOARD_CONTROL_RADIUS,
-  gap: { xs: PHONE_ACTION_GAP, sm: 2 },
+  gap: { xs: PHONE_ACTION_GAP, sm: 1, md: 2 },
   "&:empty": { display: "none" },
 } as const;
 
@@ -154,7 +184,6 @@ const landscapeSx = {
   p: 1,
   pt: maxSafeAreaGutter(8, "top"),
   pb: maxSafeAreaGutter(8, "bottom"),
-  gap: 1,
 } as const;
 
 const headerSideSx = {

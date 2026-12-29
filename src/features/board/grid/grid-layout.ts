@@ -38,8 +38,8 @@ const AXES = {
     cellSizeProperty: "--grid-cell-height",
     minCellSizePx: MIN_CELL_HEIGHT_PX,
     paddingPx: {
-      xs: spacingUnitsToPx(GRID_PADDING.block.xs),
-      sm: spacingUnitsToPx(GRID_PADDING.block.sm),
+      xs: spacingUnitsToPx(GRID_PADDING.block),
+      sm: spacingUnitsToPx(GRID_PADDING.block),
     },
     paddingProperty: "py",
     // A definite height keeps content-sized rows from displacing the overflow hint.
@@ -75,7 +75,6 @@ export function gridCellSx(theme: Theme) {
 
 export function gridViewportSx(theme: Theme) {
   return {
-    containerType: "size",
     height: "100%",
     overflow: "auto",
     scrollSnapType: "both proximity",

@@ -4,14 +4,15 @@ import { setTestViewport } from "@shared/testing/viewport";
 import { describe, expect, test } from "vitest";
 import { getCellPosition } from "../testing/get-cell-position";
 import { rowMajorOrder } from "../testing/row-major-order";
+import { showClassicScrollbars } from "../testing/show-classic-scrollbars";
 import { Grid } from "./grid";
 
-const PADDING_PX = { columns: 16, rows: 12 };
+const PADDING_PX = { columns: 16, rows: 6 };
 const OVERFLOW_HINT_PX = 8;
 const GAP_PX = 8;
 const MIN_CELL_SIZES_PX = { columns: 88, rows: 96 };
 
-const SM_PADDING_PX = { columns: 24, rows: 16 };
+const SM_PADDING_PX = { columns: 24, rows: 6 };
 const SM_OVERFLOW_HINT_PX = 16;
 
 const AXES = {
@@ -277,6 +278,18 @@ describe("Grid", () => {
   });
 
   describe("responsive sizing", () => {
+    test.each(["columns", "rows"] as const)(
+      "scrolling through extra %s does not add a scrollbar on the other axis",
+      async (axis) => {
+        showClassicScrollbars();
+        const grid = await renderTracks(axis, 375, 20);
+        const otherAxis = axis === "columns" ? "rows" : "columns";
+
+        expect(measureLayout(grid, axis).overflows).toBe(true);
+        expect(measureLayout(grid, otherAxis).overflows).toBe(false);
+      },
+    );
+
     const FIT_CASES = [
       { axis: "columns", containerSize: 1000, tracks: 20, visible: 10 },
       { axis: "columns", containerSize: 1000, tracks: 4, visible: 4 },
@@ -362,7 +375,7 @@ describe("Grid", () => {
     );
 
     test.each(["columns", "rows"] as const)(
-      "widens the padding and the hint of the %s on a screen at or above sm",
+      "uses larger overflow hints for %s on a screen at or above sm",
       async (axis) => {
         await setTestViewport(800, 600);
 
