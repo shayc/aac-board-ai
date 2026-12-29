@@ -55,30 +55,36 @@ export function Grid<Item extends { id: string }>({
 
   return (
     <Box sx={gridViewportSx}>
-      <Stack
+      <Box
         {...rootProps}
         ref={rootRef}
         role="grid"
         aria-label={ariaLabel}
-        direction="column"
-        sx={(theme) => gridContentSx(theme, { rowCount, columnCount, compact })}
+        // Measure inside the scrollport so queries and container units exclude both scrollbars.
+        sx={{ height: "100%", containerType: "size" }}
       >
-        {grid.map((row, rowIndex) => (
-          <GridRow
-            key={rowIndex}
-            items={row}
-            rowIndex={rowIndex}
-            tabStopColumn={
-              rowIndex === tabStopPosition.row
-                ? tabStopPosition.column
-                : undefined
-            }
-            rowProps={rowProps}
-            getItemKey={getItemKey}
-            renderItem={renderItem}
-          />
-        ))}
-      </Stack>
+        <Stack
+          sx={(theme) =>
+            gridContentSx(theme, { rowCount, columnCount, compact })
+          }
+        >
+          {grid.map((row, rowIndex) => (
+            <GridRow
+              key={rowIndex}
+              items={row}
+              rowIndex={rowIndex}
+              tabStopColumn={
+                rowIndex === tabStopPosition.row
+                  ? tabStopPosition.column
+                  : undefined
+              }
+              rowProps={rowProps}
+              getItemKey={getItemKey}
+              renderItem={renderItem}
+            />
+          ))}
+        </Stack>
+      </Box>
     </Box>
   );
 }
