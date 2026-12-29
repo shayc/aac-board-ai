@@ -4,6 +4,16 @@ import { renderHook } from "vitest-browser-react";
 import { useLanguageOptions } from "./use-language-options";
 
 describe("useLanguageOptions", () => {
+  test("sorts by displayed language names instead of language codes", async () => {
+    stubVoices([]);
+    const { result } = await renderHook(() => useLanguageOptions("he"));
+
+    const names = result.current
+      .filter(({ code }) => code === "fi" || code === "fr")
+      .map(({ name }) => name);
+    expect(names).toEqual(["français", "suomi"]);
+  });
+
   test("includes translated UI languages without installed voices", async () => {
     stubVoices([]);
 
