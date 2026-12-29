@@ -110,6 +110,7 @@
   "speechVoice": "Ääni",
   "speechDeviceDefault": "Laitteen oletusääni",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Verkossa)",
   "speechRate": "Puhenopeus",
   "speechPitch": "Äänenkorkeus",
   "speechVolume": "Äänenvoimakkuus",

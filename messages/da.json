@@ -110,6 +110,7 @@
   "speechVoice": "Stemme",
   "speechDeviceDefault": "Enhedens standardstemme",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Talehastighed",
   "speechPitch": "Tonehøjde",
   "speechVolume": "Lydstyrke",

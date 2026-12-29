@@ -110,6 +110,7 @@
   "speechVoice": "आवाज़",
   "speechDeviceDefault": "डिवाइस की डिफ़ॉल्ट आवाज़",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (ऑनलाइन)",
   "speechRate": "बोलने की गति",
   "speechPitch": "पिच",
   "speechVolume": "वॉल्यूम",

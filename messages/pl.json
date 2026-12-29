@@ -110,6 +110,7 @@
   "speechVoice": "Głos",
   "speechDeviceDefault": "Domyślny głos urządzenia",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Tempo mowy",
   "speechPitch": "Wysokość głosu",
   "speechVolume": "Głośność",

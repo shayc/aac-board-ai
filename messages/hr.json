@@ -110,6 +110,7 @@
   "speechVoice": "Glas",
   "speechDeviceDefault": "Zadani glas uređaja",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Na mreži)",
   "speechRate": "Brzina govora",
   "speechPitch": "Visina glasa",
   "speechVolume": "Glasnoća",

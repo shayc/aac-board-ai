@@ -110,6 +110,7 @@
   "speechVoice": "Röst",
   "speechDeviceDefault": "Enhetens standardröst",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Talhastighet",
   "speechPitch": "Tonhöjd",
   "speechVolume": "Volym",

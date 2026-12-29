@@ -110,6 +110,7 @@
   "speechVoice": "Hlas",
   "speechDeviceDefault": "Výchozí hlas zařízení",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Rychlost řeči",
   "speechPitch": "Výška hlasu",
   "speechVolume": "Hlasitost",

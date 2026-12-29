@@ -110,6 +110,7 @@
   "speechVoice": "Glas",
   "speechDeviceDefault": "Privzeti glas naprave",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (V spletu)",
   "speechRate": "Hitrost govora",
   "speechPitch": "Višina glasu",
   "speechVolume": "Glasnost",

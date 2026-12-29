@@ -110,6 +110,7 @@
   "speechVoice": "الصوت",
   "speechDeviceDefault": "الإعداد الافتراضي للجهاز",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (عبر الإنترنت)",
   "speechRate": "سرعة الكلام",
   "speechPitch": "حدّة الصوت",
   "speechVolume": "مستوى الصوت",

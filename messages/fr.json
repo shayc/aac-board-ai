@@ -110,6 +110,7 @@
   "speechVoice": "Voix",
   "speechDeviceDefault": "Voix par défaut de l’appareil",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (En ligne)",
   "speechRate": "Débit de parole",
   "speechPitch": "Hauteur",
   "speechVolume": "Volume",

@@ -110,6 +110,7 @@
   "speechVoice": "Голос",
   "speechDeviceDefault": "Стандартний голос пристрою",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Онлайн)",
   "speechRate": "Швидкість мовлення",
   "speechPitch": "Висота тону",
   "speechVolume": "Гучність",

@@ -110,6 +110,7 @@
   "speechVoice": "เสียง",
   "speechDeviceDefault": "เสียงเริ่มต้นของอุปกรณ์",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (ออนไลน์)",
   "speechRate": "อัตราการพูด",
   "speechPitch": "ระดับเสียงสูงต่ำ",
   "speechVolume": "ระดับความดัง",

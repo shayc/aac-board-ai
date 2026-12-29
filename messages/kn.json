@@ -110,6 +110,7 @@
   "speechVoice": "ಧ್ವನಿ",
   "speechDeviceDefault": "ಸಾಧನದ ಡೀಫಾಲ್ಟ್ ಧ್ವನಿ",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (ಆನ್‌ಲೈನ್)",
   "speechRate": "ಮಾತಿನ ವೇಗ",
   "speechPitch": "ಪಿಚ್",
   "speechVolume": "ಧ್ವನಿ ಪ್ರಮಾಣ",

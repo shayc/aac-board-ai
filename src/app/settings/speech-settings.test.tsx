@@ -61,6 +61,64 @@ describe("SpeechSettings", () => {
     expect(speech.spokenTexts()).toEqual(["Hi, this is my voice!"]);
   });
 
+  test("lists local then online voices alphabetically within each locale", async () => {
+    stubVoices([
+      { voiceURI: "us", name: "Alex", lang: "en-US" },
+      { voiceURI: "zoe", name: "Zoe", lang: "en-GB", localService: false },
+      { voiceURI: "reed", name: "Reed", lang: "en-GB" },
+      { voiceURI: "amy", name: "Amy", lang: "en-GB", localService: false },
+      { voiceURI: "daniel", name: "Daniel", lang: "en-GB" },
+    ]);
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+
+    await voice.click();
+    const list = screen.getByRole("listbox").element();
+    expect(Array.from(list.children, (item) => item.textContent)).toEqual([
+      "British English",
+      "Daniel",
+      "Reed",
+      "Amy (Online)",
+      "Zoe (Online)",
+      "American English",
+      "Alex",
+    ]);
+
+    await screen.getByRole("option", { name: "Amy (Online)" }).click();
+    await expect.element(voice).toHaveTextContent("Amy (Online)");
+    expect(getSpeechParameters("en").voice?.voiceURI).toBe("amy");
+  });
+
+  test("removes only the exact locale suffix and keeps shortened names distinct", async () => {
+    stubVoices([
+      { voiceURI: "eddy", name: "Eddy", lang: "en-US" },
+      {
+        voiceURI: "eddy-us",
+        name: "Eddy (English (United States))",
+        lang: "en_US",
+      },
+      {
+        voiceURI: "eddy-uk",
+        name: "Eddy (English (United Kingdom))",
+        lang: "en-US",
+      },
+      { voiceURI: "enhanced", name: "Eddy (Enhanced)", lang: "en-US" },
+    ]);
+    const screen = await renderWithProviders(<SpeechSettings />);
+
+    await screen.getByRole("combobox", { name: "Voice" }).click();
+    await expect
+      .element(screen.getByRole("option", { name: "Eddy (Enhanced)" }))
+      .toBeVisible();
+    await expect
+      .element(
+        screen.getByRole("option", { name: "Eddy (English (United Kingdom))" }),
+      )
+      .toBeVisible();
+    await screen.getByRole("option", { name: "Eddy (2)" }).click();
+    expect(getSpeechParameters("en").voice?.voiceURI).toBe("eddy-us");
+  });
+
   test("distinguishes same-name voices within a locale and saves the chosen variant", async () => {
     stubVoices([
       { voiceURI: "us-1", name: "Samantha", lang: "en-US" },

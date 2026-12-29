@@ -26,6 +26,16 @@ import { PlayArrowFilledIcon } from "@shared/ui/icons";
 import { SettingsSelect } from "@shared/ui/settings-select";
 import { SettingsSlider } from "@shared/ui/settings-slider";
 
+const languageNames = new Intl.DisplayNames("en", {
+  type: "language",
+  languageDisplay: "standard",
+  fallback: "none",
+});
+const regionNames = new Intl.DisplayNames("en", {
+  type: "region",
+  fallback: "none",
+});
+
 type VoiceGroup = [locale: string, voices: SpeechSynthesisVoice[]];
 
 export function SpeechSettings() {
@@ -101,21 +111,22 @@ function VoiceSelect() {
         {getLocaleName(voiceLocale, uiLocale)}
       </ListSubheader>
     );
-    // Some devices expose several voice variants under the same name and locale.
-    const variants = Map.groupBy(localeVoices, (voice) => voice.name);
-    const items = localeVoices.map((voice) => {
+    const options = getVoiceOptions(voiceLocale, localeVoices);
+    const variants = Map.groupBy(options, (option) => option.name);
+    const items = options.map((option) => {
+      const { voice, name } = option;
       const id = getVoiceId(voice, voices);
-      const matches = variants.get(voice.name);
-      const name =
+      const matches = variants.get(name);
+      const label =
         matches && matches.length > 1
           ? t(m.speechVoiceVariant, {
-              name: voice.name,
-              number: numberFormat.format(matches.indexOf(voice) + 1),
+              name,
+              number: numberFormat.format(matches.indexOf(option) + 1),
             })
-          : voice.name;
+          : name;
       return (
         <MenuItem key={id} value={id}>
-          {name}
+          {voice.localService ? label : t(m.speechVoiceOnline, { name: label })}
         </MenuItem>
       );
     });
@@ -156,4 +167,40 @@ function VoiceSelect() {
       )}
     </SettingsSelect>
   );
+}
+
+function getVoiceOptions(
+  locale: string,
+  voices: readonly SpeechSynthesisVoice[],
+) {
+  const suffix = getVoiceLocaleSuffix(locale);
+  const collator = new Intl.Collator(locale);
+  const options = voices.map((voice) => {
+    const { name } = voice;
+    const shortName =
+      suffix && name.endsWith(suffix)
+        ? name.slice(0, -suffix.length).trimEnd()
+        : name;
+    return { voice, name: shortName || name };
+  });
+
+  return options.sort((a, b) => {
+    if (a.voice.localService !== b.voice.localService) {
+      return a.voice.localService ? -1 : 1;
+    }
+    return collator.compare(a.name, b.name);
+  });
+}
+
+// System voice names can include the full English region even when WebKit
+// abbreviates it in a combined locale name (e.g. "English (US)").
+function getVoiceLocaleSuffix(locale: string) {
+  const { language, region } = new Intl.Locale(locale);
+  if (region && locale === `${language}-${region}`) {
+    const languageName = languageNames.of(language);
+    const regionName = regionNames.of(region);
+    return languageName && regionName && ` (${languageName} (${regionName}))`;
+  }
+  const name = languageNames.of(locale);
+  return name && ` (${name})`;
 }

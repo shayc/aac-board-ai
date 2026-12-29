@@ -110,6 +110,7 @@
   "speechVoice": "Voce",
   "speechDeviceDefault": "Vocea implicită a dispozitivului",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (Online)",
   "speechRate": "Viteza vorbirii",
   "speechPitch": "Înălțimea vocii",
   "speechVolume": "Volum",

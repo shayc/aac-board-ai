@@ -110,6 +110,7 @@
   "speechVoice": "음성",
   "speechDeviceDefault": "기기 기본 음성",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (온라인)",
   "speechRate": "말하기 속도",
   "speechPitch": "음높이",
   "speechVolume": "볼륨",

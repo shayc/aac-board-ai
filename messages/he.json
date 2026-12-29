@@ -110,6 +110,7 @@
   "speechVoice": "קול",
   "speechDeviceDefault": "ברירת המחדל של המכשיר",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (מקוון)",
   "speechRate": "קצב ההקראה",
   "speechPitch": "גובה הקול",
   "speechVolume": "עוצמת הקול",

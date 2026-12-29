@@ -110,6 +110,7 @@
   "speechVoice": "কণ্ঠস্বর",
   "speechDeviceDefault": "ডিভাইসের ডিফল্ট",
   "speechVoiceVariant": "{name} ({number})",
+  "speechVoiceOnline": "{name} (অনলাইন)",
   "speechRate": "কথার গতি",
   "speechPitch": "পিচ",
   "speechVolume": "ভলিউম",

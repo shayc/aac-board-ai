@@ -110,6 +110,7 @@
   "speechVoice": "音声",
   "speechDeviceDefault": "デバイスのデフォルト",
   "speechVoiceVariant": "{name}（{number}）",
+  "speechVoiceOnline": "{name}（オンライン）",
   "speechRate": "読み上げ速度",
   "speechPitch": "ピッチ",
   "speechVolume": "音量",
