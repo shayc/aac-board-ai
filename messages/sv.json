@@ -115,6 +115,7 @@
   "speechPitch": "Tonhöjd",
   "speechVolume": "Volym",
   "speechPreviewVoice": "Lyssna på rösten",
+  "speechStopPreview": "Stoppa röstprovet",
   "speechPreviewSample": "Hej, det här är min röst!",
   "messagePlayTiles": "Läs upp symboler när de läggs till",
   "messageImages": "Visa bilder",

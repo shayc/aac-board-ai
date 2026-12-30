@@ -115,6 +115,7 @@
   "speechPitch": "Высота тона",
   "speechVolume": "Громкость",
   "speechPreviewVoice": "Прослушать голос",
+  "speechStopPreview": "Остановить прослушивание голоса",
   "speechPreviewSample": "Привет, это мой голос!",
   "messagePlayTiles": "Произносить символы при добавлении",
   "messageImages": "Показывать изображения",

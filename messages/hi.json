@@ -115,6 +115,7 @@
   "speechPitch": "पिच",
   "speechVolume": "वॉल्यूम",
   "speechPreviewVoice": "आवाज़ सुनें",
+  "speechStopPreview": "आवाज़ का नमूना रोकें",
   "speechPreviewSample": "नमस्ते, यह मेरी आवाज़ है!",
   "messagePlayTiles": "प्रतीक जोड़ते समय बोलें",
   "messageImages": "चित्र दिखाएँ",

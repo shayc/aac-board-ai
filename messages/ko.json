@@ -115,6 +115,7 @@
   "speechPitch": "음높이",
   "speechVolume": "볼륨",
   "speechPreviewVoice": "음성 미리 듣기",
+  "speechStopPreview": "음성 미리 듣기 중지",
   "speechPreviewSample": "안녕하세요, 제 목소리예요!",
   "messagePlayTiles": "추가할 때 상징 말하기",
   "messageImages": "이미지 표시",

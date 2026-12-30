@@ -115,6 +115,7 @@
   "speechPitch": "Височина на гласа",
   "speechVolume": "Сила на звука",
   "speechPreviewVoice": "Прослушване на гласа",
+  "speechStopPreview": "Спиране на прослушването на гласа",
   "speechPreviewSample": "Здравей, това е моят глас!",
   "messagePlayTiles": "Изговаряне на символите при добавяне",
   "messageImages": "Показване на изображения",

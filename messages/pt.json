@@ -115,6 +115,7 @@
   "speechPitch": "Tom",
   "speechVolume": "Volume",
   "speechPreviewVoice": "Ouvir a voz",
+  "speechStopPreview": "Parar a prévia da voz",
   "speechPreviewSample": "Olá, esta é a minha voz!",
   "messagePlayTiles": "Falar os símbolos ao adicioná-los",
   "messageImages": "Mostrar imagens",

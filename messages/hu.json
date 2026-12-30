@@ -115,6 +115,7 @@
   "speechPitch": "Hangmagasság",
   "speechVolume": "Hangerő",
   "speechPreviewVoice": "Hang meghallgatása",
+  "speechStopPreview": "Hangminta leállítása",
   "speechPreviewSample": "Szia, ez az én hangom!",
   "messagePlayTiles": "Szimbólumok felolvasása hozzáadáskor",
   "messageImages": "Képek megjelenítése",

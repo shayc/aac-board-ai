@@ -9,7 +9,7 @@ import {
 } from "@shared/language/language-store";
 import { getLocaleName, normalizeLocale } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
-import { usePlayback } from "@shared/playback/use-playback";
+import { useIsPlaying, usePlayback } from "@shared/playback/use-playback";
 import { getVoiceId } from "@shared/speech/resolve-voice";
 import {
   setSpeechPitch,
@@ -22,9 +22,11 @@ import {
   useSpeechPreferences,
   useVoiceSelection,
 } from "@shared/speech/speech-store";
-import { PlayArrowFilledIcon } from "@shared/ui/icons";
+import { PlayArrowFilledIcon, StopFilledIcon } from "@shared/ui/icons";
 import { SettingsSelect } from "@shared/ui/settings-select";
 import { SettingsSlider } from "@shared/ui/settings-slider";
+
+const PREVIEW_OWNER = "speech-preview";
 
 const languageNames = new Intl.DisplayNames("en", {
   type: "language",
@@ -91,10 +93,15 @@ export function SpeechSettings() {
 function VoiceSelect() {
   const t = useTranslate();
   const playback = usePlayback();
+  const isPreviewing = useIsPlaying(PREVIEW_OWNER);
   const { language } = useCommunicationLanguage();
   const { voices, selectedVoice } = useVoiceSelection(language);
   const uiLocale = useUILocale();
 
+  const previewLabel = isPreviewing
+    ? t(m.speechStopPreview)
+    : t(m.speechPreviewVoice);
+  const PreviewIcon = isPreviewing ? StopFilledIcon : PlayArrowFilledIcon;
   const selectedVoiceId = selectedVoice
     ? getVoiceId(selectedVoice, voices)
     : "";
@@ -136,7 +143,7 @@ function VoiceSelect() {
 
   function handlePreviewVoice() {
     void playback.play({
-      owner: "speech-preview",
+      owner: PREVIEW_OWNER,
       steps: [{ kind: "speech", text: t(m.speechPreviewSample), language }],
     });
   }
@@ -148,14 +155,14 @@ function VoiceSelect() {
       value={selectedVoiceId}
       onChange={(value) => setSpeechVoice(language, value)}
       action={
-        <Tooltip title={t(m.speechPreviewVoice)} placement="top">
+        <Tooltip title={previewLabel} placement="top">
           <IconButton
-            aria-label={t(m.speechPreviewVoice)}
+            aria-label={previewLabel}
             size="large"
-            onClick={handlePreviewVoice}
+            onClick={isPreviewing ? playback.stop : handlePreviewVoice}
             sx={{ marginInlineEnd: -1 }}
           >
-            <PlayArrowFilledIcon />
+            <PreviewIcon />
           </IconButton>
         </Tooltip>
       }

@@ -115,6 +115,7 @@
   "speechPitch": "Wysokość głosu",
   "speechVolume": "Głośność",
   "speechPreviewVoice": "Posłuchaj głosu",
+  "speechStopPreview": "Zatrzymaj odtwarzanie próbki głosu",
   "speechPreviewSample": "Cześć, to mój głos!",
   "messagePlayTiles": "Wypowiadaj symbole po dodaniu",
   "messageImages": "Pokaż obrazy",

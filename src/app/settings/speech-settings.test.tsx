@@ -7,7 +7,13 @@ import { reloadPersistedStores } from "@shared/stores/persisted-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { readStoredPreferences } from "@shared/testing/stored-preferences";
-import { stubSpeech, stubVoices } from "@shared/testing/stub-speech";
+import {
+  endUtterance,
+  lastUtterance,
+  preventSpeechEnd,
+  stubSpeech,
+  stubVoices,
+} from "@shared/testing/stub-speech";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { SpeechSettings } from "./speech-settings";
@@ -59,6 +65,27 @@ describe("SpeechSettings", () => {
     await expect.element(voice).toHaveTextContent("Device default");
     await screen.getByRole("button", { name: "Preview voice" }).click();
     expect(speech.spokenTexts()).toEqual(["Hi, this is my voice!"]);
+  });
+
+  test("the same button stops the voice preview and resets when speech ends", async () => {
+    const speech = stubSpeech();
+    preventSpeechEnd(speech.speak);
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const preview = screen.getByRole("button", { name: "Preview voice" });
+    const stop = screen.getByRole("button", { name: "Stop voice preview" });
+
+    preview.element().focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(stop).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(speech.cancel).toHaveBeenCalledTimes(1);
+    expect(speech.speak).toHaveBeenCalledTimes(1);
+    await expect.element(preview).toHaveFocus();
+
+    await preview.click();
+    await expect.element(stop).toBeVisible();
+    endUtterance(lastUtterance(speech.speak));
+    await expect.element(preview).toBeVisible();
   });
 
   test("lists local then online voices alphabetically within each locale", async () => {

@@ -115,6 +115,7 @@
   "speechPitch": "Înălțimea vocii",
   "speechVolume": "Volum",
   "speechPreviewVoice": "Ascultă vocea",
+  "speechStopPreview": "Oprește redarea mostrei de voce",
   "speechPreviewSample": "Bună, aceasta este vocea mea!",
   "messagePlayTiles": "Rostește simbolurile când sunt adăugate",
   "messageImages": "Afișează imaginile",

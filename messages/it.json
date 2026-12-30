@@ -115,6 +115,7 @@
   "speechPitch": "Tono",
   "speechVolume": "Volume",
   "speechPreviewVoice": "Ascolta la voce",
+  "speechStopPreview": "Interrompi l’anteprima della voce",
   "speechPreviewSample": "Ciao, questa è la mia voce!",
   "messagePlayTiles": "Pronuncia i simboli quando vengono aggiunti",
   "messageImages": "Mostra le immagini",

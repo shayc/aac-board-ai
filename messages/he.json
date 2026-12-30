@@ -115,6 +115,7 @@
   "speechPitch": "גובה הקול",
   "speechVolume": "עוצמת הקול",
   "speechPreviewVoice": "השמעת הקול לדוגמה",
+  "speechStopPreview": "עצירת השמעת הקול לדוגמה",
   "speechPreviewSample": "שלום, זה הקול שלי!",
   "messagePlayTiles": "הקראת סמלים בעת הוספתם",
   "messageImages": "הצגת תמונות במסר",

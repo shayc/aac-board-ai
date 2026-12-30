@@ -115,6 +115,7 @@
   "speechPitch": "حدّة الصوت",
   "speechVolume": "مستوى الصوت",
   "speechPreviewVoice": "استماع إلى الصوت",
+  "speechStopPreview": "إيقاف معاينة الصوت",
   "speechPreviewSample": "مرحبًا، هذا هو صوتي!",
   "messagePlayTiles": "نطق الرموز عند إضافتها",
   "messageImages": "إظهار الصور",
