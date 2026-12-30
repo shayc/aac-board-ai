@@ -667,11 +667,14 @@ describe("switch scanning", () => {
       const phrase = screen.getByRole("button", { name: "Yes, please." });
       await expect.element(phrase).toBeVisible();
       const row = scanGroupOf(enable.element());
+      const radius = getComputedStyle(phrase.element()).borderRadius;
       await expectOutlines(row);
+      expect(getComputedStyle(row).borderRadius).toBe(radius);
       await pressSwitch("Enter");
       await pressSwitch();
       await pressSwitch();
       await expectOutlines(row, "dashed");
+      expect(getComputedStyle(row).borderRadius).toBe(radius);
 
       await enable.click();
       await expect.poll(highlightedNames).toEqual(["Yes, please."]);

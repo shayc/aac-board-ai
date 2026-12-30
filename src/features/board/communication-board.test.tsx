@@ -463,9 +463,9 @@ describe("CommunicationBoard", () => {
         const [left, right] =
           language === "he" ? [bounds, initial] : [initial, bounds];
         expect(right.left - left.right).toBe(12);
-        expect(
-          getComputedStyle(next.element(), "::after").borderInlineStartWidth,
-        ).toBe("1px");
+        const transparent = { backgroundColor: "transparent" };
+        await expect.element(suggestion).not.toHaveStyle(transparent);
+        await expect.element(next).not.toHaveStyle(transparent);
       },
     );
 
