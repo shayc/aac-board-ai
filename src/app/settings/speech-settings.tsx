@@ -1,4 +1,4 @@
-import IconButton from "@mui/material/IconButton";
+import Button from "@mui/material/Button";
 import ListSubheader from "@mui/material/ListSubheader";
 import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
@@ -164,14 +164,15 @@ function VoiceSelect() {
       onChange={(value) => setSpeechVoice(language, value)}
       action={
         <Tooltip title={previewLabel} placement="top">
-          <IconButton
+          <Button
             aria-label={previewLabel}
-            size="large"
+            variant="contained"
+            disableElevation
             onClick={isPreviewing ? playback.stop : handlePreviewVoice}
-            sx={{ marginInlineEnd: -1 }}
+            sx={{ minWidth: 48, flexShrink: 0, p: 1.5 }}
           >
             <PreviewIcon />
-          </IconButton>
+          </Button>
         </Tooltip>
       }
     >
