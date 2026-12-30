@@ -217,6 +217,8 @@ describe("switch scanning", () => {
       await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["Delete"]);
       await advanceScanInterval();
+      await expect.poll(highlightedNames).toEqual(["Undo message edit"]);
+      await advanceScanInterval();
       await expect.poll(highlightedNames).toEqual(["yes", "no"]);
     });
 
@@ -341,6 +343,8 @@ describe("switch scanning", () => {
         await expect
           .poll(highlightedNames)
           .toEqual(["Delete", "Speak message"]);
+        await advanceScanInterval();
+        await expect.poll(highlightedNames).toEqual(["Undo message edit"]);
         await advanceScanInterval();
         await expect.poll(highlightedNames).toEqual(["Good day"]);
         await advanceScanInterval();
@@ -580,6 +584,27 @@ describe("switch scanning", () => {
       },
     );
 
+    test("scans Undo after Delete and restores a removed word without speaking", async () => {
+      await setTestViewport(PHONE_WIDTH, VIEWPORT_HEIGHT);
+      const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
+      await screen.getByRole("button", { name: "big" }).click();
+      await userEvent.keyboard("{Space}{Space}{Space}{Enter}");
+      await expect
+        .element(screen.getByRole("listitem"))
+        .not.toBeInTheDocument();
+      await expect.poll(highlightedNames).toEqual(["big", "small"]);
+
+      await pressSwitch();
+      await expectOutlines(
+        screen.getByRole("button", { name: "Undo message edit" }).element(),
+      );
+      await pressSwitch("Enter");
+      await expect
+        .element(screen.getByRole("listitem"))
+        .toHaveTextContent("big");
+      expect(speech.spokenTexts()).toEqual(["big"]);
+    });
+
     test("keeps the scanned action when the controls move and regroup", async () => {
       await setTestViewport(TABLET_WIDTH, VIEWPORT_HEIGHT);
       const screen = await renderCommunicationBoard(ONE_ROW_BOARD);
@@ -660,6 +685,8 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Delete"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Undo message edit"]);
       await pressSwitch();
       await expectOutlines(enable.element());
 
@@ -760,6 +787,8 @@ describe("switch scanning", () => {
       await expect.poll(highlightedNames).toEqual(["Speak message"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Delete"]);
+      await pressSwitch();
+      await expect.poll(highlightedNames).toEqual(["Undo message edit"]);
       await pressSwitch();
       await expect.poll(highlightedNames).toEqual(["Good day"]);
     });

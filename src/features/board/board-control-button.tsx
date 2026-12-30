@@ -19,7 +19,7 @@ export function BoardControlButton({
   sx,
   ...props
 }: BoardControlButtonProps) {
-  // A control that disables itself must retain keyboard focus.
+  // Skip unavailable controls on Tab without dropping focus when one disables itself.
   const disabledClass = className
     ? `${className} ${buttonClasses.disabled}`
     : buttonClasses.disabled;
@@ -32,6 +32,7 @@ export function BoardControlButton({
       {...props}
       aria-label={useShortName ? label : name}
       aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : props.tabIndex}
       className={disabled ? disabledClass : className}
       size="large"
       color={color}

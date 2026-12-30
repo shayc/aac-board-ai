@@ -10,7 +10,10 @@ const ITEM_SELECTOR =
 /** Spread on an element to scan the enabled buttons inside it as one group. */
 export const scanGroupProps = { [GROUP_ATTRIBUTE]: "" } as const;
 
-// Scan the message row and suggestions after the grid and phone controls.
+// Keep Speak and Delete ahead of Undo and suggestions in every layout.
+export const scanControlsGroupProps = {
+  [GROUP_ATTRIBUTE]: "controls",
+} as const;
 export const scanLastGroupProps = { [GROUP_ATTRIBUTE]: "last" } as const;
 
 export const SCAN_GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
@@ -27,6 +30,7 @@ export const SCAN_OUTLINE_REACH_PX =
 export function listScanGroups(root: HTMLElement): ScanGroup<HTMLElement>[] {
   const containers = [
     ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='']`),
+    ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='controls']`),
     ...root.querySelectorAll<HTMLElement>(`[${GROUP_ATTRIBUTE}='last']`),
   ];
 

@@ -9,6 +9,7 @@ type BoardShortcutAction = "backspace" | "clear" | "undo" | "play" | "stop";
  */
 export const BOARD_SHORTCUT_ARIA_KEYS = {
   backspace: "Backspace",
+  undo: "Meta+Z Control+Z",
   play: "Meta+Enter Control+Enter",
   stop: "Escape",
 } as const;

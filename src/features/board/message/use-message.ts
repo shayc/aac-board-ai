@@ -20,6 +20,7 @@ export type PlayMessage = (parts: readonly MessagePart[]) => Promise<boolean>;
 export interface UseMessageReturn {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
+  canUndo: boolean;
   labelText: string;
   /** Returns whether the edits changed the message. */
   apply: (edits: readonly MessageEdit[]) => boolean;
@@ -38,6 +39,7 @@ export function useMessage(
 ): UseMessageReturn {
   const { shouldClearAfterPlayback } = useMessagePreferences();
   const [message, setRenderedMessage] = useState(initialMessage);
+  const [canUndo, setCanUndo] = useState(false);
   const messageRef = useRef(message);
   const undoStackRef = useRef<Message[]>([]);
   const labelText = message.parts.map((part) => part.label).join(" ");
@@ -52,6 +54,7 @@ export function useMessage(
   function commit(next: Message) {
     messageRef.current = next;
     setRenderedMessage(next);
+    setCanUndo(undoStackRef.current.length > 0);
 
     // Clear the saved draft so the next person never sees the played message.
     const isDueToBeReplaced = next.hasPlayed && shouldClearAfterPlayback;
@@ -153,6 +156,7 @@ export function useMessage(
   return {
     parts: message.parts,
     isWordOpen: message.isWordOpen,
+    canUndo,
     labelText,
     apply,
     play,

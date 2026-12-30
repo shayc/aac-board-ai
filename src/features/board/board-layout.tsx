@@ -11,8 +11,8 @@ import { BOARD_CONTROL_RADIUS } from "./board-control-sizes";
 import { HEADER_GAP, PAGE_MARGIN, SCROLL_CLEARANCE } from "./board-spacing";
 import {
   SCAN_OUTLINE_REACH_PX,
+  scanControlsGroupProps,
   scanGroupProps,
-  scanLastGroupProps,
 } from "./scanning/scan-targets";
 
 const PHONE_ACTION_GAP = 0.75;
@@ -84,7 +84,7 @@ export function BoardLayout({
         >
           {messageBar}
           <Stack
-            {...(areControlsInline && scanLastGroupProps)}
+            {...(areControlsInline && scanControlsGroupProps)}
             direction="row"
             sx={hasRails ? headerSideSx : actionRowSx}
           >
@@ -173,7 +173,7 @@ const landscapeMessageSx = {
   "& > :last-child:empty": { display: "none" },
   gridColumn: 2,
   alignItems: "center",
-  gap: 1,
+  gap: 0.75,
   minWidth: 0,
 } as const;
 

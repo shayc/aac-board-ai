@@ -6,6 +6,7 @@ export interface BoardShortcutLabels {
   clear: string;
   /** The clear keys in words, for the hint a screen reader reads aloud. */
   spokenClear: string;
+  undo: string;
   play: string;
   stop: string;
 }
@@ -17,6 +18,7 @@ export function useBoardShortcutLabels(): BoardShortcutLabels {
     return {
       clear: "⌘⌫",
       spokenClear: `${t(m.keyCommand)}+${t(m.keyAppleDelete)}`,
+      undo: "⌘Z",
       play: "⌘↩",
       stop: t(m.keyEscape),
     };
@@ -28,6 +30,7 @@ export function useBoardShortcutLabels(): BoardShortcutLabels {
   return {
     clear,
     spokenClear: clear,
+    undo: `${control}+Z`,
     play: `${control}+${t(m.keyEnter)}`,
     stop: t(m.keyEscape),
   };

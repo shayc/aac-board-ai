@@ -5,7 +5,7 @@ import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
 import { LIGHT_SCHEME_CLASS } from "@shared/theme/theme";
-import { useEffectEvent, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
 import {
   AACSymbol,
   SYMBOL_IMAGE_SIZE_PROPERTY,
@@ -13,6 +13,7 @@ import {
 } from "../aac-symbol";
 import { messageFocusProps } from "../board-focus-targets";
 import { usePlayingMessagePartId } from "../playback/use-board-playback";
+import { scanLastGroupProps } from "../scanning/scan-targets";
 import type { MessagePart } from "./message";
 import { useMessagePreferences } from "./message-preferences-store";
 
@@ -29,9 +30,10 @@ const HIGHLIGHTED_PART_ANCHOR = "--highlighted-message-part";
 interface MessageBarProps {
   parts: readonly MessagePart[];
   isWordOpen: boolean;
+  undoButton?: ReactNode;
 }
 
-export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
+export function MessageBar({ parts, isWordOpen, undoButton }: MessageBarProps) {
   const t = useTranslate();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isFollowingEnd = useRef(true);
@@ -127,6 +129,19 @@ export function MessageBar({ parts, isWordOpen }: MessageBarProps) {
           />
         ))}
       </Stack>
+      {undoButton && (
+        <Stack
+          {...scanLastGroupProps}
+          sx={(theme) => ({
+            px: 1,
+            borderInlineStart: "1px solid",
+            borderColor: "divider",
+            [shortLandscape(theme)]: { px: 0 },
+          })}
+        >
+          {undoButton}
+        </Stack>
+      )}
     </Stack>
   );
 }
@@ -146,7 +161,7 @@ function messageBarSx(theme: Theme) {
     // Text-only parts and the caret share a size. Symbol labels size independently.
     fontSize: theme.typography.h5.fontSize,
     [`& .${typographyClasses.h5}`]: { fontSize: "inherit" },
-    overflow: "hidden",
+    minWidth: 0,
     color: "text.primary",
     border: BAR_BORDER_PX,
     borderColor: "transparent",

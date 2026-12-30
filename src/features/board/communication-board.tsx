@@ -19,6 +19,7 @@ import { BackspaceButton } from "./message/backspace-button";
 import type { Message } from "./message/message";
 import { MessageBar } from "./message/message-bar";
 import { useMessagePreferences } from "./message/message-preferences-store";
+import { UndoButton } from "./message/undo-button";
 import { useMessage } from "./message/use-message";
 import { BoardNavigation } from "./navigation/board-navigation";
 import { useBoardNavigation } from "./navigation/use-board-navigation";
@@ -213,7 +214,17 @@ export function CommunicationBoard({
     />
   );
   const messageBar = (
-    <MessageBar parts={message.parts} isWordOpen={message.isWordOpen} />
+    <MessageBar
+      parts={message.parts}
+      isWordOpen={message.isWordOpen}
+      undoButton={
+        <UndoButton
+          disabled={!message.canUndo}
+          shortcut={shortcutLabels.undo}
+          onUndo={message.undo}
+        />
+      }
+    />
   );
 
   return (
