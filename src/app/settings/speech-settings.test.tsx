@@ -379,6 +379,59 @@ describe("SpeechSettings", () => {
     });
   });
 
+  test("resets adjustments without changing saved voices, speaking or losing focus", async () => {
+    const speech = stubSpeech();
+    stubVoices([
+      { voiceURI: "us-1", name: "Samantha", lang: "en-US" },
+      { voiceURI: "us-2", name: "Alex", lang: "en-US" },
+    ]);
+    setSpeechVoice("en", "us-2");
+    setSpeechVoice("he", "he-1");
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const reset = screen.getByRole("button", {
+      name: "Reset speech rate, pitch and volume",
+    });
+    await expect.element(reset).toHaveAttribute("aria-disabled", "true");
+    await expect.element(reset).toHaveAttribute("tabindex", "-1");
+
+    const sliders = ["Speech rate", "Pitch", "Volume"].map((name) =>
+      screen.getByRole("slider", { name }),
+    );
+    for (const slider of sliders) {
+      slider.element().focus();
+      await userEvent.keyboard("{Home}");
+      await expect.element(reset).not.toHaveAttribute("aria-disabled");
+    }
+    await userEvent.tab();
+    await expect.element(reset).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(reset).toHaveFocus();
+    await expect.element(reset).toHaveAttribute("aria-disabled", "true");
+    await expect
+      .element(
+        screen.getByText(
+          "Speech rate, pitch and volume are at their defaults.",
+        ),
+      )
+      .toHaveAttribute("aria-live", "polite");
+    for (const slider of sliders) {
+      await expect.element(slider).toHaveAttribute("aria-valuenow", "1");
+    }
+    await expect
+      .element(screen.getByRole("combobox", { name: "Voice" }))
+      .toHaveTextContent("Alex");
+    expect(speech.speak).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(readStoredPreferences("speech-preferences")).toMatchObject({
+        voiceIds: { en: "us-2", he: "he-1" },
+        rate: 1,
+        pitch: 1,
+        volume: 1,
+      });
+    });
+  });
+
   test("keeps volume above silence at the lowest setting", async () => {
     const screen = await renderWithProviders(<SpeechSettings />);
     const volumeSlider = screen.getByRole("slider", { name: "Volume" });

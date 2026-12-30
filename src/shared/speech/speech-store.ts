@@ -110,6 +110,14 @@ export function setSpeechVolume(volume: number): void {
   patchState(speechPreferencesStore, { volume });
 }
 
+export function resetSpeechAdjustments(): void {
+  patchState(speechPreferencesStore, {
+    rate: SPEECH_RATE.defaultValue,
+    pitch: SPEECH_PITCH.defaultValue,
+    volume: SPEECH_VOLUME.defaultValue,
+  });
+}
+
 export function useVoicesByLanguage(): VoicesByLanguage {
   return useExternalStore(voicesByLanguageStore);
 }
