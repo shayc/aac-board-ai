@@ -26,7 +26,7 @@ export function BoardSetInfoDialog({
 
   return (
     <Dialog open={boardSet !== null} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pb: 0, overflowWrap: "anywhere" }}>
+      <DialogTitle sx={{ pb: 0, overflowWrap: "anywhere", userSelect: "text" }}>
         <bdi>{shownBoardSet?.name}</bdi>
       </DialogTitle>
 

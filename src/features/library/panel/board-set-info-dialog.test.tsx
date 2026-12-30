@@ -87,10 +87,11 @@ describe("BoardSetInfoDialog", () => {
     await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
   });
 
-  test("lets the description be selected for copying", async () => {
+  test("lets the title and description be selected for copying", async () => {
     const screen = await renderWithProviders(
       <BoardSetInfoDialog
         boardSet={makeBoardSetRecord({
+          name: "Animals",
           description: "Symbols from https://example.org/symbols",
         })}
         onClose={vi.fn()}
@@ -99,6 +100,9 @@ describe("BoardSetInfoDialog", () => {
 
     const description = screen.getByText(/example\.org/);
     await expect.element(description).toBeVisible();
+
+    await userEvent.dblClick(screen.getByText("Animals"));
+    expect(getSelection()?.toString().trim()).toBe("Animals");
 
     await userEvent.dblClick(description);
 
