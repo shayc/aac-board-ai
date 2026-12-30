@@ -53,9 +53,11 @@ describe("SpeechSettings", () => {
     for (const value of percentValues) {
       await expect.element(value).toBeVisible();
     }
-    await expect
-      .element(screen.getByRole("button", { name: "Preview voice" }))
-      .toBeInTheDocument();
+    const preview = screen.getByRole("button", { name: "Preview voice" });
+    await expect.element(preview).toBeVisible();
+    const { width, height } = preview.element().getBoundingClientRect();
+    expect(width).toBeGreaterThanOrEqual(48);
+    expect(height).toBe(width);
   });
 
   test("keeps preview available without offering an empty voice menu", async () => {
