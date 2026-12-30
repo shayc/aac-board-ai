@@ -51,7 +51,8 @@ build.
 - **`useMessage` is the one owner of how the message changes.** Tiles,
   shortcuts, and suggestions all edit the message through it.
 - **Shared playback owns all device output and reads no settings store.** The
-  board playback adapter is the only place that reports a failed playback
+  board playback adapter reports failed tile and message playback. Speech
+  settings report failed voice previews. Interruptions are silent
   ([Data and state ownership](#data-and-state-ownership)).
 - **An error is reported where it stops.** A catch that keeps an error from
   travelling further passes it to `reportError`, because the message on screen

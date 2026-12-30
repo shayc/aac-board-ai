@@ -5,10 +5,12 @@ import {
 } from "@shared/speech/speech-store";
 import { reloadPersistedStores } from "@shared/stores/persisted-store";
 import { expectNoA11yViolations } from "@shared/testing/axe";
+import { expectConsoleWarning } from "@shared/testing/expect-console-warning";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { readStoredPreferences } from "@shared/testing/stored-preferences";
 import {
   endUtterance,
+  failSpeech,
   lastUtterance,
   preventSpeechEnd,
   stubSpeech,
@@ -86,6 +88,25 @@ describe("SpeechSettings", () => {
     await expect.element(stop).toBeVisible();
     endUtterance(lastUtterance(speech.speak));
     await expect.element(preview).toBeVisible();
+    await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("reports a failed voice preview and lets the user try again", async () => {
+    expectConsoleWarning(
+      "Playback failed",
+      new Error("Speech failed: synthesis-failed"),
+    );
+    const speech = stubSpeech();
+    failSpeech(speech.speak);
+    const screen = await renderWithProviders(<SpeechSettings />);
+    const preview = screen.getByRole("button", { name: "Preview voice" });
+
+    await preview.click();
+
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("Couldn't speak");
+    await expect.element(preview).toBeEnabled();
   });
 
   test("lists local then online voices alphabetically within each locale", async () => {

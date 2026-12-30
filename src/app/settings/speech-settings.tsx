@@ -10,6 +10,7 @@ import {
 import { getLocaleName, normalizeLocale } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
 import { useIsPlaying, usePlayback } from "@shared/playback/use-playback";
+import { useSnackbar } from "@shared/snackbar/use-snackbar";
 import { getVoiceId } from "@shared/speech/resolve-voice";
 import {
   setSpeechPitch,
@@ -94,6 +95,7 @@ function VoiceSelect() {
   const t = useTranslate();
   const playback = usePlayback();
   const isPreviewing = useIsPlaying(PREVIEW_OWNER);
+  const { showSnackbar } = useSnackbar();
   const { language } = useCommunicationLanguage();
   const { voices, selectedVoice } = useVoiceSelection(language);
   const uiLocale = useUILocale();
@@ -141,11 +143,17 @@ function VoiceSelect() {
     return [header, ...items];
   }
 
-  function handlePreviewVoice() {
-    void playback.play({
+  async function handlePreviewVoice() {
+    const outcome = await playback.play({
       owner: PREVIEW_OWNER,
       steps: [{ kind: "speech", text: t(m.speechPreviewSample), language }],
     });
+    if (outcome === "failed") {
+      showSnackbar({
+        message: (t) => t(m.playbackFailed),
+        severity: "error",
+      });
+    }
   }
 
   return (
