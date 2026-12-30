@@ -77,16 +77,47 @@ describe("BoardControlButton", () => {
       .toHaveClass("custom-control", buttonClasses.disabled);
   });
 
-  test("stays focusable but inert while disabled", async () => {
+  test("skips disabled controls in both directions until they become available", async () => {
+    function controls(disabled: boolean) {
+      return (
+        <>
+          <BoardControlButton label="Back" />
+          <BoardControlButton label="Go home" disabled={disabled} />
+          <BoardControlButton label="Speak" />
+        </>
+      );
+    }
+
+    const screen = await renderWithProviders(controls(true));
+    const back = screen.getByRole("button", { name: "Back" });
+    back.element().focus();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Speak" }))
+      .toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect.element(back).toHaveFocus();
+
+    await screen.rerender(controls(false));
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Go home" }))
+      .toHaveFocus();
+  });
+
+  test("keeps focus but stops activating when disabled", async () => {
     const onClick = vi.fn();
     const screen = await renderWithProviders(
-      <BoardControlButton disabled onClick={onClick} label="Go home" />,
+      <BoardControlButton onClick={onClick} label="Go home" />,
     );
     const button = screen.getByRole("button", { name: "Go home" });
 
-    await expect.element(button).toHaveAttribute("aria-disabled", "true");
-
     await userEvent.tab();
+    await expect.element(button).toHaveFocus();
+    await screen.rerender(
+      <BoardControlButton disabled onClick={onClick} label="Go home" />,
+    );
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
     await expect.element(button).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard("[Space>]");
