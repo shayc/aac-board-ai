@@ -5,7 +5,10 @@ import { keyframes, type Theme } from "@mui/material/styles";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import type { FocusEvent } from "react";
-import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
+import {
+  BOARD_CONTROL_RADIUS,
+  SUGGESTION_ROW_HEIGHT_PX,
+} from "../board-control-sizes";
 import {
   scrollBoardTargetIntoView,
   suggestionFocusProps,
@@ -29,7 +32,6 @@ const pendingPulse = keyframes`
 `;
 
 const PENDING_DOTS_DELAY_MS = 700;
-const PHRASE_GAP = 1.5;
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
@@ -68,7 +70,7 @@ export function SuggestionBar({
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: PHRASE_GAP,
+          gap: 1.5,
           p: OUTLINE_CLEARANCE,
           m: `-${OUTLINE_CLEARANCE}`,
           overflowX: "auto",
@@ -129,14 +131,14 @@ function phraseButtonSx(theme: Theme) {
     height: SUGGESTION_ROW_HEIGHT_PX,
     py: 0,
     px: 1.5,
-    "&:not(:first-of-type)::after": {
-      content: '""',
-      position: "absolute",
-      insetInlineStart: theme.spacing(-PHRASE_GAP / 2),
-      height: 20,
-      borderInlineStart: "1px solid currentColor",
-      opacity: 0.27,
-      pointerEvents: "none",
+    borderRadius: BOARD_CONTROL_RADIUS,
+    bgcolor: "action.hover",
+    "@media (hover: hover)": {
+      "&:hover": { bgcolor: "action.selected" },
+    },
+    "@media (forced-colors: active), (prefers-contrast: more)": {
+      border: "1px solid currentColor",
+      px: `calc(${theme.spacing(1.5)} - 1px)`,
     },
     animation: `${fadeIn} ${theme.transitions.duration.shortest}ms ${theme.transitions.easing.easeOut}`,
     "@media (prefers-reduced-motion: reduce)": { animation: "none" },

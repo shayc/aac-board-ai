@@ -4,7 +4,10 @@ import { resolveUILocale } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
 import { ErrorBoundary } from "@shared/ui/error-boundary";
 import type { MouseEvent } from "react";
-import { SUGGESTION_ROW_HEIGHT_PX } from "../board-control-sizes";
+import {
+  BOARD_CONTROL_RADIUS,
+  SUGGESTION_ROW_HEIGHT_PX,
+} from "../board-control-sizes";
 import {
   SCAN_HIGHLIGHTED_SELECTOR,
   scanLastGroupProps,
@@ -33,16 +36,16 @@ export function MessageSuggestions({
     <Stack
       {...scanLastGroupProps}
       direction="row"
-      sx={(theme) => ({
+      sx={{
         height: SUGGESTION_ROW_HEIGHT_PX,
         flex: 1,
         minWidth: 0,
         // The scroller extends past both ends to leave room for item outlines.
         [`&${SCAN_HIGHLIGHTED_SELECTOR}`]: {
           overflow: "clip",
-          borderRadius: theme.vars.shape.borderRadiusFull,
+          borderRadius: BOARD_CONTROL_RADIUS,
         },
-      })}
+      }}
     >
       {!isCheckingSupport && (
         <ErrorBoundary fallback={null}>
