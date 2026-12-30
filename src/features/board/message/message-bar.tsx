@@ -99,7 +99,7 @@ export function MessageBar({ parts, isWordOpen, undoButton }: MessageBarProps) {
         {...messageFocusProps}
         ref={scrollContainerRef}
         onScroll={({ currentTarget }) => {
-          // The newest part aligns with the edge, leaving the trailing padding offscreen.
+          // The newest part aligns with the edge, leaving any trailing padding offscreen.
           const { scrollWidth, clientWidth, scrollLeft } = currentTarget;
           const padding = parseFloat(
             getComputedStyle(currentTarget).paddingInlineEnd,
@@ -166,11 +166,14 @@ function messageBarSx(theme: Theme) {
     border: BAR_BORDER_PX,
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadius,
-    bgcolor: "#e5eaf2",
+    "--message-background": "#e5eaf2",
+    bgcolor: "var(--message-background)",
     // Imported symbols are drawn for a light ground, so the bar stays light.
     colorScheme: "light",
     userSelect: "text",
-    ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
+    ...theme.applyStyles("dark", {
+      "--message-background": theme.vars.palette.grey[300],
+    }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
     [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
       fontSize: theme.typography.h6.fontSize,
@@ -198,6 +201,34 @@ function scrollContainerSx(theme: Theme) {
     paddingInline: PART_INLINE_PADDING,
     borderRadius: "inherit",
     "&:focus-visible": { ...theme.focusVisible, outlineOffset: -4 },
+    "@supports (container-type: scroll-state)": {
+      containerType: "scroll-state",
+      // Offscreen end padding would signal more words after the last one.
+      paddingInline: 0,
+      "& > :first-child": { marginInlineStart: PART_INLINE_PADDING },
+      // Cover only the scrollport without taking space from the words.
+      "&::before": {
+        content: '""',
+        position: "sticky",
+        insetInlineStart: 0,
+        flex: "0 0 100%",
+        marginInlineEnd: "-100%",
+        pointerEvents: "none",
+        zIndex: 1,
+        // Keep the inset keyboard focus ring above the fades.
+        outline: "inherit",
+        outlineOffset: "inherit",
+        borderRadius: "inherit",
+        backgroundImage:
+          "linear-gradient(to right, var(--fade-start, transparent), transparent 12px), linear-gradient(to left, var(--fade-end, transparent), transparent 12px)",
+        "@container scroll-state(scrollable: inline-start)": {
+          "--fade-start": "var(--message-background)",
+        },
+        "@container scroll-state(scrollable: inline-end)": {
+          "--fade-end": "var(--message-background)",
+        },
+      },
+    },
   };
 }
 

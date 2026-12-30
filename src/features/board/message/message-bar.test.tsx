@@ -455,6 +455,39 @@ describe("MessageBar", () => {
 
   describe("scroll-into-view", () => {
     test.each(["en", "he"])(
+      "fades only edges with hidden words in %s",
+      async (language) => {
+        setCommunicationLanguage(language);
+        const screen = await renderWithProviders(
+          <ScrollableMessageBar parts={SCROLL_PARTS} isWordOpen={false} />,
+        );
+        const scroller = getScrollContainer(screen.container);
+        const supported = CSS.supports("container-type: scroll-state");
+
+        function fades() {
+          const style = getComputedStyle(scroller, "::before");
+          return {
+            start: Boolean(style.getPropertyValue("--fade-start")),
+            end: Boolean(style.getPropertyValue("--fade-end")),
+          };
+        }
+
+        await expect.poll(fades).toEqual({ start: supported, end: false });
+        scroller.scrollLeft /= 2;
+        await expect.poll(fades).toEqual({ start: supported, end: supported });
+        scroller.scrollLeft = 0;
+        await expect.poll(fades).toEqual({ start: false, end: supported });
+        await screen.rerender(
+          <ScrollableMessageBar
+            parts={SCROLL_PARTS.slice(0, 2)}
+            isWordOpen={false}
+          />,
+        );
+        await expect.poll(fades).toEqual({ start: false, end: false });
+      },
+    );
+
+    test.each(["en", "he"])(
       "preserves review and follows the end after edits in %s",
       async (language) => {
         setCommunicationLanguage(language);
