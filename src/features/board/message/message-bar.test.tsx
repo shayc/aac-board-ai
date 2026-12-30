@@ -472,17 +472,14 @@ describe("MessageBar", () => {
           };
         }
 
-        // Scroll-state queries can still reflect the previous position during a scroll event.
-        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: supported, end: false });
 
         scroller.scrollLeft /= 2;
-        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: supported, end: supported });
 
-        scroller.scrollLeft = 0;
-        await waitForFocusScroll();
-        expect(scroller.scrollLeft).toBe(0);
+        // Chromium can round the RTL start to +1px for fractional content widths.
+        // Let the browser clamp to the actual edge.
+        scroller.scrollLeft = language === "he" ? scroller.scrollWidth : 0;
         await expect.poll(fades).toEqual({ start: false, end: supported });
 
         await screen.rerender(
@@ -491,7 +488,6 @@ describe("MessageBar", () => {
             isWordOpen={false}
           />,
         );
-        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: false, end: false });
       },
     );
