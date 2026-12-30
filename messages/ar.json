@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "يمكن استيراد ملفات اللوحات فقط",
+  "libraryImportNotBoardFiles": "اختر ملف لوحة بصيغة {obf} أو {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

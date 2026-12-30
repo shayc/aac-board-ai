@@ -144,7 +144,9 @@ describe("useBoardFileDrop", () => {
 
     await expect
       .element(screen.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
+      .toHaveTextContent(
+        "Choose an \u2066.obf\u2069 or \u2066.obz\u2069 board file",
+      );
   });
 
   test("imports a dropped board file and opens it", async () => {

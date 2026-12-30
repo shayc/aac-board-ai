@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "ಬೋರ್ಡ್ ಫೈಲ್‌ಗಳನ್ನು ಮಾತ್ರ ಆಮದು ಮಾಡಬಹುದು",
+  "libraryImportNotBoardFiles": "{obf} ಅಥವಾ {obz} ಬೋರ್ಡ್ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

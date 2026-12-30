@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Hanya berkas papan yang dapat diimpor",
+  "libraryImportNotBoardFiles": "Pilih berkas papan {obf} atau {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

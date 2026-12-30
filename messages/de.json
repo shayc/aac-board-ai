@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Nur Tafeldateien können importiert werden",
+  "libraryImportNotBoardFiles": "Wähle eine Tafeldatei mit der Endung {obf} oder {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

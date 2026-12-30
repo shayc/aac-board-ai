@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "బోర్డు ఫైళ్లను మాత్రమే దిగుమతి చేయవచ్చు",
+  "libraryImportNotBoardFiles": "{obf} లేదా {obz} బోర్డు ఫైల్‌ను ఎంచుకోండి",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

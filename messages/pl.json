@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Można importować tylko pliki tablic",
+  "libraryImportNotBoardFiles": "Wybierz plik tablicy z rozszerzeniem {obf} lub {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

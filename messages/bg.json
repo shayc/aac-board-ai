@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Могат да се импортират само файлове с табла",
+  "libraryImportNotBoardFiles": "Изберете файл с табло във формат {obf} или {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "শুধু বোর্ড ফাইল আমদানি করা যায়",
+  "libraryImportNotBoardFiles": "একটি {obf} বা {obz} বোর্ড ফাইল বেছে নিন",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

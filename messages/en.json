@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Only board files can be imported",
+  "libraryImportNotBoardFiles": "Choose an {obf} or {obz} board file",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

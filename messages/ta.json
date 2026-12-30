@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "பலகைக் கோப்புகளை மட்டுமே இறக்குமதி செய்ய முடியும்",
+  "libraryImportNotBoardFiles": "{obf} அல்லது {obz} பலகைக் கோப்பைத் தேர்ந்தெடுக்கவும்",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Импортировать можно только файлы досок",
+  "libraryImportNotBoardFiles": "Выберите файл доски в формате {obf} или {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

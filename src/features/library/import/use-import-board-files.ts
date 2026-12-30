@@ -1,8 +1,14 @@
 import { m } from "@paraglide/messages.js";
+import { isolateLTR } from "@shared/language/bidi-isolate";
 import { useSnackbar } from "@shared/snackbar/use-snackbar";
 import { useNavigate } from "react-router";
 import { rootBoardPath } from "../board-paths";
-import { BOARD_FILE_ACCEPT, hasBoardFileExtension } from "./board-file-formats";
+import {
+  BOARD_FILE_ACCEPT,
+  hasBoardFileExtension,
+  OBF_EXTENSION,
+  OBZ_EXTENSION,
+} from "./board-file-formats";
 import {
   importEachBoardFile,
   type ImportedBoardSet,
@@ -38,7 +44,11 @@ export function useImportBoardFiles(): UseImportBoardFilesReturn {
     );
     if (boardFiles.length === 0 && boardReadFailures.length === 0) {
       showSnackbar({
-        message: (t) => t(m.libraryImportNotBoardFiles),
+        message: (t) =>
+          t(m.libraryImportNotBoardFiles, {
+            obf: isolateLTR(OBF_EXTENSION),
+            obz: isolateLTR(OBZ_EXTENSION),
+          }),
         severity: "error",
       });
 

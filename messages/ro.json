@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Se pot importa doar fișiere de table",
+  "libraryImportNotBoardFiles": "Alege un fișier de tablă în format {obf} sau {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

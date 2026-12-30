@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Vain taulutiedostoja voi tuoda",
+  "libraryImportNotBoardFiles": "Valitse taulutiedosto, jonka pääte on {obf} tai {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

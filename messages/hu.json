@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Csak táblafájlok importálhatók",
+  "libraryImportNotBoardFiles": "Válassz {obf} vagy {obz} kiterjesztésű táblafájlt",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],
