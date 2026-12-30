@@ -472,17 +472,26 @@ describe("MessageBar", () => {
           };
         }
 
+        // Scroll-state queries can still reflect the previous position during a scroll event.
+        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: supported, end: false });
+
         scroller.scrollLeft /= 2;
+        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: supported, end: supported });
+
         scroller.scrollLeft = 0;
+        await waitForFocusScroll();
+        expect(scroller.scrollLeft).toBe(0);
         await expect.poll(fades).toEqual({ start: false, end: supported });
+
         await screen.rerender(
           <ScrollableMessageBar
             parts={SCROLL_PARTS.slice(0, 2)}
             isWordOpen={false}
           />,
         );
+        await waitForFocusScroll();
         await expect.poll(fades).toEqual({ start: false, end: false });
       },
     );

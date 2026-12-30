@@ -205,7 +205,7 @@ function scrollContainerSx(theme: Theme) {
       containerType: "scroll-state",
       // Offscreen end padding would signal more words after the last one.
       paddingInline: 0,
-      "& > :first-child": { marginInlineStart: PART_INLINE_PADDING },
+      "& > :first-of-type": { marginInlineStart: PART_INLINE_PADDING },
       // Cover only the scrollport without taking space from the words.
       "&::before": {
         content: '""',
