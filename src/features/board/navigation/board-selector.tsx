@@ -1,5 +1,5 @@
 import type { BoardSummary } from "@features/library";
-import Autocomplete, { createFilterOptions } from "@mui/material/Autocomplete";
+import Autocomplete from "@mui/material/Autocomplete";
 import Button, { buttonClasses } from "@mui/material/Button";
 import InputAdornment from "@mui/material/InputAdornment";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -13,10 +13,6 @@ import { useTranslate } from "@shared/language/use-translate";
 import { ArrowDropDownIcon, CheckIcon, SearchIcon } from "@shared/ui/icons";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import { useBoardNavigation } from "./use-board-navigation";
-
-const filterBoards = createFilterOptions<BoardOption>({
-  stringify: (option) => withoutHebrewMarks(option.name),
-});
 
 interface BoardOption {
   id: string;
@@ -127,12 +123,13 @@ function toBoardOptions(
   boards: readonly BoardSummary[],
   language: string,
 ): BoardOption[] {
+  const collator = new Intl.Collator(language, { numeric: true });
   return boards
     .map(({ id, name, translatedNames }) => ({
       id,
       name: translatedNames[language] ?? name,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name, language));
+    .sort((a, b) => collator.compare(a.name, b.name));
 }
 
 interface BoardSearchProps {
@@ -152,19 +149,20 @@ function BoardSearch({
 }: BoardSearchProps) {
   const t = useTranslate();
   const [query, setQuery] = useState("");
+  const search = normalizeSearch(query);
 
   return (
     <Autocomplete
       noOptionsText={t(m.boardSelectorNoOptions)}
       options={options}
-      filterOptions={(boards, state) =>
-        filterBoards(boards, {
-          ...state,
-          inputValue: withoutHebrewMarks(state.inputValue),
-        })
-      }
-      value={selectedOption}
-      onChange={(_event, option) => onSelect(option.id)}
+      filterOptions={(boards) => filterBoards(boards, search)}
+      // Otherwise MUI highlights the current board even when a better match comes first.
+      value={search ? null : selectedOption}
+      onChange={(_event, option) => {
+        if (option) {
+          onSelect(option.id);
+        }
+      }}
       inputValue={query}
       onInputChange={(_event, value, reason) => {
         // A reset would fill the search field with the current board's name.
@@ -180,7 +178,7 @@ function BoardSearch({
         }
       }}
       size="small"
-      disableClearable
+      disableClearable={!search}
       forcePopupIcon={false}
       autoHighlight
       slots={{ popper: InlineList }}
@@ -197,7 +195,6 @@ function BoardSearch({
       }}
       getOptionLabel={(option) => option.name}
       getOptionKey={(option) => option.id}
-      isOptionEqualToValue={(option, selected) => option.id === selected.id}
       renderInput={({ slotProps, size, fullWidth }) => (
         <OutlinedInput
           {...slotProps.input}
@@ -224,29 +221,56 @@ function BoardSearch({
           }}
         />
       )}
-      renderOption={({ key, ...optionProps }, option, { selected }) => (
-        <li key={key} {...optionProps}>
-          <Typography
-            component="span"
-            variant="inherit"
-            sx={{ flex: 1, overflowWrap: "anywhere" }}
-          >
-            <bdi>{option.name}</bdi>
-          </Typography>
+      renderOption={({ key, ...optionProps }, option) => {
+        const isCurrent = option.id === selectedOption.id;
+        const props = { ...optionProps, "aria-selected": isCurrent };
+        return (
+          <li key={key} {...props}>
+            <Typography
+              component="span"
+              variant="inherit"
+              sx={{ flex: 1, overflowWrap: "anywhere" }}
+            >
+              <bdi>{option.name}</bdi>
+            </Typography>
 
-          {selected && (
-            <CheckIcon fontSize="small" sx={{ marginInlineStart: 1 }} />
-          )}
-        </li>
-      )}
+            {isCurrent && (
+              <CheckIcon fontSize="small" sx={{ marginInlineStart: 1 }} />
+            )}
+          </li>
+        );
+      }}
       sx={{ p: 1 }}
     />
   );
 }
 
-// MUI's default accent folding misses Hebrew niqqud.
-function withoutHebrewMarks(text: string) {
-  return text.replace(/[\p{Script=Hebrew}&&\p{Mark}]/gv, "");
+function filterBoards(boards: BoardOption[], search: string) {
+  if (!search) {
+    return boards;
+  }
+
+  const exact: BoardOption[] = [];
+  const partial: BoardOption[] = [];
+  for (const board of boards) {
+    const name = normalizeSearch(board.name);
+    if (name === search) {
+      exact.push(board);
+    } else if (name.includes(search)) {
+      partial.push(board);
+    }
+  }
+  return [...exact, ...partial];
+}
+
+// Match MUI's accent folding and also ignore Hebrew niqqud.
+function normalizeSearch(text: string) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\p{Script=Hebrew}&&\p{Mark}]/gv, "");
 }
 
 // Keeps the options in the popover's flow, under the search field, where

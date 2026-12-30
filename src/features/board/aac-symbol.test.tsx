@@ -117,6 +117,36 @@ describe("AACSymbol", () => {
     ).toBeGreaterThan(1);
   });
 
+  test("reveals a hidden label when the image fails and hides it again for a new image", async () => {
+    const screen = await render(
+      <AACSymbol
+        label="Hello"
+        labelPlacement="hidden"
+        imageSrc="data:image/png,broken"
+      />,
+    );
+    const label = screen.getByText("Hello");
+
+    await expect
+      .poll(() => label.element().getBoundingClientRect().width)
+      .toBeGreaterThan(1);
+    expect(screen.container.querySelector("img")).toBeNull();
+
+    await screen.rerender(
+      <AACSymbol
+        label="Hello"
+        labelPlacement="hidden"
+        imageSrc={TEST_IMAGE_SRC}
+      />,
+    );
+    expect(label.element().getBoundingClientRect().width).toBeLessThanOrEqual(
+      1,
+    );
+    expect(screen.container.querySelector("img")?.getAttribute("src")).toBe(
+      TEST_IMAGE_SRC,
+    );
+  });
+
   test("shows only the label when the image is hidden", async () => {
     const screen = await render(
       <AACSymbol

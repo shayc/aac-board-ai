@@ -112,6 +112,27 @@ describe("BoardSelector", () => {
       .toHaveAttribute("aria-selected", "true");
   });
 
+  test("orders numbered boards by their number", async () => {
+    await seedBoardSets([
+      {
+        id: "set-2",
+        name: "Animals",
+        rootBoardId: "root",
+        boards: [
+          makeOBFBoard({ id: "root", name: "Animals 10" }),
+          makeOBFBoard({ id: "second", name: "Animals 2" }),
+        ],
+        assets: [],
+      },
+    ]);
+    const { screen } = await renderSelector("set-2", "root");
+
+    await screen.getByRole("button", { name: "Animals 10" }).click();
+    const options = screen.getByRole("option");
+    await expect.element(options.first()).toHaveAccessibleName("Animals 2");
+    await expect.element(options.nth(1)).toHaveAccessibleName("Animals 10");
+  });
+
   test("keeps board targets at least 48px tall on wide screens", async () => {
     await setTestViewport(1280, 800);
     const { screen } = await renderSelector("set-1", "root");
@@ -199,6 +220,37 @@ describe("BoardSelector", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(router.state.location.pathname).toBe("/sets/set-1/boards/animals");
+  });
+
+  test("Enter opens the exact board even when the current board is a partial match", async () => {
+    const { id, rootBoardId } = await importBoardFileFromURL(
+      starterBoardSet.url,
+    );
+    const { screen } = await renderSelector(id, rootBoardId);
+
+    await screen.getByRole("button", { name: starterBoardSet.name }).click();
+    const search = screen.getByRole("combobox");
+    const results = screen.getByRole("option");
+    await search.fill("tim");
+    await expect
+      .element(results.first())
+      .toHaveAccessibleName("More time words");
+    await results.first().click();
+
+    await screen.getByRole("button", { name: "More time words" }).click();
+    await search.fill("  TIME ");
+    await expect.element(results.first()).toHaveAccessibleName("Time");
+    await expect
+      .element(results.nth(1))
+      .toHaveAccessibleName("More time words");
+    await expect
+      .element(results.nth(1))
+      .toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .element(screen.getByRole("heading"))
+      .toHaveAccessibleName("Time");
   });
 
   test("finds Everyday 24 boards by full Hebrew spelling and keeps niqqud on the results", async () => {
