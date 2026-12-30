@@ -1349,6 +1349,33 @@ describe("CommunicationBoard", () => {
   });
 
   describe("message", () => {
+    test("keeps Undo and a symbol visible with a long label at 200% text size", async () => {
+      await setTestViewport(320, 640);
+      setCommunicationLanguage("nl");
+      const screen = await render(
+        <>
+          <style>{"html { font-size: 200%; }"}</style>
+          {communicationBoardTree(SYMBOL_BOARD)}
+        </>,
+      );
+      await screen.getByRole("button", { name: "hello" }).click();
+      const undo = screen.getByRole("button", {
+        name: "Bewerking van bericht ongedaan maken",
+      });
+      const label = undo.getByText("Ongedaan maken").element();
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
+      await expect.element(undo).toBeInViewport({ ratio: 1 });
+      const item = screen.getByRole("listitem");
+      const symbol = item.element().querySelector("img");
+      assertDefined(symbol);
+      await expect.element(symbol).toBeInViewport({ ratio: 1 });
+      const word = item.getByText("hello").element().getBoundingClientRect();
+      const bounds = screen.getByRole("list").element().getBoundingClientRect();
+      expect(word.left).toBeGreaterThanOrEqual(bounds.left);
+      expect(word.right).toBeLessThanOrEqual(bounds.right);
+    });
+
     test.each([
       ["en", "Undo message edit"],
       ["he", "ביטול עריכת המסר"],

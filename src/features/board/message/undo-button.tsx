@@ -33,10 +33,13 @@ export function UndoButton({ disabled, shortcut, onUndo }: UndoButtonProps) {
             flexDirection: "column",
             gap: 0.25,
             minWidth: 64,
-            width: "auto",
-            maxWidth: 96,
-            height: 64,
+            width: "min-content",
+            maxWidth: "6rem",
+            height: "clamp(64px, 3em, 84px)",
+            // Give enlarged, two-line labels room before shrinking the text.
+            "& > svg": { flexShrink: 1, minHeight: 0 },
             "& > span": {
+              flexShrink: 0,
               maxWidth: "100%",
               whiteSpace: "normal",
               lineHeight: 1.1,
