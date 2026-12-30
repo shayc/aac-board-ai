@@ -112,6 +112,27 @@ describe("BoardSelector", () => {
       .toHaveAttribute("aria-selected", "true");
   });
 
+  test("orders numbered boards by their number", async () => {
+    await seedBoardSets([
+      {
+        id: "set-2",
+        name: "Animals",
+        rootBoardId: "root",
+        boards: [
+          makeOBFBoard({ id: "root", name: "Animals 10" }),
+          makeOBFBoard({ id: "second", name: "Animals 2" }),
+        ],
+        assets: [],
+      },
+    ]);
+    const { screen } = await renderSelector("set-2", "root");
+
+    await screen.getByRole("button", { name: "Animals 10" }).click();
+    const options = screen.getByRole("option");
+    await expect.element(options.first()).toHaveAccessibleName("Animals 2");
+    await expect.element(options.nth(1)).toHaveAccessibleName("Animals 10");
+  });
+
   test("keeps board targets at least 48px tall on wide screens", async () => {
     await setTestViewport(1280, 800);
     const { screen } = await renderSelector("set-1", "root");
