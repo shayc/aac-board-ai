@@ -133,6 +133,7 @@ describe("CommunicationBoard", () => {
       await expect.element(screen.container).toMatchAriaInlineSnapshot(`
         - /children: deep-equal
         - list "Message"
+        - button "Undo message edit" [disabled]: Undo
         - grid "Communication board":
           - row:
             - gridcell "hello":
@@ -162,6 +163,7 @@ describe("CommunicationBoard", () => {
     });
 
     test.each([
+      "Undo message edit",
       "Go back to the previous board",
       "Go home",
       "Delete",
@@ -501,35 +503,47 @@ describe("CommunicationBoard", () => {
       },
     );
 
-    test("a suggestion replaces the draft silently and Undo restores the original tile", async () => {
-      setMessagePlayTiles(false);
-      stubRewriter(() => "Good day");
-      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
-      const suggestions = screen.getByRole("group", { name: "Suggestions" });
-      await screen.getByRole("button", { name: "hello" }).click();
-      await suggestions.getByRole("button", { name: "Good day" }).click();
+    test.each(["button", "shortcut"])(
+      "a suggestion replaces the draft silently and the Undo %s restores the original tile",
+      async (method) => {
+        setMessagePlayTiles(false);
+        stubRewriter(() => "Good day");
+        const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+        const suggestions = screen.getByRole("group", { name: "Suggestions" });
+        await screen.getByRole("button", { name: "hello" }).click();
+        await suggestions.getByRole("button", { name: "Good day" }).click();
 
-      await expect.element(getMessageItems(screen)).toHaveLength(2);
-      await expect
-        .element(screen.getByRole("list", { name: "Message" }))
-        .not.toHaveFocus();
-      expect(
-        screen
-          .getByRole("listitem")
-          .all()
-          .map((item) => item.element().textContent),
-      ).toEqual(["Good", "day"]);
-      expect(speech.spokenTexts()).toEqual([]);
+        await expect.element(getMessageItems(screen)).toHaveLength(2);
+        await expect
+          .element(screen.getByRole("list", { name: "Message" }))
+          .not.toHaveFocus();
+        expect(
+          screen
+            .getByRole("listitem")
+            .all()
+            .map((item) => item.element().textContent),
+        ).toEqual(["Good", "day"]);
+        expect(speech.spokenTexts()).toEqual([]);
 
-      await userEvent.keyboard("{Control>}z{/Control}");
-      await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
-      expect(
-        getMessageItems(screen).element().querySelector("img"),
-      ).not.toBeNull();
-      await expect
-        .element(suggestions.getByRole("button", { name: "Good day" }))
-        .toBeVisible();
-    });
+        if (method === "button") {
+          await screen
+            .getByRole("button", { name: "Undo message edit" })
+            .click();
+        } else {
+          await userEvent.keyboard("{Control>}z{/Control}");
+        }
+        await expect
+          .element(getMessageItems(screen))
+          .toHaveTextContent("hello");
+        expect(speech.spokenTexts()).toEqual([]);
+        expect(
+          getMessageItems(screen).element().querySelector("img"),
+        ).not.toBeNull();
+        await expect
+          .element(suggestions.getByRole("button", { name: "Good day" }))
+          .toBeVisible();
+      },
+    );
 
     test("the first Backspace edits the last word of a default suggestion", async () => {
       const screen = await renderBoardWithDefaults(KEYBOARD_BOARD);
@@ -820,6 +834,12 @@ describe("CommunicationBoard", () => {
         const bounds = bar.getBoundingClientRect();
         expect(bounds.height).toBe(64);
         expect(bounds.left).toBeCloseTo(width - bounds.right, 0);
+        const undo = screen.getByRole("button", { name: "Undo message edit" });
+        await expect.element(undo).toBeInViewport({ ratio: 1 });
+        expect(undo.element().getBoundingClientRect().width).toBe(48);
+        expect(
+          screen.getByRole("list").element().clientWidth,
+        ).toBeGreaterThanOrEqual(49);
         const grid = screen.getByRole("grid").element().parentElement;
         assertDefined(grid);
         const viewport = grid.getBoundingClientRect();
@@ -1329,6 +1349,36 @@ describe("CommunicationBoard", () => {
   });
 
   describe("message", () => {
+    test.each([
+      ["en", "Undo message edit"],
+      ["he", "ביטול עריכת המסר"],
+    ])(
+      "keeps Undo at the end of a scrolling message in %s",
+      async (language, name) => {
+        await setTestViewport(320, 640);
+        setCommunicationLanguage(language);
+        const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+        const undo = screen.getByRole("button", { name }).element();
+        const start = undo.getBoundingClientRect();
+        expect(start.width).toBe(64);
+        expect(start.height).toBe(64);
+
+        const tile = screen.getByRole("button", { name: "hello" });
+        for (let i = 0; i < 4; i++) {
+          await tile.click();
+        }
+        const list = screen.getByRole("list").element();
+        expect(Math.abs(list.scrollLeft)).toBeGreaterThan(0);
+        expect(undo.getBoundingClientRect().left).toBe(start.left);
+        const bounds = list.getBoundingClientRect();
+        const gap =
+          language === "he"
+            ? bounds.left - start.right
+            : start.left - bounds.right;
+        expect(gap).toBeGreaterThanOrEqual(0);
+      },
+    );
+
     test("axe checks pass for board with a composed message", async () => {
       const screen = await renderCommunicationBoard(SYMBOL_BOARD);
 
@@ -1361,6 +1411,28 @@ describe("CommunicationBoard", () => {
       await screen.getByRole("button", { name: "hello" }).click();
 
       await expect.element(play).toBeEnabled();
+    });
+
+    test("Undo restores a cleared message and keeps focus when history runs out", async () => {
+      const screen = await renderCommunicationBoard(SYMBOL_BOARD);
+      const undo = screen.getByRole("button", { name: "Undo message edit" });
+      await expect.element(undo).toBeDisabled();
+      await expect
+        .element(undo)
+        .toHaveAttribute("aria-keyshortcuts", "Meta+Z Control+Z");
+      await screen.getByRole("button", { name: "hello" }).click();
+      await userEvent.keyboard("{Control>}{Backspace}{/Control}");
+      await expect.element(getMessageItems(screen)).toHaveLength(0);
+      await expect.element(undo).toBeEnabled();
+
+      undo.element().focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(getMessageItems(screen)).toHaveTextContent("hello");
+      await userEvent.keyboard("{Space}");
+      await expect.element(getMessageItems(screen)).toHaveLength(0);
+      await expect.element(undo).toBeDisabled();
+      await expect.element(undo).toHaveFocus();
+      expect(speech.spokenTexts()).toEqual(["hello"]);
     });
 
     test("keeps keyboard focus on Backspace when it removes the last part", async () => {

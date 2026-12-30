@@ -2,7 +2,9 @@ import type { Theme } from "@mui/material/styles";
 
 export const LANDSCAPE_RAIL_WIDTH = "clamp(64px, 9vw, 88px)";
 
-export const LANDSCAPE_HEADER_SIDE_WIDTH = "clamp(56px, 25%, 204px)";
+// Leave room between the picker and suggestions for a word and Undo.
+export const LANDSCAPE_HEADER_SIDE_WIDTH =
+  "clamp(48px, min(25%, 50% - 96px), 204px)";
 
 export const landscapeHeaderSx = {
   display: "grid",

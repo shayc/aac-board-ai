@@ -60,13 +60,14 @@ export function BoardSelector({ boards, compact = false }: BoardSelectorProps) {
           sx={{
             maxWidth: "100%",
             py: 1,
-            paddingInline: compact ? "12px 4px" : "20px 12px",
+            paddingInline: compact
+              ? { xs: "8px 0", sm: "12px 4px" }
+              : "20px 12px",
             font: "inherit",
             ...(compact && {
               width: "100%",
               minHeight: 48,
               minWidth: 0,
-              "@media (width < 400px)": { paddingInline: "8px 0" },
               justifyContent: "space-between",
               borderRadius: "16px",
               bgcolor: "action.hover",
