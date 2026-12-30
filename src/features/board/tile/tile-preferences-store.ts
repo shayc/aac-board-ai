@@ -8,7 +8,7 @@ import {
 } from "@shared/utils/parse-clamped-number";
 import type { SymbolLabelPlacement } from "../aac-symbol";
 
-interface TilePreferences {
+export interface TilePreferences {
   saturation: number;
   brightness: number;
   areBordersVisible: boolean;

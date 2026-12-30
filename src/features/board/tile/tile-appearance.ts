@@ -9,6 +9,7 @@ import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
   type SymbolLabelPlacement,
 } from "../aac-symbol";
+import type { TilePreferences } from "./tile-preferences-store";
 
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
@@ -17,22 +18,16 @@ type TileColorStyle = CSSProperties & {
   "--tile-brightness"?: number;
 };
 
-interface TileColorOptions {
-  backgroundColor: string | undefined;
-  borderColor: string | undefined;
-  isBorderVisible: boolean;
-  saturation: number;
-  brightness: number;
+interface TileColors {
+  backgroundColor?: string;
+  borderColor?: string;
 }
 
-export function tileColorStyle({
-  backgroundColor,
-  borderColor,
-  isBorderVisible,
-  saturation,
-  brightness,
-}: TileColorOptions): TileColorStyle {
-  const visibleBorderColor = isBorderVisible ? borderColor : undefined;
+export function tileColorStyle(
+  { backgroundColor, borderColor }: TileColors,
+  { areBordersVisible, saturation, brightness }: TilePreferences,
+): TileColorStyle {
+  const visibleBorderColor = areBordersVisible ? borderColor : undefined;
 
   return {
     "--tile-background-color":
@@ -45,7 +40,7 @@ export function tileColorStyle({
   };
 }
 
-export function tileSx(theme: Theme, isCharacterKey: boolean) {
+export function tileSx(theme: Theme, isCharacterKey = false) {
   const fill = tileBackground(theme);
   const background = dim(fill);
   // Fade in a hairline on near-white tiles. Use the original fill so dimming
