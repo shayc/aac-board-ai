@@ -115,6 +115,7 @@
   "speechPitch": "Výška hlasu",
   "speechVolume": "Hlasitost",
   "speechPreviewVoice": "Poslechnout hlas",
+  "speechStopPreview": "Zastavit ukázku hlasu",
   "speechPreviewSample": "Ahoj, tohle je můj hlas!",
   "messagePlayTiles": "Vyslovovat symboly při přidání",
   "messageImages": "Zobrazit obrázky",

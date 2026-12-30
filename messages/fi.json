@@ -115,6 +115,7 @@
   "speechPitch": "Äänenkorkeus",
   "speechVolume": "Äänenvoimakkuus",
   "speechPreviewVoice": "Kuuntele ääntä",
+  "speechStopPreview": "Pysäytä ääninäyte",
   "speechPreviewSample": "Hei, tämä on minun ääneni!",
   "messagePlayTiles": "Puhu symbolit lisättäessä",
   "messageImages": "Näytä kuvat",

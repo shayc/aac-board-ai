@@ -115,6 +115,7 @@
   "speechPitch": "Toonhoogte",
   "speechVolume": "Volume",
   "speechPreviewVoice": "Stem beluisteren",
+  "speechStopPreview": "Stemvoorbeeld stoppen",
   "speechPreviewSample": "Hoi, dit is mijn stem!",
   "messagePlayTiles": "Symbolen uitspreken bij toevoegen",
   "messageImages": "Afbeeldingen weergeven",

@@ -115,6 +115,7 @@
   "speechPitch": "ピッチ",
   "speechVolume": "音量",
   "speechPreviewVoice": "音声を試聴",
+  "speechStopPreview": "音声の試聴を停止",
   "speechPreviewSample": "こんにちは、これが私の声です！",
   "messagePlayTiles": "追加時にシンボルを読み上げ",
   "messageImages": "画像を表示",

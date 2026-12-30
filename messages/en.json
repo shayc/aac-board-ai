@@ -115,6 +115,7 @@
   "speechPitch": "Pitch",
   "speechVolume": "Volume",
   "speechPreviewVoice": "Preview voice",
+  "speechStopPreview": "Stop voice preview",
   "speechPreviewSample": "Hi, this is my voice!",
   "messagePlayTiles": "Speak symbols when added",
   "messageImages": "Show images",

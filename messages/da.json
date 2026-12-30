@@ -115,6 +115,7 @@
   "speechPitch": "Tonehøjde",
   "speechVolume": "Lydstyrke",
   "speechPreviewVoice": "Lyt til stemmen",
+  "speechStopPreview": "Stop stemmeprøven",
   "speechPreviewSample": "Hej, det er min stemme!",
   "messagePlayTiles": "Læs symboler op, når de tilføjes",
   "messageImages": "Vis billeder",

@@ -115,6 +115,7 @@
   "speechPitch": "Висота тону",
   "speechVolume": "Гучність",
   "speechPreviewVoice": "Прослухати голос",
+  "speechStopPreview": "Зупинити прослуховування голосу",
   "speechPreviewSample": "Привіт, це мій голос!",
   "messagePlayTiles": "Промовляти символи під час додавання",
   "messageImages": "Показувати зображення",

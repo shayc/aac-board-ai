@@ -115,6 +115,7 @@
   "speechPitch": "Τόνος φωνής",
   "speechVolume": "Ένταση",
   "speechPreviewVoice": "Ακρόαση φωνής",
+  "speechStopPreview": "Διακοπή προεπισκόπησης φωνής",
   "speechPreviewSample": "Γεια, αυτή είναι η φωνή μου!",
   "messagePlayTiles": "Εκφώνηση συμβόλων κατά την προσθήκη",
   "messageImages": "Εμφάνιση εικόνων",

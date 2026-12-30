@@ -115,6 +115,7 @@
   "speechPitch": "Tonhöhe",
   "speechVolume": "Lautstärke",
   "speechPreviewVoice": "Stimme anhören",
+  "speechStopPreview": "Stimmvorschau stoppen",
   "speechPreviewSample": "Hallo, das ist meine Stimme!",
   "messagePlayTiles": "Symbole beim Hinzufügen sprechen",
   "messageImages": "Bilder anzeigen",

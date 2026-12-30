@@ -115,6 +115,7 @@
   "speechPitch": "Cao độ",
   "speechVolume": "Âm lượng",
   "speechPreviewVoice": "Nghe thử giọng nói",
+  "speechStopPreview": "Dừng nghe thử giọng nói",
   "speechPreviewSample": "Xin chào, đây là giọng nói của tôi!",
   "messagePlayTiles": "Đọc biểu tượng khi thêm vào",
   "messageImages": "Hiển thị hình ảnh",

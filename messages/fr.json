@@ -115,6 +115,7 @@
   "speechPitch": "Hauteur",
   "speechVolume": "Volume",
   "speechPreviewVoice": "Écouter la voix",
+  "speechStopPreview": "Arrêter l’aperçu de la voix",
   "speechPreviewSample": "Bonjour, voici ma voix !",
   "messagePlayTiles": "Dire les symboles dès leur ajout",
   "messageImages": "Afficher les images",

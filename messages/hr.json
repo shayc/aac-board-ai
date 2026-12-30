@@ -115,6 +115,7 @@
   "speechPitch": "Visina glasa",
   "speechVolume": "Glasnoća",
   "speechPreviewVoice": "Poslušaj glas",
+  "speechStopPreview": "Zaustavi reprodukciju uzorka glasa",
   "speechPreviewSample": "Bok, ovo je moj glas!",
   "messagePlayTiles": "Izgovaraj simbole pri dodavanju",
   "messageImages": "Prikaži slike",
