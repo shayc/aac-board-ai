@@ -19,8 +19,8 @@ On supported desktop browsers, the app uses the browser’s built-in, on-device 
 ## From tiles to a sentence
 
 ```text
-Selected tiles:  [ I ] → [ want ] → [ eat ] → [ water ]
-Board message:   "I want water"
+Selected tiles:  [ want ] → [ eat ] → [ water ]
+Board message:   "want water"
 AI suggestion:   "Could I please have some water?"
 ```
 
