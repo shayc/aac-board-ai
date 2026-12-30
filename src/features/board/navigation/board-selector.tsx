@@ -127,12 +127,13 @@ function toBoardOptions(
   boards: readonly BoardSummary[],
   language: string,
 ): BoardOption[] {
+  const collator = new Intl.Collator(language, { numeric: true });
   return boards
     .map(({ id, name, translatedNames }) => ({
       id,
       name: translatedNames[language] ?? name,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name, language));
+    .sort((a, b) => collator.compare(a.name, b.name));
 }
 
 interface BoardSearchProps {
