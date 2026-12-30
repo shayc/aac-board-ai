@@ -14,7 +14,7 @@
 
 On supported desktop browsers, the app uses the browser’s built-in, on-device AI models to proofread messages, suggest more complete phrasing, and translate board content. No API key or cloud AI service is required, and core communication works without AI.
 
-![On Everyday 24, a user selects “I” and “want,” opens the “eat” board, selects “water,” and returns home with “I want water” ready to speak.](docs/demo.gif)
+![On Everyday 24, a user selects “want,” opens the Eat board, and selects “water.” They choose the suggestion “Could I please have some water?” and press Speak.](docs/demo.gif)
 
 ## From tiles to a sentence
 
