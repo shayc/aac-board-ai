@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import visuallyHidden from "@mui/utils/visuallyHidden";
+import { useState } from "react";
 
 export const SYMBOL_LABEL_FONT_SIZE_PROPERTY = "--symbol-label-font-size";
 export const SYMBOL_IMAGE_SIZE_PROPERTY = "--symbol-image-size";
@@ -20,8 +21,13 @@ export function AACSymbol({
   labelPlacement = "bottom",
   isImageVisible = true,
 }: AACSymbolProps) {
+  const [failedImageSrc, setFailedImageSrc] = useState<string>();
+
   const hasLabel = label.trim() !== "";
-  const isImageDisplayed = Boolean(imageSrc) && (isImageVisible || !hasLabel);
+  const isImageDisplayed =
+    Boolean(imageSrc) &&
+    imageSrc !== failedImageSrc &&
+    (isImageVisible || !hasLabel);
   const isLabelDisplayed = labelPlacement !== "hidden" || !isImageDisplayed;
 
   return (
@@ -54,6 +60,7 @@ export function AACSymbol({
             component="img"
             alt=""
             src={imageSrc}
+            onError={() => setFailedImageSrc(imageSrc)}
             sx={{
               position: "absolute",
               top: 0,
