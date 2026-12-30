@@ -24,7 +24,6 @@ export function UndoButton({ disabled, shortcut, onUndo }: UndoButtonProps) {
         label={t(m.boardUndo)}
         aria-label={action}
         aria-keyshortcuts={BOARD_SHORTCUT_ARIA_KEYS.undo}
-        tabIndex={disabled ? -1 : 0}
         disabled={disabled}
         onClick={onUndo}
         sx={(theme) => ({
