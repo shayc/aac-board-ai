@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "นำเข้าได้เฉพาะไฟล์บอร์ดเท่านั้น",
+  "libraryImportNotBoardFiles": "เลือกไฟล์บอร์ดนามสกุล {obf} หรือ {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

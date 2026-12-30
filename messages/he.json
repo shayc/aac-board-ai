@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "אפשר לייבא רק קובצי לוחות",
+  "libraryImportNotBoardFiles": "יש לבחור קובץ לוח בסיומת {obf} או {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

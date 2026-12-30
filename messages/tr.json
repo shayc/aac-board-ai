@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Yalnızca pano dosyaları içe aktarılabilir",
+  "libraryImportNotBoardFiles": "{obf} veya {obz} uzantılı bir pano dosyası seçin",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Importovat lze pouze soubory tabulek",
+  "libraryImportNotBoardFiles": "Vyberte soubor tabulky s příponou {obf} nebo {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Імпортувати можна лише файли дощок",
+  "libraryImportNotBoardFiles": "Виберіть файл дошки у форматі {obf} або {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

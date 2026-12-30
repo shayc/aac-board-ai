@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Uvoziti je mogoče samo datoteke tabel",
+  "libraryImportNotBoardFiles": "Izberite datoteko table s končnico {obf} ali {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

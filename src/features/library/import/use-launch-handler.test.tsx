@@ -115,7 +115,9 @@ describe("useLaunchHandler", () => {
 
     await expect
       .element(screen.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
+      .toHaveTextContent(
+        "Choose an \u2066.obf\u2069 or \u2066.obz\u2069 board file",
+      );
     expect(await listBoardSetRecords()).toHaveLength(0);
   });
 
@@ -147,7 +149,9 @@ describe("useLaunchHandler", () => {
 
     await expect
       .element(screen.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
+      .toHaveTextContent(
+        "Choose an \u2066.obf\u2069 or \u2066.obz\u2069 board file",
+      );
   });
 
   test("reports a file that can no longer be opened", async () => {

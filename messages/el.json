@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Μπορούν να εισαχθούν μόνο αρχεία πινάκων",
+  "libraryImportNotBoardFiles": "Επιλέξτε αρχείο πίνακα με κατάληξη {obf} ή {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

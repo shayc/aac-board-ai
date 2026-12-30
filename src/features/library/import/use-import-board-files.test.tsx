@@ -127,7 +127,9 @@ describe("useImportBoardFiles", () => {
     await vi.advanceTimersByTimeAsync(500);
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
+      .toHaveTextContent(
+        "Choose an \u2066.obf\u2069 or \u2066.obz\u2069 board file",
+      );
   });
 
   test("replaces queued progress while an earlier error is closing", async () => {
@@ -180,7 +182,9 @@ describe("useImportBoardFiles", () => {
 
     await expect
       .element(screen.getByRole("alert"))
-      .toHaveTextContent("Only board files can be imported");
+      .toHaveTextContent(
+        "Choose an \u2066.obf\u2069 or \u2066.obz\u2069 board file",
+      );
   });
 
   test("shows an error and reports the cause when a single import fails", async () => {

@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "只能导入沟通板文件",
+  "libraryImportNotBoardFiles": "请选择 {obf} 或 {obz} 格式的沟通板文件",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

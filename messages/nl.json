@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Alleen bordbestanden kunnen worden geïmporteerd",
+  "libraryImportNotBoardFiles": "Kies een bordbestand met de extensie {obf} of {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

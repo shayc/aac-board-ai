@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Mogu se uvesti samo datoteke ploča",
+  "libraryImportNotBoardFiles": "Odaberite datoteku ploče s nastavkom {obf} ili {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

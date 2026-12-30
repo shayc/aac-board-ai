@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Só é possível importar arquivos de pranchas",
+  "libraryImportNotBoardFiles": "Escolha um arquivo de prancha no formato {obf} ou {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

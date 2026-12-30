@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Chỉ có thể nhập tệp bảng",
+  "libraryImportNotBoardFiles": "Chọn tệp bảng có đuôi {obf} hoặc {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

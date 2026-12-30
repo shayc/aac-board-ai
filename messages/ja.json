@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "インポートできるのはボードファイルのみです",
+  "libraryImportNotBoardFiles": "{obf} または {obz} のボードファイルを選んでください",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

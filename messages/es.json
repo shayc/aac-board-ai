@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Solo se pueden importar archivos de tableros",
+  "libraryImportNotBoardFiles": "Elige un archivo de tablero {obf} u {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],

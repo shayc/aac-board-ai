@@ -47,7 +47,7 @@
       }
     }
   ],
-  "libraryImportNotBoardFiles": "Endast tavelfiler kan importeras",
+  "libraryImportNotBoardFiles": "Välj en tavelfil i formatet {obf} eller {obz}",
   "libraryImportTooLargeBoardFiles": [
     {
       "declarations": ["input count"],
