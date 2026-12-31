@@ -1,4 +1,4 @@
-import Button, { buttonClasses } from "@mui/material/Button";
+import Button from "@mui/material/Button";
 import ListSubheader from "@mui/material/ListSubheader";
 import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
@@ -8,7 +8,7 @@ import {
   useCommunicationLanguage,
   useUILocale,
 } from "@shared/language/language-store";
-import { getLocaleName, normalizeLocale } from "@shared/language/locale";
+import { getLocaleName } from "@shared/language/locale";
 import { useTranslate } from "@shared/language/use-translate";
 import { useIsPlaying, usePlayback } from "@shared/playback/use-playback";
 import { useSnackbar } from "@shared/snackbar/use-snackbar";
@@ -25,6 +25,7 @@ import {
   useSpeechPreferences,
   useVoiceSelection,
 } from "@shared/speech/speech-store";
+import { FocusableButton } from "@shared/ui/focusable-button";
 import {
   PlayArrowFilledIcon,
   ReplayIcon,
@@ -32,20 +33,9 @@ import {
 } from "@shared/ui/icons";
 import { SettingsSelect } from "@shared/ui/settings-select";
 import { SettingsSlider } from "@shared/ui/settings-slider";
+import { getVoiceGroups } from "./voice-options";
 
 const PREVIEW_OWNER = "speech-preview";
-
-const languageNames = new Intl.DisplayNames("en", {
-  type: "language",
-  languageDisplay: "standard",
-  fallback: "none",
-});
-const regionNames = new Intl.DisplayNames("en", {
-  type: "region",
-  fallback: "none",
-});
-
-type VoiceGroup = [locale: string, voices: SpeechSynthesisVoice[]];
 
 export function SpeechSettings() {
   const t = useTranslate();
@@ -98,18 +88,15 @@ export function SpeechSettings() {
         formatValue={(value) => percentFormat.format(value)}
       />
 
-      {/* Keep focus after reset and skip the unavailable action on subsequent Tabs. */}
-      <Button
+      <FocusableButton
         aria-label={t(m.speechResetAdjustments)}
-        aria-disabled={isResetDisabled || undefined}
-        tabIndex={isResetDisabled ? -1 : undefined}
-        className={isResetDisabled ? buttonClasses.disabled : undefined}
-        onClick={isResetDisabled ? undefined : resetSpeechAdjustments}
+        disabled={isResetDisabled}
+        onClick={resetSpeechAdjustments}
         startIcon={<ReplayIcon />}
         sx={{ alignSelf: "center", minHeight: 48 }}
       >
         {t(m.speechReset)}
-      </Button>
+      </FocusableButton>
       <span aria-live="polite" aria-atomic="true" style={visuallyHidden}>
         {isResetDisabled && t(m.speechAdjustmentsAtDefaults)}
       </span>
@@ -133,41 +120,8 @@ function VoiceSelect() {
   const selectedVoiceId = selectedVoice
     ? getVoiceId(selectedVoice, voices)
     : "";
-  const voiceGroups = [
-    ...Map.groupBy(voices, (voice) => normalizeLocale(voice.lang)),
-  ].sort(([a], [b]) => a.localeCompare(b));
-
+  const voiceGroups = getVoiceGroups(voices, uiLocale, t);
   const hasMultipleLocales = voiceGroups.length > 1;
-  const numberFormat = new Intl.NumberFormat(uiLocale);
-
-  function renderLocaleOptions([voiceLocale, localeVoices]: VoiceGroup) {
-    const header = hasMultipleLocales && (
-      <ListSubheader key={`header-${voiceLocale}`}>
-        {getLocaleName(voiceLocale, uiLocale)}
-      </ListSubheader>
-    );
-    const options = getVoiceOptions(voiceLocale, localeVoices);
-    const variants = Map.groupBy(options, (option) => option.name);
-    const items = options.map((option) => {
-      const { voice, name } = option;
-      const id = getVoiceId(voice, voices);
-      const matches = variants.get(name);
-      const label =
-        matches && matches.length > 1
-          ? t(m.speechVoiceVariant, {
-              name,
-              number: numberFormat.format(matches.indexOf(option) + 1),
-            })
-          : name;
-      return (
-        <MenuItem key={id} value={id}>
-          {voice.localService ? label : t(m.speechVoiceOnline, { name: label })}
-        </MenuItem>
-      );
-    });
-
-    return [header, ...items];
-  }
 
   async function handlePreviewVoice() {
     const outcome = await playback.play({
@@ -205,44 +159,19 @@ function VoiceSelect() {
       {voices.length === 0 ? (
         <MenuItem value="">{t(m.speechDeviceDefault)}</MenuItem>
       ) : (
-        voiceGroups.map(renderLocaleOptions)
+        voiceGroups.map(({ locale, options }) => [
+          hasMultipleLocales && (
+            <ListSubheader key={`header-${locale}`}>
+              {getLocaleName(locale, uiLocale)}
+            </ListSubheader>
+          ),
+          ...options.map(({ id, label }) => (
+            <MenuItem key={id} value={id}>
+              {label}
+            </MenuItem>
+          )),
+        ])
       )}
     </SettingsSelect>
   );
-}
-
-function getVoiceOptions(
-  locale: string,
-  voices: readonly SpeechSynthesisVoice[],
-) {
-  const suffix = getVoiceLocaleSuffix(locale);
-  const collator = new Intl.Collator(locale);
-  const options = voices.map((voice) => {
-    const { name } = voice;
-    const shortName =
-      suffix && name.endsWith(suffix)
-        ? name.slice(0, -suffix.length).trimEnd()
-        : name;
-    return { voice, name: shortName || name };
-  });
-
-  return options.sort((a, b) => {
-    if (a.voice.localService !== b.voice.localService) {
-      return a.voice.localService ? -1 : 1;
-    }
-    return collator.compare(a.name, b.name);
-  });
-}
-
-// System voice names can include the full English region even when WebKit
-// abbreviates it in a combined locale name (e.g. "English (US)").
-function getVoiceLocaleSuffix(locale: string) {
-  const { language, region } = new Intl.Locale(locale);
-  if (region && locale === `${language}-${region}`) {
-    const languageName = languageNames.of(language);
-    const regionName = regionNames.of(region);
-    return languageName && regionName && ` (${languageName} (${regionName}))`;
-  }
-  const name = languageNames.of(locale);
-  return name && ` (${name})`;
 }
