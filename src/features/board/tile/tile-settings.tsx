@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useUILocale } from "@shared/language/language-store";
@@ -61,42 +62,55 @@ export function TileSettings() {
     <>
       <TilePreview preferences={preferences} />
 
-      <SettingsSegments
-        label={t(m.tileLabelPlacement)}
-        value={preferences.labelPlacement}
-        onChange={setTileLabelPlacement}
-        options={[
-          { value: "top", label: t(m.tileLabelTop) },
-          { value: "bottom", label: t(m.tileLabelBottom) },
-          { value: "hidden", label: t(m.tileLabelHidden) },
-        ]}
-      />
+      <Stack
+        spacing={2}
+        sx={{
+          // Scroll below the preview, with room for focus rings and slider thumbs.
+          overflowY: "auto",
+          scrollPaddingBlock: "16px",
+          mx: -2,
+          px: 2,
+          mb: -3,
+          pb: 3,
+        }}
+      >
+        <SettingsSegments
+          label={t(m.tileLabelPlacement)}
+          value={preferences.labelPlacement}
+          onChange={setTileLabelPlacement}
+          options={[
+            { value: "top", label: t(m.tileLabelTop) },
+            { value: "bottom", label: t(m.tileLabelBottom) },
+            { value: "hidden", label: t(m.tileLabelHidden) },
+          ]}
+        />
 
-      <SettingsSwitch
-        label={t(m.tileBorders)}
-        checked={preferences.areBordersVisible}
-        onChange={setTileBordersVisible}
-      />
+        <SettingsSwitch
+          label={t(m.tileBorders)}
+          checked={preferences.areBordersVisible}
+          onChange={setTileBordersVisible}
+        />
 
-      <SettingsSlider
-        label={t(m.tileBrightness)}
-        value={preferences.brightness}
-        onChange={setTileBrightness}
-        min={TILE_BRIGHTNESS.min}
-        max={TILE_BRIGHTNESS.max}
-        step={BRIGHTNESS_STEP}
-        formatValue={(value) => percentFormat.format(value)}
-      />
+        <SettingsSlider
+          label={t(m.tileBrightness)}
+          value={preferences.brightness}
+          onChange={setTileBrightness}
+          min={TILE_BRIGHTNESS.min}
+          max={TILE_BRIGHTNESS.max}
+          step={BRIGHTNESS_STEP}
+          formatValue={(value) => percentFormat.format(value)}
+        />
 
-      <SettingsSlider
-        label={t(m.tileSaturation)}
-        value={preferences.saturation}
-        onChange={setTileSaturation}
-        min={TILE_SATURATION.min}
-        max={TILE_SATURATION.max}
-        step={SATURATION_STEP}
-        formatValue={(value) => percentFormat.format(value)}
-      />
+        <SettingsSlider
+          label={t(m.tileSaturation)}
+          value={preferences.saturation}
+          onChange={setTileSaturation}
+          min={TILE_SATURATION.min}
+          max={TILE_SATURATION.max}
+          step={SATURATION_STEP}
+          formatValue={(value) => percentFormat.format(value)}
+        />
+      </Stack>
     </>
   );
 }
