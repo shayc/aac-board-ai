@@ -256,8 +256,12 @@ function SectionContent({ section }: SectionContentProps) {
     <Stack
       role="group"
       aria-label={t(title)}
-      spacing={2}
       sx={{
+        gap: 2,
+        // On very short screens, let the preview scroll away with the controls.
+        "@container (height >= 320px)": {
+          height: section === "board" ? "100%" : "auto",
+        },
         pt: 1,
         pb: 3,
         overflowWrap: "anywhere",

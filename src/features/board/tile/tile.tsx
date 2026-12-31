@@ -2,11 +2,10 @@ import type { BoardAction, BoardButton } from "@features/library";
 import Button from "@mui/material/Button";
 import { m } from "@paraglide/messages.js";
 import { type Translate, useTranslate } from "@shared/language/use-translate";
-import { ChevronRightIcon } from "@shared/ui/icons";
 import { assertNever } from "@shared/utils/assert-never";
-import { AACSymbol } from "../aac-symbol";
 import { gridTabStopProps } from "../board-focus-targets";
-import { folderChevronSx, tileColorStyle, tileSx } from "./tile-appearance";
+import { tileColorStyle, tileSx } from "./tile-appearance";
+import { TileContent } from "./tile-content";
 import { useTilePreferences } from "./tile-preferences-store";
 
 interface TileProps {
@@ -18,21 +17,13 @@ interface TileProps {
 
 export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
   const t = useTranslate();
-  const { saturation, brightness, areBordersVisible, labelPlacement } =
-    useTilePreferences();
+  const preferences = useTilePreferences();
 
   const nameProps = getTileNameProps(button, language, t);
   const isFolder = Boolean(button.linkedBoardId);
   const isCharacterKey =
     /^.$/u.test(button.label) &&
     button.actions.some((action) => action.kind === "spell");
-  const colorStyle = tileColorStyle({
-    backgroundColor: button.backgroundColor,
-    borderColor: button.borderColor,
-    isBorderVisible: areBordersVisible,
-    saturation,
-    brightness,
-  });
 
   return (
     <Button
@@ -40,20 +31,16 @@ export function Tile({ button, language, tabIndex, onActivate }: TileProps) {
       {...(tabIndex === 0 && gridTabStopProps)}
       aria-description={isFolder ? t(m.tileOpensBoard) : undefined}
       tabIndex={tabIndex}
-      style={colorStyle}
+      style={tileColorStyle(button, preferences)}
       onClick={() => onActivate(button)}
       sx={(theme) => tileSx(theme, isCharacterKey)}
     >
-      <AACSymbol
+      <TileContent
         label={button.label}
         imageSrc={button.imageSrc}
-        labelPlacement={labelPlacement}
+        labelPlacement={preferences.labelPlacement}
+        isFolder={isFolder}
       />
-      {isFolder && (
-        <ChevronRightIcon
-          sx={(theme) => folderChevronSx(theme, labelPlacement)}
-        />
-      )}
     </Button>
   );
 }

@@ -18,6 +18,63 @@ describe("TileSettings", () => {
     await expectNoA11yViolations(screen.container);
   });
 
+  test("previews three square tiles without adding controls", async () => {
+    const screen = await renderWithProviders(
+      <div style={{ width: 320 }}>
+        <TileSettings />
+      </div>,
+    );
+    const preview = screen.getByText("Preview").element().closest("[inert]");
+    assertDefined(preview);
+    expect(preview.querySelector("button, [tabindex]")).toBeNull();
+    const images = preview.querySelectorAll("img");
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      await expect.poll(() => image.naturalWidth).toBeGreaterThan(0);
+    }
+    for (const label of ["music", "like", "what"]) {
+      await expect.element(screen.getByText(label)).toBeVisible();
+    }
+    const folder = screen
+      .getByTestId("ChevronRightIcon")
+      .element().parentElement;
+    assertDefined(folder);
+    expect(folder).toHaveTextContent("what");
+    const { width, height } = folder.getBoundingClientRect();
+    expect(width).toBeCloseTo(height, 0);
+  });
+
+  test("updates the preview in place as tile settings change", async () => {
+    const screen = await renderWithProviders(<TileSettings />);
+    const chevron = screen.getByTestId("ChevronRightIcon").element();
+    const folder = chevron.parentElement;
+    assertDefined(folder);
+    const label = screen.getByText("what").element();
+    const image = folder.querySelector("img");
+    assertDefined(image);
+    const initial = folder.getBoundingClientRect();
+    expect(label.getBoundingClientRect().top).toBeLessThan(
+      chevron.getBoundingClientRect().top,
+    );
+
+    await screen.getByRole("button", { name: "Below" }).click();
+    expect(label.getBoundingClientRect().top).toBeGreaterThan(
+      chevron.getBoundingClientRect().top,
+    );
+    await screen.getByRole("switch", { name: "Show borders" }).click();
+    expect(getComputedStyle(folder).borderTopWidth).toBe("4px");
+    expect(folder.getBoundingClientRect().height).toBe(initial.height);
+
+    const fill = getComputedStyle(folder).backgroundColor;
+    screen.getByRole("slider", { name: "Color intensity" }).element().focus();
+    await userEvent.keyboard("{Home}");
+    expect(getComputedStyle(folder).backgroundColor).not.toBe(fill);
+
+    screen.getByRole("slider", { name: "Brightness" }).element().focus();
+    await userEvent.keyboard("{Home}");
+    await expect.element(image).toHaveStyle({ filter: "brightness(0.5)" });
+  });
+
   test("renders the tile controls", async () => {
     const screen = await renderWithProviders(<TileSettings />);
 

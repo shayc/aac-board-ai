@@ -138,6 +138,30 @@ describe("SettingsDrawer", () => {
     }
   });
 
+  test.each([
+    { width: 568, height: 320, enlarged: false },
+    { width: 320, height: 568, enlarged: true },
+  ])(
+    "keeps the tile preview visible while adjusting color intensity at $width × $height",
+    async ({ width, height, enlarged }) => {
+      await setTestViewport(width, height);
+      if (enlarged) {
+        enlargeText();
+      }
+      const screen = await adjustColorIntensity();
+      await expect
+        .element(screen.getByText("music"))
+        .toBeInViewport({ ratio: 1 });
+    },
+  );
+
+  test("lets the preview scroll away on a landscape phone with enlarged text", async () => {
+    await setTestViewport(568, 320);
+    enlargeText();
+    const screen = await adjustColorIntensity();
+    await expect.element(screen.getByText("music")).not.toBeInViewport();
+  });
+
   test("keeps 16px between Message switches with 48px tap targets", async () => {
     const screen = await renderWithProviders(
       <SettingsDrawer open onClose={vi.fn()} />,
@@ -470,6 +494,22 @@ function enlargeText() {
     style.fontSize = originalSize;
   });
   style.fontSize = "200%";
+}
+
+async function adjustColorIntensity() {
+  const screen = await renderWithProviders(
+    <SettingsDrawer open onClose={vi.fn()} />,
+  );
+  await screen.getByRole("button", { name: "Board" }).click();
+  const slider = screen.getByRole("slider", { name: "Color intensity" });
+  slider.element().focus();
+  await userEvent.keyboard("{Home}");
+
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "0%");
+  await expect
+    .element(screen.getByText("Color intensity"))
+    .toBeInViewport({ ratio: 1 });
+  return screen;
 }
 
 async function selectOption(
