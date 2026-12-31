@@ -1,7 +1,8 @@
-import Button from "@mui/material/Button";
+import Button, { buttonClasses } from "@mui/material/Button";
 import ListSubheader from "@mui/material/ListSubheader";
 import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
+import visuallyHidden from "@mui/utils/visuallyHidden";
 import { m } from "@paraglide/messages.js";
 import {
   useCommunicationLanguage,
@@ -13,6 +14,7 @@ import { useIsPlaying, usePlayback } from "@shared/playback/use-playback";
 import { useSnackbar } from "@shared/snackbar/use-snackbar";
 import { getVoiceId } from "@shared/speech/resolve-voice";
 import {
+  resetSpeechAdjustments,
   setSpeechPitch,
   setSpeechRate,
   setSpeechVoice,
@@ -23,7 +25,11 @@ import {
   useSpeechPreferences,
   useVoiceSelection,
 } from "@shared/speech/speech-store";
-import { PlayArrowFilledIcon, StopFilledIcon } from "@shared/ui/icons";
+import {
+  PlayArrowFilledIcon,
+  ReplayIcon,
+  StopFilledIcon,
+} from "@shared/ui/icons";
 import { SettingsSelect } from "@shared/ui/settings-select";
 import { SettingsSlider } from "@shared/ui/settings-slider";
 
@@ -46,6 +52,10 @@ export function SpeechSettings() {
   const { rate, pitch, volume } = useSpeechPreferences();
   const uiLocale = useUILocale();
 
+  const isResetDisabled =
+    rate === SPEECH_RATE.defaultValue &&
+    pitch === SPEECH_PITCH.defaultValue &&
+    volume === SPEECH_VOLUME.defaultValue;
   const multiplierFormat = new Intl.NumberFormat(uiLocale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -87,6 +97,22 @@ export function SpeechSettings() {
         step={0.1}
         formatValue={(value) => percentFormat.format(value)}
       />
+
+      {/* Keep focus after reset and skip the unavailable action on subsequent Tabs. */}
+      <Button
+        aria-label={t(m.speechResetAdjustments)}
+        aria-disabled={isResetDisabled || undefined}
+        tabIndex={isResetDisabled ? -1 : undefined}
+        className={isResetDisabled ? buttonClasses.disabled : undefined}
+        onClick={isResetDisabled ? undefined : resetSpeechAdjustments}
+        startIcon={<ReplayIcon />}
+        sx={{ alignSelf: "center", minHeight: 48 }}
+      >
+        {t(m.speechReset)}
+      </Button>
+      <span aria-live="polite" aria-atomic="true" style={visuallyHidden}>
+        {isResetDisabled && t(m.speechAdjustmentsAtDefaults)}
+      </span>
     </>
   );
 }
