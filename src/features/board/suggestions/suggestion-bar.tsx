@@ -31,7 +31,7 @@ const pendingPulse = keyframes`
   30% { opacity: 1; }
 `;
 
-const PENDING_DOTS_DELAY_MS = 700;
+const PENDING_DOTS_DELAY_MS = 300;
 const OUTLINE_CLEARANCE = `${SCAN_OUTLINE_REACH_PX}px`;
 
 interface SuggestionBarProps {
