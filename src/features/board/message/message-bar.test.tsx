@@ -390,7 +390,7 @@ describe("MessageBar", () => {
       .not.toHaveAttribute("tabindex");
   });
 
-  test("re-enables text selection so the composed message can be copied", async () => {
+  test("keeps an unsteady touch from selecting message text", async () => {
     const parts: MessagePart[] = [
       { kind: "tile", id: "a", label: "I", language: "en" },
     ];
@@ -401,7 +401,7 @@ describe("MessageBar", () => {
 
     await userEvent.tripleClick(screen.getByText("I"));
 
-    expect(getSelection()?.toString()).toContain("I");
+    expect(getSelection()?.toString()).toBe("");
   });
 
   test("shows one image for two tiles, one unlabeled, with message images off", async () => {
