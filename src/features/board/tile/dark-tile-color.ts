@@ -9,8 +9,8 @@ export function darkTileColor(color: string): string {
   const paleness = "pow(min(1, l + 0.6 * c), 1.5)";
   const yellowness = `pow(max(0, cos((h - ${YELLOW_HUE}) * 1deg)), 8)`;
 
-  // From an uncolored tile's lightness for black, up to just enough for black
-  // symbols to show on white. Dark yellow looks brown, so yellow stays lighter.
+  // Black tiles match uncolored ones. White and pastel tiles stay just light
+  // enough to show black symbols. Dark yellow looks brown, so yellow is lighter.
   const lightness = `0.28 + ${paleness} * (0.2 + ${colorfulness} * (0.07 + 0.34 * ${yellowness}))`;
   const chroma = `0.22 * ${colorfulness}`;
   // Greenish yellows look olive when dark, so bend them toward gold.
