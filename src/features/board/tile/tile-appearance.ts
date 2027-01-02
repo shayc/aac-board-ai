@@ -128,10 +128,6 @@ export function folderChevronSx(
   } as const;
 }
 
-function adaptToColorScheme(color: string): string {
-  return `light-dark(${color}, ${darkTileColor(color)})`;
-}
-
 // contrast-color() ignores alpha, so a see-through color would get the wrong
 // label color. White is the surface OBF boards are authored against.
 function flattenOntoWhite(color: string): string {
@@ -140,6 +136,10 @@ function flattenOntoWhite(color: string): string {
 
 function channelOntoWhite(channel: "r" | "g" | "b"): string {
   return `calc(${channel} * alpha + 255 * (1 - alpha))`;
+}
+
+function adaptToColorScheme(color: string): string {
+  return `light-dark(${color}, ${darkTileColor(color)})`;
 }
 
 function scaleChroma(color: string, factor: number): string {

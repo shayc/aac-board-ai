@@ -14,7 +14,7 @@ import {
 } from "@shared/testing/contrast";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
 import { ThemeProvider } from "@shared/theme/theme-provider";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { render, type RenderResult } from "vitest-browser-react";
 import type { Locator } from "vitest/browser";
@@ -101,13 +101,9 @@ function renderTilesInScheme(
     <Unhoverable>
       <div style={{ colorScheme }}>
         {backgroundColors.map((backgroundColor) => (
-          <Tile
-            key={backgroundColor}
-            button={makeButton({ label: backgroundColor, backgroundColor })}
-            language="en"
-            tabIndex={0}
-            onActivate={vi.fn()}
-          />
+          <Fragment key={backgroundColor}>
+            {tileElement({ label: backgroundColor, backgroundColor })}
+          </Fragment>
         ))}
       </div>
     </Unhoverable>,
@@ -420,22 +416,18 @@ describe("Tile", () => {
   );
 
   test.each([
-    { category: "peach and tan", colors: ["#ffccaa", "#ccaa88"] },
-    { category: "magenta and purple", colors: ["#ff32ff", "#7a1f78"] },
-    { category: "white and gray", colors: ["#ffffff", "#cccccc"] },
-  ])(
-    "tells $category tiles apart in the dark theme",
-    async ({ colors: [first = "", second = ""] }) => {
-      const screen = await renderTilesInScheme("dark", first, second);
-      const [firstColor, secondColor] = [first, second].map((name) =>
-        paint(styleOf(screen.getByRole("button", { name })).backgroundColor),
-      );
-      assertDefined(firstColor);
-      assertDefined(secondColor);
+    { pair: "peach and tan", first: "#ffccaa", second: "#ccaa88" },
+    { pair: "magenta and purple", first: "#ff32ff", second: "#7a1f78" },
+    { pair: "white and gray", first: "#ffffff", second: "#cccccc" },
+  ])("tells $pair tiles apart in the dark theme", async ({ first, second }) => {
+    const screen = await renderTilesInScheme("dark", first, second);
+    const colorOf = (name: string) =>
+      paint(styleOf(screen.getByRole("button", { name })).backgroundColor);
 
-      expect(channelDistance(firstColor, secondColor)).toBeGreaterThan(10);
-    },
-  );
+    expect(channelDistance(colorOf(first), colorOf(second))).toBeGreaterThan(
+      10,
+    );
+  });
 
   test("lightens a dark tile's background on hover", async () => {
     const { resting, hovered } = await measureLuminanceOnHover("#000000");
