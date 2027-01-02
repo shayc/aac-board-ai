@@ -4,7 +4,6 @@ import { typographyClasses } from "@mui/material/Typography";
 import { m } from "@paraglide/messages.js";
 import { useTranslate } from "@shared/language/use-translate";
 import { shortLandscape } from "@shared/theme/short-landscape";
-import { LIGHT_SCHEME_CLASS } from "@shared/theme/theme";
 import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
 import {
   AACSymbol,
@@ -94,7 +93,7 @@ export function MessageBar({ parts, isWordOpen, undoButton }: MessageBarProps) {
   const caretPosition = isWordOpen ? "word-end" : "next-word";
 
   return (
-    <Stack className={LIGHT_SCHEME_CLASS} direction="row" sx={messageBarSx}>
+    <Stack direction="row" sx={messageBarSx}>
       <Stack
         {...messageFocusProps}
         ref={scrollContainerRef}
@@ -167,10 +166,10 @@ function messageBarSx(theme: Theme) {
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadius,
     bgcolor: "#e5eaf2",
-    // Imported symbols are drawn for a light ground, so the bar stays light.
-    colorScheme: "light",
     userSelect: "text",
-    ...theme.applyStyles("dark", { bgcolor: theme.vars.palette.grey[300] }),
+    // Imported symbols are drawn for a light ground. A darker bar would hide
+    // their black outlines.
+    ...theme.applyStyles("dark", { bgcolor: "#545c6b" }),
     [shortLandscape(theme)]: barSizeProperties(theme, BAR_SIZES.compact),
     [`${theme.breakpoints.down("sm")} and (orientation: landscape)`]: {
       fontSize: theme.typography.h6.fontSize,
