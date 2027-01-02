@@ -165,7 +165,7 @@ export function useMessage(
     if (hasSameContent(messageRef.current, playingMessage)) {
       hasNewWordsRef.current = false;
       setPlayed(true);
-      applyIfUnchanged(playingMessage, editsAfterPlay);
+      editFrom(playingMessage, editsAfterPlay);
     }
   }
 
