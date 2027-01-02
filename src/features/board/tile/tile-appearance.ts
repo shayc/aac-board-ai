@@ -9,6 +9,7 @@ import {
   SYMBOL_LABEL_FONT_SIZE_PROPERTY,
   type SymbolLabelPlacement,
 } from "../aac-symbol";
+import { darkTileColor } from "./dark-tile-color";
 
 type TileColorStyle = CSSProperties & {
   "--tile-background-color"?: string;
@@ -37,7 +38,10 @@ export function tileColorStyle({
   return {
     "--tile-background-color":
       backgroundColor &&
-      scaleChroma(flattenOntoWhite(backgroundColor), saturation),
+      scaleChroma(
+        adaptToColorScheme(flattenOntoWhite(backgroundColor)),
+        saturation,
+      ),
     "--tile-border-color":
       visibleBorderColor && dim(scaleChroma(visibleBorderColor, saturation)),
     "--tile-border-width": visibleBorderColor ? "4px" : "1px",
@@ -122,6 +126,10 @@ export function folderChevronSx(
     pointerEvents: "none",
     ...flipForRTL,
   } as const;
+}
+
+function adaptToColorScheme(color: string): string {
+  return `light-dark(${color}, ${darkTileColor(color)})`;
 }
 
 // contrast-color() ignores alpha, so a see-through color would get the wrong

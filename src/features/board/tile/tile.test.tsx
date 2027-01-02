@@ -93,6 +93,27 @@ async function paintTileAtBrightness(
   return painted;
 }
 
+function renderTilesInScheme(
+  colorScheme: "light" | "dark",
+  ...backgroundColors: string[]
+) {
+  return renderInTheme(
+    <Unhoverable>
+      <div style={{ colorScheme }}>
+        {backgroundColors.map((backgroundColor) => (
+          <Tile
+            key={backgroundColor}
+            button={makeButton({ label: backgroundColor, backgroundColor })}
+            language="en"
+            tabIndex={0}
+            onActivate={vi.fn()}
+          />
+        ))}
+      </div>
+    </Unhoverable>,
+  );
+}
+
 function scale([red, green, blue]: Rgb, factor: number): Rgb {
   return [red * factor, green * factor, blue * factor];
 }
@@ -348,6 +369,73 @@ describe("Tile", () => {
     expect(edgeContrast("Uncolored")).toBeGreaterThan(1);
     expect(edgeContrast("Mint")).toBe(1);
   });
+
+  test.each(["#ffffff", "#fff176", "#ffccaa", "#0000ff", "#000000"])(
+    "keeps the board's own %s in the light theme",
+    async (backgroundColor) => {
+      const screen = await renderTilesInScheme("light", backgroundColor);
+      const tile = screen.getByRole("button", { name: backgroundColor });
+
+      expect(
+        channelDistance(
+          paint(styleOf(tile).backgroundColor),
+          paint(backgroundColor),
+        ),
+      ).toBeLessThanOrEqual(1);
+    },
+  );
+
+  test("keeps grays gray, dark and in order in the dark theme", async () => {
+    const grays = ["#000000", "#808080", "#cccccc", "#ffffff"];
+    const screen = await renderTilesInScheme("dark", ...grays);
+    const painted = grays.map((gray) =>
+      paint(
+        styleOf(screen.getByRole("button", { name: gray })).backgroundColor,
+      ),
+    );
+    const luminances = painted.map(relativeLuminance);
+
+    for (const channels of painted) {
+      expect(Math.max(...channels) - Math.min(...channels)).toBeLessThan(3);
+    }
+    expect(luminances).toEqual(luminances.toSorted((a, b) => a - b));
+    expect(luminances.at(-1)).toBeLessThan(0.15);
+  });
+
+  test.each(["#ffffff", "#ffccaa", "#ccffaa", "#aaccff", "#ccaaff", "#ffffaa"])(
+    "keeps black symbols and the label visible on a %s tile in the dark theme",
+    async (backgroundColor) => {
+      const screen = await renderTilesInScheme("dark", backgroundColor);
+      const { color, backgroundColor: background } = styleOf(
+        screen.getByRole("button", { name: backgroundColor }),
+      );
+
+      expect(
+        contrastRatio(paint("#000000"), paint(background)),
+      ).toBeGreaterThanOrEqual(WCAG_NON_TEXT_CONTRAST);
+      expect(
+        contrastRatio(paint(color), paint(background)),
+      ).toBeGreaterThanOrEqual(WCAG_TEXT_CONTRAST);
+    },
+  );
+
+  test.each([
+    { category: "peach and tan", colors: ["#ffccaa", "#ccaa88"] },
+    { category: "magenta and purple", colors: ["#ff32ff", "#7a1f78"] },
+    { category: "white and gray", colors: ["#ffffff", "#cccccc"] },
+  ])(
+    "tells $category tiles apart in the dark theme",
+    async ({ colors: [first = "", second = ""] }) => {
+      const screen = await renderTilesInScheme("dark", first, second);
+      const [firstColor, secondColor] = [first, second].map((name) =>
+        paint(styleOf(screen.getByRole("button", { name })).backgroundColor),
+      );
+      assertDefined(firstColor);
+      assertDefined(secondColor);
+
+      expect(channelDistance(firstColor, secondColor)).toBeGreaterThan(10);
+    },
+  );
 
   test("lightens a dark tile's background on hover", async () => {
     const { resting, hovered } = await measureLuminanceOnHover("#000000");
