@@ -166,7 +166,6 @@ function messageBarSx(theme: Theme) {
     borderColor: "transparent",
     borderRadius: theme.vars.shape.borderRadius,
     bgcolor: "#e5eaf2",
-    userSelect: "text",
     // Imported symbols are drawn for a light ground. A darker bar would hide
     // their black outlines.
     ...theme.applyStyles("dark", { bgcolor: "#545c6b" }),
