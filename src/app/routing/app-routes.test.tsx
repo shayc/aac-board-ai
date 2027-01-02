@@ -57,7 +57,8 @@ async function enableScanning(
   screen: RenderResult,
   method: "step" | "auto" = "step",
 ) {
-  await screen.getByRole("button", { name: "Open settings" }).click();
+  await screen.getByRole("button", { name: "Profile & settings" }).click();
+  await screen.getByRole("menuitem", { name: "Settings" }).click();
   await screen.getByRole("button", { name: "Switch access" }).click();
   await screen.getByRole("switch", { name: "Enable switch scanning" }).click();
   if (method === "step") {
@@ -244,8 +245,10 @@ describe("app flow", () => {
 
       const { screen } = await renderAppPastOnboarding();
       const library = screen.getByRole("button", { name: "Open library" });
-      const settings = screen.getByRole("button", { name: "Open settings" });
-      const controls = [library, settings];
+      const profile = screen.getByRole("button", {
+        name: "Profile & settings",
+      });
+      const controls = [library, profile];
       const bounds = () =>
         controls.map((control) => {
           const { x, y, width, height } = control
@@ -256,11 +259,11 @@ describe("app flow", () => {
       await expect.element(library).toBeVisible();
       expect(screen.getByRole("grid").query()).toBeNull();
       const before = bounds();
-      settings.element().focus();
+      profile.element().focus();
 
       download.resolve();
       await expect.element(screen.getByRole("grid")).toBeVisible();
-      await expect.element(settings).toHaveFocus();
+      await expect.element(profile).toHaveFocus();
       expect(bounds()).toEqual(before);
     },
   );
@@ -1164,7 +1167,8 @@ describe("app flow", () => {
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
     setCommunicationLanguage("es");
-    await screen.getByRole("button", { name: "Abrir ajustes" }).click();
+    await screen.getByRole("button", { name: "Perfil y ajustes" }).click();
+    await screen.getByRole("menuitem", { name: "Ajustes" }).click();
     await screen.getByRole("button", { name: "Idioma y voz" }).click();
     const notice = screen.getByRole("status");
 
@@ -1188,7 +1192,8 @@ describe("app flow", () => {
     const { screen } = await renderAppPastOnboarding("/sets/food/boards/home");
 
     setCommunicationLanguage("es");
-    await screen.getByRole("button", { name: "Abrir ajustes" }).click();
+    await screen.getByRole("button", { name: "Perfil y ajustes" }).click();
+    await screen.getByRole("menuitem", { name: "Ajustes" }).click();
     await screen.getByRole("button", { name: "Idioma y voz" }).click();
     const notice = screen.getByRole("status");
     await expect.element(notice).toHaveTextContent("Traduciendo tableros…");
