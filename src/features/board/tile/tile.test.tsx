@@ -417,6 +417,8 @@ describe("Tile", () => {
 
   test.each([
     { pair: "peach and tan", first: "#ffccaa", second: "#ccaa88" },
+    { pair: "yellow and brown", first: "#ffec9c", second: "#e8dacb" },
+    { pair: "yellow and orange", first: "#ffcc00", second: "#ff8800" },
     { pair: "magenta and purple", first: "#ff32ff", second: "#7a1f78" },
     { pair: "white and gray", first: "#ffffff", second: "#cccccc" },
   ])("tells $pair tiles apart in the dark theme", async ({ first, second }) => {
@@ -428,6 +430,21 @@ describe("Tile", () => {
       10,
     );
   });
+
+  test.each(["#ffec9c", "#ffeb3b", "#ffff00", "#ffcc00"])(
+    "gives a yellow %s tile a white label in the dark theme",
+    async (backgroundColor) => {
+      const screen = await renderTilesInScheme("dark", backgroundColor);
+      const { color, backgroundColor: background } = styleOf(
+        screen.getByRole("button", { name: backgroundColor }),
+      );
+
+      expect(paint(color)).toEqual([255, 255, 255]);
+      expect(
+        contrastRatio(paint(color), paint(background)),
+      ).toBeGreaterThanOrEqual(WCAG_TEXT_CONTRAST);
+    },
+  );
 
   test("lightens a dark tile's background on hover", async () => {
     const { resting, hovered } = await measureLuminanceOnHover("#000000");

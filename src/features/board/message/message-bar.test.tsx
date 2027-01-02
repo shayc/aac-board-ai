@@ -1,6 +1,13 @@
 import { setCommunicationLanguage } from "@shared/language/language-store";
 import { assertDefined } from "@shared/testing/assert-defined";
 import { expectNoA11yViolations } from "@shared/testing/axe";
+import {
+  contrastRatio,
+  paint,
+  WCAG_NON_TEXT_CONTRAST,
+  WCAG_TEXT_CONTRAST,
+} from "@shared/testing/contrast";
+import { renderInColorMode } from "@shared/testing/render-in-color-mode";
 import { renderWithProviders } from "@shared/testing/render-with-providers";
 import { preventSpeechEnd, stubSpeech } from "@shared/testing/stub-speech";
 import { TEST_IMAGE_SRC } from "@shared/testing/test-image";
@@ -450,6 +457,30 @@ describe("MessageBar", () => {
       expect(fill.left).toBeGreaterThanOrEqual(partBounds.left - 1);
       expect(fill.right).toBeLessThanOrEqual(partBounds.right + 1);
       expect(fill.right - fill.left).toBeGreaterThan(0);
+    },
+  );
+
+  test.each(["light", "dark"] as const)(
+    "keeps the label and black symbols visible in %s mode",
+    async (mode) => {
+      const parts: MessagePart[] = [
+        { kind: "text", id: "a", label: "want", language: "en" },
+      ];
+      const screen = await renderInColorMode(
+        <MessageBar {...createProps({ parts })} />,
+        mode,
+      );
+      const bar = getScrollContainer(screen.container).parentElement;
+      assertDefined(bar);
+      const background = getComputedStyle(bar).backgroundColor;
+      const label = getComputedStyle(screen.getByText("want").element()).color;
+
+      expect(
+        contrastRatio(paint("#000000"), paint(background)),
+      ).toBeGreaterThanOrEqual(WCAG_NON_TEXT_CONTRAST);
+      expect(
+        contrastRatio(paint(background, label), paint(background)),
+      ).toBeGreaterThanOrEqual(WCAG_TEXT_CONTRAST);
     },
   );
 
