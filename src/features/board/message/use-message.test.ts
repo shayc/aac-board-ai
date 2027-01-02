@@ -445,6 +445,104 @@ describe("useMessage", () => {
       ]);
     });
 
+    test("restores an unplayed message cleared after a played one", async () => {
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+
+      addTile(result.current, "hello");
+      await playToCompletion(result.current, true);
+      result.current.replaceWithText("I want", "en");
+      result.current.clear();
+      addTile(result.current, "you");
+      addTile(result.current, "like");
+
+      expect(await labelsWhileUndoing(result, rerender)).toEqual([
+        "you",
+        "",
+        "I want",
+        "",
+      ]);
+    });
+
+    test("restores a played message that gained words before it was cleared", async () => {
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+
+      result.current.apply([
+        { kind: "tile", part: createTilePart({ label: "I", language: "en" }) },
+        { kind: "tile", part: createTilePart({ label: "do", language: "en" }) },
+      ]);
+      await playToCompletion(result.current, true);
+      result.current.backspace();
+      addTile(result.current, "want");
+      result.current.clear();
+      addTile(result.current, "you");
+      addTile(result.current, "like");
+
+      expect(await labelsWhileUndoing(result, rerender)).toEqual([
+        "you",
+        "",
+        "I want",
+        "I",
+        "I do",
+        "",
+      ]);
+    });
+
+    test("stops at the start of a new message once a played one is deleted tile by tile", async () => {
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+
+      addTile(result.current, "I");
+      addTile(result.current, "want");
+      await playToCompletion(result.current, true);
+      result.current.backspace();
+      result.current.backspace();
+      addTile(result.current, "you");
+      addTile(result.current, "like");
+
+      expect(await labelsWhileUndoing(result, rerender)).toEqual(["you", ""]);
+    });
+
+    test("stops at the start of a new message that began with an edited suggestion", async () => {
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+
+      addTile(result.current, "hello");
+      await playToCompletion(result.current, true);
+      result.current.replaceWithText("I do", "en");
+      result.current.backspace();
+      addTile(result.current, "like");
+
+      expect(await labelsWhileUndoing(result, rerender)).toEqual([
+        "I d",
+        "I do",
+        "",
+      ]);
+    });
+
+    test("restores a played message that a suggestion reworded when clearing after playing is off", async () => {
+      setMessageClearAfterPlayback(false);
+      const { result, rerender } = await renderHook(() =>
+        useMessage(playMessage),
+      );
+
+      addTile(result.current, "water");
+      await playToCompletion(result.current, true);
+      result.current.replaceWithText("I want water", "en");
+      addTile(result.current, "please");
+
+      expect(await labelsWhileUndoing(result, rerender)).toEqual([
+        "I want water",
+        "water",
+        "",
+      ]);
+    });
+
     test("undo restores a played message for continued spelling", async () => {
       const { result, rerender } = await renderHook(() =>
         useMessage(playMessage),

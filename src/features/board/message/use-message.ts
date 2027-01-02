@@ -14,6 +14,12 @@ import { useMessagePreferences } from "./message-preferences-store";
 
 const UNDO_LIMIT = 100;
 
+const EMPTY_STEP: UndoStep = {
+  message: EMPTY_MESSAGE,
+  hasNewWords: false,
+  endsPlayedMessage: false,
+};
+
 /** Plays the parts and resolves to whether they played to their end. */
 export type PlayMessage = (parts: readonly MessagePart[]) => Promise<boolean>;
 
@@ -33,6 +39,14 @@ export interface UseMessageReturn {
   undo: () => void;
 }
 
+interface UndoStep {
+  readonly message: Message;
+  /** Whether the message gained words since it last played. */
+  readonly hasNewWords: boolean;
+  /** Whether the next change began a new message after a played one. */
+  readonly endsPlayedMessage: boolean;
+}
+
 export function useMessage(
   playMessage: PlayMessage,
   initialMessage: Message = EMPTY_MESSAGE,
@@ -41,7 +55,8 @@ export function useMessage(
   const [message, setRenderedMessage] = useState(initialMessage);
   const [canUndo, setCanUndo] = useState(false);
   const messageRef = useRef(message);
-  const undoStackRef = useRef<Message[]>([]);
+  const undoStackRef = useRef<UndoStep[]>([]);
+  const hasNewWordsRef = useRef(!initialMessage.hasPlayed);
   const labelText = message.parts.map((part) => part.label).join(" ");
 
   function messageToEdit() {
@@ -61,9 +76,13 @@ export function useMessage(
     saveMessageDraft(isDueToBeReplaced ? EMPTY_MESSAGE : next);
   }
 
-  function commitUndoable(next: Message) {
+  function commitUndoable(next: Message, endsPlayedMessage = false) {
     const undoStack = undoStackRef.current;
-    undoStack.push(messageRef.current);
+    undoStack.push({
+      message: messageRef.current,
+      hasNewWords: hasNewWordsRef.current,
+      endsPlayedMessage,
+    });
     if (undoStack.length > UNDO_LIMIT) {
       undoStack.shift();
     }
@@ -71,16 +90,19 @@ export function useMessage(
     commit(next);
   }
 
+  function commitAddition(next: Message, isNewMessage: boolean) {
+    forgetPlayedMessage();
+    commitUndoable(next, isNewMessage && !hasNewWordsRef.current);
+    hasNewWordsRef.current = true;
+  }
+
   // Undoing past the start of a new message would discard it to bring back one
   // already played. Its first step stays undoable, in case it began by mistake.
   function forgetPlayedMessage() {
     const undoStack = undoStackRef.current;
-    const hasPlayedStep = undoStack.some((step) => step.hasPlayed);
-    if (
-      hasPlayedStep &&
-      isFirstStepOfMessage(messageRef.current, undoStack.at(-1))
-    ) {
-      undoStackRef.current = [EMPTY_MESSAGE];
+    const endIndex = undoStack.findLastIndex((step) => step.endsPlayedMessage);
+    if (endIndex !== -1) {
+      undoStack.splice(0, endIndex + 1, EMPTY_STEP);
     }
   }
 
@@ -94,13 +116,11 @@ export function useMessage(
     // appear to do nothing.
     if (edited.parts === base.parts) {
       commit(edited);
-      return edited;
+    } else if (edits.some(isAddition)) {
+      commitAddition(edited, edited.parts.at(0)?.id !== base.parts.at(0)?.id);
+    } else {
+      commitUndoable(edited);
     }
-
-    if (edits.some(isAddition)) {
-      forgetPlayedMessage();
-    }
-    commitUndoable(edited);
 
     return edited;
   }
@@ -143,6 +163,7 @@ export function useMessage(
 
     // Mark it first so that undo history records it as played.
     if (hasSameContent(messageRef.current, playingMessage)) {
+      hasNewWordsRef.current = false;
       setPlayed(true);
       applyIfUnchanged(playingMessage, editsAfterPlay);
     }
@@ -159,8 +180,11 @@ export function useMessage(
   }
 
   function replaceWithText(input: string, language: string | undefined) {
-    forgetPlayedMessage();
-    commitUndoable(createMessageFromText(input, language));
+    const { parts, hasPlayed } = messageToEdit();
+    commitAddition(
+      createMessageFromText(input, language),
+      hasPlayed || parts.length === 0,
+    );
   }
 
   function backspace() {
@@ -177,7 +201,8 @@ export function useMessage(
       return;
     }
 
-    commit(markPlayed(previous, false));
+    hasNewWordsRef.current = previous.hasNewWords;
+    commit(markPlayed(previous.message, false));
   }
 
   return {
@@ -197,17 +222,4 @@ export function useMessage(
 
 function isAddition(edit: MessageEdit): boolean {
   return edit.kind === "tile" || edit.kind === "spell";
-}
-
-function isFirstStepOfMessage(
-  message: Message,
-  previous: Message | undefined,
-): boolean {
-  const firstPart = message.parts.at(0);
-  const previousFirstPart = previous?.parts.at(0);
-  if (!firstPart || firstPart.id === previousFirstPart?.id) {
-    return false;
-  }
-
-  return !previousFirstPart || Boolean(previous?.hasPlayed);
 }
