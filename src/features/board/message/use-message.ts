@@ -71,11 +71,36 @@ export function useMessage(
     commit(next);
   }
 
+  // Undoing past the start of a new message would discard it to bring back one
+  // already played. Its first step stays undoable, in case it began by mistake.
+  function forgetPlayedMessage() {
+    const undoStack = undoStackRef.current;
+    const hasPlayedStep = undoStack.some((step) => step.hasPlayed);
+    if (
+      hasPlayedStep &&
+      isFirstStepOfMessage(messageRef.current, undoStack.at(-1))
+    ) {
+      undoStackRef.current = [EMPTY_MESSAGE];
+    }
+  }
+
   function editFrom(base: Message, edits: readonly MessageEdit[]) {
     const edited = applyEdits(base, edits);
-    if (edited !== base) {
-      commitUndoable(edited);
+    if (edited === base) {
+      return edited;
     }
+
+    // Opening or closing a word moves only the caret, so undoing it would
+    // appear to do nothing.
+    if (edited.parts === base.parts) {
+      commit(edited);
+      return edited;
+    }
+
+    if (edits.some(isAddition)) {
+      forgetPlayedMessage();
+    }
+    commitUndoable(edited);
 
     return edited;
   }
@@ -90,10 +115,10 @@ export function useMessage(
   function applyIfUnchanged(since: Message, edits: readonly MessageEdit[]) {
     const current = messageRef.current;
     if (!hasSameContent(current, since)) {
-      return undefined;
+      return;
     }
 
-    return editFrom(markPlayed(current, false), edits);
+    editFrom(markPlayed(current, false), edits);
   }
 
   function setPlayed(hasPlayed: boolean) {
@@ -116,9 +141,10 @@ export function useMessage(
       return;
     }
 
-    const edited = applyIfUnchanged(playingMessage, editsAfterPlay);
-    if (edited && hasSameContent(edited, playingMessage)) {
+    // Mark it first so that undo history records it as played.
+    if (hasSameContent(messageRef.current, playingMessage)) {
       setPlayed(true);
+      applyIfUnchanged(playingMessage, editsAfterPlay);
     }
   }
 
@@ -133,6 +159,7 @@ export function useMessage(
   }
 
   function replaceWithText(input: string, language: string | undefined) {
+    forgetPlayedMessage();
     commitUndoable(createMessageFromText(input, language));
   }
 
@@ -166,4 +193,21 @@ export function useMessage(
     clear,
     undo,
   };
+}
+
+function isAddition(edit: MessageEdit): boolean {
+  return edit.kind === "tile" || edit.kind === "spell";
+}
+
+function isFirstStepOfMessage(
+  message: Message,
+  previous: Message | undefined,
+): boolean {
+  const firstPart = message.parts.at(0);
+  const previousFirstPart = previous?.parts.at(0);
+  if (!firstPart || firstPart.id === previousFirstPart?.id) {
+    return false;
+  }
+
+  return !previousFirstPart || Boolean(previous?.hasPlayed);
 }

@@ -373,6 +373,9 @@ is built:
   the word. Backspace reopens a closed word before removing one character
   at a time. During spelling, the message bar shows a caret at the end of
   an open word or after the space that follows a closed word.
+- **Undo** — steps back through changes to the message's words, one tile or
+  letter at a time. The first step of a new message can bring back a played one;
+  after another tile or letter, undo stops where the new message began.
 - **Message draft** — the message being composed, saved on the device on every
   change so it survives a reload or an app restart. The board opens with it.
 - **Page margin** — the space between the screen's edges and the board's
