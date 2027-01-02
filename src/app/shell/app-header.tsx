@@ -13,15 +13,16 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { m } from "@paraglide/messages.js";
 import { useCommunicationLanguage } from "@shared/language/language-store";
 import { useTranslate } from "@shared/language/use-translate";
-import { useEndSide, useStartSide } from "@shared/theme/rtl";
+import { useEndSide } from "@shared/theme/rtl";
 import { maxSafeAreaGutter, safeAreaGutter } from "@shared/theme/safe-area";
 import {
   LANDSCAPE_HEADER_SIDE_WIDTH,
   landscapeHeaderSx,
   shortLandscape,
 } from "@shared/theme/short-landscape";
-import { NewsstandIcon, SettingsIcon } from "@shared/ui/icons";
+import { NewsstandIcon } from "@shared/ui/icons";
 import { useRouteLoaderData } from "react-router";
+import { ProfileMenu } from "./profile-menu";
 
 interface AppHeaderProps {
   onOpenLibrary: () => void;
@@ -31,7 +32,6 @@ interface AppHeaderProps {
 export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
   const t = useTranslate();
   const { direction } = useCommunicationLanguage();
-  const startSide = useStartSide();
   const endSide = useEndSide();
   const isShortLandscape = useMediaQuery(shortLandscape);
   const boards =
@@ -97,19 +97,14 @@ export function AppHeader({ onOpenLibrary, onOpenSettings }: AppHeaderProps) {
           )}
         </Box>
 
-        <Tooltip title={t(m.settingsOpen)} placement={startSide}>
-          <IconButton
-            aria-label={t(m.settingsOpen)}
-            size="large"
-            onClick={onOpenSettings}
-            sx={{
-              justifySelf: isShortLandscape ? "center" : "end",
-              pointerEvents: "auto",
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
+        <Box
+          sx={{
+            justifySelf: isShortLandscape ? "center" : "end",
+            pointerEvents: "auto",
+          }}
+        >
+          <ProfileMenu onOpenSettings={onOpenSettings} />
+        </Box>
       </Toolbar>
     </AppBar>
   );

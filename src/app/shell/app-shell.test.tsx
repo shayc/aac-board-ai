@@ -5,6 +5,7 @@ import { stubVoices } from "@shared/testing/stub-speech";
 import { setTestViewport } from "@shared/testing/viewport";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, test } from "vitest";
+import type { RenderResult } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { AppShell } from "./app-shell";
 
@@ -23,6 +24,11 @@ function renderAppShellPastOnboarding() {
   dismissOnboarding();
 
   return renderAppShell();
+}
+
+async function openSettings(screen: RenderResult) {
+  await screen.getByRole("button", { name: "Profile & settings" }).click();
+  await screen.getByRole("menuitem", { name: "Settings" }).click();
 }
 
 describe("AppShell", () => {
@@ -125,7 +131,7 @@ describe("AppShell", () => {
   test("moves focus into the settings drawer on open and back on close", async () => {
     const screen = await renderAppShellPastOnboarding();
 
-    await screen.getByRole("button", { name: "Open settings" }).click();
+    await openSettings(screen);
 
     await expect
       .element(screen.getByRole("dialog", { name: "Settings" }))
@@ -135,10 +141,10 @@ describe("AppShell", () => {
     await screen.getByRole("button", { name: "Close settings" }).click();
 
     await expect
-      .element(screen.getByRole("button", { name: "Open settings" }))
+      .element(screen.getByRole("button", { name: "Profile & settings" }))
       .toHaveFocus();
     await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-    await screen.getByRole("button", { name: "Open settings" }).click();
+    await openSettings(screen);
     await expect
       .element(screen.getByRole("button", { name: "Message bar" }))
       .toBeVisible();
@@ -146,12 +152,13 @@ describe("AppShell", () => {
 
   test("reopens Settings at the menu when Enter interrupts the exit animation", async () => {
     const screen = await renderAppShellPastOnboarding();
-    await screen.getByRole("button", { name: "Open settings" }).click();
+    await openSettings(screen);
     await screen.getByRole("button", { name: "Message bar" }).click();
     screen.getByRole("button", { name: "Close settings" }).element().focus();
 
-    // The first Enter restores focus to the opener. The second activates it.
-    await userEvent.keyboard("{Enter}{Enter}");
+    // The first Enter restores focus to the profile button. The second opens its
+    // menu, and the third picks Settings.
+    await userEvent.keyboard("{Enter}{Enter}{Enter}");
 
     await expect
       .element(screen.getByRole("dialog", { name: "Settings" }))
@@ -177,11 +184,10 @@ describe("AppShell", () => {
 
   test("updates the mounted shell and open settings drawer across locale changes", async () => {
     const screen = await renderAppShellPastOnboarding();
-    const openSettings = screen.getByRole("button", {
-      name: "Open settings",
-    });
-    const openSettingsButton = openSettings.element();
-    await openSettings.click();
+    const profileButton = screen
+      .getByRole("button", { name: "Profile & settings" })
+      .element();
+    await openSettings(screen);
 
     await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
@@ -193,7 +199,7 @@ describe("AppShell", () => {
     await expect
       .element(screen.getByRole("combobox", { name: "ভাষা" }))
       .toBeVisible();
-    expect(openSettingsButton).toHaveAttribute("aria-label", "সেটিংস খুলুন");
+    expect(profileButton).toHaveAttribute("aria-label", "প্রোফাইল ও সেটিংস");
     expect(document.documentElement).toHaveAttribute("lang", "bn");
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
 
@@ -206,7 +212,7 @@ describe("AppShell", () => {
     await expect
       .element(screen.getByRole("combobox", { name: "שפה" }))
       .toBeVisible();
-    expect(openSettingsButton).toHaveAttribute("aria-label", "פתיחת ההגדרות");
+    expect(profileButton).toHaveAttribute("aria-label", "פרופיל והגדרות");
     expect(document.documentElement).toHaveAttribute("lang", "he");
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
 
@@ -225,14 +231,14 @@ describe("AppShell", () => {
       .toBeVisible();
     await screen.getByRole("button", { name: "סגירת ההגדרות" }).click();
     await expect
-      .element(screen.getByRole("button", { name: "פתיחת ההגדרות" }))
+      .element(screen.getByRole("button", { name: "פרופיל והגדרות" }))
       .toHaveFocus();
   });
 
   test("uses the fallback document language for a voice-only language", async () => {
     stubVoices([{ voiceURI: "nb-1", name: "Nora", lang: "nb-NO" }]);
     const screen = await renderAppShellPastOnboarding();
-    await screen.getByRole("button", { name: "Open settings" }).click();
+    await openSettings(screen);
 
     await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
@@ -250,7 +256,7 @@ describe("AppShell", () => {
   test("keeps the fallback text direction for a voice-only RTL language", async () => {
     stubVoices([{ voiceURI: "ur-1", name: "Asad", lang: "ur-PK" }]);
     const screen = await renderAppShellPastOnboarding();
-    await screen.getByRole("button", { name: "Open settings" }).click();
+    await openSettings(screen);
 
     await screen.getByRole("button", { name: "Language & voice" }).click();
     await screen.getByRole("combobox", { name: "Language" }).click();
